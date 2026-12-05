@@ -3,6 +3,6 @@
     <ui:VisualElement class="base">
         <ui:Button text="ドキュメント" name="button-document" class="document-button" />
         <ui:Label text="Attacca&#10;" class="title"/>
-        <ui:ListView fixed-item-height="50" name="scene-list" class="text" style="width: 100%; height: 180px; margin-top: 15px; margin-right: 0; margin-bottom: 15px; margin-left: 0; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0);"/>
+        <ui:ListView fixed-item-height="50" name="scene-list" class="text" style="width: 100%; height: 180px; margin-top: 15px; margin-right: 0; margin-bottom: 15px; margin-left: 0; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(61, 68, 77); border-right-color: rgb(61, 68, 77); border-top-color: rgb(61, 68, 77); border-bottom-color: rgb(61, 68, 77);"/>
     </ui:VisualElement>
 </ui:UXML>

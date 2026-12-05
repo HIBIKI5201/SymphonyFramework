@@ -3,7 +3,7 @@
     <engine:VisualElement class="base">
         <engine:Button text="ドキュメント" name="button-document" class="document-button" />
         <engine:Label text="Partitura" class="title"/>
-        <engine:ListView name="locate-list" fixed-item-height="50" class="text" style="width: 100%; height: 180px; margin-top: 15px; margin-right: 0; margin-bottom: 15px; margin-left: 0; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0);"/>
+        <engine:ListView name="locate-list" fixed-item-height="50" class="text" style="width: 100%; height: 180px; margin-top: 15px; margin-right: 0; margin-bottom: 15px; margin-left: 0; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(61, 68, 77); border-right-color: rgb(61, 68, 77); border-top-color: rgb(61, 68, 77); border-bottom-color: rgb(61, 68, 77);"/>
         <engine:Toggle label="登録時のログ" name="set_instance-log-active" class="text"/>
         <engine:Toggle label="取得時のログ" name="get_instance-log-active" class="text"/>
         <engine:Toggle label="破棄時のログ" name="destroy_instance-log-active" class="text"/>
