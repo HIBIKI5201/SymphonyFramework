@@ -78,5 +78,5 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 ## 関連ドキュメント
 
 - [CHANGELOG.md](../CHANGELOG.md) — 変更履歴。非推奨化・削除の時系列
-- [README.md](../README.md) — 現行APIのクイックスタート
+- [トップページ](./index.md) — 機能一覧・インストール・各モジュールへの入口
 - [AgentUsage.md](./AgentUsage.md) — namespaceと入口の型から引くAPI索引
