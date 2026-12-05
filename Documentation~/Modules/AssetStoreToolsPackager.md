@@ -181,8 +181,19 @@ public sealed class NotifyStrategy : AssetStoreToolsPackageStepStrategy
 
 - **`PackageVersions.json` と `ExportedVersion.json` は版管理へ含めてください。** インポート先での比較に使います。
 - リビジョンは「実際には変わっていないのに増える」ことがあります。Unityが再インポートしただけでも加算されるためです。これは**不要なインポートが1回余分に起きる方向**の誤りで、「変わったのに増えない」逆方向の誤りは起きません。
-- **統合パッケージ（`Export Mode = Combine`）は差分インポートの対象になりません。** ディレクトリ単位で取り出せないためです。`Combine` だけで出力すると `PackageManifest.json` は作られず、Consoleへ警告が出ます。**`Combine` は廃止予定です**（3.4.0で非推奨、次のメジャー更新で削除）。`Singles` を使用してください。
+- **`AssetStoreToolsCombinePackageStrategy` のみで出力したパッケージは差分インポートの対象になりません。** ディレクトリ単位で取り出せず、`PackageManifest.json` も出力されないためです。差分運用する場合は `AssetStoreToolsSinglePackageStrategy` を使用してください。
 - リビジョンを手で編集する場合、負の値は0として扱われます。
+
+## APIリファレンス
+
+名前空間: `SymphonyFramework.Editor`
+
+| 型 | メンバー | 説明 |
+| --- | --- | --- |
+| `AssetStoreToolsPackager` | `ExportAssetStoreToolsFolder()` | Packagerウィンドウを開く |
+| `AssetStoreToolsPackager` | `GetPackageDirectories() -> IReadOnlyList<PackageDirectoryInfo>` | 設定配下の対象フォルダ情報一覧を取得する |
+| `AssetStoreToolsPackager` | `Export(string[] directories, AssetStoreToolsPackagePipeline pipeline)` | 指定フォルダとパイプラインでコードから出力を実行する |
+| `AssetStoreToolsPackageStepStrategy` | `Plan(plan)` / `Execute(context)` / `DisplayName` | 自作パイプライン手順を実装するための基底クラス |
 
 #### 出力全般の注意点
 

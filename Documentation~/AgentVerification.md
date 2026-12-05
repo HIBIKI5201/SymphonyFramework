@@ -20,6 +20,12 @@
 最小の型解決確認では、Editor専用スクリプトから次の型を参照すれば主要なRuntimeアセンブリとnamespaceを確認できます。
 
 ```csharp
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
 Debug.Log(typeof(Partitura).FullName);
 Debug.Log(typeof(Attacca).FullName);
 Debug.Log(typeof(Sonority).FullName);
@@ -76,6 +82,7 @@ string logJson = McpTools.GetLogFileJson();
 - `McpTools`はEditorアセンブリ専用であり、Playerビルドから参照できない。
 - Partituraの`effectiveLifetime`は、登録時の値ではなく現在の状態から導いた実効値。
 - `GetLogFileJson()`は書き込み待ちのログをフラッシュし、既定で直近200行を返す。引数で1〜1000行を指定できる。
+- `Manuscript`未初期化時は`NotInitializedException`を送出する通常のAPIと異なり、`McpTools`は常に安全なJSONを返す。
 
 ## 5. ビルド
 

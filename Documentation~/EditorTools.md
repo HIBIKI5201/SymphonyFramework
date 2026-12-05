@@ -32,6 +32,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | [Build Validation](./Modules/BuildValidation.md) | `Project Settings > SymphonyFramework > Build Validation`、`Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` / `Validate Fonts` |
 | [Suiteの依存検証](./Modules/Suite.md#editor機能) | `SuiteAsset` のInspector。依存グラフの検証結果と実行層を表示する |
 | [Inspector属性](./Modules/InspectorAttributes.md#editor機能) | 利用側のフィールドへ属性を付ける |
+| [6.x 旧名の書き換え](./Migration7.md#旧名の書き換えツール) | `Tools > SymphonyFramework > Migrate 6.x Names`。6.x の型名・`using` を一括更新する |
 | [設定アセットの自動生成](#設定アセットの自動生成) | 自動実行 |
 | [Editorの初期化](#editorの初期化) | 自動実行 |
 
@@ -42,7 +43,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset` | enum自動生成の有効・無効 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset` | ビルド前検証の有効・無効、UXMLの起点、フォントの検証条件 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset` | Packagerの入出力パス | 含める（プロジェクト共有） |
-| `UserSettings/SymphonyFramework/UserSettingConfig.asset` | アセット保護の強さ、Partituraのログ設定、Save DataのPlay Mode持ち越し | **含めない（開発者ごと）** |
+| `UserSettings/SymphonyFramework/UserSettingConfig.asset` | アセット保護の強さ、Partituraのログ設定、ManuscriptのPlay Mode持ち越し | **含めない（開発者ごと）** |
 | `Assets/Resources/SymphonyFramework/*.asset` | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | 含める |
 | `<Asset Store Tools Path>/PackagerConfig.json` | Packagerの除外フォルダと強制包含拡張子 | 含める |
 | `<Asset Store Tools Path>/PackageVersions.json` | ディレクトリごとの現在リビジョン | 含める |
@@ -73,11 +74,11 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 
 | パネル | 内容 |
 | --- | --- |
+| Fermata | ポーズ状態の確認と切り替え |
 | Partitura | 登録済みインスタンスの一覧と登録状態 |
 | Attacca | ロード済みシーンと進行中のロード |
 | Suite | 追跡中のSuiteの状態、進捗、保持しているシーン |
-| Save Data | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し |
-| Pause | ポーズ状態の確認と切り替え |
+| Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し |
 | Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide |
 | Auto Enum Generator | enumの手動生成ボタンと自動生成の有効・無効 |
 
@@ -85,8 +86,8 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 
 **注意点**:
 
-- 6つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。
-- Runtimeの状態を表示するパネルは、Play Mode中にRegistryへ接続します。Save DataはEdit ModeでもWindow専用インスタンスを編集・保存できます。
+- 7つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。
+- Runtimeの状態を表示するパネルは、Play Mode中にRegistryへ接続します。ManuscriptはEdit ModeでもWindow専用インスタンスを編集・保存できます。
 - 表示はViewModelの変更通知で更新されます。ウィンドウを開いている間のポーリングは行いません。
 
 ---
@@ -106,7 +107,7 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 | `Project Settings > SymphonyFramework > Asset Store Tools Packager` の `ドキュメントを開く` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
 | `Project Settings > SymphonyFramework > Build Validation` の `ドキュメントを開く` | [Build Validation](./Modules/BuildValidation.md) |
 
-**コードから開く**: `SymphonyFramework.Editor.SymphonyDocumentation.Open(DocumentPageEnum)`。Editor専用の公開APIです。
+**コードから開く**: `SymphonyFramework.Editor.Documentation.Open(DocumentPageEnum)`。Editor専用の公開APIです。
 
 ```csharp
 Documentation.Open(DocumentPageEnum.Attacca);

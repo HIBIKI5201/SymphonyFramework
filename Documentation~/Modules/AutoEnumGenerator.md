@@ -36,6 +36,41 @@ Build Settingsのシーン一覧、タグ、レイヤー、Audio Groupからenum
 
 生成先は `Assets/Scripts/SymphonyFramework/` です。
 
+## 実践レシピ
+
+### `SceneListEnum` と `AudioGroupTypeEnum` をそのままAPIへ渡す
+
+生成された列挙型は `SymphonyFramework.Enum` 名前空間に配置されます。`SceneListEnum` は [Attacca](./Attacca.md) に、`AudioGroupTypeEnum` は [Sonority](./Sonority.md) に渡すことで、シーン名・グループ名のマジックストリングを排除できます。
+
+```csharp
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
+public sealed class TitleEntry : MonoBehaviour
+{
+    public async void OnStartPressed()
+    {
+        AudioSource se = Sonority.GetSource(nameof(AudioGroupTypeEnum.SE));
+        se.Play();
+
+        await Attacca.LoadAsync(SceneListEnum.Game.ToString());
+    }
+}
+```
+
+## APIリファレンス
+
+名前空間: `SymphonyFramework.Editor`
+
+| 型 | メンバー | 説明 |
+| --- | --- | --- |
+| `AutoEnumGenerator` | `SceneListEnumGenerate()` / `TagsEnumGenerate()` / `LayersEnumGenerate()` / `AudioEnumGenerate()` | Build Settings / TagManager / AudioConfig から各enumを手動再生成する |
+| `EnumGenerator` | `EnumGenerate(string[] strings, string fileName, bool flag = false)` | 任意の文字列配列から `Assets/Scripts/SymphonyFramework/` にenumを生成する |
+| `EnumGenerator` | `GetEnumFilePath(string fileName)` | 指定したenumファイルの出力先パスを返す |
+| `AutoEnumGeneratorConfig` | `AutoSceneListUpdate`, `AutoTagsUpdate`, `AutoLayerUpdate` | シーン・タグ・レイヤーの自動更新有効フラグ（`ScriptableObject`） |
+
 ## Editor機能
 
 **入口**: 自動実行。手動生成はSymphony Administratorの `Auto Enum Generator` パネルから
@@ -63,7 +98,7 @@ Build Settingsのシーン一覧、タグ、レイヤー、Audio Groupからenum
 - **生成されたenumを手で編集しないでください。** 再生成で失われます。
 - **予約語を含む候補は、除外ではなくエスケープされます。** シーンを追加しただけで `SceneListEnum` からそのシーンが消える事態を避けるためです。
 - 利用側のasmdefから生成enumを直接使う場合は、`SymphonyFramework.Enum` を参照に追加してください。
-- `SymphonyFramework.asmdef` から `SymphonyFramework.Enum` への参照は、Editor起動時に自動で注入されます。
+- `SymphonyFramework.Enum` が `SymphonyFramework` を参照する一方向構成です（6.20.0以降、フレームワーク本体側から `SymphonyFramework.Enum` は参照しません）。
 
 ## 確かめ方
 

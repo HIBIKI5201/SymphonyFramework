@@ -9,15 +9,43 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 
 ## APIの参照先
 
+### Runtime主要モジュール
+
 | 機能 | namespace | 主な入口 | モジュール文書 |
 | --- | --- | --- | --- |
-| Partitura | `SymphonyFramework.PartituraModule` | `Partitura` | [Partitura](./Modules/Partitura.md) |
-| Attacca | `SymphonyFramework.AttaccaModule` | `Attacca` | [Attacca](./Modules/Attacca.md) |
-| Suite | `SymphonyFramework.SuiteModule` | `Suite`, `SuiteAsset` | [Suite](./Modules/Suite.md) |
-| Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`, `Content`, `LoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
+| Partitura | `SymphonyFramework.PartituraModule` | `Partitura`、`Component`、`PartituraReference<T>`、`IInjectable` | [Partitura](./Modules/Partitura.md) |
+| Attacca | `SymphonyFramework.AttaccaModule` | `Attacca`、`LoadRequest`、`LoadInfo`、`IInitializeAsync` | [Attacca](./Modules/Attacca.md) |
+| Suite | `SymphonyFramework.SuiteModule` | `Suite`、`SuiteAsset`、`SuiteInfo` | [Suite](./Modules/Suite.md) |
+| Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`、`Content`、`LoaderStrategy`、`PlayerPrefsLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
 | Sonority | `SymphonyFramework.SonorityModule` | `Sonority` | [Sonority](./Modules/Sonority.md) |
-| Fermata | `SymphonyFramework.FermataModule` | `Fermata` | [Fermata](./Modules/Fermata.md) |
+| Fermata | `SymphonyFramework.FermataModule` | `Fermata`、`IPausable`、`Info` | [Fermata](./Modules/Fermata.md) |
+
+### 補助・横断・Inspector属性
+
+| 機能 | namespace | 主な公開型 | 参照先 |
+| --- | --- | --- | --- |
+| Debug（HUD・ログ・計測） | `SymphonyFramework.Debugger` | `HUD`、`Logger`、`StopWatch`、`LogKindEnum` | [Debug](./Modules/Debug.md) |
+| Utility（非同期・Tween・補助） | `SymphonyFramework.Utility` | `Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` | [Utility](./Modules/Utility.md) |
+| Inspector属性 | `SymphonyFramework.Attribute` | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` | [Inspector属性](./Modules/InspectorAttributes.md) |
+| 共通インターフェース | `SymphonyFramework` | `IGameObject` | [パッケージ構成](./Architecture.md) |
+| 共通例外 | `SymphonyFramework.Exceptions` | `NotInitializedException` | 各モジュール文書の「うまくいかないとき」 |
+| Core定数 | `SymphonyFramework.Core` | `Constant`、`EditorConstant`（`#if UNITY_EDITOR`） | [パッケージ構成](./Architecture.md) |
+
+### Editor専用モジュール（Playerビルド不可）
+
+| 機能 | namespace | 主な入口・型 | 参照先 |
+| --- | --- | --- | --- |
+| MCP診断ツール | `SymphonyFramework.Editor.Debugger` | `McpTools` | [Debug](./Modules/Debug.md)・[利用コードの検証手順](./AgentVerification.md) |
+| Administrator・文書・設定 | `SymphonyFramework.Editor` | `Administrator`、`Documentation`、`DocumentPageEnum`、`EditorConfigProvider`、`AssetProtector` | [Editor機能](./EditorTools.md) |
+| 自動enum生成 | `SymphonyFramework.Editor` | `AutoEnumGenerator`、`EnumGenerator`、`AutoEnumGeneratorConfig` | [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) |
+| Asset Store Tools Packager | `SymphonyFramework.Editor` | `AssetStoreToolsPackager`、`AssetStoreToolsPackagePipeline`、`AssetStoreToolsPackageStepStrategy` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
+| 構成生成・パッケージ導入 | `SymphonyFramework.Editor` | `FolderGenerator`、`AssemblyGenerator`、`PackageLoader` | [Project Structure Tools](./Modules/ProjectStructureTools.md) |
+| ビルド検証 | `SymphonyFramework.Editor` | `Project Settings > SymphonyFramework > Build Validation`（公開APIなし） | [Build Validation](./Modules/BuildValidation.md) |
+
+## UnityEngineとの同名型に関する注意
+
+`Awaitable`（`SymphonyFramework.Utility`）、`VisualElement`（`SymphonyFramework.Utility`）、`Logger`（`SymphonyFramework.Debugger`）、`Component`（`SymphonyFramework.PartituraModule`）は、`UnityEngine` / `UnityEngine.UIElements` と同名です。両方の名前空間を `using` するファイルでは `using` エイリアスまたは `global::` 完全修飾で曖昧（CS0104）を防いでください。
 
 ## 非推奨APIと移行
 
-非推奨APIの移行先と削除予定は[Deprecations.md](./Deprecations.md)を正本とします。非推奨化した経緯と時期は[CHANGELOG.md](../CHANGELOG.md)を参照してください。古いコードを修正するときは、現在のバージョンのソースとこの2つを確認し、過去バージョンのnamespaceやAPI一覧をこの文書へ固定しないでください。
+非推奨APIの移行先と削除予定は[Deprecations.md](./Deprecations.md)を正本とします。6.x（`SymphonyFrameWork.*`）からの移行手順は[Migration7.md](./Migration7.md)、時系列の変更経緯は[CHANGELOG.md](../CHANGELOG.md)を参照してください。古いコードを修正するときは、現在のバージョンのソースとこれらを確認し、過去バージョンのnamespaceやAPI一覧をこの文書へ固定しないでください。

@@ -105,6 +105,16 @@ Text SettingsがAssets外、または既定フォントがPackages内の場合�
 
 XML構文エラーなどである起点の検査を続けられなくても、その理由を記録して他の起点を検証します。手動検証はビルドを開始しません。
 
+## 実践レシピ
+
+### プロジェクト導入時の推奨設定チェックリスト
+
+1. `Project Settings > SymphonyFramework > Build Validation` を開く。
+2. まず `Validate On Build` は無効のまま、`Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` と `Validate Fonts` を実行し、既存の不備を洗い出す。
+3. UI Toolkit のルートUXMLを `UXML > Roots` に明示登録し、コードから `Q<T>("ElementName")` で引く要素名を `Required Element Names` に設定する。
+4. 日本語など動的文字や固定文字がビルド後に豆腐化しないよう、`Font > UI Toolkit Text Settings` と `Required Characters` を埋めて `Clear Dynamic Data On Build` の設定不備を解消する。
+5. すべての手動検査が通ったら、`Validate On Build` を有効化し、`ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset` をコミットしてCI・ローカル双方のビルドで破損を防ぐ。
+
 ## 確かめ方
 
 1. 手動検証を実行し、ダイアログとConsoleにエラーが出なくなるまで直す。
