@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
 
@@ -15,7 +15,7 @@ namespace SymphonyFrameWork.System.SceneBlock
     ///     引数と戻り値は新しい型（<see cref="SuiteAsset" />、<see cref="SuiteInfo" />）になる。
     ///     旧型名（<c>SceneBlockAsset</c>、<c>SceneBlockInfo</c>）は、新しい型の <c>[MovedFrom]</c> で Unity の API Updater が書き換える。
     /// </remarks>
-    [global::System.Obsolete("SceneBlockLoader は Suite（名前空間 SymphonyFramework.Scenes）へ改名しました。Suite を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("SceneBlockLoader は Suite（名前空間 SymphonyFramework.SuiteModule）へ改名しました。Suite を使用してください。8.0.0 で削除します。")]
     public static class SceneBlockLoader
     {
         #region 外部向けAPI

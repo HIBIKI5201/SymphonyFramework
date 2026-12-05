@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using SymphonyFramework.Config;
 using SymphonyFramework.Core;
 using SymphonyFramework.Debugger;
-using SymphonyFramework.Pause;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.FermataModule;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 

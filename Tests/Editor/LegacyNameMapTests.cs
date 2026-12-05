@@ -10,10 +10,10 @@ namespace SymphonyFramework.Tests
     public sealed class LegacyNameMapTests
     {
         /// <summary> 改名した型は、[MovedFrom] の旧名前空間と旧型名から引ける。 </summary>
-        [TestCase("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.Scenes", "SuiteAsset")]
+        [TestCase("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.SuiteModule", "SuiteAsset")]
         [TestCase("SymphonyFrameWork.Utility", "SymphonyTween", "SymphonyFramework.Utility", "Tween")]
         [TestCase("SymphonyFrameWork.Core", "SymphonyConstant", "SymphonyFramework.Core", "Constant")]
-        [TestCase("SymphonyFrameWork.System", "PauseInfo", "SymphonyFramework.Pause", "Info")]
+        [TestCase("SymphonyFrameWork.System", "PauseInfo", "SymphonyFramework.FermataModule", "Info")]
         [TestCase("SymphonyFrameWork.Debugger.Logger", "SymphonyDebugLogger", "SymphonyFramework.Debugger", "Logger")]
         public void CreateFromLoadedAssemblies_RenamedType_IsMapped(
             string oldNamespace,
@@ -72,7 +72,7 @@ namespace SymphonyFramework.Tests
         [TestCase("SymphonyFrameWork", true)]
         [TestCase("SymphonyFrameWork.System", true)]
         [TestCase("SymphonyFrameWorkExtra", false)]
-        [TestCase("SymphonyFramework.Scenes", false)]
+        [TestCase("SymphonyFramework.AttaccaModule", false)]
         [TestCase(null, false)]
         public void IsLegacyNamespace_ReturnsExpected(string typeNamespace, bool expected)
         {

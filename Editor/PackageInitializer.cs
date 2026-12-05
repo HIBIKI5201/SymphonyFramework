@@ -3,8 +3,8 @@
 using SymphonyFramework.Config;
 using SymphonyFramework.Core;
 using SymphonyFramework.Debugger;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 
 using UnityEditor;
 using UnityEngine.UIElements;

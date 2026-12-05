@@ -4,7 +4,7 @@ using System.Threading;
 
 using SymphonyFramework.Core;
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 using UnityEngine;
 using UnityEngine.InputSystem;

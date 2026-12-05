@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 using UnityEngine;
 
 namespace SymphonyFramework.Config

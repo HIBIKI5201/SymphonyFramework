@@ -308,18 +308,19 @@ tbody tr:hover td { background: var(--surface-hover); }
 <pre><code class="language-text">SymphonyFramework/
 ├─ Core/                    Runtime／Editor共通の定数と基盤
 ├─ Runtime/                 Playerビルドへ含まれる機能
+│  ├─ Attacca/             Attacca（シーンロード）
 │  ├─ Attribute/           Inspector属性
-│  ├─ Audio/               Sonority（AudioSourceと音量）
+│  ├─ Composition/         起動と終了の順序
 │  ├─ Configs/             設定アセット
 │  ├─ Debug/               HUD、Logger、StopWatch
 │  ├─ Exception/           共通の例外
+│  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
+│  ├─ Manuscript/          Manuscript（セーブ）
 │  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
-│  ├─ Composition/        起動と終了の順序
-│  ├─ Pause/               Fermata（ポーズ）
-│  ├─ SaveData/            Manuscript（セーブ）
-│  ├─ Scenes/              Attacca、Suite（シーン）
-│  ├─ Services/            Partitura（Service Locator）
+│  ├─ Partitura/           Partitura（Service Locator）
+│  ├─ Sonority/            Sonority（AudioSourceと音量）
+│  ├─ Suite/               Suite（シーンブロック）
 │  └─ Utility/             Awaitable、Tween、文字列等の補助
 ├─ Editor/                  Editor専用UI、Drawer、Generator
 ├─ Samples~/Runtime/        Package Managerから導入する利用例

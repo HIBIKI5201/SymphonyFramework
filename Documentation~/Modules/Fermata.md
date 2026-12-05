@@ -13,7 +13,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Pause` |
+| namespace | `SymphonyFramework.FermataModule` |
 | 主な公開型 | `Fermata` / `IPausable` / `Info` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Pause` パネル |
 | 設定の保存先 | `Project Settings > SymphonyFramework > Pause Category`（カテゴリー名の登録） |
@@ -45,7 +45,7 @@
 カテゴリーを定義します。手で書いても、Project Settingsから生成しても構いません。
 
 ```csharp
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 public interface IGameplayPausable : IPausable { }
 public interface IUiPausable : IPausable { }

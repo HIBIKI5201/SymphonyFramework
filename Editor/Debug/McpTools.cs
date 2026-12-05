@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Pause;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.FermataModule;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.PartituraModule;
 
 using UnityEditor;
 using UnityEngine;

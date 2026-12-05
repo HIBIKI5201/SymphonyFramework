@@ -4,7 +4,7 @@ using System.Linq;
 
 using SymphonyFramework.Config;
 using SymphonyFramework.Debugger;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 using UnityEditor;
 using UnityEngine;

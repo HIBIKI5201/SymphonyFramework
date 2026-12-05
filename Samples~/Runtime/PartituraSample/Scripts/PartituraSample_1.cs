@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Services;
+﻿using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace SymphonyFramework.Samples.PartituraSample

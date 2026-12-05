@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 

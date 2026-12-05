@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 using UnityEngine;
 
@@ -14,7 +14,7 @@ namespace SymphonyFrameWork.System.SaveSystem
     ///     7.0.0 の移行期間だけ残す。8.0.0 で削除する。
     ///     <b><see cref="GetEntries" /> は、6.x と違い未初期化のとき例外を投げる（6.19.0 の変更）。</b>
     /// </remarks>
-    [global::System.Obsolete("SaveStore は Manuscript（名前空間 SymphonyFramework.SaveData）へ改名しました。Manuscript を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("SaveStore は Manuscript（名前空間 SymphonyFramework.ManuscriptModule）へ改名しました。Manuscript を使用してください。8.0.0 で削除します。")]
     public static class SaveStore
     {
         #region 外部向けAPI

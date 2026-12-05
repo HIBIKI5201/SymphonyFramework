@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 namespace SymphonyFramework.Tests
 {

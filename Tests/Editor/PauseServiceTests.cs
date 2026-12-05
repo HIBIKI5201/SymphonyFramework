@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 using UnityEngine;
 using UnityEngine.TestTools;

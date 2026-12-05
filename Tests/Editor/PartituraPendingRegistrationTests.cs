@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 

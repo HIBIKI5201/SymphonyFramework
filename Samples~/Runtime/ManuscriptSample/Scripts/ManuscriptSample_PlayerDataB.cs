@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.SaveData;
+﻿using SymphonyFramework.ManuscriptModule;
 using System;
 
 namespace SymphonyFramework.Samples.ManuscriptSample

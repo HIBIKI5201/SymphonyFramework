@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading;
 using SymphonyFramework.Debugger;
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 

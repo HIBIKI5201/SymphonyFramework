@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Exceptions;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Linq;

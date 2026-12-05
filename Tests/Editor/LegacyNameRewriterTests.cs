@@ -29,14 +29,14 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 result.Text,
                 Is.EqualTo(
-                    "using SymphonyFramework.Scenes;\n"
+                    "using SymphonyFramework.SuiteModule;\n"
                     + "using UnityEngine;\n"
                     + "\n"
                     + "public sealed class Sample : MonoBehaviour\n"
                     + "{\n"
                     + "    [SerializeField] private SuiteAsset _block;\n"
                     + "}\n"));
-            Assert.That(result.AddedUsings, Is.EqualTo(new[] { "SymphonyFramework.Scenes" }));
+            Assert.That(result.AddedUsings, Is.EqualTo(new[] { "SymphonyFramework.SuiteModule" }));
             Assert.That(result.RemovedUsings, Is.EqualTo(new[] { "SymphonyFrameWork.System.SceneBlock" }));
         }
 
@@ -86,7 +86,7 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 result.Text,
                 Is.EqualTo(
-                    "class A { SymphonyFramework.Scenes.SuiteAsset _a; global::SymphonyFramework.Scenes.SuiteInfo _b; }\n"));
+                    "class A { SymphonyFramework.SuiteModule.SuiteAsset _a; global::SymphonyFramework.SuiteModule.SuiteInfo _b; }\n"));
             Assert.That(result.AddedUsings, Is.Empty);
         }
 
@@ -104,7 +104,7 @@ namespace SymphonyFramework.Tests
                 result.Text,
                 Is.EqualTo(
                     "using SymphonyFrameWork.System.SceneBlock;\n"
-                    + "using SymphonyFramework.Scenes;\n"
+                    + "using SymphonyFramework.SuiteModule;\n"
                     + "class A { SuiteAsset _a; void M() { SceneBlockLoader.LoadAsync(_a); } }\n"));
             Assert.That(result.RemainingForwarders, Is.EqualTo(new[] { "SceneBlockLoader" }));
             Assert.That(result.RemovedUsings, Is.Empty);
@@ -126,7 +126,7 @@ namespace SymphonyFramework.Tests
                 Is.EqualTo(
                     "using SymphonyFrameWork.System.SaveSystem;\n"
                     + "class Data : SaveDataContent { }\n"
-                    + "class A { void M() { foreach (global::SymphonyFramework.SaveData.EntryInfo entry in SaveStore.GetEntries()) { } } }\n"));
+                    + "class A { void M() { foreach (global::SymphonyFramework.ManuscriptModule.EntryInfo entry in SaveStore.GetEntries()) { } } }\n"));
             Assert.That(result.AddedUsings, Is.Empty);
         }
 
@@ -160,7 +160,7 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 result.Text,
                 Is.EqualTo(
-                    "using SymphonyFramework.Scenes;\n"
+                    "using SymphonyFramework.SuiteModule;\n"
                     + "namespace SymphonyFrameWork.System.SceneBlock.Samples\n"
                     + "{\n"
                     + "    class A { SuiteAsset _a; }\n"
@@ -196,7 +196,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Rewrite_NoLegacyName_ReturnsUnchanged()
         {
-            const string source = "using SymphonyFramework.Scenes;\nclass A { SuiteAsset _a; }\n";
+            const string source = "using SymphonyFramework.SuiteModule;\nclass A { SuiteAsset _a; }\n";
 
             LegacyNameRewriteResult result = LegacyNameRewriter.Rewrite(source, CreateMap());
 
@@ -213,7 +213,7 @@ namespace SymphonyFramework.Tests
             "using UnityEngine;\nclass A { void M() { global::SymphonyFramework.Debugger.Logger.LogDirect(\"x\"); } }\n")]
         [TestCase(
             "using SymphonyFrameWork.System.ServiceLocate;\nusing UnityEngine;\nclass A { ServiceLocateComponent _c; }\n",
-            "using UnityEngine;\nclass A { global::SymphonyFramework.Services.Component _c; }\n")]
+            "using UnityEngine;\nclass A { global::SymphonyFramework.PartituraModule.Component _c; }\n")]
         [TestCase(
             "using SymphonyFrameWork.Utility;\nusing UnityEngine.UIElements;\nclass A : SymphonyVisualElement { }\n",
             "using UnityEngine.UIElements;\nclass A : global::SymphonyFramework.Utility.VisualElement { }\n")]
@@ -240,7 +240,7 @@ namespace SymphonyFramework.Tests
                 result.Text,
                 Is.EqualTo(
                     "using SymphonyFramework.Debugger;\r\n"
-                    + "using SymphonyFramework.Scenes;\r\n"
+                    + "using SymphonyFramework.SuiteModule;\r\n"
                     + "class A { SuiteAsset _a; LogKindEnum _k; }\r\n"));
             Assert.That(result.Text.Replace("\r\n", string.Empty), Does.Not.Contain("\n"));
         }
@@ -250,16 +250,16 @@ namespace SymphonyFramework.Tests
         {
             LegacyNameMap.Entry[] entries =
             {
-                new("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.Scenes", "SuiteAsset"),
-                new("SymphonyFrameWork.System.SceneBlock", "SceneBlockInfo", "SymphonyFramework.Scenes", "SuiteInfo"),
+                new("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.SuiteModule", "SuiteAsset"),
+                new("SymphonyFrameWork.System.SceneBlock", "SceneBlockInfo", "SymphonyFramework.SuiteModule", "SuiteInfo"),
                 new("SymphonyFrameWork.Debugger.Logger", "SymphonyDebugLogger", "SymphonyFramework.Debugger", "Logger"),
                 new("SymphonyFrameWork.Debugger.Logger", "LogKindEnum", "SymphonyFramework.Debugger", "LogKindEnum"),
                 new("SymphonyFrameWork.Attribute", "SubclassSelectorAttribute", "SymphonyFramework.Attribute", "SubclassSelectorAttribute"),
                 new("SymphonyFrameWork.Attribute", "OldMarkerAttribute", "SymphonyFramework.Attribute", "NewMarkerAttribute"),
-                new("SymphonyFrameWork.System.SaveSystem", "SaveDataEntryInfo", "SymphonyFramework.SaveData", "EntryInfo"),
+                new("SymphonyFrameWork.System.SaveSystem", "SaveDataEntryInfo", "SymphonyFramework.ManuscriptModule", "EntryInfo"),
                 new("SymphonyFrameWork.Utility", "SymphonyAwaitable", "SymphonyFramework.Utility", "Awaitable"),
                 new("SymphonyFrameWork.Utility", "SymphonyVisualElement", "SymphonyFramework.Utility", "VisualElement"),
-                new("SymphonyFrameWork.System.ServiceLocate", "ServiceLocateComponent", "SymphonyFramework.Services", "Component"),
+                new("SymphonyFrameWork.System.ServiceLocate", "ServiceLocateComponent", "SymphonyFramework.PartituraModule", "Component"),
             };
             (string, string)[] forwarders =
             {
@@ -269,10 +269,10 @@ namespace SymphonyFramework.Tests
             };
             (string, string)[] publicTypes =
             {
-                ("SymphonyFramework.Scenes", "SuiteAsset"),
-                ("SymphonyFramework.Scenes", "Suite"),
-                ("SymphonyFramework.SaveData", "SaveDataContent"),
-                ("SymphonyFramework.SaveData", "EntryInfo"),
+                ("SymphonyFramework.SuiteModule", "SuiteAsset"),
+                ("SymphonyFramework.SuiteModule", "Suite"),
+                ("SymphonyFramework.ManuscriptModule", "SaveDataContent"),
+                ("SymphonyFramework.ManuscriptModule", "EntryInfo"),
                 ("SymphonyFramework.Debugger", "Logger"),
             };
             LegacyNameMap.ExtensionEntry[] extensions =

@@ -305,7 +305,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>セーブデータを型ごとに1つのインスタンスとして持ち、保存先の違いを意識せずに読み書きできるようにします。</p>
 <ul><li><strong>すること</strong>: 型単位の読み込み・キャッシュ・保存・削除・存在確認、保存先の差し替え（<code>LoaderStrategy</code>）、保存先の失敗の診断</li><li><strong>しないこと</strong>: 暗黙の同期読み込み（<code>Get&lt;T&gt;()</code>は読み込み済みの値だけを返す）、複数スロットの管理、暗号化（必要なら独自ローダーで行う）</li></ul>
 <h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SaveData</code></td></tr><tr><td>主な公開型</td><td><code>Manuscript</code> / <code>Content</code> / <code>LoaderStrategy</code> / <code>EntryInfo</code> / <code>OperationException</code></td></tr><tr><td>メニューパス</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>、<code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Manuscript</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/SaveDataConfig.asset</code></td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.ManuscriptModule</code></td></tr><tr><td>主な公開型</td><td><code>Manuscript</code> / <code>Content</code> / <code>LoaderStrategy</code> / <code>EntryInfo</code> / <code>OperationException</code></td></tr><tr><td>メニューパス</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>、<code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Manuscript</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/SaveDataConfig.asset</code></td></tr></tbody></table></div>
 <h2 id="仕組みの要点">仕組みの要点</h2>
 <ol><li><strong>データは型ごとに1つのインスタンスとしてキャッシュされます。</strong> <code>LoadAsync&lt;T&gt;()</code>が返すインスタンスを編集し、<code>SaveAsync&lt;T&gt;()</code>でそのまま保存します。</li><li><strong>初回は必ず<code>await Manuscript.LoadAsync&lt;T&gt;()</code>で読みます。</strong> <code>Get&lt;T&gt;()</code>は読み込み済みの値だけを返します。非同期で読むローダーを同期で待つと完了できなくなるためです。</li><li><strong>保存先はローダーで決まります。</strong> 既定はJSONをPlayerPrefsへ保存します。ファイルやクラウドへ保存する場合は<code>LoaderStrategy</code>を継承し、Project Settingsで選びます。</li></ol>
 <h2 id="機能一覧">機能一覧</h2>
@@ -313,7 +313,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>各APIには<code>Type</code>を受け取る版もあります。</p>
 <h2 id="クイックスタート">クイックスタート</h2>
 <pre><code class="language-csharp">using System;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 [Serializable]
 public sealed class PlayerData : Content

@@ -25,12 +25,12 @@
 | `SymphonyFrameWork.Editor.Debugger` / `.Logger` | `SymphonyFramework.Editor.Debugger` | `McpTools` |
 | `SymphonyFrameWork.Exceptions` | `SymphonyFramework.Exceptions` | `NotInitializedException` |
 | `SymphonyFrameWork.Utility` | `SymphonyFramework.Utility` | `Awaitable`、`Tween`、`VisualElement`、`ComponentUtil`、`StringUtil` |
-| `SymphonyFrameWork.System.ServiceLocate` | `SymphonyFramework.Services` | `Partitura`（旧 `ServiceLocator` / `ServiceInjector`）、`Component` |
-| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.Scenes` | `Attacca`（旧 `SceneLoader`）、`LoadInfo`、`LoadRequest` |
-| `SymphonyFrameWork.System.SceneBlock` | `SymphonyFramework.Scenes` | `Suite`（旧 `SceneBlockLoader`） |
-| `SymphonyFrameWork.System.SaveSystem` | `SymphonyFramework.SaveData` | `Manuscript`（旧 `SaveStore`）、`Content`、`LoaderStrategy` |
-| `SymphonyFrameWork.System`（Audio） | `SymphonyFramework.Audio` | `Sonority`（旧 `AudioManager`） |
-| `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.Pause` | `Fermata`（旧 `PauseManager`）、`IPausable`、`Info` |
+| `SymphonyFrameWork.System.ServiceLocate` | `SymphonyFramework.PartituraModule` | `Partitura`（旧 `ServiceLocator` / `ServiceInjector`）、`Component` |
+| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.AttaccaModule` | `Attacca`（旧 `SceneLoader`）、`LoadInfo`、`LoadRequest` |
+| `SymphonyFrameWork.System.SceneBlock` | `SymphonyFramework.SuiteModule` | `Suite`（旧 `SceneBlockLoader`） |
+| `SymphonyFrameWork.System.SaveSystem` | `SymphonyFramework.ManuscriptModule` | `Manuscript`（旧 `SaveStore`）、`Content`、`LoaderStrategy` |
+| `SymphonyFrameWork.System`（Audio） | `SymphonyFramework.SonorityModule` | `Sonority`（旧 `AudioManager`） |
+| `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.FermataModule` | `Fermata`（旧 `PauseManager`）、`IPausable`、`Info` |
 
 アセンブリ名も `SymphonyFramework` / `SymphonyFramework.Core` / `SymphonyFramework.Editor` になりました。**自前の asmdef から名前で参照している場合は書き換えてください。** GUID で参照している場合はそのまま動きます。
 
@@ -156,7 +156,7 @@
 次の書き方は、転送用の旧名でも書き換えツールでも直りません。コンパイルエラーになった箇所を、上の表に沿って書き換えてください。
 
 - **自前の asmdef から、フレームワークや生成物を名前で参照している。** `SymphonyFrameWork*` は `SymphonyFramework*` に、`SymphonyFrameWork.PauseCategory` は `SymphonyFramework.Enum` に書き換えます。
-- **`IInjectable<T>` の `Inject` を明示的に実装している**（`void IInjectable<Foo>.Inject(Foo foo)`）。旧 `IInjectable<T>` は新しい型を継承しているだけなので、宣言元が合いません。`using SymphonyFramework.Services;` へ書き換えてください。暗黙の実装（`public void Inject(Foo foo)`）はそのまま動きます。
+- **`IInjectable<T>` の `Inject` を明示的に実装している**（`void IInjectable<Foo>.Inject(Foo foo)`）。旧 `IInjectable<T>` は新しい型を継承しているだけなので、宣言元が合いません。`using SymphonyFramework.PartituraModule;` へ書き換えてください。暗黙の実装（`public void Inject(Foo foo)`）はそのまま動きます。
 - **旧 `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` を継承したローダーへ、新しい `Content` だけを継承したデータを渡す。** 旧ローダーは旧 `SaveDataContent` を受け取る形のまま動くよう橋渡ししているため、新しい型だけのデータでは `InvalidOperationException` になります。ローダーとデータの `using` を同時に書き換えてください。
 - **旧 `SaveStore.Get(Type)` の戻り値を、旧 `SaveDataContent` 型の変数で受けている。** 戻り値は新しい `Content` です。
 - **旧 `SceneBlockLoader` の戻り値を `SceneBlockInfo` と明示的に書いている。** 戻り値は `SuiteInfo` です（書き換えツールが型名を書き換えた後は通ります）。
@@ -178,7 +178,7 @@
 次のものは書き換えません。
 
 - **転送用の旧名（`ServiceLocator`、`SaveStore` など）。** 名前もメンバーも変わるため、機械的に置き換えると別の API を呼ぶことになります。警告のまま残り、旧 `using` も残します。下の表に沿って手で書き換えてください。
-  - 転送と同じ名前の型（`IPausable` など）を持つ新しい名前空間は、`using` すると名前が曖昧（CS0104）になります。その名前空間の型は `global::SymphonyFramework.SaveData.EntryInfo` のように完全修飾で書きます
+  - 転送と同じ名前の型（`IPausable` など）を持つ新しい名前空間は、`using` すると名前が曖昧（CS0104）になります。その名前空間の型は `global::SymphonyFramework.ManuscriptModule.EntryInfo` のように完全修飾で書きます
 - メンバー名の変更（`SuiteAsset.BlockName` → `SuiteName` など）と、削除した API。
 - コメントと文字列の中の旧名、自前の asmdef の参照、利用側の名前空間（`namespace SymphonyFrameWork.Samples` など）。
 

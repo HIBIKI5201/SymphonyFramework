@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
 

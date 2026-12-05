@@ -129,7 +129,7 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 source,
                 Does.Contain("public interface IGameplayPausable : IPausable"));
-            Assert.That(source, Does.Contain("using SymphonyFramework.Pause;"));
+            Assert.That(source, Does.Contain("using SymphonyFramework.FermataModule;"));
         }
 
         /// <summary>
@@ -192,7 +192,7 @@ namespace SymphonyFramework.Tests
 
             string migrated = PauseCategoryGenerator.RewriteLegacySource(legacy);
 
-            Assert.That(migrated, Does.StartWith("using SymphonyFramework.Pause;"));
+            Assert.That(migrated, Does.StartWith("using SymphonyFramework.FermataModule;"));
             Assert.That(migrated, Does.Contain("public interface IUiPausable : IPausable"));
             Assert.That(migrated, Does.Contain("Fermata.SetPause&lt;IUiPausable&gt;"));
             Assert.That(migrated, Does.Not.Contain("PauseManager"));

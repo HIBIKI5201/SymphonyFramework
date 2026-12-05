@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 namespace SymphonyFramework.Tests
 {

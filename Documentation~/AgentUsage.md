@@ -11,12 +11,12 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 
 | 機能 | namespace | 主な入口 | モジュール文書 |
 | --- | --- | --- | --- |
-| Partitura | `SymphonyFramework.Services` | `Partitura` | [Partitura](./Modules/Partitura.md) |
-| Attacca | `SymphonyFramework.Scenes` | `Attacca` | [Attacca](./Modules/Attacca.md) |
-| Suite | `SymphonyFramework.Scenes` | `Suite`, `SuiteAsset` | [Suite](./Modules/Suite.md) |
-| Manuscript | `SymphonyFramework.SaveData` | `Manuscript`, `Content`, `LoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
-| Sonority | `SymphonyFramework.Audio` | `Sonority` | [Sonority](./Modules/Sonority.md) |
-| Fermata | `SymphonyFramework.Pause` | `Fermata` | [Fermata](./Modules/Fermata.md) |
+| Partitura | `SymphonyFramework.PartituraModule` | `Partitura` | [Partitura](./Modules/Partitura.md) |
+| Attacca | `SymphonyFramework.AttaccaModule` | `Attacca` | [Attacca](./Modules/Attacca.md) |
+| Suite | `SymphonyFramework.SuiteModule` | `Suite`, `SuiteAsset` | [Suite](./Modules/Suite.md) |
+| Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`, `Content`, `LoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
+| Sonority | `SymphonyFramework.SonorityModule` | `Sonority` | [Sonority](./Modules/Sonority.md) |
+| Fermata | `SymphonyFramework.FermataModule` | `Fermata` | [Fermata](./Modules/Fermata.md) |
 
 ## 非推奨APIと移行
 

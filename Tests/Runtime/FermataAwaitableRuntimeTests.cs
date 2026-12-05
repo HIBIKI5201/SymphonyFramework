@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 using UnityEngine;
 using UnityEngine.TestTools;

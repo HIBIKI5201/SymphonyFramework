@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using SymphonyFramework.Core;
 using SymphonyFramework.Exceptions;
 

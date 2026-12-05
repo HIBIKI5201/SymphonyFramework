@@ -4,7 +4,7 @@ using System.Reflection;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace SymphonyFramework.Tests
 {

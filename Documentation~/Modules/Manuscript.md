@@ -13,7 +13,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.SaveData` |
+| namespace | `SymphonyFramework.ManuscriptModule` |
 | 主な公開型 | `Manuscript` / `Content` / `LoaderStrategy` / `EntryInfo` / `OperationException` |
 | メニューパス | `Project Settings > SymphonyFramework > Manuscript`、`Window > SymphonyFramework > Symphony Administrator` の `Manuscript` パネル |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/SaveDataConfig.asset` |
@@ -42,7 +42,7 @@
 
 ```csharp
 using System;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 [Serializable]
 public sealed class PlayerData : Content

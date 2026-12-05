@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 namespace SymphonyFramework.Tests
 {

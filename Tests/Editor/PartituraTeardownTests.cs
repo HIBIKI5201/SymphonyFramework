@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace SymphonyFramework.Tests
 {

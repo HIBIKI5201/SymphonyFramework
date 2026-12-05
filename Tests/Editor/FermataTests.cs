@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 namespace SymphonyFramework.Tests
 {

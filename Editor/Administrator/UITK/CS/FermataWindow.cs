@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 using UnityEditor;
 using UnityEngine;

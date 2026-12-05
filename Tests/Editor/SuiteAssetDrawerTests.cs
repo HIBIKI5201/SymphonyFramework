@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 
 using SymphonyFramework.Editor;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
 

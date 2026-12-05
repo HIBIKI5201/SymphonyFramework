@@ -2,7 +2,7 @@
 
 using NUnit.Framework;
 
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 
 namespace SymphonyFramework.Tests
 {

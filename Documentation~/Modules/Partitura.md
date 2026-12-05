@@ -13,7 +13,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Services` |
+| namespace | `SymphonyFramework.PartituraModule` |
 | 主な公開型 | `Partitura` / `Component` / `PartituraReference<T>` / `IInjectable` / `LifetimeEnum` / `RegistrationInfo` / `NotRegisteredException` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Partitura` パネル |
 | 設定の保存先 | `UserSettings/SymphonyFramework/UserSettingConfig.asset`（Partituraのログ設定） |
@@ -56,7 +56,7 @@
 登録と解除は、同じライフサイクルの対として書きます。
 
 ```csharp
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 public sealed class GameSession : MonoBehaviour

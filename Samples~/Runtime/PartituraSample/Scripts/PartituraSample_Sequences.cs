@@ -1,5 +1,5 @@
-﻿using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+﻿using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.PartituraModule;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;

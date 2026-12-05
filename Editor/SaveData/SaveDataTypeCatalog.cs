@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 namespace SymphonyFramework.Editor
 {

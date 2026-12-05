@@ -120,8 +120,8 @@ namespace SymphonyFramework.Editor
         internal static string RewriteLegacySource(string source)
         {
             return source
-                .Replace("using SymphonyFrameWork.System;", "using SymphonyFramework.Pause;")
-                .Replace("using SymphonyFramework.System;", "using SymphonyFramework.Pause;")
+                .Replace("using SymphonyFrameWork.System;", "using SymphonyFramework.FermataModule;")
+                .Replace("using SymphonyFramework.System;", "using SymphonyFramework.FermataModule;")
                 .Replace("PauseManager.SetPause&lt;", "Fermata.SetPause&lt;")
                 .Replace(": PauseManager.IPausable", ": IPausable");
         }
@@ -201,7 +201,7 @@ namespace SymphonyFramework.Editor
         /// </remarks>
         internal static string BuildSource(string interfaceName)
         {
-            return "using SymphonyFramework.Pause;\n"
+            return "using SymphonyFramework.FermataModule;\n"
                    + "\n"
                    + "/// <summary>\n"
                    + "///     Symphony Frameworkが自動生成したポーズカテゴリー。\n"

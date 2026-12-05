@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Pause;
+﻿using SymphonyFramework.FermataModule;
 
 namespace SymphonyFramework.Samples.FermataSample
 {

@@ -305,7 +305,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>「町」「ダンジョン」のような、いくつものシーンで成り立つ場面を1回の呼び出しで切り替えられるようにします。</p>
 <ul><li><strong>すること</strong>: 依存関係の検証、依存順（段階ごと）のロード、ブロック単位のアンロード、複数ブロックで共有するシーンの保持の管理</li><li><strong>しないこと</strong>: Additive以外のロード（既存のシーンを一掃するときは<a href="Attacca.html">Attacca</a>）、失敗時の巻き戻し、ブロックの外でロードされたシーンのアンロード</li></ul>
 <h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Scenes</code></td></tr><tr><td>主な公開型</td><td><code>Suite</code> / <code>SuiteAsset</code> / <code>SuiteEntry</code> / <code>SuiteInfo</code> / <code>SuiteLoadStateEnum</code> / <code>SuitePlanException</code></td></tr><tr><td>メニューパス</td><td><code>Assets &gt; Create &gt; Symphony Framework &gt; Suite</code></td></tr><tr><td>設定の保存先</td><td>利用側プロジェクトの <code>SuiteAsset</code> アセット</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SuiteModule</code></td></tr><tr><td>主な公開型</td><td><code>Suite</code> / <code>SuiteAsset</code> / <code>SuiteEntry</code> / <code>SuiteInfo</code> / <code>SuiteLoadStateEnum</code> / <code>SuitePlanException</code></td></tr><tr><td>メニューパス</td><td><code>Assets &gt; Create &gt; Symphony Framework &gt; Suite</code></td></tr><tr><td>設定の保存先</td><td>利用側プロジェクトの <code>SuiteAsset</code> アセット</td></tr></tbody></table></div>
 <h2 id="仕組みの要点">仕組みの要点</h2>
 <ol><li><strong>ロード順は<code>Depends On</code>だけで決まります。</strong> 依存の無いシーンどうしは同じ段階で同時にロードし、エントリの並び順は影響しません。</li><li><strong>シーンごとに「どのブロックが保持しているか」を記録し、保持が空になったときだけアンロードします。</strong> 同じシーンを複数のブロックへ書けます。</li><li><strong>ブロックのロードを始めた時点で既にロードされていたシーンは、利用側の持ち物として扱います。</strong> どのブロックのアンロードでも落ちません。</li><li><strong>内部では<a href="Attacca.html">Attacca</a>と同じ仕組みでロードします。</strong> 依存注入、<code>IInitializeAsync</code>、優先度によるActive Sceneの選択はAttaccaと同じに働きます。</li><li><strong>ブロックが保持しているシーンは、<code>Attacca.UnloadAsync</code>からは落とせません。</strong> 警告が出て<code>false</code>が返ります。片付けは<code>Suite.UnloadAsync</code>で行います。</li></ol>
 <h2 id="機能一覧">機能一覧</h2>
@@ -319,7 +319,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 ├─ Town_Props  Depends On: [Town_Base]    Priority: 0
 ├─ Town_Npc    Depends On: [Town_Base]    Priority: 0
 └─ Town_Ui     Depends On: [Town_Props]   Priority: 0</code></pre>
-<pre><code class="language-csharp">using SymphonyFramework.Scenes;
+<pre><code class="language-csharp">using SymphonyFramework.SuiteModule;
 using UnityEngine;
 
 public sealed class BlockSwitcher : MonoBehaviour

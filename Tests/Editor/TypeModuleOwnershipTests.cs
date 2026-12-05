@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.IO;
 
+using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.Core;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using SymphonyFramework.Utility;
 
 using NUnit.Framework;
@@ -23,11 +23,11 @@ namespace SymphonyFramework.Tests
         /// <summary> 型と、その型が属するべき名前空間。 </summary>
         private static readonly (Type type, string expectedNamespace)[] ModuleOwnedTypes =
         {
-            (typeof(Component), "SymphonyFramework.Services"),
-            (typeof(PartituraReference<object>), "SymphonyFramework.Services"),
-            (typeof(IInjectable), "SymphonyFramework.Services"),
-            (typeof(IInjectable<object>), "SymphonyFramework.Services"),
-            (typeof(IInitializeAsync), "SymphonyFramework.Scenes"),
+            (typeof(Component), "SymphonyFramework.PartituraModule"),
+            (typeof(PartituraReference<object>), "SymphonyFramework.PartituraModule"),
+            (typeof(IInjectable), "SymphonyFramework.PartituraModule"),
+            (typeof(IInjectable<object>), "SymphonyFramework.PartituraModule"),
+            (typeof(IInitializeAsync), "SymphonyFramework.AttaccaModule"),
             (typeof(ComponentUtil), "SymphonyFramework.Utility"),
             (typeof(StringUtil), "SymphonyFramework.Utility"),
         };
@@ -35,10 +35,10 @@ namespace SymphonyFramework.Tests
         /// <summary> 型と、その型が置かれるべきパッケージ内の相対パス。 </summary>
         private static readonly (string fileName, string directory)[] ModuleOwnedFiles =
         {
-            ("Component.cs", "Runtime/Services"),
-            ("PartituraReference.cs", "Runtime/Services"),
-            ("IInjectable.cs", "Runtime/Services"),
-            ("IInitializeAsync.cs", "Runtime/Scenes/Attacca"),
+            ("Component.cs", "Runtime/Partitura"),
+            ("PartituraReference.cs", "Runtime/Partitura"),
+            ("IInjectable.cs", "Runtime/Partitura"),
+            ("IInitializeAsync.cs", "Runtime/Attacca"),
             ("ComponentUtil.cs", "Runtime/Utility"),
             ("StringUtil.cs", "Runtime/Utility"),
         };

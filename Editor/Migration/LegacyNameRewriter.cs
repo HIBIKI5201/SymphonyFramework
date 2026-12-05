@@ -63,7 +63,7 @@ namespace SymphonyFramework.Editor
             {
                 ("SymphonyFramework.Utility", "Awaitable"),
                 ("SymphonyFramework.Debugger", "Logger"),
-                ("SymphonyFramework.Services", "Component"),
+                ("SymphonyFramework.PartituraModule", "Component"),
             },
             ["UnityEngine.UIElements"] = new[]
             {

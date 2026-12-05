@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Attribute;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using UnityEngine;
 

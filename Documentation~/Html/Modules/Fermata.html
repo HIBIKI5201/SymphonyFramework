@@ -305,7 +305,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>「UIは動かしたままゲームプレイだけ止める」のように、止める対象を分けてポーズできるようにします。</p>
 <ul><li><strong>すること</strong>: カテゴリー単位・全体のポーズ切り替えと照会、<code>IPausable</code>への<code>Pause()</code>／<code>Resume()</code>の通知、ポーズに追従する待機（Coroutine、非同期、遅延Destroy、遅延Invoke）</li><li><strong>しないこと</strong>: <code>Time.timeScale</code>の変更、Animator・物理・パーティクルの停止（<code>Pause()</code>の中で利用側が行う）、ポーズ画面の表示</li></ul>
 <h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Pause</code></td></tr><tr><td>主な公開型</td><td><code>Fermata</code> / <code>IPausable</code> / <code>Info</code></td></tr><tr><td>メニューパス</td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Pause</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Project Settings &gt; SymphonyFramework &gt; Pause Category</code>（カテゴリー名の登録）</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.FermataModule</code></td></tr><tr><td>主な公開型</td><td><code>Fermata</code> / <code>IPausable</code> / <code>Info</code></td></tr><tr><td>メニューパス</td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Pause</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Project Settings &gt; SymphonyFramework &gt; Pause Category</code>（カテゴリー名の登録）</td></tr></tbody></table></div>
 <h2 id="仕組みの要点">仕組みの要点</h2>
 <ol><li><strong>カテゴリーは<code>IPausable</code>を継承した空のinterfaceで表します。</strong> 対象が属するカテゴリーは、実装しているinterfaceから自動で決まります。</li><li><strong>どれか1つでもポーズなら<code>Pause()</code>、すべて解除されたときだけ<code>Resume()</code>が呼ばれます。</strong> 対象ごとに停止要因の数を持つため、2つ止めて片方だけ解除しても再開しません。</li><li><strong>派生カテゴリーの対象は基底カテゴリーにも属します。</strong> <code>IPausable</code>を直接実装した対象は既定カテゴリーに属し、<code>SetPauseAll</code>でも<code>SetPause&lt;IPausable&gt;</code>でも止まります。どのカテゴリーにも属さない対象は生まれません。</li><li><strong>通知は値が変わったときだけ出ます。</strong> 同じ値を2回設定しても<code>Pause()</code>は1回しか呼ばれません。</li></ol>
 <h2 id="機能一覧">機能一覧</h2>
@@ -313,7 +313,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>待機、遅延処理、変化の購読には、カテゴリーを指定する版（<code>&lt;TCategory&gt;</code>）と指定しない版があります。<strong>指定しない版はすべてのカテゴリーを対象にし、どれか1つでもポーズ中なら止まります。</strong></p>
 <h2 id="クイックスタート">クイックスタート</h2>
 <p>カテゴリーを定義します。手で書いても、Project Settingsから生成しても構いません。</p>
-<pre><code class="language-csharp">using SymphonyFramework.Pause;
+<pre><code class="language-csharp">using SymphonyFramework.FermataModule;
 
 public interface IGameplayPausable : IPausable { }
 public interface IUiPausable : IPausable { }</code></pre>

@@ -1,7 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,7 +17,7 @@ namespace SymphonyFrameWork.System.SceneLoad
     ///     <c>Action&lt;float&gt;</c> の進捗は <see cref="Attacca.WrapProgress" /> で <c>IProgress&lt;float&gt;</c> へ包む。
     ///     <b>Suite が保持しているシーンのアンロードは、6.x と違い <c>false</c> を返して何もしない（6.18.0 の変更）。</b>
     /// </remarks>
-    [global::System.Obsolete("SceneLoader は Attacca（名前空間 SymphonyFramework.Scenes）へ改名しました。Attacca を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("SceneLoader は Attacca（名前空間 SymphonyFramework.AttaccaModule）へ改名しました。Attacca を使用してください。8.0.0 で削除します。")]
     public static class SceneLoader
     {
         #region 外部向けAPI

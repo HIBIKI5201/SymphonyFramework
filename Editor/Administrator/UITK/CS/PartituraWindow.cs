@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEditor;
 using UnityEngine;

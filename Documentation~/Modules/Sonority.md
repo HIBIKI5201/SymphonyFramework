@@ -13,7 +13,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Audio` |
+| namespace | `SymphonyFramework.SonorityModule` |
 | 主な公開型 | `Sonority` |
 | メニューパス | なし |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/AudioConfig.asset` |
@@ -43,7 +43,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 ## クイックスタート
 
 ```csharp
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using UnityEngine;
 
 AudioSource bgm = Sonority.GetSource("BGM");

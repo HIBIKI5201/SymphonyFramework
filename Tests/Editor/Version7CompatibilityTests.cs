@@ -11,10 +11,11 @@ using SymphonyFramework.Debugger;
 using SymphonyFramework.Editor;
 using SymphonyFramework.Editor.Debugger;
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Pause;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.FermataModule;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
+using SymphonyFramework.PartituraModule;
 using SymphonyFramework.Utility;
 
 using UnityEngine;
@@ -25,7 +26,7 @@ using LegacySave = SymphonyFrameWork.System.SaveSystem;
 using LegacyServices = SymphonyFrameWork.System.ServiceLocate;
 
 using Awaitable = UnityEngine.Awaitable;
-using Component = SymphonyFramework.Services.Component;
+using Component = SymphonyFramework.PartituraModule.Component;
 using Logger = SymphonyFramework.Debugger.Logger;
 using Object = UnityEngine.Object;
 using UtilityAwaitable = SymphonyFramework.Utility.Awaitable;

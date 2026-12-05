@@ -305,7 +305,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作口を1つずつ持てるようにします。</p>
 <ul><li><strong>すること</strong>: グループごとのAudioSourceの生成と保持（シーン遷移後も残る）、0〜1の比率による音量の変更</li><li><strong>しないこと</strong>: クリップの選択と再生（取得したAudioSourceで利用側が行う）、音量設定の保存、AudioMixerやグループの作成</li></ul>
 <h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Audio</code></td></tr><tr><td>主な公開型</td><td><code>Sonority</code></td></tr><tr><td>メニューパス</td><td>なし</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/AudioConfig.asset</code></td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SonorityModule</code></td></tr><tr><td>主な公開型</td><td><code>Sonority</code></td></tr><tr><td>メニューパス</td><td>なし</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/AudioConfig.asset</code></td></tr></tbody></table></div>
 <h2 id="仕組みの要点">仕組みの要点</h2>
 <ol><li><strong>グループは<code>AudioConfig.asset</code>に書いた名前で引きます。</strong> 名前はAudioMixer内のグループ名と一致させます。</li><li><strong>AudioSourceは、最初に<code>GetSource</code>、<code>TryGetSource</code>、<code>SetVolume</code>のどれかを呼んだ時点でまとめて作られます。</strong> AudioMixerが未設定ならAudioSourceも、それを持つGameObjectも作られません。</li><li><strong>音量はAudioMixerの公開パラメーターへdBで書き込みます。</strong> 利用側は0〜1の比率を渡し、dBへの変換はこのモジュールが行います。</li></ol>
 <h2 id="機能一覧">機能一覧</h2>
@@ -313,7 +313,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p><code>AudioConfig.asset</code>の項目は次のとおりです。</p>
 <div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Audio Mixer</td><td>再生と音量制御に使うAudioMixer</td></tr><tr><td>Audio Group Setting List &gt; Audio Group Name</td><td>AudioMixer内のグループ名</td></tr><tr><td>Audio Group Setting List &gt; Exposed Parameter Name</td><td>音量変更に使う公開パラメーター名</td></tr><tr><td>Audio Group Setting List &gt; Is Loop</td><td>このグループのAudioSourceをループ再生にするか</td></tr></tbody></table></div>
 <h2 id="クイックスタート">クイックスタート</h2>
-<pre><code class="language-csharp">using SymphonyFramework.Audio;
+<pre><code class="language-csharp">using SymphonyFramework.SonorityModule;
 using UnityEngine;
 
 AudioSource bgm = Sonority.GetSource(&quot;BGM&quot;);

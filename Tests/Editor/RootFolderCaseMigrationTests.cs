@@ -6,7 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 
 using SymphonyFramework.Editor;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 using UnityEngine.Scripting.APIUpdating;
 

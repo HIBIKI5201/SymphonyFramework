@@ -13,7 +13,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Scenes` |
+| namespace | `SymphonyFramework.AttaccaModule` |
 | 主な公開型 | `Attacca` / `LoadRequest` / `LoadInfo` / `LoadStateEnum` / `IInitializeAsync` / `InitializationException` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Attacca` パネル |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/SceneLoadConfig.asset` |
@@ -45,7 +45,7 @@
 
 ```csharp
 using System;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

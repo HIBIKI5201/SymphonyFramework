@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
 using UnityEngine.Scripting.APIUpdating;

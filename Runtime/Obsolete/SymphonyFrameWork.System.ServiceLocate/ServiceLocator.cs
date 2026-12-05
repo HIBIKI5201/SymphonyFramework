@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 
@@ -14,7 +14,7 @@ namespace SymphonyFrameWork.System.ServiceLocate
     ///     7.0.0 の移行期間だけ残す。8.0.0 で削除する。
     ///     名前空間 <c>SymphonyFrameWork.System</c> が <c>System</c> を隠すため、BCL の型は <c>global::System</c> で書く。
     /// </remarks>
-    [global::System.Obsolete("ServiceLocator は Partitura（名前空間 SymphonyFramework.Services）へ改名しました。Partitura を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("ServiceLocator は Partitura（名前空間 SymphonyFramework.PartituraModule）へ改名しました。Partitura を使用してください。8.0.0 で削除します。")]
     public static class ServiceLocator
     {
         #region 外部向けAPI
