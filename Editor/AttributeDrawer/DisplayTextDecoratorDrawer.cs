@@ -1,8 +1,10 @@
-﻿using UnityEditor;
+﻿using SymphonyFramework.Attribute;
+
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-namespace SymphonyFramework.Attribute
+namespace SymphonyFramework.Editor
 {
     /// <summary>
     ///     文字列をInspectorへ描画する。

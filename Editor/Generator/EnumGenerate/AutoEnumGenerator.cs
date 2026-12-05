@@ -4,12 +4,15 @@ using System.Linq;
 
 using SymphonyFramework.Config;
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -108,7 +111,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal static void Initialize()
         {
-            _config = SymphonyEditorConfigProvider.GetConfig<AutoEnumGeneratorConfig>();
+            _config = EditorConfigProvider.GetConfig<AutoEnumGeneratorConfig>();
             _hasAssetChanges = false;
 
             // Domain Reloadなしで再初期化されても購読が重複しないよう、既存接続を破棄してから登録する。
@@ -161,7 +164,7 @@ namespace SymphonyFramework.Editor
             // 生成先は利用側のAssets配下であり、生成物は再生成されるため手で編集しない。
             EnumGenerator.EnumGenerate(
                 sceneList,
-                EditorSymphonyConstant.SceneListEnumFileName,
+                EditorConstant.SceneListEnumFileName,
                 false,
                 refreshAssetDatabase);
         }
@@ -175,7 +178,7 @@ namespace SymphonyFramework.Editor
             // Project Settingsの登録済みタグを入力とし、利用側の自動生成物へ書き出す。
             EnumGenerator.EnumGenerate(
                 InternalEditorUtility.tags,
-                EditorSymphonyConstant.TagsEnumFileName,
+                EditorConstant.TagsEnumFileName,
                 true,
                 refreshAssetDatabase);
         }
@@ -189,7 +192,7 @@ namespace SymphonyFramework.Editor
             // Project Settingsの登録済みレイヤーを入力とし、利用側の自動生成物へ書き出す。
             EnumGenerator.EnumGenerate(
                 InternalEditorUtility.layers,
-                EditorSymphonyConstant.LayersEnumFileName,
+                EditorConstant.LayersEnumFileName,
                 true,
                 refreshAssetDatabase);
         }
@@ -200,7 +203,7 @@ namespace SymphonyFramework.Editor
         /// <param name="refreshAssetDatabase"> 生成後にAssetDatabaseを更新する場合はtrue。 </param>
         internal static void AudioEnumGenerate(bool refreshAssetDatabase)
         {
-            AudioConfig config = SymphonyConfigProvider.GetConfig<AudioConfig>();
+            AudioConfig config = ConfigProvider.GetConfig<AudioConfig>();
             string[] list;
 
             // AudioConfigがあれば設定順のグループ名を使い、無ければ空のenumとして安全に再生成する。
@@ -212,14 +215,14 @@ namespace SymphonyFramework.Editor
             }
             else
             {
-                SymphonyDebugLogger.LogDirect("Audio group settings not found.", LogKindEnum.Warning);
+                Logger.LogDirect("Audio group settings not found.", LogKindEnum.Warning);
                 list = Array.Empty<string>();
             }
 
             // 生成先は利用側のAssets配下であり、設定変更時に上書きされるため手で編集しない。
             EnumGenerator.EnumGenerate(
                 list,
-                EditorSymphonyConstant.AudioGroupTypeEnumName,
+                EditorConstant.AudioGroupTypeEnumName,
                 false,
                 refreshAssetDatabase);
         }

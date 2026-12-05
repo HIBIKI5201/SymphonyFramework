@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 
+using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.Core;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
+using SymphonyFramework.Utility;
 
 using NUnit.Framework;
 
@@ -22,20 +23,24 @@ namespace SymphonyFramework.Tests
         /// <summary> 型と、その型が属するべき名前空間。 </summary>
         private static readonly (Type type, string expectedNamespace)[] ModuleOwnedTypes =
         {
-            (typeof(ServiceComponent), "SymphonyFramework.Services"),
-            (typeof(PartituraReference<object>), "SymphonyFramework.Services"),
-            (typeof(IInjectable), "SymphonyFramework.Services"),
-            (typeof(IInjectable<object>), "SymphonyFramework.Services"),
-            (typeof(IInitializeAsync), "SymphonyFramework.Scenes"),
+            (typeof(Component), "SymphonyFramework.PartituraModule"),
+            (typeof(PartituraReference<object>), "SymphonyFramework.PartituraModule"),
+            (typeof(IInjectable), "SymphonyFramework.PartituraModule"),
+            (typeof(IInjectable<object>), "SymphonyFramework.PartituraModule"),
+            (typeof(IInitializeAsync), "SymphonyFramework.AttaccaModule"),
+            (typeof(ComponentUtil), "SymphonyFramework.Utility"),
+            (typeof(StringUtil), "SymphonyFramework.Utility"),
         };
 
         /// <summary> 型と、その型が置かれるべきパッケージ内の相対パス。 </summary>
         private static readonly (string fileName, string directory)[] ModuleOwnedFiles =
         {
-            ("ServiceComponent.cs", "Runtime/Services"),
-            ("PartituraReference.cs", "Runtime/Services"),
-            ("IInjectable.cs", "Runtime/Services"),
-            ("IInitializeAsync.cs", "Runtime/Scenes/Attacca"),
+            ("Component.cs", "Runtime/Partitura"),
+            ("PartituraReference.cs", "Runtime/Partitura"),
+            ("IInjectable.cs", "Runtime/Partitura"),
+            ("IInitializeAsync.cs", "Runtime/Attacca"),
+            ("ComponentUtil.cs", "Runtime/Utility"),
+            ("StringUtil.cs", "Runtime/Utility"),
         };
 
         /// <summary> モジュールに属する型が、そのモジュールの名前空間にある。 </summary>
@@ -58,7 +63,7 @@ namespace SymphonyFramework.Tests
             foreach ((string fileName, string directory) in ModuleOwnedFiles)
             {
                 string path = Path.Combine(
-                    EditorSymphonyConstant.FRAMEWORK_PATH, directory.Replace("/", Path.DirectorySeparatorChar.ToString()), fileName);
+                    EditorConstant.FRAMEWORK_PATH, directory.Replace("/", Path.DirectorySeparatorChar.ToString()), fileName);
 
                 Assert.That(File.Exists(path), Is.True, $"'{directory}/{fileName}' が見つかりません。");
             }
@@ -72,7 +77,7 @@ namespace SymphonyFramework.Tests
 
             Assert.That(
                 File.Exists(Path.Combine(
-                    EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime", "Interface", "IGameObject.cs")),
+                    EditorConstant.FRAMEWORK_PATH, "Runtime", "Interface", "IGameObject.cs")),
                 Is.True);
         }
 
@@ -81,7 +86,7 @@ namespace SymphonyFramework.Tests
         public void RuntimeComponent_EmptiedFolder_IsRemoved()
         {
             Assert.That(
-                Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime", "Component")),
+                Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime", "Component")),
                 Is.False,
                 "Runtime/Component/ は中身をモジュールへ移したため削除しました（Issue #105）。");
         }
@@ -100,7 +105,7 @@ namespace SymphonyFramework.Tests
                 "SymphonyFramework.IInitializeAsync",
             })
             {
-                if (typeof(ServiceComponent).Assembly.GetType(fullName) != null)
+                if (typeof(Component).Assembly.GetType(fullName) != null)
                 {
                     remaining.Add(fullName);
                 }

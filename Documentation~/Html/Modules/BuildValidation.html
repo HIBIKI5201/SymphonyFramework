@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,62 +446,348 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html" class="is-active" aria-current="page">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="../">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html" class="is-active" aria-current="page">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Build Validation</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#設定">設定</a></li><li class="toc-h3"><a href="#uxmlussの検証">UXML/USSの検証</a></li><li class="toc-h3"><a href="#フォントの検証">フォントの検証</a></li><li class="toc-h3"><a href="#対象と結果">対象と結果</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#プロジェクト導入時の推奨設定チェックリスト">プロジェクト導入時の推奨設定チェックリスト</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="build-validation">Build Validation</h1>
 <p>UXML/USSの依存切れとフォント設定の不備を、手動実行またはプレイヤービルド前に検出するEditor機能です。</p>
-<h2 id="目的と範囲">目的と範囲</h2>
+<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>Editorでは見えているのに、クリーンな環境でビルドすると画面が欠けたり文字が消えたりする種類の不備を、ビルド前に見つけます。</p>
 <ul><li><strong>すること</strong>: UXML/USSの参照の検査、TextMesh ProとUI Toolkitのフォント設定の検査、不備の一覧表示、ビルド前検証で不備があればビルドを止める</li><li><strong>しないこと</strong>: 不備の自動修正、Packages内の設定の検査、常時の監視（実行するのは手動検証とビルド前だけ）。利用側から呼ぶ公開APIはありません</li></ul>
-<h2 id="入口">入口</h2>
+<h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>操作</th><th>場所</th></tr></thead><tbody><tr><td>設定</td><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code></td></tr><tr><td>UXMLの手動検証</td><td><code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate UXML Dependencies</code></td></tr><tr><td>フォントの手動検証</td><td><code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate Fonts</code></td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点</h2>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li><strong>ビルド前の検証は、UXML・Fontとも既定で無効です。</strong> 更新しただけで既存プロジェクトのビルドが止まらないようにするためです。</li><li><strong>不備は最初の1件で止めず、一覧で報告します。</strong> ビルド時は有効な検証の結果をまとめ、不備があれば1回の<code>BuildFailedException</code>で止めます。</li><li><strong>検索するのは<code>Assets/</code>の中だけです。</strong> 起点のUXMLと検証するText SettingsはAssets内に置きます。</li></ol>
-<h2 id="機能一覧">機能一覧</h2>
+<h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>入口</th><th>結果</th></tr></thead><tbody><tr><td>BV-01</td><td>UXML/USSの手動検証</td><td><code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate UXML Dependencies</code></td><td>結果をConsoleとダイアログへ出す</td></tr><tr><td>BV-02</td><td>フォントの手動検証</td><td><code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate Fonts</code></td><td>同上</td></tr><tr><td>BV-03</td><td>ビルド前の検証</td><td>設定の <code>Validate On Build</code></td><td>不備があればビルドを止める</td></tr></tbody></table></div>
-<h2 id="editor機能">Editor機能</h2>
-<h3 id="設定">設定</h3>
+<h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="設定">設定<a class="heading-anchor" href="#設定" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p>まず手動検証で結果を確認し、必要な方の <code>Validate On Build</code> を有効にしてください。 手動検証は <code>Validate On Build</code> の値にかかわらず実行され、結果をConsoleとダイアログへ表示します。</p>
 <div class="table-scroll"><table><thead><tr><th>UXMLの項目</th><th>既定値</th><th>内容</th></tr></thead><tbody><tr><td>Validate On Build</td><td>false</td><td>ビルド前にUXMLを検証し、不備があればビルドを停止する</td></tr><tr><td>Force Reimport</td><td>false</td><td>依存先からUXML/USSを同期再インポートする</td></tr><tr><td>Roots</td><td>空</td><td>起点の <code>VisualTreeAsset</code> と必須要素名の組。空ならAssets内の全UXMLを起点にする</td></tr><tr><td>Roots &gt; Asset</td><td>未設定</td><td>検証するUXML。登録した行が未設定の場合はエラーにする</td></tr><tr><td>Roots &gt; Required Element Names</td><td>空</td><td>展開結果に必要な要素の <code>name</code>。空なら追加の必須名検査をしない</td></tr></tbody></table></div>
 <div class="table-scroll"><table><thead><tr><th>Fontの項目</th><th>既定値</th><th>内容</th></tr></thead><tbody><tr><td>Validate On Build</td><td>false</td><td>ビルド前にフォントを検証し、不備があればビルドを停止する</td></tr><tr><td>TextMesh Pro</td><td>true</td><td>Assets内で最初に見つかったTMP Settingsを検証する</td></tr><tr><td>UI Toolkit</td><td>true</td><td>指定したText Settingsと全Panel Settingsの参照を検証する</td></tr><tr><td>UI Toolkit Text Settings</td><td>未設定</td><td>全Panel Settingsが共通で参照するText Settings</td></tr><tr><td>Required Characters</td><td>空</td><td>既定フォントに必要な文字。空なら文字検査をしない</td></tr><tr><td>Require Multi Atlas</td><td>false</td><td>DynamicフォントにMulti Atlas Texturesを要求する</td></tr></tbody></table></div>
 <p>設定は画面を開いたときに作成され、編集内容は自動で保存されます。画面を開き直したときと、表示中の再描画時に設定値を読み直します。</p>
 <div class="table-scroll"><table><thead><tr><th>保存先</th><th>版管理</th></tr></thead><tbody><tr><td><code>ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset</code></td><td>含める（プロジェクト共有）</td></tr></tbody></table></div>
-<h3 id="uxmlussの検証">UXML/USSの検証</h3>
+<h3 id="uxmlussの検証">UXML/USSの検証<a class="heading-anchor" href="#uxmlussの検証" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p>起点から <code>Template</code> / <code>Style</code> の <code>src</code> を再帰的にたどります。<code>project://database/</code> のURIと、参照元からの相対パスに対応します。</p>
 <div class="table-scroll"><table><thead><tr><th>検査</th><th>エラーになる状態</th></tr></thead><tbody><tr><td>参照文字列</td><td><code>src</code> が空、Assets外、UXML/USS以外への参照</td></tr><tr><td>ソースとmeta</td><td>参照先ファイルまたは <code>.meta</code> が無い</td></tr><tr><td>GUID</td><td><code>src</code> に書かれたGUIDが参照先の実GUIDと一致しない</td></tr><tr><td>循環</td><td>同じ依存経路で既に訪問中のアセットを再び参照する</td></tr><tr><td>インポート結果</td><td>UXML/USSを読み込めない、またはインポートエラーがある</td></tr><tr><td>ソースの要素名</td><td><code>Template</code> を除くソース上の名前付き要素が <code>CloneTree()</code> 後に無い</td></tr><tr><td>必須要素名</td><td>Rootsで指定した名前が <code>CloneTree()</code> 後に無い</td></tr></tbody></table></div>
 <p><code>Force Reimport</code> は重い処理なので、通常は無効のまま使用できます。ソースや依存に不備を検出した枝では再インポートを控え、エラーを報告します。</p>
-<h3 id="フォントの検証">フォントの検証</h3>
+<h3 id="フォントの検証">フォントの検証<a class="heading-anchor" href="#フォントの検証" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>検査</th><th>エラーになる状態</th></tr></thead><tbody><tr><td>Text Settings</td><td>Default Font Assetが未設定、または既定フォントがDynamicなのにClear Dynamic Data On Buildが有効（Staticの既定フォントには作用しないため検査しない）</td></tr><tr><td>Dynamicフォント</td><td>フォント側のClear Dynamic Data On Buildが有効</td></tr><tr><td>Multi Atlas</td><td>Require Multi Atlasが有効なのにMulti Atlas Texturesが無効</td></tr><tr><td>元フォント</td><td>DynamicフォントにSource Font Fileが設定されていない</td></tr><tr><td>ビルド依存</td><td>既定フォント、またはDynamicの元フォントがText Settingsの依存に含まれない</td></tr><tr><td>必須文字</td><td>Character Tableにも、DynamicのSource Font Fileにも文字が無い</td></tr><tr><td>Panel Settings</td><td>共通のText Settingsを参照していない</td></tr><tr><td>シリアライズ項目</td><td>必要なプロパティが無い、または型が異なり検証できない</td></tr></tbody></table></div>
 <p>TMP SettingsがAssets内に無い場合は、TMPの検査を省略した理由を結果へ残します。TMPのアセンブリへの参照追加は不要です。</p>
 <p>UI Toolkit Text Settingsが未設定の場合は、全Panel Settingsが最初のPanel Settingsと同じ参照を持つかだけを検査します。この場合、既定フォントや必須文字の検査は行いません。</p>
 <p>StaticフォントはCharacter Tableだけで必須文字を判定します。Dynamicでは元フォントから生成できる文字も認め、DynamicOSでは元フォントの設定とビルド依存の検査を適用しません。</p>
 <p>Source Font Fileの文字検査は公開APIの <code>Font.HasCharacter(char)</code> を使用します。補助面の文字はCharacter Tableに保存されている場合に確認できます。</p>
-<h3 id="対象と結果">対象と結果</h3>
+<h3 id="対象と結果">対象と結果<a class="heading-anchor" href="#対象と結果" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p>検索対象は <code>Assets/</code> に限り、Packages内の設定は列挙しません。起点のUXMLと検証するText SettingsはAssets内に置いてください。 Text SettingsがAssets外、または既定フォントがPackages内の場合は、その設定の検査を省略して理由を結果に残します。</p>
 <p>XML構文エラーなどである起点の検査を続けられなくても、その理由を記録して他の起点を検証します。手動検証はビルドを開始しません。</p>
-<h2 id="確かめ方">確かめ方</h2>
+<h2 id="実践レシピ">実践レシピ<a class="heading-anchor" href="#実践レシピ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="プロジェクト導入時の推奨設定チェックリスト">プロジェクト導入時の推奨設定チェックリスト<a class="heading-anchor" href="#プロジェクト導入時の推奨設定チェックリスト" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<ol><li><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code> を開く。</li><li>まず <code>Validate On Build</code> は無効のまま、<code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate UXML Dependencies</code> と <code>Validate Fonts</code> を実行し、既存の不備を洗い出す。</li><li>UI Toolkit のルートUXMLを <code>UXML &gt; Roots</code> に明示登録し、コードから <code>Q&lt;T&gt;(&quot;ElementName&quot;)</code> で引く要素名を <code>Required Element Names</code> に設定する。</li><li>日本語など動的文字や固定文字がビルド後に豆腐化しないよう、<code>Font &gt; UI Toolkit Text Settings</code> と <code>Required Characters</code> を埋めて <code>Clear Dynamic Data On Build</code> の設定不備を解消する。</li><li>すべての手動検査が通ったら、<code>Validate On Build</code> を有効化し、<code>ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset</code> をコミットしてCI・ローカル双方のビルドで破損を防ぐ。</li></ol>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li>手動検証を実行し、ダイアログとConsoleにエラーが出なくなるまで直す。</li><li>必要な方の <code>Validate On Build</code> を有効にする。</li><li>意図的に不備を作った状態（例: 必須要素名に存在しない名前を入れる）でビルドし、止まることを確かめてから戻す。</li></ol>
-<h2 id="関連">関連</h2>
+<h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><a href="../EditorTools.html">Editor機能</a></li><li><a href="../index.html">ドキュメント索引</a></li></ul>
+<nav class="doc-pager" aria-label="モジュール移動"><a class="doc-pager-link" href="ProjectStructureTools.html"><span class="doc-pager-dir">← 前のモジュール</span><span class="doc-pager-title">Project Structure Tools</span></a><div class="doc-pager-spacer"></div></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Modules/BuildValidation.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#設定">設定</a></li><li class="toc-h3"><a href="#uxmlussの検証">UXML/USSの検証</a></li><li class="toc-h3"><a href="#フォントの検証">フォントの検証</a></li><li class="toc-h3"><a href="#対象と結果">対象と結果</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#プロジェクト導入時の推奨設定チェックリスト">プロジェクト導入時の推奨設定チェックリスト</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

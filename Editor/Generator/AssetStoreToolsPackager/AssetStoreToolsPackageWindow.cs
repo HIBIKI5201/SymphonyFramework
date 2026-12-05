@@ -5,13 +5,14 @@ using System.Linq;
 using System.Runtime.Serialization;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
-using SymphonyFramework.Editor.SettingProvider;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
 using static SymphonyFramework.Editor.AssetStoreToolsPackager;
 using UnityEngine.Scripting.APIUpdating;
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -37,14 +38,14 @@ namespace SymphonyFramework.Editor
             // 対象パスが未設定なら、操作不能なウィンドウを開かず設定不足を通知する。
             if (string.IsNullOrEmpty(assetStoreToolsPath))
             {
-                SymphonyDebugLogger.LogDirect("AssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
+                Logger.LogDirect("AssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
                 return;
             }
 
             // 設定済みでもUnityが認識できないフォルダなら、出力処理へ進ませない。
             if (!AssetDatabase.IsValidFolder(assetStoreToolsPath))
             {
-                SymphonyDebugLogger.LogDirect($"AssetStoreToolsフォルダが存在しません: {assetStoreToolsPath}", LogKindEnum.Error);
+                Logger.LogDirect($"AssetStoreToolsフォルダが存在しません: {assetStoreToolsPath}", LogKindEnum.Error);
                 return;
             }
             // 同じ種類のウィンドウを再利用し、複数画面から設定状態が分岐することを防ぐ。
@@ -303,7 +304,7 @@ namespace SymphonyFramework.Editor
             if (!_hasManifest)
             {
                 EditorGUILayout.HelpBox(
-                    $"{EditorSymphonyConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME} がありません。\n"
+                    $"{EditorConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME} がありません。\n"
                     + "統合パッケージだけで出力した場合、差分インポートの対象になりません。",
                     MessageType.Warning);
                 return;
@@ -354,6 +355,7 @@ namespace SymphonyFramework.Editor
                 {
                     AssetStoreToolsPackageImporter.Import(
                         _importDirectoryPath, _importCandidates);
+
 
                     // ここでは選択状態を戻すだけ。リビジョンの反映は非同期なので、
                     // 最終的な状態は importPackageCompleted の購読側で読み直す。

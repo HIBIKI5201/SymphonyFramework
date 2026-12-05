@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,94 +446,407 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html" class="is-active" aria-current="page">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="../">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html" class="is-active" aria-current="page">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Partitura</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#コンストラクタ注入と登録を組み合わせる">コンストラクタ注入と登録を組み合わせる</a></li><li class="toc-h3"><a href="#シーンのルートcomponentへ自動注入する">シーンのルートComponentへ自動注入する</a></li><li class="toc-h3"><a href="#unityengineと同名のcomponentを併用する">UnityEngineと同名のComponentを併用する</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#partiturastatic">Partitura（static）</a></li><li class="toc-h3"><a href="#補助型例外enum">補助型・例外・Enum</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#partitura-パネル">Partitura パネル</a></li><li class="toc-h3"><a href="#ログ設定">ログ設定</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="partitura">Partitura</h1>
-<p>共有したいインスタンスを型で登録し、必要な場所から型で取得します（Service Locator）。名前はイタリア語で「総譜」。全パートを1冊にまとめた楽譜のように、どのサービスでも型で引けます。</p>
-<h2 id="目的と範囲">目的と範囲</h2>
-<p>シーンやクラスをまたいで使うインスタンスを、参照を手で受け渡さずに取り出せるようにします。</p>
-<ul><li><strong>すること</strong>: インスタンスの登録・解除・取得、登録の待機、コンストラクタ・<code>IInjectable</code>への依存の注入、登録状態の一覧</li><li><strong>しないこと</strong>: 依存の再帰的な生成（登録済みのインスタンスだけを渡す）、<code>CreateInstance</code>で作ったインスタンスの自動登録、シーンのロード（<a href="Attacca.html">Attacca</a>）</li></ul>
-<h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Services</code></td></tr><tr><td>主な公開型</td><td><code>Partitura</code> / <code>ServiceComponent</code> / <code>PartituraReference&lt;T&gt;</code> / <code>IInjectable</code> / <code>ServiceLifetimeEnum</code> / <code>ServiceRegistrationInfo</code> / <code>ServiceNotRegisteredException</code></td></tr><tr><td>メニューパス</td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Partitura</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>UserSettings/SymphonyFramework/SymphonyUserSettingConfig.asset</code>（Partituraのログ設定）</td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点</h2>
-<ol><li><strong>1つの型につき1つのインスタンスを登録します。</strong> 同じ型を2つ目に登録しようとすると<code>Register</code>は<code>false</code>を返し、候補は呼び出し側の持ち物のまま残ります。</li><li><strong>登録方式は2つです。</strong> <code>ServiceLifetimeEnum.Scene</code>は参照だけを登録し、<code>ServiceLifetimeEnum.Persistent</code>はComponentを永続管理オブジェクトの配下へ移します。</li><li><strong>注入の経路は、生成を誰が握るかで選びます。</strong> 自分で生成するピュアC#の型は<code>Partitura.CreateInstance&lt;T&gt;()</code>、Unityが生成する<code>MonoBehaviour</code>は<code>IInjectable&lt;T...&gt;</code>、実行時に<code>Instantiate</code>したものは<code>Partitura.Inject(...)</code>です。</li><li><strong>登録状態はスナップショットで読みます。</strong> <code>GetRegistrationInfos</code>と<code>TryGetRegistrationInfo</code>が返す<code>ServiceRegistrationInfo</code>は、取得した時点の値から変わりません。</li></ol>
-<h2 id="機能一覧">機能一覧</h2>
-<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI</th><th>結果</th></tr></thead><tbody><tr><td>SL-01</td><td>登録と解除</td><td><code>Register</code> / <code>Unregister</code> / <code>Destroy</code></td><td>型ごとに1件を登録する。<code>Destroy</code>は登録を解除し、インスタンスも解放する。インスタンスを渡す<code>Unregister(instance)</code>・<code>Destroy(instance)</code>は、現在の登録と同じ参照のときだけ動く</td></tr><tr><td>SL-02</td><td>重複時の自動解放</td><td><code>RegisterWithAutoDispose</code></td><td>型が重複したとき、候補を<code>Dispose</code>またはGameObject破棄する</td></tr><tr><td>SL-03</td><td>取得</td><td><code>Get</code> / <code>TryGet</code></td><td>必須なら<code>Get</code>（無ければ例外）、任意なら<code>TryGet</code>（無ければ<code>false</code>）</td></tr><tr><td>SL-04</td><td>登録の待機</td><td><code>GetAsync</code> / <code>TryGetAsync</code> / <code>WhenRegistered</code></td><td>登録されるまで待つ、または登録後に処理を呼ぶ</td></tr><tr><td>SL-05</td><td>コンストラクタ注入</td><td><code>Partitura.CreateInstance&lt;T&gt;()</code></td><td>引数を登録済みのインスタンスから解決して生成する</td></tr><tr><td>SL-06</td><td><code>IInjectable</code>への注入</td><td><code>Partitura.Inject(...)</code></td><td><code>Inject</code>メソッドへ登録済みのインスタンスを渡す。シーンのルートには<code>Attacca</code>が自動で行う</td></tr><tr><td>SL-07</td><td>Inspectorからの登録</td><td><code>ServiceComponent</code></td><td><code>Auto Register</code>を有効にしたComponentを、同じフレームの<code>Start</code>より前に登録する</td></tr><tr><td>SL-08</td><td>取得結果のキャッシュ</td><td><code>PartituraReference&lt;T&gt;</code></td><td>初回だけ<code>Partitura</code>から取得し、以降は保持した参照を返す。保持した参照が破棄済みなら取り直す</td></tr><tr><td>SL-09</td><td>登録状態の一覧</td><td><code>GetRegistrationInfos</code> / <code>TryGetRegistrationInfo</code> / <code>IsRegistered</code></td><td>型、インスタンス、登録方式のスナップショットを返す。<code>IsRegistered(instance)</code>は同じ参照が登録されているかを返す</td></tr></tbody></table></div>
-<h2 id="どの入口を使うか">どの入口を使うか</h2>
-<div class="table-scroll"><table><thead><tr><th>したいこと</th><th>使うAPI</th></tr></thead><tbody><tr><td>必ずあるはずのサービスを取る</td><td><code>Partitura.Get&lt;T&gt;()</code></td></tr><tr><td>無いかもしれないサービスを取る</td><td><code>Partitura.TryGet&lt;T&gt;(out T)</code></td></tr><tr><td>登録されるまで待って取る</td><td><code>Partitura.GetAsync&lt;T&gt;()</code> / <code>Partitura.TryGetAsync&lt;T&gt;()</code></td></tr><tr><td>登録されたら処理する</td><td><code>Partitura.WhenRegistered&lt;T&gt;(Action&lt;T&gt;)</code></td></tr><tr><td>フィールドに持って何度も取る</td><td><code>PartituraReference&lt;T&gt;</code></td></tr><tr><td>ピュアC#の型を依存つきで作る</td><td><code>Partitura.CreateInstance&lt;T&gt;()</code></td></tr><tr><td><code>MonoBehaviour</code>へ依存を渡す</td><td><code>IInjectable&lt;T...&gt;</code>（シーンのルートは自動）、<code>Partitura.Inject(...)</code></td></tr></tbody></table></div>
-<h2 id="クイックスタート">クイックスタート</h2>
+<p>シーンを跨いでサービスやComponentを共有し、コンストラクタ注入と<code>IInjectable</code>への依存注入を行います。名前は音楽の「総譜（スコア）」。すべてのパートを1枚で束ねるように、ゲーム全体で共有する依存をまとめて結びます。</p>
+<section class="video-guide" aria-label="解説動画ガイド"><div class="video-guide-header"><div class="video-guide-title"><span class="video-ep-badge">#3</span><span>動画で全体像を掴む（約2分30秒）</span></div><span class="video-role-note">動画＝2〜3分の全体像 ／ このページ＝API仕様・実践レシピ・逆引き正本</span></div><div class="video-embed-frame"><div class="video-placeholder"><span class="video-placeholder-status">解説動画 埋め込み枠（YouTube 公開待ち）</span><div class="video-placeholder-heading">#3 Partitura — シーンを跨ぐサービス共有と依存注入</div><p class="video-placeholder-summary">ServiceLocatorを音楽用語Partituraへ統合した意図と、Register / Get / TryGet / IInjectableの使い分けを紹介します。</p></div></div><div class="video-guide-actions"><span>ServiceLocatorを音楽用語Partituraへ統合した意図と、Register / Get / TryGet / IInjectableの使い分けを紹介します。</span><span>YouTube 公開後に自動埋め込み</span></div></section>
+<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<p><code>FindObjectOfType</code>や乱立するSingletonを使わずに、共有するインスタンスのライフサイクルと依存の解決を一か所で管理します。</p>
+<ul><li><strong>すること</strong>: 型ごとのインスタンス登録と解除、同期・非同期の取得、コンストラクタ注入、<code>IInjectable&lt;T...&gt;</code>への依存注入、シーンローカルと永続のライフサイクル区別</li><li><strong>しないこと</strong>: インターフェースや具象型の複数登録、登録解除時の自動<code>Dispose</code>（必要な場合は<code>Destroy</code>）、フレームワーク外オブジェクトの自動注入（実行時に<code>Instantiate</code>したものは<code>Partitura.Inject</code>を呼ぶ）</li></ul>
+<h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.PartituraModule</code></td></tr><tr><td>主な公開型</td><td><code>Partitura</code> / <code>Component</code> / <code>PartituraReference&lt;T&gt;</code> / <code>IInjectable</code> / <code>LifetimeEnum</code> / <code>RegistrationInfo</code> / <code>NotRegisteredException</code></td></tr><tr><td>メニューパス</td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Partitura</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code>（Partituraのログ設定）</td></tr></tbody></table></div>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ol><li><strong>1つの型につき1つのインスタンスを登録します。</strong> 同じ型を2つ目に登録しようとすると<code>Register</code>は<code>false</code>を返し、候補は呼び出し側の持ち物のまま残ります。</li><li><strong>登録方式は2つです。</strong> <code>LifetimeEnum.Scene</code>は参照だけを登録し、<code>LifetimeEnum.Persistent</code>は<code>UnityEngine.Component</code>を永続管理オブジェクトの配下へ移します。</li><li><strong>注入の経路は、生成を誰が握るかで選びます。</strong> 自分で生成するピュアC#の型は<code>Partitura.CreateInstance&lt;T&gt;()</code>、Unityがシーン読込時に生成するものは<code>IInjectable&lt;T...&gt;</code>、実行時に<code>Instantiate</code>したものは<code>Partitura.Inject(...)</code>です。</li><li><strong>登録状態はスナップショットで読みます。</strong> <code>GetRegistrationInfos</code>と<code>TryGetRegistrationInfo</code>が返す<code>RegistrationInfo</code>は、取得した時点の値から変わりません。</li></ol>
+<h2 id="使い分け">使い分け<a class="heading-anchor" href="#使い分け" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>したいこと</th><th>使うAPI</th><th>未登録・未初期化時の動き</th></tr></thead><tbody><tr><td>必ず登録済みのはずの依存を取る</td><td><code>Partitura.Get&lt;T&gt;()</code></td><td><code>NotRegisteredException</code> / <code>NotInitializedException</code></td></tr><tr><td>無ければ代替処理へ進みたい</td><td><code>Partitura.TryGet&lt;T&gt;(out T)</code></td><td><code>false</code>を返す（例外なし）</td></tr><tr><td>相手が登録されるまで非同期で待つ</td><td><code>Partitura.GetAsync&lt;T&gt;(grace, token)</code></td><td>期限切れで<code>TimeoutException</code></td></tr><tr><td>登録を待ちつつ失敗しても例外にしない</td><td><code>Partitura.TryGetAsync&lt;T&gt;(grace, token)</code></td><td>期限切れで<code>(false, null)</code>を返す</td></tr><tr><td>登録された瞬間に1回だけコールバックを受ける</td><td><code>Partitura.WhenRegistered&lt;T&gt;(Action&lt;T&gt;)</code></td><td>既に登録済みなら即座に呼ばれる</td></tr><tr><td>フィールドにキャッシュし破棄済みなら取り直す</td><td><code>PartituraReference&lt;T&gt;</code></td><td><code>Get</code>は例外、<code>TryGet</code>は<code>false</code></td></tr></tbody></table></div>
+<h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI</th><th>結果</th></tr></thead><tbody><tr><td>SL-01</td><td>登録と解除</td><td><code>Register</code> / <code>Unregister</code> / <code>Destroy</code></td><td>型ごとに1件を登録する。<code>Destroy</code>は登録を解除し、インスタンスも解放する。インスタンスを渡す<code>Unregister(instance)</code>・<code>Destroy(instance)</code>は、現在の登録と同じ参照のときだけ動く</td></tr><tr><td>SL-02</td><td>重複時の自動解放</td><td><code>RegisterWithAutoDispose</code></td><td>型が重複したとき、候補を<code>Dispose</code>またはGameObject破棄する</td></tr><tr><td>SL-03</td><td>取得</td><td><code>Get</code> / <code>TryGet</code></td><td>必須なら<code>Get</code>（無ければ例外）、任意なら<code>TryGet</code>（無ければ<code>false</code>）</td></tr><tr><td>SL-04</td><td>登録の待機</td><td><code>GetAsync</code> / <code>TryGetAsync</code> / <code>WhenRegistered</code></td><td>登録されるまで待つ、または登録後に処理を呼ぶ</td></tr><tr><td>SL-05</td><td>コンストラクタ注入</td><td><code>Partitura.CreateInstance&lt;T&gt;()</code></td><td>引数を登録済みのインスタンスから解決して生成する</td></tr><tr><td>SL-06</td><td><code>IInjectable</code>への注入</td><td><code>Partitura.Inject(...)</code></td><td><code>Inject</code>メソッドへ登録済みのインスタンスを渡す。シーンのルートには<code>Attacca</code>が自動で行う</td></tr><tr><td>SL-07</td><td>Inspectorからの登録</td><td><code>Component</code></td><td><code>Auto Register</code>を有効にしたComponentを、同じフレームの<code>Start</code>より前に登録する</td></tr><tr><td>SL-08</td><td>取得結果のキャッシュ</td><td><code>PartituraReference&lt;T&gt;</code></td><td>初回だけ<code>Partitura</code>から取得し、以降は保持した参照を返す。保持した参照が破棄済みなら取り直す</td></tr><tr><td>SL-09</td><td>登録状態の一覧</td><td><code>GetRegistrationInfos</code> / <code>TryGetRegistrationInfo</code> / <code>IsRegistered</code></td><td>型、インスタンス、登録方式のスナップショットを返す。<code>IsRegistered(instance)</code>は同じ参照が登録されているかを返す</td></tr></tbody></table></div>
+<h2 id="クイックスタート">クイックスタート<a class="heading-anchor" href="#クイックスタート" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>登録と解除は、同じライフサイクルの対として書きます。</p>
-<pre><code class="language-csharp">using SymphonyFramework.Services;
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 public sealed class GameSession : MonoBehaviour
 {
     private void OnEnable()
     {
-        Partitura.Register(this, ServiceLifetimeEnum.Scene);
+        Partitura.Register(this, LifetimeEnum.Scene);
     }
 
     private void OnDisable()
     {
         Partitura.Unregister(this);
     }
-}</code></pre>
-<pre><code class="language-csharp">GameSession session = Partitura.Get&lt;GameSession&gt;();
+}</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">GameSession session = Partitura.Get&lt;GameSession&gt;();
 GameSession awaited = await Partitura.GetAsync&lt;GameSession&gt;(
     grace: 10,
-    token: destroyCancellationToken);</code></pre>
-<p>ピュアC#の型は<code>CreateInstance</code>で生成すると、コンストラクタの引数が登録済みのインスタンスから解決されます。</p>
-<pre><code class="language-csharp">public sealed class BattleService
-{
-    private readonly SaveService _saveService;
-    private readonly AudioPlayer _audioPlayer;
+    token: destroyCancellationToken);</code></pre></div>
+<h2 id="実践レシピ">実践レシピ<a class="heading-anchor" href="#実践レシピ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="コンストラクタ注入と登録を組み合わせる">コンストラクタ注入と登録を組み合わせる<a class="heading-anchor" href="#コンストラクタ注入と登録を組み合わせる" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p>ピュアC#のサービスは<code>CreateInstance&lt;T&gt;()</code>で生成し、必要に応じてそのまま<code>Register</code>へ渡して共有します。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.PartituraModule;
 
-    // publicなコンストラクタのうち、引数が最も多いものが使われる。
-    // 既定値を持つ引数は、登録が無ければ既定値になる。
-    public BattleService(SaveService saveService, AudioPlayer audioPlayer, int retryCount = 3)
+public sealed class BattleService
+{
+    private readonly ScoreBoard _scoreBoard;
+    private readonly int _retryCount;
+
+    // publicコンストラクタのうち引数が最も多いものが選ばれる。
+    // 既定値を持つ引数は、未登録のとき既定値が使われる。
+    public BattleService(ScoreBoard scoreBoard, int retryCount = 3)
     {
-        _saveService = saveService;
-        _audioPlayer = audioPlayer;
+        _scoreBoard = scoreBoard;
+        _retryCount = retryCount;
     }
 }
 
-BattleService service = Partitura.CreateInstance&lt;BattleService&gt;();</code></pre>
-<h2 id="うまくいかないとき">うまくいかないとき</h2>
-<div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>同じ型を2回登録した</td><td><code>Register</code>が<code>false</code>を返す。候補は解放しない</td><td>古い登録を解除してから登録する。候補を捨ててよいなら<code>RegisterWithAutoDispose</code>を使う</td></tr><tr><td>必須の型が未登録</td><td><code>Get</code>が<code>ServiceNotRegisteredException</code>を投げる</td><td>任意の依存なら<code>TryGet</code>を使う</td></tr><tr><td>待機が期限を過ぎた</td><td><code>GetAsync</code>が<code>TimeoutException</code>を投げる。<code>TryGetAsync</code>は<code>false</code>を返す</td><td>登録側が<code>grace</code>（秒）の間に登録しているか、Partituraパネルで確かめる</td></tr><tr><td>待機をキャンセルした</td><td><code>OperationCanceledException</code>を投げる（<code>TryGetAsync</code>も同じ）</td><td>呼び出し側で捕捉する</td></tr><tr><td><code>CreateInstance</code>の引数を解決できない</td><td>既定値の無い引数が未登録なら<code>ServiceNotRegisteredException</code>。インスタンスは作らない</td><td>依存を先に登録するか、引数へ既定値を付ける</td></tr><tr><td><code>CreateInstance</code>の候補が決まらない</td><td>引数の数が同じ<code>public</code>コンストラクタが並ぶと<code>InvalidOperationException</code></td><td><code>public</code>なコンストラクタを1つに絞る</td></tr><tr><td>Play Mode終了後に解除・照会した</td><td><code>Unregister</code>、<code>Destroy</code>、<code>IsRegistered</code>、<code>TryGet</code>、<code>GetRegistrationInfos</code>、<code>TryGetRegistrationInfo</code>は<code>false</code>・空一覧を返す</td><td>何もしなくてよい。<code>OnDestroy</code>や<code>OnDisable</code>で初期化状態を確認する必要は無い</td></tr><tr><td>初期化前に登録・必須取得・待機をした</td><td><code>Register</code>系、<code>Get</code>、<code>GetAsync</code>、<code>TryGetAsync</code>、<code>WhenRegistered</code>が<code>SymphonyNotInitializedException</code>を投げる</td><td>Edit Modeや、Play Mode開始時の初期化より前から呼んでいないか確かめる</td></tr></tbody></table></div>
-<h2 id="守ること">守ること</h2>
-<ul><li>基本形は<code>OnEnable</code>で<code>Register</code>、<code>OnDisable</code>で<code>Unregister</code>。<code>Register</code>はその場で反映される。</li><li><code>ServiceLifetimeEnum.Persistent</code>はComponentを管理オブジェクトの配下へ移すため、シーンローカルなオブジェクトには使わない。</li><li>任意の依存は<code>TryGet&lt;T&gt;</code>、必須の依存は<code>Get&lt;T&gt;</code>を使う。<code>null</code>を返す取得は無い。</li><li>実行時に<code>Instantiate</code>したオブジェクトには<code>Partitura.Inject(...)</code>を自分で呼ぶ。<code>Attacca</code>が自動で注入するのは、ロードしたシーンのルートにある<code>IInjectable&lt;T...&gt;</code>だけである。</li><li><code>CreateInstance</code>の戻り値を共有したい場合は、自分で<code>Register</code>へ渡す。</li><li>6.x の<code>ServiceLocator</code>・<code>ServiceInjector</code>からの移行方法（名前の対応表）は<a href="../CHANGELOG.html">CHANGELOG.md</a>の<code>### Breaking</code>にある。</li></ul>
-<h2 id="editor機能">Editor機能</h2>
-<h3 id="partitura-パネル">Partitura パネル</h3>
+BattleService service = Partitura.CreateInstance&lt;BattleService&gt;();
+Partitura.Register(service, LifetimeEnum.Scene);</code></pre></div>
+<h3 id="シーンのルートcomponentへ自動注入する">シーンのルートComponentへ自動注入する<a class="heading-anchor" href="#シーンのルートcomponentへ自動注入する" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p><code>IInjectable&lt;T0...T3&gt;</code>を実装した<code>MonoBehaviour</code>がシーンのルートにあると、<code>Attacca</code>または<code>Suite</code>でのシーンロード完了前に自動で<code>Inject</code>が呼ばれます。実行時に<code>Instantiate</code>した場合は自分で<code>Partitura.Inject(...)</code>を呼びます。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.PartituraModule;
+using UnityEngine;
+
+public sealed class PlayerHud : MonoBehaviour, IInjectable&lt;GameSession&gt;
+{
+    private GameSession _session;
+
+    public void Inject(GameSession session)
+    {
+        _session = session;
+    }
+}</code></pre></div>
+<h3 id="unityengineと同名のcomponentを併用する"><code>UnityEngine</code>と同名の<code>Component</code>を併用する<a class="heading-anchor" href="#unityengineと同名のcomponentを併用する" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p><code>SymphonyFramework.PartituraModule</code>にはInspector登録用の<code>Component</code>があります。<code>using UnityEngine;</code>と同じファイルで<code>Component</code>を参照する場合はエイリアスで区別してください。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.PartituraModule;
+using UnityEngine;
+using PartituraComponent = SymphonyFramework.PartituraModule.Component;</code></pre></div>
+<h2 id="apiリファレンス">APIリファレンス<a class="heading-anchor" href="#apiリファレンス" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="partiturastatic"><code>Partitura</code>（static）<a class="heading-anchor" href="#partiturastatic" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>メソッド</th><th>戻り値</th><th>主な用途・備考</th></tr></thead><tbody><tr><td><code>Register&lt;T&gt;(T instance, LifetimeEnum type = DEFAULT_LIFETIME)</code></td><td><code>bool</code></td><td>型<code>T</code>へ登録。重複時は<code>false</code></td></tr><tr><td><code>Register(Type type, object instance, LifetimeEnum lifetime = DEFAULT_LIFETIME)</code></td><td><code>bool</code></td><td>実行時の<code>Type</code>キーで登録</td></tr><tr><td><code>RegisterWithAutoDispose&lt;T&gt;(T, LifetimeEnum)</code> / <code>(Type, object, LifetimeEnum)</code></td><td><code>bool</code></td><td>重複時に候補を自動<code>Dispose</code>／GameObject破棄</td></tr><tr><td><code>Unregister&lt;T&gt;()</code> / <code>(Type)</code> / <code>&lt;T&gt;(T instance)</code></td><td><code>bool</code></td><td>登録解除。<code>instance</code>版は同一参照のときだけ解除</td></tr><tr><td><code>Destroy&lt;T&gt;()</code> / <code>&lt;T&gt;(T instance)</code></td><td><code>bool</code></td><td>解除と同時に<code>IDisposable</code>／<code>UnityEngine.Component</code>を破棄</td></tr><tr><td><code>Get&lt;T&gt;()</code></td><td><code>T</code></td><td>必須取得。未登録なら<code>NotRegisteredException</code></td></tr><tr><td><code>TryGet&lt;T&gt;(out T result)</code></td><td><code>bool</code></td><td>任意取得</td></tr><tr><td><code>GetAsync&lt;T&gt;(byte grace = 120, CancellationToken token = default)</code></td><td><code>Awaitable&lt;T&gt;</code></td><td>登録されるまで最大<code>grace</code>秒待つ。期限切れで<code>TimeoutException</code></td></tr><tr><td><code>TryGetAsync&lt;T&gt;(byte grace = 120, CancellationToken token = default)</code></td><td><code>Awaitable&lt;(bool success, T result)&gt;</code></td><td>待機失敗時に例外を投げず<code>(false, null)</code>を返す</td></tr><tr><td><code>WhenRegistered&lt;T&gt;(Action&lt;T&gt; action)</code></td><td><code>void</code></td><td>登録済みなら即実行、未登録なら登録後に1回呼ぶ</td></tr><tr><td><code>Inject&lt;T0&gt;(IInjectable&lt;T0&gt;)</code>（<code>T0..T3</code>まで4種）</td><td><code>void</code></td><td>登録済みサービスを解決して<code>Inject</code>を実行</td></tr><tr><td><code>CreateInstance&lt;T&gt;()</code> / <code>CreateInstance(Type)</code></td><td><code>T</code> / <code>object</code></td><td>コンストラクタ引数を自動解決してインスタンス生成</td></tr><tr><td><code>IsRegistered&lt;T&gt;()</code> / <code>&lt;T&gt;(T)</code> / <code>(Type)</code></td><td><code>bool</code></td><td>登録有無を確認</td></tr><tr><td><code>GetRegistrationInfos()</code> / <code>TryGetRegistrationInfo(Type, out RegistrationInfo)</code></td><td>一覧 / <code>bool</code></td><td>登録状態のスナップショットを取得</td></tr></tbody></table></div>
+<h3 id="補助型例外enum">補助型・例外・Enum<a class="heading-anchor" href="#補助型例外enum" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>型</th><th>種別</th><th>メンバー / 説明</th></tr></thead><tbody><tr><td><code>LifetimeEnum</code></td><td><code>enum : byte</code></td><td><code>Scene</code>（参照のみ登録） / <code>Persistent</code>（永続管理オブジェクトの子へ移動）</td></tr><tr><td><code>RegistrationInfo</code></td><td><code>readonly struct</code></td><td><code>Type ServiceType</code>, <code>object Instance</code>, <code>LifetimeEnum Lifetime</code></td></tr><tr><td><code>PartituraReference&lt;T&gt;</code></td><td><code>sealed class</code></td><td><code>Get()</code>, <code>GetAsync(byte grace = 120, CancellationToken)</code>, <code>TryGet(out T)</code></td></tr><tr><td><code>Component</code></td><td><code>MonoBehaviour</code></td><td>GameObjectへ付けて<code>Auto Register</code>を有効にすると<code>Start</code>前に登録</td></tr><tr><td><code>NotRegisteredException</code></td><td><code>Exception</code></td><td><code>Type ServiceType</code> プロパティで欠落したサービス型を参照可能</td></tr></tbody></table></div>
+<h2 id="うまくいかないとき">うまくいかないとき<a class="heading-anchor" href="#うまくいかないとき" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>同じ型を2回登録した</td><td><code>Register</code>が<code>false</code>を返す。候補は解放しない</td><td>古い登録を解除してから登録する。候補を捨ててよいなら<code>RegisterWithAutoDispose</code>を使う</td></tr><tr><td>必須の型が未登録</td><td><code>Get</code>が<code>NotRegisteredException</code>を投げる</td><td>任意の依存なら<code>TryGet</code>を使う</td></tr><tr><td>待機が期限を過ぎた</td><td><code>GetAsync</code>が<code>TimeoutException</code>を投げる。<code>TryGetAsync</code>は<code>false</code>を返す</td><td>登録側が<code>grace</code>（秒）の間に登録しているか、Partituraパネルで確かめる</td></tr><tr><td>待機をキャンセルした</td><td><code>OperationCanceledException</code>を投げる（<code>TryGetAsync</code>も同じ）</td><td>呼び出し側で捕捉する</td></tr><tr><td><code>CreateInstance</code>の引数を解決できない</td><td>既定値の無い引数が未登録なら<code>NotRegisteredException</code>。インスタンスは作らない</td><td>依存を先に登録するか、引数へ既定値を付ける</td></tr><tr><td><code>CreateInstance</code>の候補が決まらない</td><td>引数の数が同じ<code>public</code>コンストラクタが並ぶと<code>InvalidOperationException</code></td><td><code>public</code>なコンストラクタを1つに絞る</td></tr><tr><td>Play Mode終了後に解除・照会した</td><td><code>Unregister</code>、<code>Destroy</code>、<code>IsRegistered</code>、<code>TryGet</code>、<code>GetRegistrationInfos</code>、<code>TryGetRegistrationInfo</code>は<code>false</code>・空一覧を返す</td><td>何もしなくてよい。<code>OnDestroy</code>や<code>OnDisable</code>で初期化状態を確認する必要は無い</td></tr><tr><td>初期化前に登録・必須取得・待機をした</td><td><code>Register</code>系、<code>Get</code>、<code>GetAsync</code>、<code>TryGetAsync</code>、<code>WhenRegistered</code>が<code>NotInitializedException</code>を投げる</td><td>Edit Modeや、Play Mode開始時の初期化より前から呼んでいないか確かめる</td></tr></tbody></table></div>
+<h2 id="守ること">守ること<a class="heading-anchor" href="#守ること" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ul><li>基本形は<code>OnEnable</code>で<code>Register</code>、<code>OnDisable</code>で<code>Unregister</code>。<code>Register</code>はその場で反映される。</li><li><code>LifetimeEnum.Persistent</code>は<code>UnityEngine.Component</code>を管理オブジェクトの配下へ移すため、シーンローカルなオブジェクトには使わない。</li><li>任意の依存は<code>TryGet&lt;T&gt;</code>、必須の依存は<code>Get&lt;T&gt;</code>を使う。<code>null</code>を返す取得は無い。</li><li>実行時に<code>Instantiate</code>したオブジェクトには<code>Partitura.Inject(...)</code>を自分で呼ぶ。<code>Attacca</code>が自動で注入するのは、ロードしたシーンのルートにある<code>IInjectable&lt;T...&gt;</code>だけである。</li><li><code>CreateInstance</code>の戻り値を共有したい場合は、自分で<code>Register</code>へ渡す。</li><li>6.x の<code>ServiceLocator</code>・<code>ServiceInjector</code>からの移行方法は<a href="../Migration7.html">Migration7.md</a>と<a href="../CHANGELOG.html">CHANGELOG.md</a>にある。</li></ul>
+<h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="partitura-パネル">Partitura パネル<a class="heading-anchor" href="#partitura-パネル" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></p>
 <div class="table-scroll"><table><thead><tr><th>パネル</th><th>内容</th></tr></thead><tbody><tr><td>Partitura</td><td>登録済みインスタンスの一覧と登録状態</td></tr></tbody></table></div>
 <p>Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表示します。</p>
-<h3 id="ログ設定">ログ設定</h3>
+<h3 id="ログ設定">ログ設定<a class="heading-anchor" href="#ログ設定" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework</code></p>
 <div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Register</td><td>インスタンスの登録ログを出力するか</td></tr><tr><td>Get</td><td>インスタンスの取得ログを出力するか</td></tr><tr><td>Unregister / Destroy</td><td>インスタンスの解除・破棄ログを出力するか</td></tr></tbody></table></div>
-<p><strong>保存先</strong>: <code>UserSettings/SymphonyFramework/SymphonyUserSettingConfig.asset</code>。開発者ごとの設定のため、<strong>版管理へ含めないでください。</strong></p>
-<h2 id="確かめ方">確かめ方</h2>
+<p><strong>保存先</strong>: <code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code>。開発者ごとの設定のため、<strong>版管理へ含めないでください。</strong></p>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Mode中に<code>Partitura</code>パネルを開き、登録した型が一覧に出ることを確かめる。</li><li>登録や取得の順序を追う場合は、ログ設定の<code>Register</code>と<code>Get</code>を有効にしてConsoleを見る。</li><li>コードから確かめる場合は<code>Partitura.GetRegistrationInfos()</code>の結果をログへ出す。</li></ul>
-<h2 id="関連">関連</h2>
+<h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><a href="Attacca.html">Attacca</a></li><li><a href="../Architecture.html">Architecture.md</a></li><li><a href="../Deprecations.html">Deprecations.md</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
+<nav class="doc-pager" aria-label="モジュール移動"><div class="doc-pager-spacer"></div><a class="doc-pager-link is-next" href="Attacca.html"><span class="doc-pager-dir">次のモジュール →</span><span class="doc-pager-title">Attacca</span></a></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Modules/Partitura.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#コンストラクタ注入と登録を組み合わせる">コンストラクタ注入と登録を組み合わせる</a></li><li class="toc-h3"><a href="#シーンのルートcomponentへ自動注入する">シーンのルートComponentへ自動注入する</a></li><li class="toc-h3"><a href="#unityengineと同名のcomponentを併用する">UnityEngineと同名のComponentを併用する</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#partiturastatic">Partitura（static）</a></li><li class="toc-h3"><a href="#補助型例外enum">補助型・例外・Enum</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#partitura-パネル">Partitura パネル</a></li><li class="toc-h3"><a href="#ログ設定">ログ設定</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

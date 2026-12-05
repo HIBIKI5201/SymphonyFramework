@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +14,8 @@ using UnityEngine;
 using FileMode = System.IO.FileMode;
 using Task = System.Threading.Tasks.Task;
 using UnityEngine.Scripting.APIUpdating;
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -41,7 +43,7 @@ namespace SymphonyFramework.Editor
         ///     指定名の自動生成enumファイルパスを取得する。
         /// </summary>
         public static string GetEnumFilePath(string fileName)
-            => $"{EditorSymphonyConstant.ENUM_PATH}/{fileName}Enum.cs";
+            => $"{EditorConstant.ENUM_PATH}/{fileName}Enum.cs";
 
         #endregion
 
@@ -91,7 +93,7 @@ namespace SymphonyFramework.Editor
             IReadOnlyList<string> hash = ResolveEnumMemberNames(strings);
 
             // 自動生成物は利用側のAssets/Scripts/SymphonyFramework配下へ置き、手編集を前提にしない。
-            CreateResourcesFolder($"{EditorSymphonyConstant.ENUM_PATH}/");
+            CreateResourcesFolder($"{EditorConstant.ENUM_PATH}/");
 
             // 書き込み前に出力先と全ソース行を確定し、途中状態の内容を生成しない。
             string enumFilePath = GetEnumFilePath(fileName);
@@ -112,6 +114,7 @@ namespace SymphonyFramework.Editor
                         foreach (string line in content)
                         {
                             await writer.WriteLineAsync(line);
+
                         }
                     }
 
@@ -120,7 +123,7 @@ namespace SymphonyFramework.Editor
                     AssetDatabase.ImportAsset(enumFilePath, ImportAssetOptions.ForceUpdate);
                     if (refreshAssetDatabase) { AssetDatabase.Refresh(); }
 
-                    SymphonyDebugLogger.LogDirect($"{fileName}Enumを生成しました");
+                    Logger.LogDirect($"{fileName}Enumを生成しました");
                     return;
                 }
                 catch (IOException e)
@@ -128,12 +131,12 @@ namespace SymphonyFramework.Editor
                     // 最終試行でも書き込めない場合だけ例外を戻し、呼び出し側へ失敗を伝える。
                     if (attempt == maxRetries)
                     {
-                        SymphonyDebugLogger.LogDirect($"ファイル書き込みに失敗しました（{enumFilePath}）：{e.Message}", LogKindEnum.Error);
+                        Logger.LogDirect($"ファイル書き込みに失敗しました（{enumFilePath}）：{e.Message}", LogKindEnum.Error);
                         throw;
                     }
 
                     // Unityや外部エディタがファイルを解放する猶予を置いてから再試行する。
-                    SymphonyDebugLogger.LogDirect($"ファイルが使用中のため再試行します（{attempt}/{maxRetries}）...", LogKindEnum.Warning);
+                    Logger.LogDirect($"ファイルが使用中のため再試行します（{attempt}/{maxRetries}）...", LogKindEnum.Warning);
                     await Task.Delay(500);
                 }
             }
@@ -183,7 +186,7 @@ namespace SymphonyFramework.Editor
             // C#の識別子として使用できない候補は、生成後のコンパイルエラーを避けるため除外する。
             if (string.IsNullOrEmpty(candidate) || !IdentifierRegex.IsMatch(candidate))
             {
-                SymphonyDebugLogger.LogDirect($"無効な文字で始まっているか無効な文字が含まれているため'{candidate}'を除外しました", LogKindEnum.Warning);
+                Logger.LogDirect($"無効な文字で始まっているか無効な文字が含まれているため'{candidate}'を除外しました", LogKindEnum.Warning);
                 return null;
             }
 
@@ -193,14 +196,14 @@ namespace SymphonyFramework.Editor
             // value__はコンパイラがenumの値の格納に使う名前で、@を付けても列挙子にできない。
             if (bare == RESERVED_ENUM_MEMBER_NAME)
             {
-                SymphonyDebugLogger.LogDirect($"'{candidate}'はenumの列挙子名として予約されているため除外しました", LogKindEnum.Warning);
+                Logger.LogDirect($"'{candidate}'はenumの列挙子名として予約されているため除外しました", LogKindEnum.Warning);
                 return null;
             }
 
             // 予約語は除外せず、@を前置した識別子として生成する。名前を消さずにコンパイルを通す。
             if (ReservedWords.Contains(bare))
             {
-                SymphonyDebugLogger.LogDirect($"'{bare}'はC#の予約語のため、'@{bare}'として生成します", LogKindEnum.Warning);
+                Logger.LogDirect($"'{bare}'はC#の予約語のため、'@{bare}'として生成します", LogKindEnum.Warning);
                 return $"@{bare}";
             }
 
@@ -225,15 +228,15 @@ namespace SymphonyFramework.Editor
 
             // Assembly Definitionの生成前後を比較し、実際にAssetDatabase更新が必要かを判定する。
             string enumAsmdefPath =
-                EditorSymphonyConstant.ENUM_PATH + "/SymphonyFramework.Enum.asmdef";
+                EditorConstant.ENUM_PATH + "/SymphonyFramework.Enum.asmdef";
             string previousEnumAsmdef = File.Exists(enumAsmdefPath)
                 ? File.ReadAllText(enumAsmdefPath)
                 : null;
 
             // enum用asmdefを用意し、PackageInitializerと同じくFrameworkへの参照を入れる。
             AssemblyGenerator.CreateEnumAssembly(
-                EditorSymphonyConstant.ENUM_PATH + "/SymphonyFramework.Enum",
-                EditorSymphonyConstant.FRAMEWORK_PATH + "/SymphonyFramework");
+                EditorConstant.ENUM_PATH + "/SymphonyFramework.Enum",
+                EditorConstant.FRAMEWORK_PATH + "/SymphonyFramework");
 
             hasAssetChanges |= !File.Exists(enumAsmdefPath) ||
                                previousEnumAsmdef != File.ReadAllText(enumAsmdefPath);
@@ -295,10 +298,10 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     デバッグメニューからenum出力先とAssembly Definitionを生成する。
         /// </summary>
-        [MenuItem(SymphonyConstant.TOOL_MENU_PATH + "Debug/" + nameof(CreateResourcesFolder), priority = 1000)]
+        [MenuItem(Constant.TOOL_MENU_PATH + "Debug/" + nameof(CreateResourcesFolder), priority = 1000)]
         private static void CreateResourceFolderDebug()
         {
-            bool hasAssetChanges = CreateResourcesFolder($"{EditorSymphonyConstant.ENUM_PATH}/");
+            bool hasAssetChanges = CreateResourcesFolder($"{EditorConstant.ENUM_PATH}/");
             // フォルダまたはasmdefが変わった場合だけAssetDatabase全体を更新する。
             if (hasAssetChanges) { AssetDatabase.Refresh(); }
         }

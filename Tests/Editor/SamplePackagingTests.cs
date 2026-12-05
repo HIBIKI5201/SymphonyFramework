@@ -28,12 +28,12 @@ namespace SymphonyFramework.Tests
         public void SampleDirectory_PackageLayout_UsesTildeSuffixOnly()
         {
             Assert.That(
-                Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, SAMPLES_DIRECTORY_NAME)),
+                Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, SAMPLES_DIRECTORY_NAME)),
                 Is.True,
                 $"'{SAMPLES_DIRECTORY_NAME}' が見つかりません。");
 
             Assert.That(
-                Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Samples")),
+                Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, "Samples")),
                 Is.False,
                 "チルダ無しの 'Samples' はUnityのインポート対象になり、"
                 + "サンプルがSymphonyFrameworkアセンブリへ取り込まれます。");
@@ -45,11 +45,11 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 File.Exists(Path.Combine(
-                    EditorSymphonyConstant.FRAMEWORK_PATH, $"{SAMPLES_DIRECTORY_NAME}.meta")),
+                    EditorConstant.FRAMEWORK_PATH, $"{SAMPLES_DIRECTORY_NAME}.meta")),
                 Is.False);
 
             Assert.That(
-                File.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Samples.meta")),
+                File.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, "Samples.meta")),
                 Is.False);
         }
 
@@ -57,7 +57,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void PackageManifest_SamplePaths_AllExist()
         {
-            string manifestPath = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "package.json");
+            string manifestPath = Path.Combine(EditorConstant.FRAMEWORK_PATH, "package.json");
 
             Assert.That(File.Exists(manifestPath), Is.True, $"'{manifestPath}' が見つかりません。");
 
@@ -73,7 +73,7 @@ namespace SymphonyFramework.Tests
                     $"'{sample.displayName}' のpathが '{SAMPLES_DIRECTORY_NAME}/' で始まっていません。");
 
                 Assert.That(
-                    Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, sample.path)),
+                    Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, sample.path)),
                     Is.True,
                     $"'{sample.displayName}' のpath '{sample.path}' が実在しません。");
             }
@@ -83,8 +83,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void FrameworkAssembly_SampleTypes_AreNotShipped()
         {
-            Type[] shipped = typeof(SymphonyConstant).Assembly.GetTypes()
-                .Concat(typeof(Debugger.Logger.SymphonyDebugLogger).Assembly.GetTypes())
+            Type[] shipped = typeof(Constant).Assembly.GetTypes()
+                .Concat(typeof(Debugger.Logger).Assembly.GetTypes())
                 .Where(type => type.Namespace != null
                     && type.Namespace.StartsWith("SymphonyFramework.Samples", StringComparison.Ordinal))
                 .ToArray();

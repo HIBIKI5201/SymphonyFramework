@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 
@@ -14,7 +14,7 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _hostObject = new GameObject("Symphony Locate Object Test Host");
-            ServiceHostComponent host = _hostObject.AddComponent<ServiceHostComponent>();
+            HostComponent host = _hostObject.AddComponent<HostComponent>();
             Partitura.Initialize(host);
         }
 

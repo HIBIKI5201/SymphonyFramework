@@ -1,11 +1,14 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -62,7 +65,7 @@ namespace SymphonyFramework.Editor
                     // 空判定は出力時バージョンを加える前に行う。加えた後では常に非空になる。
                     if (context.Plan.Entries.All(entry => entry.AssetPaths.Count == 0))
                     {
-                        SymphonyDebugLogger.LogDirect("使用中アセットが存在しないため統合パッケージを作成しませんでした。", LogKindEnum.Warning);
+                        Logger.LogDirect("使用中アセットが存在しないため統合パッケージを作成しませんでした。", LogKindEnum.Warning);
                         return;
                     }
 
@@ -87,12 +90,12 @@ namespace SymphonyFramework.Editor
                     options
                 );
 
-                SymphonyDebugLogger.LogDirect($"統合パッケージ作成: {combinedName}");
+                Logger.LogDirect($"統合パッケージ作成: {combinedName}");
             }
             catch (Exception e)
             {
                 // 統合パッケージの失敗を記録し、ランナーが後続手順を続行できるよう例外を閉じ込める。
-                SymphonyDebugLogger.LogDirect($"統合パッケージの出力に失敗\n{e}", LogKindEnum.Error);
+                Logger.LogDirect($"統合パッケージの出力に失敗\n{e}", LogKindEnum.Error);
             }
         }
 
@@ -108,7 +111,7 @@ namespace SymphonyFramework.Editor
             // 個別パッケージがあれば、それを差分インポートへ利用できるため警告しない。
             if (hasSingles) { return; }
 
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 $"[{nameof(AssetStoreToolsCombinePackageStrategy)}]\n"
                 + "統合パッケージだけの出力は差分インポートの対象になりません。"
                 + "ディレクトリ単位で取り出せないためです。"

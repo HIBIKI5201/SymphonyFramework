@@ -18,7 +18,7 @@ namespace SymphonyFramework.Tests
         public void Constructor_NullFactory_Throws()
         {
             Assert.That(
-                () => new SymphonyLazyObject<GameObject>(null),
+                () => new LazyObject<GameObject>(null),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -26,7 +26,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_BeforeAccess_DoesNotCreate()
         {
-            SymphonyLazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
+            LazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
 
             Assert.That(_created, Is.Zero);
             Assert.That(lazy.IsAlive, Is.False);
@@ -38,7 +38,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Value_AccessedTwice_CreatesOnce()
         {
-            SymphonyLazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
+            LazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
 
             GameObject first = lazy.Value;
             GameObject second = lazy.Value;
@@ -54,7 +54,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryGetValue_BeforeCreation_ReturnsFalseWithoutCreating()
         {
-            SymphonyLazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
+            LazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
 
             Assert.That(lazy.TryGetValue(out GameObject value), Is.False);
             Assert.That(value, Is.Null);
@@ -65,7 +65,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryGetValue_AfterCreation_ReturnsInstance()
         {
-            SymphonyLazyObject<GameObject> lazy = new(() => new GameObject("lazy"), DestroyImmediately);
+            LazyObject<GameObject> lazy = new(() => new GameObject("lazy"), DestroyImmediately);
             GameObject expected = lazy.Value;
 
             Assert.That(lazy.TryGetValue(out GameObject value), Is.True);
@@ -78,7 +78,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Value_AfterExternalDestroy_RecreatesInstance()
         {
-            SymphonyLazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
+            LazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
 
             GameObject first = lazy.Value;
             UnityEngine.Object.DestroyImmediate(first);
@@ -99,7 +99,7 @@ namespace SymphonyFramework.Tests
         public void Destroy_WithDestroyer_UsesProvidedDestroyer()
         {
             int destroyed = 0;
-            SymphonyLazyObject<GameObject> lazy = new(
+            LazyObject<GameObject> lazy = new(
                 () => new GameObject("lazy"),
                 target =>
                 {
@@ -119,7 +119,7 @@ namespace SymphonyFramework.Tests
         public void Destroy_BeforeCreation_DoesNotInvokeDestroyer()
         {
             int destroyed = 0;
-            SymphonyLazyObject<GameObject> lazy = new(
+            LazyObject<GameObject> lazy = new(
                 () => new GameObject("lazy"), _ => destroyed++);
 
             lazy.Destroy();
@@ -131,7 +131,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Value_AfterDestroy_CreatesAgain()
         {
-            SymphonyLazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
+            LazyObject<GameObject> lazy = new(CountedCreate, DestroyImmediately);
 
             _ = lazy.Value;
             lazy.Destroy();

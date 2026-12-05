@@ -4,7 +4,7 @@ using System.Reflection;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -22,7 +22,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SelectConstructor_SinglePublicConstructor_IsSelected()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
 
             Assert.That(constructor.GetParameters(), Has.Length.EqualTo(2));
         }
@@ -33,7 +33,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SelectConstructor_MultipleConstructors_SelectsMostParameters()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(OverloadedConstructors));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(OverloadedConstructors));
 
             Assert.That(constructor.GetParameters(), Has.Length.EqualTo(2));
         }
@@ -45,7 +45,7 @@ namespace SymphonyFramework.Tests
         public void SelectConstructor_TiedParameterCount_Throws()
         {
             Assert.That(
-                () => ServiceConstructionPlanner.SelectConstructor(typeof(TiedConstructors)),
+                () => ConstructionPlanner.SelectConstructor(typeof(TiedConstructors)),
                 Throws.TypeOf<InvalidOperationException>());
         }
 
@@ -56,7 +56,7 @@ namespace SymphonyFramework.Tests
         public void SelectConstructor_NoPublicConstructor_Throws()
         {
             Assert.That(
-                () => ServiceConstructionPlanner.SelectConstructor(typeof(PrivateConstructorOnly)),
+                () => ConstructionPlanner.SelectConstructor(typeof(PrivateConstructorOnly)),
                 Throws.TypeOf<InvalidOperationException>());
         }
 
@@ -66,7 +66,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SelectConstructor_ParameterlessConstructor_IsSelected()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(NoDependency));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(NoDependency));
 
             Assert.That(constructor.GetParameters(), Is.Empty);
         }
@@ -79,9 +79,9 @@ namespace SymphonyFramework.Tests
         {
             AlphaDependency alpha = new();
             BetaDependency beta = new();
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
 
-            object[] arguments = ServiceConstructionPlanner.ResolveArguments(
+            object[] arguments = ConstructionPlanner.ResolveArguments(
                 constructor,
                 CreateResolver(alpha, beta));
 
@@ -97,9 +97,9 @@ namespace SymphonyFramework.Tests
         public void ResolveArguments_MissingWithDefault_UsesDefaultValue()
         {
             AlphaDependency alpha = new();
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(WithDefaultValue));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(WithDefaultValue));
 
-            object[] arguments = ServiceConstructionPlanner.ResolveArguments(
+            object[] arguments = ConstructionPlanner.ResolveArguments(
                 constructor,
                 CreateResolver(alpha, null));
 
@@ -113,10 +113,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ResolveArguments_MissingWithoutDefault_Throws()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(TwoDependencies));
 
-            ServiceNotRegisteredException exception = Assert.Throws<ServiceNotRegisteredException>(
-                () => ServiceConstructionPlanner.ResolveArguments(
+            NotRegisteredException exception = Assert.Throws<NotRegisteredException>(
+                () => ConstructionPlanner.ResolveArguments(
                     constructor,
                     CreateResolver(new AlphaDependency(), null)));
 
@@ -129,9 +129,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ResolveArguments_Parameterless_ReturnsEmpty()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(NoDependency));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(NoDependency));
 
-            object[] arguments = ServiceConstructionPlanner.ResolveArguments(
+            object[] arguments = ConstructionPlanner.ResolveArguments(
                 constructor,
                 _ => null);
 
@@ -144,10 +144,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ResolveArguments_NullResolve_Throws()
         {
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(typeof(NoDependency));
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(typeof(NoDependency));
 
             Assert.That(
-                () => ServiceConstructionPlanner.ResolveArguments(constructor, null),
+                () => ConstructionPlanner.ResolveArguments(constructor, null),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -158,19 +158,19 @@ namespace SymphonyFramework.Tests
         public void ValidateCreatableType_UncreatableTypes_Throw()
         {
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(null, "type"),
+                () => ConstructionPlanner.ValidateCreatableType(null, "type"),
                 Throws.TypeOf<ArgumentNullException>());
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(typeof(AbstractDependency), "type"),
+                () => ConstructionPlanner.ValidateCreatableType(typeof(AbstractDependency), "type"),
                 Throws.TypeOf<ArgumentException>());
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(typeof(IDisposable), "type"),
+                () => ConstructionPlanner.ValidateCreatableType(typeof(IDisposable), "type"),
                 Throws.TypeOf<ArgumentException>());
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(typeof(int), "type"),
+                () => ConstructionPlanner.ValidateCreatableType(typeof(int), "type"),
                 Throws.TypeOf<ArgumentException>());
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(typeof(List<>), "type"),
+                () => ConstructionPlanner.ValidateCreatableType(typeof(List<>), "type"),
                 Throws.TypeOf<ArgumentException>());
         }
 
@@ -181,7 +181,7 @@ namespace SymphonyFramework.Tests
         public void ValidateCreatableType_ConcreteClass_DoesNotThrow()
         {
             Assert.That(
-                () => ServiceConstructionPlanner.ValidateCreatableType(typeof(NoDependency), "type"),
+                () => ConstructionPlanner.ValidateCreatableType(typeof(NoDependency), "type"),
                 Throws.Nothing);
         }
 

@@ -13,52 +13,158 @@ Game ViewのHUD、ログ、処理時間の計測、Runtime状態の読み取り�
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Debugger.HUD`、`SymphonyFramework.Debugger.Logger`、`SymphonyFramework.Debugger`、`SymphonyFramework.Editor.Debugger` |
-| 主な公開型 | `SymphonyDebugHUD` / `SymphonyDebugLogger` / `SymphonyStopWatch` / `LogKindEnum` / `SymphonyMcpTools` |
+| namespace | `SymphonyFramework.Debugger`、`SymphonyFramework.Editor.Debugger` |
+| 主な公開型 | `HUD` / `Logger` / `StopWatch` / `LogKindEnum` / `McpTools` |
 | HUD Shortcut | `Shift + D + P`（`Project Settings > SymphonyFramework`で変更可能） |
-| メニューパス | `Tools > SymphonyFramework > SymphonyDebugHUD > Show` / `Hide` |
-| 出力先 | `<Project>/Library/SymphonyFramework/Cache/Log.txt`（`SymphonyDebugLogger`のファイル出力） |
+| メニューパス | `Tools > SymphonyFramework > HUD > Show` / `Hide` |
+| 出力先 | `<Project>/Library/SymphonyFramework/Cache/Log.txt`（`Logger`のファイル出力） |
 
 ## 仕組みの要点
 
 1. **HUDはUnity EditorとDevelopment Buildでだけ動きます。** それ以外のPlayerでは`Show`、`Hide`、`AddText`、`RemoveText`は何もせず、HUD用のGameObjectも作りません。
-2. **Frameworkのログはすべて`SymphonyDebugLogger`を通ります。** Consoleに出たFrameworkのログは、Editorでは`Log.txt`にも残ります。
+2. **Frameworkのログはすべて`Logger`を通ります。** Consoleに出たFrameworkのログは、Editorでは`Log.txt`にも残ります。
 3. **エラーログには`[SymphonyFramework v<版>]`が付きます。** 不具合の報告で、ログ1行から版が分かるようにするためです。通常ログと警告には付きません。
-4. **`SymphonyMcpTools`は読み取り専用です。** 戻り値はいつも有効なJSON文字列で、Play Mode外や未初期化のときもその旨をJSONで返します。
+4. **`McpTools`は読み取り専用です。** 戻り値はいつも有効なJSON文字列で、Play Mode外や未初期化のときもその旨をJSONで返します。
+
+## 使い分け
+
+| 用途 | 使う手段 | 特徴 |
+| --- | --- | --- |
+| Game Viewへの常時表示・一時通知 | `HUD.AddText` + `HUD.Show()` | 人の目で確認したいFPS・現在状態向け |
+| コンソール＋ログファイルへの記録 | `Logger.LogDirect` / `Logger.LogText` | Editor起動中の操作は `Log.txt` にも残る |
+| 処理区間の計測 | `StopWatch.Start` / `StopWatch.Stop` | ID単位の経過時間計測 |
+| AIエージェント・Editorスクリプトからの参照 | `McpTools.Get*Json()` | パース可能なJSON文字列を常に返す |
 
 ## 機能一覧
 
 | ID | 機能 | 使うAPI | 結果 |
 | --- | --- | --- | --- |
-| DBG-01 | HUDの表示 | `SymphonyDebugHUD.Show` / `Hide`、`Shift + D + P` | FPS、メモリ、登録したテキストをGame Viewへ重ねる |
-| DBG-02 | HUDへのテキスト追加 | `SymphonyDebugHUD.AddText` / `RemoveText` | テキストを登録する。表示は切り替えない。`Hide`後も残る |
-| DBG-03 | 1行ログ | `SymphonyDebugLogger.LogDirect` | ConsoleとEditorのファイルへ出す |
+| DBG-01 | HUDの表示 | `HUD.Show` / `Hide`、`Shift + D + P` | FPS、メモリ、登録したテキストをGame Viewへ重ねる |
+| DBG-02 | HUDへのテキスト追加 | `HUD.AddText` / `RemoveText` | テキストを登録する。表示は切り替えない。`Hide`後も残る |
+| DBG-03 | 1行ログ | `Logger.LogDirect` | ConsoleとEditorのファイルへ出す |
 | DBG-04 | 複数行ログ | `NewText` / `AddText` / `LogText` | 溜めた行を1件として出す |
-| DBG-05 | 例外ログ | `SymphonyDebugLogger.LogException` | Consoleへはスタックトレース付き、ファイルへは型名と理由を1行で出す |
+| DBG-05 | 例外ログ | `Logger.LogException` | Consoleへはスタックトレース付き、ファイルへは型名と理由を1行で出す |
 | DBG-06 | nullの診断 | `LogAndCheckComponentNull`（拡張メソッド） | nullなら警告を出して`true`を返す |
-| DBG-07 | 処理時間の計測 | `SymphonyStopWatch.Start` / `Stop` | IDごとの経過時間を`Stop`でログへ出す |
-| DBG-08 | 状態の読み取り | `SymphonyMcpTools`の各メソッド | Partitura、Attacca、Save Dataなどの状態をJSONで返す |
-| DBG-09 | ログファイルの読み取り | `SymphonyMcpTools.GetLogFileJson(lines)` | 書き込み待ちを出し切ってから、直近の行（既定200、1〜1000）をJSONで返す |
+| DBG-07 | 処理時間の計測 | `StopWatch.Start` / `Stop` | IDごとの経過時間を`Stop`でログへ出す |
+| DBG-08 | 状態の読み取り | `McpTools`の各メソッド | Partitura、Attacca、Manuscript、Fermataなどの状態をJSONで返す |
+| DBG-09 | ログファイルの読み取り | `McpTools.GetLogFileJson(lines)` | 書き込み待ちを出し切ってから、直近の行（既定200、1〜1000）をJSONで返す |
 
 ## クイックスタート
 
 ```csharp
 using SymphonyFramework.Debugger;
-using SymphonyFramework.Debugger.Logger;
 
-SymphonyDebugLogger.LogDirect("初期化しました");
+Logger.LogDirect("初期化しました");
 
-SymphonyDebugLogger.NewText("ロード結果");
-SymphonyDebugLogger.AddText("Scene: Game");
-SymphonyDebugLogger.AddText("Progress: 100%");
-SymphonyDebugLogger.LogText();
+Logger.NewText("ロード結果");
+Logger.AddText("Scene: Game");
+Logger.AddText("Progress: 100%");
+Logger.LogText();
 
-SymphonyStopWatch.Start("SceneLoad");
+StopWatch.Start("SceneLoad");
 // 計測したい処理
-SymphonyStopWatch.Stop("SceneLoad");
+StopWatch.Stop("SceneLoad");
 
 if (_renderer.LogAndCheckComponentNull()) { return; }
 ```
+
+## 実践レシピ
+
+### 動的HUDテキストと一時メッセージの併用
+
+`HUD.AddText(Func<string>)` はHUD表示中に毎フレーム文字列を更新するため、プレイヤー座標やフェーズ表示に向いています。一時的な通知には時間指定の `HUD.AddText(string, float, Color)` を使います。`UnityEngine.Logger` と名前が衝突するファイルでは `using Logger = SymphonyFramework.Debugger.Logger;` を付けます。
+
+```csharp
+using System;
+using SymphonyFramework.Debugger;
+using UnityEngine;
+using Logger = SymphonyFramework.Debugger.Logger;
+
+public sealed class PlayerDebugHud : MonoBehaviour
+{
+    private Func<string> _statusProvider;
+
+    private void OnEnable()
+    {
+        _statusProvider = () => $"Player Pos: {transform.position:F1}";
+        HUD.AddText(_statusProvider);
+        HUD.Show();
+        _ = HUD.AddText("Debug HUD Enabled", duration: 2.5f, color: Color.cyan);
+    }
+
+    private void OnDisable()
+    {
+        if (_statusProvider != null)
+        {
+            HUD.RemoveText(_statusProvider);
+        }
+    }
+
+    public void DumpDebug()
+    {
+        Logger.LogDirect($"Current Position: {transform.position}");
+    }
+}
+```
+
+### Editorからの自動検証で状態とログを回収する
+
+Editorスクリプトやテスト・MCP経由の動的検証では、`McpTools` を使ってGUIを開かずにランタイム状態のスナップショットを取得できます。
+
+```csharp
+#if UNITY_EDITOR
+using SymphonyFramework.Editor.Debugger;
+
+public static class RuntimeSnapshotReader
+{
+    public static void PrintAllSnapshots()
+    {
+        string partituraJson = McpTools.GetPartituraJson();
+        string attaccaJson = McpTools.GetAttaccaJson();
+        string manuscriptJson = McpTools.GetManuscriptJson();
+        string pauseJson = McpTools.GetPauseJson();
+        string logJson = McpTools.GetLogFileJson(maxLines: 50);
+
+        UnityEngine.Debug.Log(
+            $"{partituraJson}\n{attaccaJson}\n{manuscriptJson}\n{pauseJson}\n{logJson}");
+    }
+}
+#endif
+```
+
+## APIリファレンス
+
+### HUD (`SymphonyFramework.Debugger.HUD`, `static class`)
+
+| メソッド | 引数 | 戻り値 | 説明 |
+| --- | --- | --- | --- |
+| `Show` | なし | `void` | HUDを表示する（Editor / Development Buildのみ） |
+| `Hide` | なし | `void` | HUDを非表示にする（登録したテキストは維持） |
+| `AddText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを登録する |
+| `RemoveText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを解除する |
+| `AddText` | `string text, float duration = 3, Color color = default, CancellationToken token = default` | `UnityEngine.Awaitable` | 指定秒数だけHUDに1行表示する |
+
+### Logger / StopWatch / LogKindEnum (`SymphonyFramework.Debugger`)
+
+| 型 | メンバー | 説明 |
+| --- | --- | --- |
+| `Logger` | `LogDirect(string text, LogKindEnum kind = LogKindEnum.Normal, UnityEngine.Object context = null)` | Console と Editor ログファイルへ1行出力 |
+| `Logger` | `LogException(Exception exception, UnityEngine.Object context = null)` | 例外をConsole（スタックトレース付）とファイル（1行）へ記録 |
+| `Logger` | `NewText(string text = null)` / `AddText(string text)` / `LogText(LogKindEnum kind = LogKindEnum.Normal, string text = null, bool clearText = true, UnityEngine.Object context = null)` | 複数行バッファを構築して一括出力 |
+| `Logger` | `LogDirectForEditor` / `NewTextForEditor` / `AddTextForEditor` / `LogTextForEditor` | Editor実行専用のログ出力群 |
+| `Logger` | `LogAndCheckComponentNull<T>(this T @object)` | nullまたは破棄済みなら警告を出して `true` を返す |
+| `StopWatch` | `Start(string id, string text = "time is")` / `Stop(string id)` | ID単位の計測開始・終了と経過ログ出力 |
+| `LogKindEnum` | `Normal`, `Warning`, `Error` | ログ種別の指定 |
+
+### McpTools (`SymphonyFramework.Editor.Debugger.McpTools`, `static class`)
+
+| メソッド | 引数 | 戻り値 | 説明 |
+| --- | --- | --- | --- |
+| `GetPartituraJson` | なし | `string` | Partitura の登録一覧・参照件数・状態をJSONで返す |
+| `GetAttaccaJson` | なし | `string` | Attacca の読み込み済み・読み込み中シーン一覧をJSONで返す |
+| `GetManuscriptJson` | なし | `string` | Manuscript の初期化状態とセーブスロット状態をJSONで返す |
+| `GetPauseJson` | なし | `string` | Fermata の全体・カテゴリー別ポーズ状態をJSONで返す |
+| `GetLogFileJson` | `int maxLines = 200` | `string` | `Log.txt` の直近ログ（1〜1000行）をJSONで返す |
 
 ## うまくいかないとき
 
@@ -72,7 +178,7 @@ if (_renderer.LogAndCheckComponentNull()) { return; }
 
 ## 守ること
 
-- ログにパスワード、トークン、個人情報、セーブデータの機密値を出さない。`SymphonyMcpTools`から外部の自動化へ同じ内容が渡る。
+- ログにパスワード、トークン、個人情報、セーブデータの機密値を出さない。`McpTools`から外部の自動化へ同じ内容が渡る。
 - `Library/SymphonyFramework/Cache/`は生成物である。`Library`とともに版管理の対象外にする。
 
 ## Editor機能
@@ -88,13 +194,14 @@ Debug HUDパネルはEdit Modeでは`-`を表示し、Show / Hideは押せませ
 ## 確かめ方
 
 - Play Modeで`Shift + D + P`を押し、HUDが出ることを確かめる。
-- ログは`Log.txt`を開くか、`SymphonyMcpTools.GetLogFileJson(50)`で直近の行を読む。
-- 人が状態を確かめるときはSymphony Administrator、自動化から確かめるときは`SymphonyMcpTools`を使う。
+- ログは`Log.txt`を開くか、`McpTools.GetLogFileJson(50)`で直近の行を読む。
+- 人が状態を確かめるときはSymphony Administrator、自動化から確かめるときは`McpTools`を使う。
 
 ## 関連
 
 - [Partitura](./Partitura.md)
 - [Attacca](./Attacca.md)
 - [Manuscript](./Manuscript.md)
+- [Fermata](./Fermata.md)
 - [Deprecations.md](../Deprecations.md)
 - [CHANGELOG.md](../../CHANGELOG.md)

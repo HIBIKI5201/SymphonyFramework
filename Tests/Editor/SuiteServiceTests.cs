@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -522,7 +523,7 @@ namespace SymphonyFramework.Tests
         /// </summary>
         /// <param name="requests"> ロード要求。 </param>
         /// <returns> シーン名の配列。 </returns>
-        private static string[] SceneNamesOf(SceneLoadRequest[] requests)
+        private static string[] SceneNamesOf(LoadRequest[] requests)
         {
             string[] sceneNames = new string[requests.Length];
             for (int index = 0; index < requests.Length; index++)
@@ -555,13 +556,13 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> 実際のシーンロードを伴わない検証用のシーン操作。 </summary>
-        private sealed class FakeBlockSceneLoader : IBlockSceneLoader
+        private sealed class FakeBlockSceneLoader : IBlockLoader
         {
             /// <summary> ロード済みとみなすシーン名。 </summary>
             internal readonly HashSet<string> LoadedScenes = new(StringComparer.Ordinal);
 
             /// <summary> 受け取ったロード要求。層ごとに1件記録する。 </summary>
-            internal readonly List<SceneLoadRequest[]> LoadCalls = new();
+            internal readonly List<LoadRequest[]> LoadCalls = new();
 
             /// <summary> 受け取ったアンロード要求。層ごとに1件記録する。 </summary>
             internal readonly List<string[]> UnloadCalls = new();
@@ -596,11 +597,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> ロード結果。 </returns>
             public async Task<bool> LoadScenesAsync(
-                IReadOnlyList<SceneLoadRequest> requests,
+                IReadOnlyList<LoadRequest> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                SceneLoadRequest[] snapshot = new SceneLoadRequest[requests.Count];
+                LoadRequest[] snapshot = new LoadRequest[requests.Count];
                 for (int index = 0; index < requests.Count; index++) { snapshot[index] = requests[index]; }
 
                 LoadCalls.Add(snapshot);
@@ -616,7 +617,7 @@ namespace SymphonyFramework.Tests
 
                 if (Contains(snapshot, FailOnScene)) { return false; }
 
-                foreach (SceneLoadRequest request in snapshot) { LoadedScenes.Add(request.SceneName); }
+                foreach (LoadRequest request in snapshot) { LoadedScenes.Add(request.SceneName); }
 
                 return true;
             }
@@ -654,11 +655,11 @@ namespace SymphonyFramework.Tests
             /// <param name="requests"> 判定対象の要求。 </param>
             /// <param name="sceneName"> 探すシーン名。未指定の場合は常にfalse。 </param>
             /// <returns> 含まれる場合はtrue。 </returns>
-            private static bool Contains(SceneLoadRequest[] requests, string sceneName)
+            private static bool Contains(LoadRequest[] requests, string sceneName)
             {
                 if (sceneName == null) { return false; }
 
-                foreach (SceneLoadRequest request in requests)
+                foreach (LoadRequest request in requests)
                 {
                     if (string.Equals(request.SceneName, sceneName, StringComparison.Ordinal))
                     {

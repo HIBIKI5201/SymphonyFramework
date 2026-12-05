@@ -10,16 +10,24 @@ namespace SymphonyFramework.Tests
     public sealed class LegacyNameMapTests
     {
         /// <summary> 改名した型は、[MovedFrom] の旧名前空間と旧型名から引ける。 </summary>
-        [Test]
-        public void CreateFromLoadedAssemblies_RenamedType_IsMapped()
+        [TestCase("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.SuiteModule", "SuiteAsset")]
+        [TestCase("SymphonyFrameWork.Utility", "SymphonyTween", "SymphonyFramework.Utility", "Tween")]
+        [TestCase("SymphonyFrameWork.Core", "SymphonyConstant", "SymphonyFramework.Core", "Constant")]
+        [TestCase("SymphonyFrameWork.System", "PauseInfo", "SymphonyFramework.FermataModule", "Info")]
+        [TestCase("SymphonyFrameWork.Debugger.Logger", "SymphonyDebugLogger", "SymphonyFramework.Debugger", "Logger")]
+        public void CreateFromLoadedAssemblies_RenamedType_IsMapped(
+            string oldNamespace,
+            string oldName,
+            string expectedNamespace,
+            string expectedName)
         {
             LegacyNameMap map = LegacyNameMap.CreateFromLoadedAssemblies();
 
-            bool found = map.TryGetEntry("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", out LegacyNameMap.Entry entry);
+            bool found = map.TryGetEntry(oldNamespace, oldName, out LegacyNameMap.Entry entry);
 
             Assert.That(found, Is.True);
-            Assert.That(entry.NewNamespace, Is.EqualTo(typeof(SymphonyFramework.Scenes.SuiteAsset).Namespace));
-            Assert.That(entry.NewName, Is.EqualTo(nameof(SymphonyFramework.Scenes.SuiteAsset)));
+            Assert.That(entry.NewNamespace, Is.EqualTo(expectedNamespace));
+            Assert.That(entry.NewName, Is.EqualTo(expectedName));
         }
 
         /// <summary> 属性は Attribute を除いた短縮名でも引ける。 </summary>
@@ -51,17 +59,20 @@ namespace SymphonyFramework.Tests
         {
             LegacyNameMap map = LegacyNameMap.CreateFromLoadedAssemblies();
 
+            LegacyNameMap.ExtensionEntry[] extensions = map.GetExtensions("SymphonyFrameWork.Debugger.Logger").ToArray();
+
             Assert.That(
-                map.GetExtensions("SymphonyFrameWork.Debugger.Logger"),
+                extensions,
                 Has.Some.Matches<LegacyNameMap.ExtensionEntry>(
-                    extension => extension.MethodNames.Contains("LogAndCheckComponentNull")));
+                    extension => extension.NewNamespace == "SymphonyFramework.Debugger"
+                        && extension.MethodNames.Contains("LogAndCheckComponentNull")));
         }
 
         /// <summary> 6.x の名前空間の判定は、根の名前と、その下の名前空間だけを対象にする。 </summary>
         [TestCase("SymphonyFrameWork", true)]
         [TestCase("SymphonyFrameWork.System", true)]
         [TestCase("SymphonyFrameWorkExtra", false)]
-        [TestCase("SymphonyFramework.Scenes", false)]
+        [TestCase("SymphonyFramework.AttaccaModule", false)]
         [TestCase(null, false)]
         public void IsLegacyNamespace_ReturnsExpected(string typeNamespace, bool expected)
         {

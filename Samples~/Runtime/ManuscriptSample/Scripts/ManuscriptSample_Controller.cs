@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Exceptions;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -314,20 +314,20 @@ namespace SymphonyFramework.Samples.ManuscriptSample
         }
 
         /// <summary> 指定型のデータがRegistryへキャッシュ済みか確認する。 </summary>
-        private static bool IsCacheLoaded<T>() where T : SaveDataContent, new()
+        private static bool IsCacheLoaded<T>() where T : Content, new()
         {
-            IReadOnlyList<SaveDataEntryInfo> entries;
+            IReadOnlyList<EntryInfo> entries;
             try
             {
                 entries = Manuscript.GetEntries();
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 // Play開始直後などManuscriptの初期化前は、まだ何もキャッシュされていないものとして表示する。
                 return false;
             }
 
-            foreach (SaveDataEntryInfo entry in entries)
+            foreach (EntryInfo entry in entries)
             {
                 if (entry.DataType == typeof(T))
                 {

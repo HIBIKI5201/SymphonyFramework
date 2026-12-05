@@ -1,7 +1,6 @@
 ﻿using System;
 
-using SymphonyFramework.Debugger.HUD;
-using SymphonyFramework.Utility;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
@@ -17,13 +16,13 @@ namespace SymphonyFramework.Editor
         true,
         sourceNamespace: "SymphonyFrameWork.Editor",
         sourceAssembly: "SymphonyFrameWork.Editor")]
-    public sealed partial class DebugHUDWindow : SymphonyVisualElement, IDisposable
+    public sealed partial class DebugHUDWindow : SymphonyFramework.Utility.VisualElement, IDisposable
     {
         #region 外部向けAPI
 
         /// <summary> 管理パネル用UXMLの非同期初期化を開始する。 </summary>
         public DebugHUDWindow() : base(
-            SymphonyAdministrator.UITK_UXML_PATH + "DebugHUDWindow.uxml",
+            Administrator.UITK_UXML_PATH + "DebugHUDWindow.uxml",
             InitializeTypeEnum.None,
             LoadTypeEnum.AssetDataBase)
         { }
@@ -53,9 +52,9 @@ namespace SymphonyFramework.Editor
         /// <inheritdoc />
         protected override Awaitable Initialize_S(VisualElement container)
         {
-            if (_isDisposed) { return SymphonyAwaitable.Completed(); }
+            if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
 
-            SymphonyDocumentationGUI.BindOpenButton(container, SymphonyDocumentPageEnum.Debug);
+            DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Debug);
             _statusText = container.Q<Label>("hud-status");
             _registeredTextCount = container.Q<Label>("hud-registered-texts");
             _showButton = container.Q<Button>("button-show");
@@ -65,7 +64,7 @@ namespace SymphonyFramework.Editor
 
             EditorApplication.playModeStateChanged += PlayModeStateChangedHandler;
             BindViewModel();
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
         }
 
         /// <summary> Play Mode遷移に合わせてViewModelへ接続し直す。 </summary>
@@ -105,7 +104,7 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            DebugHUDViewModel viewModel = SymphonyDebugHUD.CurrentViewModel;
+            HUDViewModel viewModel = HUD.CurrentViewModel;
             if (viewModel == null)
             {
                 ApplyState(default, false);
@@ -123,7 +122,7 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary> 最新状態をパネルへ反映する。 </summary>
-        private void ApplyState(DebugHUDDto state, bool isConnected)
+        private void ApplyState(HUDDto state, bool isConnected)
         {
             if (_isDisposed || _statusText == null) { return; }
 
@@ -142,20 +141,20 @@ namespace SymphonyFramework.Editor
         /// <summary> 利用可能な場合だけHUDを表示する。 </summary>
         private static void Show()
         {
-            DebugHUDDto state = SymphonyDebugHUD.CurrentViewModel?.State.Value ?? default;
+            HUDDto state = HUD.CurrentViewModel?.State.Value ?? default;
             if (EditorApplication.isPlaying && state.IsInitialized && state.IsAvailable)
             {
-                SymphonyDebugHUD.Show();
+                HUD.Show();
             }
         }
 
         /// <summary> 利用可能な場合だけHUDを非表示にする。 </summary>
         private static void Hide()
         {
-            DebugHUDDto state = SymphonyDebugHUD.CurrentViewModel?.State.Value ?? default;
+            HUDDto state = HUD.CurrentViewModel?.State.Value ?? default;
             if (EditorApplication.isPlaying && state.IsInitialized && state.IsAvailable)
             {
-                SymphonyDebugHUD.Hide();
+                HUD.Hide();
             }
         }
 

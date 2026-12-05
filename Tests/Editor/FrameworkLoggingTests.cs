@@ -23,10 +23,10 @@ namespace SymphonyFramework.Tests
         /// </summary>
         private static readonly string[] LoggerImplementationFiles =
         {
-            "Runtime/Debug/SymphonyDebugLogger.cs",
-            "Core/Internal/CoreLogRelay.cs",
+            "Runtime/Debug/Logger.cs",
+            "Core/Internal/LogRelay.cs",
             // ログの出力先そのもの。書き込みに失敗したことは、その出力先へは残せない。
-            "Editor/Debug/SymphonyDebugLogFileWriter.cs",
+            "Editor/Debug/DebugLogFileWriter.cs",
         };
 
         /// <summary> <c>Debug.Log</c> 系の直接呼び出し。 </summary>
@@ -62,14 +62,14 @@ namespace SymphonyFramework.Tests
         /// <returns> 違反箇所の一覧。 </returns>
         private static IEnumerable<string> FindDirectDebugLogCalls(string area)
         {
-            string root = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, area);
+            string root = Path.Combine(EditorConstant.FRAMEWORK_PATH, area);
 
             Assert.That(Directory.Exists(root), Is.True, $"'{root}' が見つかりません。");
 
             foreach (string path in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
             {
                 string relative = Path
-                    .GetRelativePath(EditorSymphonyConstant.FRAMEWORK_PATH, path)
+                    .GetRelativePath(EditorConstant.FRAMEWORK_PATH, path)
                     .Replace("\\", "/");
 
                 if (Array.IndexOf(LoggerImplementationFiles, relative) >= 0) { continue; }

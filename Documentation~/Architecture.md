@@ -7,12 +7,11 @@
 | アセンブリ | 内容 | 利用側からの参照 |
 | --- | --- | --- |
 | `SymphonyFramework` | Runtime API、Component、設定型、Utility | 参照する |
-| `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupから生成するenum | 生成enumを使う場合だけ参照する |
-| `SymphonyFramework.PauseCategory` | Project Settingsから生成したポーズカテゴリー | 生成したカテゴリーを使う場合だけ参照する |
+| `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（`IPausable` 継承のため `SymphonyFramework` を片方向参照） | 生成物を使う場合だけ参照する |
 | `SymphonyFramework.Core` | RuntimeとEditorが共有する定数と基盤 | 通常は不要 |
 | `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない | Editor用asmdefから必要なときだけ |
 
-Runtimeのコードから`SymphonyFramework.Editor`を参照しないでください。
+Runtimeのコードから`SymphonyFramework.Editor`や`SymphonyFramework.Enum`を参照しないでください。
 
 ## パッケージのディレクトリ
 
@@ -20,18 +19,19 @@ Runtimeのコードから`SymphonyFramework.Editor`を参照しないでくだ�
 SymphonyFramework/
 ├─ Core/                    Runtime／Editor共通の定数と基盤
 ├─ Runtime/                 Playerビルドへ含まれる機能
+│  ├─ Attacca/             Attacca（シーンロード）
 │  ├─ Attribute/           Inspector属性
-│  ├─ Audio/               Sonority（AudioSourceと音量）
+│  ├─ Composition/         起動と終了の順序
 │  ├─ Configs/             設定アセット
 │  ├─ Debug/               HUD、Logger、StopWatch
 │  ├─ Exception/           共通の例外
+│  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
+│  ├─ Manuscript/          Manuscript（セーブ）
 │  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
-│  ├─ Orchestrator/        起動と終了の順序
-│  ├─ Pause/               Fermata（ポーズ）
-│  ├─ SaveData/            Manuscript（セーブ）
-│  ├─ Scenes/              Attacca、Suite（シーン）
-│  ├─ Services/            Partitura（Service Locator）
+│  ├─ Partitura/           Partitura（Service Locator）
+│  ├─ Sonority/            Sonority（AudioSourceと音量）
+│  ├─ Suite/               Suite（シーンブロック）
 │  └─ Utility/             Awaitable、Tween、文字列等の補助
 ├─ Editor/                  Editor専用UI、Drawer、Generator
 ├─ Samples~/Runtime/        Package Managerから導入する利用例
@@ -50,17 +50,17 @@ SymphonyFramework/
 | [Partitura](./Modules/Partitura.md) | `Partitura` | `IInjectable<T...>` |
 | [Attacca](./Modules/Attacca.md) | `Attacca` | `IInitializeAsync` |
 | [Suite](./Modules/Suite.md) | `Suite` | `SuiteAsset`（アセットとして作る） |
-| [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `SaveDataContent`、`SaveDataLoaderStrategy` |
+| [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `Content`、`LoaderStrategy` |
 | [Sonority](./Modules/Sonority.md) | `Sonority` | なし |
 | [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable`とその派生カテゴリー |
 
-照会APIが返す`ServiceRegistrationInfo`、`SceneLoadInfo`、`SuiteInfo`、`SaveDataEntryInfo`、`PauseInfo`は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。
+照会APIが返す`RegistrationInfo`、`LoadInfo`、`SuiteInfo`、`EntryInfo`、`Info`は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。
 
 `SceneLoadConfig`、`AudioConfig`、`SaveDataConfig`は`internal`です。InspectorかProject Settingsから設定し、型として参照しないでください。
 
 ## 起動と終了
 
-`SymphonyOrchestrator`が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。
+`Orchestrator`が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。
 
 1. 最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。
 2. Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。
@@ -78,4 +78,4 @@ Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越�
 3. `IInitializeAsync`を実装したものの`InitializeAsync`を待つ。
 4. 優先度を評価してActive Sceneを決め、ロードを完了する。
 
-2か3で失敗すると`SceneInitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`か`Suite`を入口にしてください。
+2か3で失敗すると`InitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`か`Suite`を入口にしてください。

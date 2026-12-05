@@ -78,6 +78,49 @@ public sealed class EnemySpawner : MonoBehaviour
 | static / instance | どちらでもよい。instanceの場合は編集中のオブジェクトを対象に呼ぶ |
 | 戻り値 | `true` を返した候補だけがドロップダウンへ残る |
 
+## 実践レシピ
+
+### 組み合わせと多態シリアライズ（`[SubclassSelector]`）
+
+`[ReadOnly]` と `[DisplayText]` を併用すると、デバッグ状態や設計上の意図をInspector上に残したまま誤編集を防げます。`[SubclassSelector]` に `includeMono: true` を渡すと `MonoBehaviour` 派生型も選択肢に含められます（通常は純粋な `[Serializable]` クラスを割り当てます）。
+
+```csharp
+using System;
+using SymphonyFramework.Attribute;
+using UnityEngine;
+
+public interface IDamageCalculator { }
+
+[Serializable]
+public sealed class FlatDamageCalculator : IDamageCalculator
+{
+    public int BaseDamage = 10;
+}
+
+public sealed class WeaponSpec : ScriptableObject
+{
+    [DisplayText("実行中に自動計算された補正値です（手動編集不可）")]
+    [SerializeField, ReadOnly]
+    private float _cachedDps;
+
+    [DisplayText("攻撃アルゴリズムを選択")]
+    [SerializeReference, SubclassSelector(includeMono: false)]
+    private IDamageCalculator _calculator;
+}
+```
+
+## APIリファレンス
+
+名前空間: `SymphonyFramework.Attribute`（プロパティ描画Drawerは `SymphonyFramework.Editor`）
+
+| 属性クラス | コンストラクタ・引数 | 公開プロパティ / 対象フィールド |
+| --- | --- | --- |
+| `DisplayTextAttribute` | `DisplayTextAttribute(string text)` | `string Text` / 任意のフィールド上部に説明を表示 |
+| `ReadOnlyAttribute` | `ReadOnlyAttribute()` | なし / Inspector上で読み取り専用表示 |
+| `TagSelectorAttribute` | `TagSelectorAttribute(string filterMethodName = null)` | なし / `string` フィールドをタグドロップダウン化 |
+| `SceneNameSelectorAttribute` | `SceneNameSelectorAttribute(string filterMethodName = null)` | なし / `string` フィールドをBuild Settingsシーン一覧ドロップダウン化 |
+| `SubclassSelectorAttribute` | `SubclassSelectorAttribute(bool includeMono = false, string filterMethodName = null)` | なし / `[SerializeReference]` フィールドを具象型ドロップダウン化 |
+
 ## うまくいかないとき
 
 | 起きること | この機能の動き | 対処 |

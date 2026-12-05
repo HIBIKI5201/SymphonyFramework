@@ -2,10 +2,9 @@
 
 using SymphonyFramework.Config;
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
-using SymphonyFramework.Utility;
+using SymphonyFramework.Debugger;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -29,15 +28,15 @@ namespace SymphonyFramework.Editor
         internal static bool Initialize()
         {
             // 後続処理が参照するConfigを最初に生成し、Asset変更の有無をOrchestratorへ返す。
-            bool hasAssetChanges = SymphonyConfigManager.AllConfigCheck();
+            bool hasAssetChanges = ConfigManager.AllConfigCheck();
 
             // CoreはRuntimeのロガーを参照できない。Edit Modeで動くEditorウィンドウのCoreログも
             // 集約先へ載せるため、Runtimeの初期化を待たずここでも中継口へ注入する。
-            CoreLogRelay.ExceptionHandler = exception => SymphonyDebugLogger.LogException(exception);
+            LogRelay.ExceptionHandler = exception => Logger.LogException(exception);
 
             // Editor設定とAssetDatabase依存をRuntime側の差し替え口へ明示的に注入する。
             ApplyPartituraLogOptions();
-            SymphonyVisualElement.EditorAssetLoader =
+            SymphonyFramework.Utility.VisualElement.EditorAssetLoader =
                 AssetDatabase.LoadAssetAtPath<VisualTreeAsset>;
             Manuscript.ConfigureLoaderResolver(ResolveSaveDataLoader);
 
@@ -53,8 +52,8 @@ namespace SymphonyFramework.Editor
         internal static void Shutdown()
         {
             // assembly reload後に旧Editorアセンブリのデリゲートを残さない。
-            SymphonyVisualElement.EditorAssetLoader = null;
-            CoreLogRelay.Reset();
+            SymphonyFramework.Utility.VisualElement.EditorAssetLoader = null;
+            LogRelay.Reset();
         }
 
         /// <summary>
@@ -63,8 +62,8 @@ namespace SymphonyFramework.Editor
         internal static void ApplyPartituraLogOptions()
         {
             // 利用者ごとのEditor設定を読み、Runtime側がUnityEditorへ依存しない形で反映する。
-            SymphonyUserSettingConfig config =
-                SymphonyEditorConfigProvider.GetConfig<SymphonyUserSettingConfig>();
+            UserSettingConfig config =
+                EditorConfigProvider.GetConfig<UserSettingConfig>();
 
             PartituraLogOption.IsSetInstanceLogEnabled =
                 config.IsPartituraRegisterLogEnabled;
@@ -87,7 +86,7 @@ namespace SymphonyFramework.Editor
             bool hasAssetChanges = false;
 
             // 利用側プロジェクトにenum出力先が無ければ、初回分をまとめて生成する。
-            if (!Directory.Exists(EditorSymphonyConstant.ENUM_PATH))
+            if (!Directory.Exists(EditorConstant.ENUM_PATH))
             {
                 AutoEnumGenerator.SceneListEnumGenerate(false);
                 AutoEnumGenerator.TagsEnumGenerate(false);
@@ -97,7 +96,7 @@ namespace SymphonyFramework.Editor
             }
 
             // Package導入時の読み取り専用領域にenumを残さず、Assets側の生成物だけを正本にする。
-            string path = $"Packages/{SymphonyConstant.SYMPHONY_PACKAGE}/Enum";
+            string path = $"Packages/{Constant.SYMPHONY_PACKAGE}/Enum";
             if (Directory.Exists(path))
             {
                 FileUtil.DeleteFileOrDirectory(path);
@@ -107,8 +106,8 @@ namespace SymphonyFramework.Editor
 
             // 生成物のasmdefからFramework本体を参照する向きへ揃える。
             // 6.19.0以前はFramework本体が生成物を参照していたため、その参照を外さないと循環する。
-            string enumAsmdefPath = EditorSymphonyConstant.ENUM_PATH + "/SymphonyFramework.Enum.asmdef";
-            string mainAsmdefPath = EditorSymphonyConstant.FRAMEWORK_PATH + "/SymphonyFramework.asmdef";
+            string enumAsmdefPath = EditorConstant.ENUM_PATH + "/SymphonyFramework.Enum.asmdef";
+            string mainAsmdefPath = EditorConstant.FRAMEWORK_PATH + "/SymphonyFramework.asmdef";
             hasAssetChanges |= AssemblyGenerator.RemoveAssemblyReference(mainAsmdefPath, enumAsmdefPath);
             if (File.Exists(enumAsmdefPath))
             {
@@ -127,12 +126,12 @@ namespace SymphonyFramework.Editor
         ///     Editor上の現在のConfigからセーブデータローダーを解決する。
         /// </summary>
         /// <returns> Configで選択されたローダー。未設定の場合は既定のローダー。 </returns>
-        private static SaveDataLoaderStrategy ResolveSaveDataLoader()
+        private static LoaderStrategy ResolveSaveDataLoader()
         {
             // Configがまだ利用できない場合も、既定のJSONローダーでEditor上の保存処理を成立させる。
             SaveDataConfig config =
-                SymphonyConfigProvider.GetConfig<SaveDataConfig>();
-            return config?.Loader ?? new JsonUtilitySaveDataLoaderStrategy();
+                ConfigProvider.GetConfig<SaveDataConfig>();
+            return config?.Loader ?? new JsonUtilityLoaderStrategy();
         }
 
         #endregion

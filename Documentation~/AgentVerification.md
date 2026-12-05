@@ -20,6 +20,12 @@
 最小の型解決確認では、Editor専用スクリプトから次の型を参照すれば主要なRuntimeアセンブリとnamespaceを確認できます。
 
 ```csharp
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
 Debug.Log(typeof(Partitura).FullName);
 Debug.Log(typeof(Attacca).FullName);
 Debug.Log(typeof(Sonority).FullName);
@@ -58,24 +64,25 @@ Package Managerから該当する[`Samples~/Runtime`](../Samples~/Runtime)をイ
 
 ## 4. Editorから内部状態を確認する
 
-uLoopMCPの`execute-dynamic-code`などEditorコードを実行できる環境では、`SymphonyMcpTools`から状態をJSONで取得できます。状態確認だけを目的とし、Runtimeコードへ組み込まないでください。
+uLoopMCPの`execute-dynamic-code`などEditorコードを実行できる環境では、`McpTools`から状態をJSONで取得できます。状態確認だけを目的とし、Runtimeコードへ組み込まないでください。
 
 ```csharp
 using SymphonyFramework.Editor.Debugger;
 
-string serviceLocatorJson = SymphonyMcpTools.GetPartituraJson();
-string attaccaJson = SymphonyMcpTools.GetAttaccaJson();
-string manuscriptJson = SymphonyMcpTools.GetManuscriptJson();
-string pauseJson = SymphonyMcpTools.GetPauseJson();
-string logJson = SymphonyMcpTools.GetLogFileJson();
+string serviceLocatorJson = McpTools.GetPartituraJson();
+string attaccaJson = McpTools.GetAttaccaJson();
+string manuscriptJson = McpTools.GetManuscriptJson();
+string pauseJson = McpTools.GetPauseJson();
+string logJson = McpTools.GetLogFileJson();
 ```
 
 - 未初期化時は例外ではなく`"initialized": false`を含むJSONを返す。
 - 読み取り失敗時は`"error"`を含むJSONを返す。
-- Save Dataの出力に`SaveDataContent`の内容は含まれない。
-- `SymphonyMcpTools`はEditorアセンブリ専用であり、Playerビルドから参照できない。
+- Save Dataの出力に`Content`の内容は含まれない。
+- `McpTools`はEditorアセンブリ専用であり、Playerビルドから参照できない。
 - Partituraの`effectiveLifetime`は、登録時の値ではなく現在の状態から導いた実効値。
 - `GetLogFileJson()`は書き込み待ちのログをフラッシュし、既定で直近200行を返す。引数で1〜1000行を指定できる。
+- `Manuscript`未初期化時は`NotInitializedException`を送出する通常のAPIと異なり、`McpTools`は常に安全なJSONを返す。
 
 ## 5. ビルド
 

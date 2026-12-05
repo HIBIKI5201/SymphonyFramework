@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 
@@ -63,7 +63,7 @@ namespace SymphonyFramework.Editor
                 hasAssetChanges |= MoveAssetFolder(parent);
             }
 
-            hasAssetChanges |= RenameGeneratedFiles(EditorSymphonyConstant.ENUM_PATH);
+            hasAssetChanges |= RenameGeneratedFiles(EditorConstant.ENUM_PATH);
 
             // UserSettingsはAssetDatabaseの管理外なので、取り込み直しは要らない。
             MoveFileSystemFolder("UserSettings");
@@ -86,8 +86,8 @@ namespace SymphonyFramework.Editor
             if (childNames == null) { throw new ArgumentNullException(nameof(childNames)); }
 
             string legacyPath = $"{parent}/{LEGACY_NAME}";
-            string currentPath = $"{parent}/{SymphonyConstant.SYMPHONY_FRAMEWORK}";
-            string temporaryName = SymphonyConstant.SYMPHONY_FRAMEWORK + TEMPORARY_SUFFIX;
+            string currentPath = $"{parent}/{Constant.SYMPHONY_FRAMEWORK}";
+            string temporaryName = Constant.SYMPHONY_FRAMEWORK + TEMPORARY_SUFFIX;
             bool hasTemporary = childNames.Contains(temporaryName, StringComparer.Ordinal);
 
             // 前回の移行が途中で止まり一時名だけが残っている場合は、現在の表記へ移し直す。
@@ -99,7 +99,7 @@ namespace SymphonyFramework.Editor
                     return MigrationPlan.Conflict(legacyPath, temporaryPath);
                 }
 
-                if (childNames.Contains(SymphonyConstant.SYMPHONY_FRAMEWORK, StringComparer.Ordinal))
+                if (childNames.Contains(Constant.SYMPHONY_FRAMEWORK, StringComparer.Ordinal))
                 {
                     return MigrationPlan.Conflict(temporaryPath, currentPath);
                 }
@@ -111,7 +111,7 @@ namespace SymphonyFramework.Editor
             if (!childNames.Contains(LEGACY_NAME, StringComparer.Ordinal)) { return MigrationPlan.Empty; }
 
             // 両方が別のフォルダとして返るのは大文字小文字を区別する環境だけで、自動では統合しない。
-            if (childNames.Contains(SymphonyConstant.SYMPHONY_FRAMEWORK, StringComparer.Ordinal))
+            if (childNames.Contains(Constant.SYMPHONY_FRAMEWORK, StringComparer.Ordinal))
             {
                 return MigrationPlan.Conflict(legacyPath, currentPath);
             }
@@ -157,7 +157,7 @@ namespace SymphonyFramework.Editor
         {
             if (text == null) { throw new ArgumentNullException(nameof(text)); }
 
-            return text.Replace(LEGACY_NAME, SymphonyConstant.SYMPHONY_FRAMEWORK, StringComparison.Ordinal);
+            return text.Replace(LEGACY_NAME, Constant.SYMPHONY_FRAMEWORK, StringComparison.Ordinal);
         }
 
         #endregion
@@ -236,7 +236,7 @@ namespace SymphonyFramework.Editor
 
                 File.WriteAllText(path, replaced);
                 hasAssetChanges = true;
-                SymphonyDebugLogger.LogDirect($"[{nameof(RootFolderCaseMigration)}] '{path}' の旧表記を置き換えました。");
+                Logger.LogDirect($"[{nameof(RootFolderCaseMigration)}] '{path}' の旧表記を置き換えました。");
             }
 
             MigrationPlan plan = PlanFileRenames(files);
@@ -264,7 +264,7 @@ namespace SymphonyFramework.Editor
 
             if (plan.Steps.Count > 0)
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"[{nameof(RootFolderCaseMigration)}] '{plan.Steps[0].From}' を '{plan.Steps[^1].To}' へ移しました。");
             }
         }
@@ -299,7 +299,7 @@ namespace SymphonyFramework.Editor
                 }
             }
 
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 $"[{nameof(RootFolderCaseMigration)}] '{plan.Steps[0].From}' を '{plan.Steps[^1].To}' へ移しました。");
         }
 

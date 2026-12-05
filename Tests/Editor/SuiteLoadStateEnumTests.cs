@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 
 namespace SymphonyFramework.Tests
 {

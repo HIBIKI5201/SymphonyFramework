@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,47 +446,318 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html" class="is-active" aria-current="page">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="../">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html" class="is-active" aria-current="page">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Suite</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#進捗通知と計画エラーのハンドリング付きでロードする">進捗通知と計画エラーのハンドリング付きでロードする</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#suitestatic">Suite（static）</a></li><li class="toc-h3"><a href="#アセット状態型例外">アセット・状態型・例外</a></li><li><a href="#状態">状態</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="suite">Suite</h1>
 <p>まとめてロードする複数シーンと、その依存関係を1つのアセットとして定義し、依存順にロードします。名前は音楽の「組曲」。いくつもの楽曲を1つの作品として続けて演奏するように、複数のシーンを1つの場面として扱います。</p>
-<h2 id="目的と範囲">目的と範囲</h2>
+<section class="video-guide" aria-label="解説動画ガイド"><div class="video-guide-header"><div class="video-guide-title"><span class="video-ep-badge">#2</span><span>動画で全体像を掴む（約2分30秒）</span></div><span class="video-role-note">動画＝2〜3分の全体像 ／ このページ＝API仕様・実践レシピ・逆引き正本</span></div><div class="video-embed-frame"><div class="video-placeholder"><span class="video-placeholder-status">解説動画 埋め込み枠（YouTube 公開待ち）</span><div class="video-placeholder-heading">#2 Suite — 複数シーンの依存順一括ロード</div><p class="video-placeholder-summary">Depends Onグラフによる段階ロード、シーン保持カウント、Attacca単体アンロード保護の考え方を解説します。</p></div></div><div class="video-guide-actions"><span>Depends Onグラフによる段階ロード、シーン保持カウント、Attacca単体アンロード保護の考え方を解説します。</span><span>YouTube 公開後に自動埋め込み</span></div></section>
+<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>「町」「ダンジョン」のような、いくつものシーンで成り立つ場面を1回の呼び出しで切り替えられるようにします。</p>
 <ul><li><strong>すること</strong>: 依存関係の検証、依存順（段階ごと）のロード、ブロック単位のアンロード、複数ブロックで共有するシーンの保持の管理</li><li><strong>しないこと</strong>: Additive以外のロード（既存のシーンを一掃するときは<a href="Attacca.html">Attacca</a>）、失敗時の巻き戻し、ブロックの外でロードされたシーンのアンロード</li></ul>
-<h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Scenes</code></td></tr><tr><td>主な公開型</td><td><code>Suite</code> / <code>SuiteAsset</code> / <code>SuiteEntry</code> / <code>SuiteInfo</code> / <code>SuiteLoadStateEnum</code> / <code>SuitePlanException</code></td></tr><tr><td>メニューパス</td><td><code>Assets &gt; Create &gt; Symphony Framework &gt; Suite</code></td></tr><tr><td>設定の保存先</td><td>利用側プロジェクトの <code>SuiteAsset</code> アセット</td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点</h2>
+<h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SuiteModule</code></td></tr><tr><td>主な公開型</td><td><code>Suite</code> / <code>SuiteAsset</code> / <code>SuiteEntry</code> / <code>SuiteInfo</code> / <code>SuiteLoadStateEnum</code> / <code>SuitePlanException</code></td></tr><tr><td>メニューパス</td><td><code>Assets &gt; Create &gt; Symphony Framework &gt; Suite</code></td></tr><tr><td>設定の保存先</td><td>利用側プロジェクトの <code>SuiteAsset</code> アセット</td></tr></tbody></table></div>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li><strong>ロード順は<code>Depends On</code>だけで決まります。</strong> 依存の無いシーンどうしは同じ段階で同時にロードし、エントリの並び順は影響しません。</li><li><strong>シーンごとに「どのブロックが保持しているか」を記録し、保持が空になったときだけアンロードします。</strong> 同じシーンを複数のブロックへ書けます。</li><li><strong>ブロックのロードを始めた時点で既にロードされていたシーンは、利用側の持ち物として扱います。</strong> どのブロックのアンロードでも落ちません。</li><li><strong>内部では<a href="Attacca.html">Attacca</a>と同じ仕組みでロードします。</strong> 依存注入、<code>IInitializeAsync</code>、優先度によるActive Sceneの選択はAttaccaと同じに働きます。</li><li><strong>ブロックが保持しているシーンは、<code>Attacca.UnloadAsync</code>からは落とせません。</strong> 警告が出て<code>false</code>が返ります。片付けは<code>Suite.UnloadAsync</code>で行います。</li></ol>
-<h2 id="機能一覧">機能一覧</h2>
+<h2 id="使い分け">使い分け<a class="heading-anchor" href="#使い分け" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>場面</th><th>選ぶ機能</th><th>特徴</th></tr></thead><tbody><tr><td>依存関係を持つ場面（ベース＋背景＋UI群）を切り替えたい</td><td><code>Suite</code></td><td><code>SuiteAsset</code>でDAGを事前検証し、共通シーンを落とさず切替できる</td></tr><tr><td>1〜数シーンの単純な遷移・<code>LoadSceneMode.Single</code></td><td><a href="Attacca.html">Attacca</a></td><td>アセット作成不要で、コードから直接シーン名を指定できる</td></tr></tbody></table></div>
+<h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI・操作</th><th>結果</th></tr></thead><tbody><tr><td>BLK-01</td><td>ブロックの定義</td><td><code>Assets &gt; Create &gt; Symphony Framework &gt; Suite</code></td><td>シーン、依存、優先度、残すかどうかを持つアセットを作る</td></tr><tr><td>BLK-02</td><td>依存の検証</td><td><code>SuiteAsset</code>のInspector</td><td>ロードの段階数と各段階のシーン、または検出した異常をすべて表示する</td></tr><tr><td>BLK-03</td><td>ロード</td><td><code>Suite.LoadAsync</code></td><td>全シーンを依存順にロードする。進捗はブロック全体で0から1</td></tr><tr><td>BLK-04</td><td>アンロード</td><td><code>Suite.UnloadAsync</code></td><td>ブロックの保持を解き、保持が残らないシーンだけをアンロードする</td></tr><tr><td>BLK-05</td><td>状態の照会</td><td><code>IsLoaded</code> / <code>TryGetInfo</code> / <code>GetInfos</code></td><td>ブロック名、状態、進捗、保持シーン、段階数を返す</td></tr></tbody></table></div>
 <p>アセットの項目は次のとおりです。</p>
-<div class="table-scroll"><table><thead><tr><th>フィールド</th><th>内容</th></tr></thead><tbody><tr><td>Suite Name</td><td>ブロックの識別名。空ならアセット名を使う。6.xの<code>Block Name</code>の値はそのまま読み込む</td></tr><tr><td>Entries &gt; Scene Name</td><td>ロードするシーン名。Build Settingsのシーンから選ぶ</td></tr><tr><td>Entries &gt; Depends On</td><td><strong>このシーンより先にロードを完了させるシーン名。</strong> 候補は同じブロックのシーンだけ</td></tr><tr><td>Entries &gt; Priority</td><td>Active Sceneの選択に使う優先度。<code>SceneLoadRequest</code>と同じ意味</td></tr><tr><td>Entries &gt; Is Persistent</td><td>ブロックをアンロードしてもこのシーンを残す</td></tr></tbody></table></div>
-<h2 id="クイックスタート">クイックスタート</h2>
+<div class="table-scroll"><table><thead><tr><th>フィールド</th><th>内容</th></tr></thead><tbody><tr><td>Suite Name</td><td>ブロックの識別名。空ならアセット名を使う。6.xの<code>Block Name</code>の値はそのまま読み込む</td></tr><tr><td>Entries &gt; Scene Name</td><td>ロードするシーン名。Build Settingsのシーンから選ぶ</td></tr><tr><td>Entries &gt; Depends On</td><td><strong>このシーンより先にロードを完了させるシーン名。</strong> 候補は同じブロックのシーンだけ</td></tr><tr><td>Entries &gt; Priority</td><td>Active Sceneの選択に使う優先度。<code>LoadRequest</code>と同じ意味</td></tr><tr><td>Entries &gt; Is Persistent</td><td>ブロックをアンロードしてもこのシーンを残す</td></tr></tbody></table></div>
+<h2 id="クイックスタート">クイックスタート<a class="heading-anchor" href="#クイックスタート" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>次の定義では、<code>Town_Base</code>を先に読み、<code>Town_Props</code>と<code>Town_Npc</code>を同時に読み、最後に<code>Town_Ui</code>を読む3段階になります。</p>
-<pre><code class="language-text">Suite: TownBlock
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-text">Suite: TownBlock
 ├─ Town_Base   Depends On: []             Priority: 10  Is Persistent: ✔
 ├─ Town_Props  Depends On: [Town_Base]    Priority: 0
 ├─ Town_Npc    Depends On: [Town_Base]    Priority: 0
-└─ Town_Ui     Depends On: [Town_Props]   Priority: 0</code></pre>
-<pre><code class="language-csharp">using SymphonyFramework.Scenes;
+└─ Town_Ui     Depends On: [Town_Props]   Priority: 0</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.SuiteModule;
 using UnityEngine;
 
 public sealed class BlockSwitcher : MonoBehaviour
@@ -333,24 +771,71 @@ public sealed class BlockSwitcher : MonoBehaviour
         await Suite.LoadAsync(_dungeonBlock, token: destroyCancellationToken);
         await Suite.UnloadAsync(_townBlock, token: destroyCancellationToken);
     }
-}</code></pre>
-<h2 id="状態">状態</h2>
+}</code></pre></div>
+<h2 id="実践レシピ">実践レシピ<a class="heading-anchor" href="#実践レシピ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="進捗通知と計画エラーのハンドリング付きでロードする">進捗通知と計画エラーのハンドリング付きでロードする<a class="heading-anchor" href="#進捗通知と計画エラーのハンドリング付きでロードする" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p>編集直後のアセットやテスト構成での依存不備を安全に補足したい場合、<code>SuitePlanException</code>をキャッチして<code>Descriptions</code>の一覧を出力します。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using System;
+using SymphonyFramework.SuiteModule;
+using UnityEngine;
+
+public sealed class SafeBlockLoader : MonoBehaviour
+{
+    [SerializeField] private SuiteAsset _stageBlock;
+
+    public async Awaitable&lt;bool&gt; TryLoadStageAsync()
+    {
+        IProgress&lt;float&gt; progress = new Progress&lt;float&gt;(
+            value =&gt; Debug.Log($&quot;Suite Progress: {value:P0}&quot;));
+
+        try
+        {
+            return await Suite.LoadAsync(_stageBlock, progress, destroyCancellationToken);
+        }
+        catch (SuitePlanException planError)
+        {
+            Debug.LogError($&quot;{planError.SuiteName} の定義不備:\n&quot; + string.Join(&quot;\n&quot;, planError.Descriptions));
+            return false;
+        }
+    }
+}</code></pre></div>
+<h2 id="apiリファレンス">APIリファレンス<a class="heading-anchor" href="#apiリファレンス" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="suitestatic"><code>Suite</code>（static）<a class="heading-anchor" href="#suitestatic" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>メソッド</th><th>戻り値</th><th>説明</th></tr></thead><tbody><tr><td><code>LoadAsync(SuiteAsset block, IProgress&lt;float&gt; progress = null, CancellationToken token = default)</code></td><td><code>Awaitable&lt;bool&gt;</code></td><td>依存順に各段階を並列ロードする</td></tr><tr><td><code>UnloadAsync(SuiteAsset block, IProgress&lt;float&gt; progress = null, CancellationToken token = default)</code></td><td><code>Awaitable&lt;bool&gt;</code></td><td>保持を解放し、他ブロックや外部保持がないシーンをアンロードする</td></tr><tr><td><code>IsLoaded(string suiteName)</code></td><td><code>bool</code></td><td>指定名のブロックがロード完了済みかどうかを返す</td></tr><tr><td><code>TryGetInfo(string suiteName, out SuiteInfo suiteInfo)</code></td><td><code>bool</code></td><td>指定名のブロック状態スナップショットを取得</td></tr><tr><td><code>GetInfos()</code></td><td><code>IReadOnlyList&lt;SuiteInfo&gt;</code></td><td>追跡中の全ブロック状態を取得</td></tr></tbody></table></div>
+<h3 id="アセット状態型例外">アセット・状態型・例外<a class="heading-anchor" href="#アセット状態型例外" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>型</th><th>種別</th><th>メンバー / 説明</th></tr></thead><tbody><tr><td><code>SuiteAsset</code></td><td><code>ScriptableObject</code></td><td><code>string SuiteName</code>, <code>IReadOnlyList&lt;SuiteEntry&gt; Entries</code></td></tr><tr><td><code>SuiteEntry</code></td><td><code>class</code></td><td><code>string SceneName</code>, <code>IReadOnlyList&lt;string&gt; DependsOn</code>, <code>int Priority</code>, <code>bool IsPersistent</code></td></tr><tr><td><code>SuiteInfo</code></td><td><code>readonly struct</code></td><td><code>string SuiteName</code>, <code>SuiteLoadStateEnum State</code>, <code>float Progress</code>, <code>IReadOnlyList&lt;string&gt; HeldSceneNames</code>, <code>int LayerCount</code></td></tr><tr><td><code>SuitePlanException</code></td><td><code>Exception</code></td><td><code>string SuiteName</code>, <code>IReadOnlyList&lt;string&gt; Descriptions</code>（検出した依存異常の全一覧）</td></tr></tbody></table></div>
+<h2 id="状態">状態<a class="heading-anchor" href="#状態" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>SuiteInfo.State</code>は<code>SuiteLoadStateEnum</code>の値をとります。</p>
 <div class="table-scroll"><table><thead><tr><th>状態</th><th>意味</th></tr></thead><tbody><tr><td><code>None</code></td><td>追跡していない</td></tr><tr><td><code>Loading</code></td><td>ブロックのシーンをロード中。失敗・キャンセルした後もこの状態のまま残る</td></tr><tr><td><code>Complete</code></td><td>ブロックの全シーンのロードが完了した</td></tr><tr><td><code>Unloading</code></td><td>ブロックのシーンをアンロード中</td></tr></tbody></table></div>
 <p>シーンごとの保持は次の規則で決まります。</p>
 <div class="table-scroll"><table><thead><tr><th>状況</th><th>ロード時</th><th>アンロード時</th></tr></thead><tbody><tr><td>どのブロックも保持しておらず、ロードもされていない</td><td>ロードして保持へ加える</td><td>保持が空になればアンロードする</td></tr><tr><td>他のブロックが保持している</td><td>ロードせず保持だけ加える</td><td>保持が残るのでアンロードしない</td></tr><tr><td>ブロックの外でロード済み</td><td>ロードせず保持だけ加える</td><td><strong>アンロードしない</strong></td></tr><tr><td><code>Is Persistent</code>が有効</td><td>通常どおりロードする</td><td><strong>アンロードしない</strong></td></tr></tbody></table></div>
-<h2 id="うまくいかないとき">うまくいかないとき</h2>
+<h2 id="うまくいかないとき">うまくいかないとき<a class="heading-anchor" href="#うまくいかないとき" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>シーン名の重複、自分への依存、存在しないシーンへの依存、循環依存、空のシーン名・依存</td><td><code>SuitePlanException</code>を投げる。<code>Descriptions</code>と<code>Message</code>に検出した異常がすべて入る</td><td>Inspectorの検証結果を見て、全件をまとめて直す</td></tr><tr><td>ロードに失敗した、キャンセルした</td><td>ロード済みのシーンを巻き戻さない。成立した保持だけを記録し、状態は<code>Loading</code>のまま</td><td><code>LoadAsync</code>をもう一度呼ぶと未完了の段階から再試行する。<code>UnloadAsync</code>を呼ぶと成立済みの保持を片付ける</td></tr><tr><td>同じ名前のブロックを2つロードした</td><td><code>InvalidOperationException</code>を投げる</td><td><code>Suite Name</code>を重ならないようにする</td></tr><tr><td>ロード中にアンロード、アンロード中にロードした</td><td><code>InvalidOperationException</code>を投げる</td><td>前の処理を待ってから呼ぶ</td></tr><tr><td>ロード完了済みの同じアセットをロードした</td><td>何もせず成功する</td><td>対処は要らない</td></tr><tr><td>ブロックの外でロードしたシーンが残る</td><td>どのブロックのアンロードでも落とさない</td><td><code>Attacca.UnloadAsync</code>で落とす</td></tr></tbody></table></div>
-<h2 id="守ること">守ること</h2>
+<h2 id="守ること">守ること<a class="heading-anchor" href="#守ること" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><strong><code>Depends On</code>には「先に読むシーン」を書く。</strong> <code>A</code>の後に<code>B</code>を読みたい場合は、<code>B</code>のエントリへ<code>A</code>を書く。</li><li>ブロックを切り替えるときは「次をロード → 前をアンロード」の順にする。逆にすると、両方に属するシーンの保持が一度空になり、アンロードと再ロードが走る。</li><li>ブロックが読むシーンは、利用側のBuild Settingsへ登録する。</li><li>Play開始時から使うブロックは、<code>SceneLoadConfig</code>の「初期化時にロードするSuite」へ入れる。初期シーンの後でロードされ、起動時のシーン整理でも残る（<a href="Attacca.html#play開始時の初期シーン処理">Attacca</a>）。</li></ul>
-<h2 id="editor機能">Editor機能</h2>
+<h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody><tr><td>Symphony Administrator の Suite パネル</td><td>Play Mode中、追跡しているブロックの名前、状態、進捗、段階数、保持しているシーン名を一覧表示する</td></tr><tr><td><code>SuiteAsset</code>のInspector</td><td>依存の検証結果を表示する。解決できる場合は段階数と各段階のシーン名、できない場合は検出した異常をすべて並べる</td></tr><tr><td><code>Depends On</code>の候補の絞り込み</td><td>同じブロックに登録済みのシーンだけを選択肢に出す。保存済みの依存は、エントリから消えた後も選択肢に残る</td></tr></tbody></table></div>
 <p><code>Depends On</code>の候補は、エントリが1件も無いブロックでは空になります。先に<code>Scene Name</code>を埋めてください。</p>
-<h2 id="確かめ方">確かめ方</h2>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Modeに入る前に<code>SuiteAsset</code>のInspectorを開き、段階数と各段階のシーンが意図どおりかを見る。循環や存在しない依存はここで分かる。</li><li>Play Mode中に<code>Suite</code>パネルを開き、ブロックの状態が<code>Complete</code>になり、保持しているシーンが想定どおりかを見る。</li><li>利用例はPackage Managerからインポートできる Suite Sample にある。</li></ul>
-<h2 id="関連">関連</h2>
+<h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><a href="Attacca.html">Attacca</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
+<nav class="doc-pager" aria-label="モジュール移動"><a class="doc-pager-link" href="Attacca.html"><span class="doc-pager-dir">← 前のモジュール</span><span class="doc-pager-title">Attacca</span></a><a class="doc-pager-link is-next" href="Manuscript.html"><span class="doc-pager-dir">次のモジュール →</span><span class="doc-pager-title">Manuscript</span></a></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Modules/Suite.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#進捗通知と計画エラーのハンドリング付きでロードする">進捗通知と計画エラーのハンドリング付きでロードする</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#suitestatic">Suite（static）</a></li><li class="toc-h3"><a href="#アセット状態型例外">アセット・状態型・例外</a></li><li><a href="#状態">状態</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

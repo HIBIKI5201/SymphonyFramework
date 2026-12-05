@@ -2,7 +2,7 @@
 {
     /// <summary>
     ///     6.x の PlayerPrefs を使う読み書き方式の基底型。
-    ///     <see cref="SymphonyFramework.SaveData.PlayerPrefsSaveDataLoaderStrategy" /> を継承する。
+    ///     <see cref="SymphonyFramework.ManuscriptModule.PlayerPrefsLoaderStrategy" /> を継承する。
     /// </summary>
     /// <remarks>
     ///     7.0.0 の移行期間だけ残す。8.0.0 で削除する。
@@ -10,8 +10,8 @@
     ///     6.x と違い、旧 <see cref="SaveDataLoaderStrategy" /> の派生型ではない。
     /// </remarks>
     [global::System.Serializable]
-    [global::System.Obsolete("PlayerPrefsSaveDataLoaderStrategy は名前空間 SymphonyFramework.SaveData へ移りました。using を書き換えてください。8.0.0 で削除します。")]
-    public abstract class PlayerPrefsSaveDataLoaderStrategy : SymphonyFramework.SaveData.PlayerPrefsSaveDataLoaderStrategy
+    [global::System.Obsolete("PlayerPrefsSaveDataLoaderStrategy は PlayerPrefsLoaderStrategy（名前空間 SymphonyFramework.ManuscriptModule）へ改名しました。8.0.0 で削除します。")]
+    public abstract class PlayerPrefsSaveDataLoaderStrategy : SymphonyFramework.ManuscriptModule.PlayerPrefsLoaderStrategy
     {
         #region 内部処理
 
@@ -34,14 +34,14 @@
         /// <inheritdoc />
         protected sealed override string SerializeToJson(
             global::System.Type dataType,
-            SymphonyFramework.SaveData.SaveDataContent data) =>
+            SymphonyFramework.ManuscriptModule.Content data) =>
             SerializeToJson(dataType, LegacySaveDataBridge.AsLegacy(dataType, data));
 
         /// <inheritdoc />
         protected sealed override void OverwriteFromJson(
             global::System.Type dataType,
             string json,
-            SymphonyFramework.SaveData.SaveDataContent data) =>
+            SymphonyFramework.ManuscriptModule.Content data) =>
             OverwriteFromJson(dataType, json, LegacySaveDataBridge.AsLegacy(dataType, data));
 
         #endregion

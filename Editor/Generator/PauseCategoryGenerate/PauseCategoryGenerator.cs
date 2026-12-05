@@ -4,7 +4,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine.Scripting.APIUpdating;
@@ -30,7 +30,7 @@ namespace SymphonyFramework.Editor
         #region 外部向けAPI
 
         /// <summary> 生成先ディレクトリのパス。 </summary>
-        public static string GeneratePath => EditorSymphonyConstant.ENUM_PATH + "/PauseCategory";
+        public static string GeneratePath => EditorConstant.ENUM_PATH + "/PauseCategory";
 
         /// <summary> 6.19.0以前に生成していた専用Assembly Definitionの名前。新しい順。 </summary>
         internal static readonly string[] LegacyAssemblyNames =
@@ -101,7 +101,7 @@ namespace SymphonyFramework.Editor
 
             foreach (string path in legacyAsmdefPaths) { AssetDatabase.DeleteAsset(path); }
 
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 "ポーズカテゴリー専用のAssembly Definitionを削除し、SymphonyFramework.Enumへまとめました。"
                 + " 自前のAssembly Definitionから参照していた場合は、SymphonyFramework.Enumの参照へ置き換えてください。",
                 LogKindEnum.Warning);
@@ -120,8 +120,8 @@ namespace SymphonyFramework.Editor
         internal static string RewriteLegacySource(string source)
         {
             return source
-                .Replace("using SymphonyFrameWork.System;", "using SymphonyFramework.Pause;")
-                .Replace("using SymphonyFramework.System;", "using SymphonyFramework.Pause;")
+                .Replace("using SymphonyFrameWork.System;", "using SymphonyFramework.FermataModule;")
+                .Replace("using SymphonyFramework.System;", "using SymphonyFramework.FermataModule;")
                 .Replace("PauseManager.SetPause&lt;", "Fermata.SetPause&lt;")
                 .Replace(": PauseManager.IPausable", ": IPausable");
         }
@@ -174,7 +174,7 @@ namespace SymphonyFramework.Editor
             string trimmed = categoryName.Trim();
             if (!IdentifierRegex.IsMatch(trimmed))
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"'{categoryName}'はC#の識別子として使えないため、ポーズカテゴリーの生成対象から除外しました",
                     LogKindEnum.Warning);
                 return null;
@@ -201,7 +201,7 @@ namespace SymphonyFramework.Editor
         /// </remarks>
         internal static string BuildSource(string interfaceName)
         {
-            return "using SymphonyFramework.Pause;\n"
+            return "using SymphonyFramework.FermataModule;\n"
                    + "\n"
                    + "/// <summary>\n"
                    + "///     Symphony Frameworkが自動生成したポーズカテゴリー。\n"
@@ -228,8 +228,8 @@ namespace SymphonyFramework.Editor
 
             // 生成物がIPausableを継承できるよう、自動生成enumのアセンブリからFrameworkを参照させる。
             AssemblyGenerator.CreateEnumAssembly(
-                EditorSymphonyConstant.ENUM_PATH + "/SymphonyFramework.Enum",
-                EditorSymphonyConstant.FRAMEWORK_PATH + "/SymphonyFramework");
+                EditorConstant.ENUM_PATH + "/SymphonyFramework.Enum",
+                EditorConstant.FRAMEWORK_PATH + "/SymphonyFramework");
         }
 
         /// <summary>
@@ -246,7 +246,7 @@ namespace SymphonyFramework.Editor
                 string name = Path.GetFileNameWithoutExtension(path);
                 if (generated.Contains(name)) { continue; }
 
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"'{name}'は設定に無いポーズカテゴリーです。"
                     + " 実装しているコードが無いことを確かめてから削除してください。",
                     LogKindEnum.Warning);

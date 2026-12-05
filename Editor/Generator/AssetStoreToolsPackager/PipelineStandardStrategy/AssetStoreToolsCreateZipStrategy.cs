@@ -1,11 +1,14 @@
 ﻿using System;
 using System.IO;
 using System.IO.Compression;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -45,7 +48,7 @@ namespace SymphonyFramework.Editor
                 // 前段の出力手順がフォルダを用意できなかった場合は、空のZIPを作らない。
                 if (!Directory.Exists(context.ExportFullPath))
                 {
-                    SymphonyDebugLogger.LogDirect($"ZIP対象フォルダが存在しません: {context.ExportFullPath}", LogKindEnum.Error);
+                    Logger.LogDirect($"ZIP対象フォルダが存在しません: {context.ExportFullPath}", LogKindEnum.Error);
                     return;
                 }
 
@@ -60,12 +63,12 @@ namespace SymphonyFramework.Editor
                     true
                 );
 
-                SymphonyDebugLogger.LogDirect($"ZIP作成完了: {zipFullPath}");
+                Logger.LogDirect($"ZIP作成完了: {zipFullPath}");
             }
             catch (Exception e)
             {
                 // ZIP化だけの失敗として記録し、先に作成したパッケージは残す。
-                SymphonyDebugLogger.LogDirect($"ZIP作成失敗\n{e}", LogKindEnum.Error);
+                Logger.LogDirect($"ZIP作成失敗\n{e}", LogKindEnum.Error);
             }
         }
 

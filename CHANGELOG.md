@@ -5,16 +5,20 @@
 
 ### Breaking
 
-- **6.16.0〜6.20.0 の変更がすべて入ります。** 名前空間 `SymphonyFrameWork.*` は `SymphonyFramework.*` へ、`System` の下の機能は `Services` / `Scenes` / `SaveData` / `Audio` / `Pause` へ移りました。Facade は `Partitura`、`Attacca`、`Suite`、`Manuscript`、`Sonority`、`Fermata` へ改名しました。個々の対応は下の 6.16.0〜6.20.0 と移行ガイドを見てください。
+- **6.16.0〜6.20.0 の変更がすべて入ります。** 名前空間 `SymphonyFrameWork.*` は `SymphonyFramework.*` へ、`System` の下の機能はサービス名のフォルダと `*Module` 名前空間（`PartituraModule` / `AttaccaModule` / `SuiteModule` / `ManuscriptModule` / `SonorityModule` / `FermataModule`）へ移りました。Facade は `Partitura`、`Attacca`、`Suite`、`Manuscript`、`Sonority`、`Fermata` へ改名しました。個々の対応は下の 6.16.0〜6.20.0 と移行ガイドを見てください。
+- **名前空間に含まれている語がクラス名に残っていた型から接頭辞・重複語を除き、名前空間とフォルダの配置をサービス名へそろえました。** 主な変更は次のとおりです（[Migration7.md](./Documentation~/Migration7.md) に全対応表）。
+  - `Symphony*` / `EditorSymphony*` 接頭辞の整理: `Constant`、`EditorConstant`、`Awaitable`、`Tween`、`VisualElement`、`ComponentUtil`、`StringUtil`、`Logger`、`HUD`、`StopWatch`、`NotInitializedException`、`Administrator`、`AssetProtector`、`ConfigManager`、`EditorConfigProvider`、`UserSettingConfig`、`Documentation`、`DocumentPageEnum`、`PackageLoader`、`McpTools`、`SettingProvider` 等。
+  - サブ名前空間との重複語と旧機能名の整理: `PartituraModule` の `Component` / `LifetimeEnum` / `NotRegisteredException` / `RegistrationInfo`、`AttaccaModule` の `InitializationException` / `LoadInfo` / `LoadRequest` / `LoadStateEnum`、`ManuscriptModule` の `Content` / `EntryInfo` / `LoaderStrategy` / `OperationEnum` / `OperationException` / `PlayerPrefsLoaderStrategy`、`FermataModule` の `Info`、Editor ウィンドウの `FermataWindow` / `ManuscriptWindow` / `ManuscriptSettingProvider` 等。
+  - 名前空間・フォルダの統合とサービス名統一: 6 モジュールを `Runtime/Partitura/`（`SymphonyFramework.PartituraModule`）、`Runtime/Attacca/`（`SymphonyFramework.AttaccaModule`）、`Runtime/Suite/`（`SymphonyFramework.SuiteModule`）、`Runtime/Manuscript/`（`SymphonyFramework.ManuscriptModule`）、`Runtime/Sonority/`（`SymphonyFramework.SonorityModule`）、`Runtime/Fermata/`（`SymphonyFramework.FermataModule`）へ整理し、`Debugger.Logger` / `Debugger.HUD` → `SymphonyFramework.Debugger`、`Editor.Debugger.Logger` → `SymphonyFramework.Editor.Debugger`、`Editor.SettingProvider` と属性ドロワー → `SymphonyFramework.Editor`、`Orchestrator` → `SymphonyFramework.Composition`（フォルダ `Runtime/Composition/`）、`ComponentUtil` / `StringUtil` → `SymphonyFramework.Utility`、`AudioConfig` / `SaveDataConfig` → `SymphonyFramework.Config` としました。
 - 6.x で `[Obsolete]` にしていた API（`SymphonyDebugLogger.DirectLog` など）は、転送を残さず削除しています（6.20.0）。
 
 ### Add
 
 - **6.x の名前の Facade を、新しい Facade へ転送する `[Obsolete]` 型として残しました。** `ServiceLocator`、`ServiceInjector`、`SymphonyLocateObject<T>`、`SceneLoader`、`SceneBlockLoader`、`SaveStore`、`AudioManager`、`PauseManager` です。6.x と同じ名前空間・同じシグネチャで呼べます。戻り値の意味は 6.x に合わせています（`ServiceLocator.GetInstance`、`SymphonyLocateObject<T>.GetInstance`、`AudioManager.GetAudioSource` は未登録で `null`、インスタンスを渡す `DestroyInstance` / `IsExistInstance` は型だけで処理）。
-- **利用側が実装・継承する 6.x の型を、新しい型を継承した `[Obsolete]` 型として残しました。** `IInjectable` / `IInjectable<T0…T3>`、`PauseManager.IPausable`（`RegisterPauseManager` 付き）、`SaveDataContent`、`SaveDataLoaderStrategy`、`PlayerPrefsSaveDataLoaderStrategy`、`LocateTypeEnum` です。旧ローダーは、旧 `SaveDataContent` を受け取る `SerializeToJson` / `OverwriteFromJson` の override がそのまま動くよう橋渡しします。
-- **6.x の名前空間を残し、`using SymphonyFrameWork.X;` の行がコンパイルできるようにしました。** 名前空間だけ移った型と、`SceneBlock*` から `Suite*` へ改名した型、`ServiceLocateComponent`、`IInitializeAsync` には 6.x の名前を指す `[MovedFrom]` を付け、Unity の API Updater が利用側スクリプトを書き換えます。
+- **利用側が実装・継承する 6.x の型を、新しい型を継承した `[Obsolete]` 型として残しました。** `IInjectable` / `IInjectable<T0…T3>`、`PauseManager.IPausable`（`RegisterPauseManager` 付き）、`SaveDataContent`（→ `Content`）、`SaveDataLoaderStrategy`（→ `LoaderStrategy`）、`PlayerPrefsSaveDataLoaderStrategy`（→ `PlayerPrefsLoaderStrategy`）、`LocateTypeEnum`（→ `LifetimeEnum`）です。旧ローダーは、旧 `SaveDataContent` を受け取る `SerializeToJson` / `OverwriteFromJson` の override がそのまま動くよう橋渡しします。
+- **6.x の名前空間を残し、`using SymphonyFrameWork.X;` の行がコンパイルできるようにしました。** 名前空間と型名が変わった公開型には 6.x の名前を指す `[MovedFrom]` を付けています。
 - 移行ガイド `Documentation~/Migration7.md` を加えました。
-- **6.x の名前を使う利用側スクリプトを書き換えるメニュー `Tools > SymphonyFramework > Migrate 6.x Names` を加えました。** Unity の API Updater は、パッケージが Assets 内にある構成では `[MovedFrom]` を使って利用側を書き換えなかったためです（Unity 6000.3.10f1 で確認）。名前空間だけ移った型と `SceneBlock*` → `Suite*` などの改名を、`using` と型名ごと書き換えます。転送用の旧名（`ServiceLocator` など）は書き換えません。Editor の起動時に、対象のスクリプトがあれば Console の警告で知らせます。
+- **6.x の名前を使う利用側スクリプトを書き換えるメニュー `Tools > SymphonyFramework > Migrate 6.x Names` を加えました。** Unity の API Updater は、パッケージが Assets 内にある構成では `[MovedFrom]` を使って利用側を書き換えなかったためです（Unity 6000.3.10f1 で確認）。名前空間と型名の改名を、`using` と型名ごと書き換えます（`UnityEngine` 等と同名の `Awaitable` / `VisualElement` / `Logger` / `Component` は併用時に `global::` 完全修飾へ書き換えて CS0104 を防ぎます）。転送用の旧名（`ServiceLocator` など）は書き換えません。Editor の起動時に、対象のスクリプトがあれば Console の警告で知らせます。
 
 ### Change
 

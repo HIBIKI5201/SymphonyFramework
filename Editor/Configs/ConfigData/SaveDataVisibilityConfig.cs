@@ -11,7 +11,7 @@ namespace SymphonyFramework.Editor
     /// <summary>
     ///     セーブデータ型ごとの管理対象上書きを保持する。
     /// </summary>
-    [FilePath(EditorSymphonyConstant.PROJCET_SETTING_FILE_PATH + nameof(SaveDataVisibilityConfig) + ".asset", FilePathAttribute.Location.ProjectFolder)]
+    [FilePath(EditorConstant.PROJCET_SETTING_FILE_PATH + nameof(SaveDataVisibilityConfig) + ".asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class SaveDataVisibilityConfig : ScriptableSingleton<SaveDataVisibilityConfig>
     {
         #region 外部向けAPI

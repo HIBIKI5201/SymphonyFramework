@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
 
 using UnityEngine.SceneManagement;
 
@@ -18,12 +18,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task LoadScene_HigherPriority_SetsActiveScene()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("Low", 1));
-            await service.LoadScene(new SceneLoadRequest("High", 5));
+            await service.LoadScene(new LoadRequest("Low", 1));
+            await service.LoadScene(new LoadRequest("High", 5));
 
             Assert.That(loader.ActiveSceneName, Is.EqualTo("High"));
             Assert.That(registry.ActiveSceneName, Is.EqualTo("High"));
@@ -33,12 +33,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task LoadScene_LowerPriority_KeepsActiveScene()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("High", 5));
-            await service.LoadScene(new SceneLoadRequest("Low", 1));
+            await service.LoadScene(new LoadRequest("High", 5));
+            await service.LoadScene(new LoadRequest("Low", 1));
 
             Assert.That(loader.ActiveSceneName, Is.EqualTo("High"));
             Assert.That(registry.ActiveSceneName, Is.EqualTo("High"));
@@ -48,13 +48,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task UnloadScene_ActiveScene_SelectsHighestRemainingScene()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("Low", 1));
-            await service.LoadScene(new SceneLoadRequest("Middle", 3));
-            await service.LoadScene(new SceneLoadRequest("High", 5));
+            await service.LoadScene(new LoadRequest("Low", 1));
+            await service.LoadScene(new LoadRequest("Middle", 3));
+            await service.LoadScene(new LoadRequest("High", 5));
 
             bool succeeded = await service.UnloadScene("High");
 
@@ -67,18 +67,18 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task LoadScene_ReportsProgress_UpdatesEntityAndObserver()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
             var reportedValues = new List<float>();
             var progress = new ImmediateProgress(reportedValues.Add);
 
             await service.LoadScene(
-                new SceneLoadRequest("Game", 1),
+                new LoadRequest("Game", 1),
                 progress);
 
             Assert.That(reportedValues, Is.EqualTo(new[] { 0.5f, 1f }));
-            Assert.That(registry.TryGet("Game", out SceneLoadEntity entity), Is.True);
+            Assert.That(registry.TryGet("Game", out LoadEntity entity), Is.True);
             Assert.That(entity.Progress, Is.EqualTo(1f));
         }
 
@@ -86,11 +86,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_UnloadsEveryLoadedScene_LoadsBeforeUnload()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
@@ -109,12 +109,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_KeepsIgnoredScene_LoadsBeforeUnload()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("Persistent"));
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("Persistent"));
+            await service.LoadScene(new LoadRequest("InGame"));
 
             // 準備段階のLoadもOperationsへ記録されるため、件数を控えて差分だけを比較する。
             int arrangedOperationCount = loader.Operations.Count;
@@ -139,12 +139,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_InitializeSceneLoadFails_KeepsLoadedScene()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
             loader.FailLoad("Missing");
 
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
@@ -161,11 +161,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_WithSuite_LoadsSuiteAfterInitialScenesBeforeUnload()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("InGame"));
             int arrangedOperationCount = loader.Operations.Count;
 
             await service.InitializeAfterSceneLoad(
@@ -173,7 +173,7 @@ namespace SymphonyFramework.Tests
                 new[] { "Title" },
                 null,
                 new[] { "Field" },
-                () => service.LoadScene(new SceneLoadRequest("Field")));
+                () => service.LoadScene(new LoadRequest("Field")));
 
             var operations = new List<string>(loader.Operations);
             operations.RemoveRange(0, arrangedOperationCount);
@@ -190,18 +190,18 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_SuiteOnly_LoadsSuiteAndUnloadsOthers()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
                 null,
                 null,
                 new[] { "Field" },
-                () => service.LoadScene(new SceneLoadRequest("Field")));
+                () => service.LoadScene(new LoadRequest("Field")));
 
             Assert.That(
                 loader.GetLoadedSceneNames(),
@@ -212,11 +212,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_SuiteLoadFails_KeepsLoadedScene()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new SceneLoadRequest("InGame"));
+            await service.LoadScene(new LoadRequest("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
@@ -235,9 +235,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public async Task InitializeAfterSceneLoad_ResetDisabled_DoesNotLoadSuite()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
+            var service = new LoadService(registry, loader);
             bool isCalled = false;
 
             await service.InitializeAfterSceneLoad(
@@ -255,7 +255,7 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> テスト用にUnity Scene操作をメモリ上で再現する。 </summary>
-        private sealed class FakeSceneLoader : ISceneLoader
+        private sealed class FakeSceneLoader : ILoader
         {
             /// <inheritdoc />
             public string ActiveSceneName { get; private set; }

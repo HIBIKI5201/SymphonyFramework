@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -47,7 +47,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Fermata.Register(new CountingPausable()),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 登録した対象へポーズと解除が通知される。 </summary>

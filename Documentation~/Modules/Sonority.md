@@ -13,7 +13,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Audio` |
+| namespace | `SymphonyFramework.SonorityModule` |
 | 主な公開型 | `Sonority` |
 | メニューパス | なし |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/AudioConfig.asset` |
@@ -23,6 +23,14 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 1. **グループは`AudioConfig.asset`に書いた名前で引きます。** 名前はAudioMixer内のグループ名と一致させます。
 2. **AudioSourceは、最初に`GetSource`、`TryGetSource`、`SetVolume`のどれかを呼んだ時点でまとめて作られます。** AudioMixerが未設定ならAudioSourceも、それを持つGameObjectも作られません。
 3. **音量はAudioMixerの公開パラメーターへdBで書き込みます。** 利用側は0〜1の比率を渡し、dBへの変換はこのモジュールが行います。
+
+## 使い分け
+
+| 状況 | 選ぶAPI | 理由 |
+| --- | --- | --- |
+| 必須グループの再生（BGM・SEなど） | `Sonority.GetSource(name)` | 設定漏れを `ArgumentException` で即座に検知できる |
+| 任意の入力や省略可能グループ | `Sonority.TryGetSource(name, out source)` | null・空文字列・未登録でも例外を投げず `false` を返す |
+| オプション画面のスライダー反映 | `Sonority.SetVolume(name, value)` | 0〜1の比率をAudioMixerの公開パラメーターへdB変換して設定できる |
 
 ## 機能一覧
 
@@ -43,7 +51,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 ## クイックスタート
 
 ```csharp
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using UnityEngine;
 
 AudioSource bgm = Sonority.GetSource("BGM");
@@ -59,6 +67,80 @@ if (Sonority.TryGetSource("Voice", out AudioSource voice))
 }
 ```
 
+## 実践レシピ
+
+### AudioGroupTypeEnum と Slider UI を連携させる
+
+グループ名を文字列で直接書くと綴り間違いが起きやすくなります。[AutoEnumGenerator](./AutoEnumGenerator.md) が `AudioConfig.asset` から生成する `AudioGroupTypeEnum` を使うと、再生とスライダー連動をコンパイル時に保護できます。音量値の永続化には [Manuscript](./Manuscript.md) を組み合わせます。
+
+```csharp
+using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class VolumeSliderPresenter : MonoBehaviour
+{
+    [SerializeField] private Slider _slider;
+    [SerializeField] private AudioGroupTypeEnum _group;
+
+    private void OnEnable()
+    {
+        _slider.onValueChanged.AddListener(HandleValueChanged);
+    }
+
+    private void OnDisable()
+    {
+        _slider.onValueChanged.RemoveListener(HandleValueChanged);
+    }
+
+    private void HandleValueChanged(float normalizedVolume)
+    {
+        Sonority.SetVolume(_group.ToString(), Mathf.Clamp01(normalizedVolume));
+    }
+}
+```
+
+### SEの一発再生とBGMの切り替え
+
+グループごとに1つの `AudioSource` を永続保持するため、BGMは `clip` を差し替えて `Play()`、SEは `PlayOneShot` を使うとシーン遷移で音が途切れません。
+
+```csharp
+using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
+public sealed class SoundPlayer
+{
+    public void PlayBgm(AudioClip clip)
+    {
+        AudioSource bgm = Sonority.GetSource(nameof(AudioGroupTypeEnum.BGM));
+        if (bgm.clip == clip && bgm.isPlaying) { return; }
+
+        bgm.clip = clip;
+        bgm.Play();
+    }
+
+    public void PlaySe(AudioClip clip, float volumeScale = 1.0f)
+    {
+        if (clip == null) { return; }
+
+        AudioSource se = Sonority.GetSource(nameof(AudioGroupTypeEnum.SE));
+        se.PlayOneShot(clip, volumeScale);
+    }
+}
+```
+
+## APIリファレンス
+
+公開クラス: `SymphonyFramework.SonorityModule.Sonority`（`static class`）
+
+| メソッド | 引数 | 戻り値 | 主な例外・動作 |
+| --- | --- | --- | --- |
+| `GetSource` | `string name` | `AudioSource` | 未初期化で `NotInitializedException`。`name` がnull/空または未登録で `ArgumentException` |
+| `TryGetSource` | `string name, out AudioSource source` | `bool` | 未初期化で `NotInitializedException`。取得できない場合は `source = null` で `false` |
+| `SetVolume` | `string name, float value` | `void` | 未初期化で `NotInitializedException`。`name` がnull/空で `ArgumentException`。`value` が `0.0f〜1.0f` 外で `ArgumentOutOfRangeException`。未登録グループは何もしない |
+
 ## うまくいかないとき
 
 | 起きること | この機能の動き | 対処 |
@@ -68,7 +150,7 @@ if (Sonority.TryGetSource("Voice", out AudioSource voice))
 | 未登録のグループ名を渡した | `GetSource`は`ArgumentException`、`TryGetSource`は`false`、`SetVolume`は何もしない | `AudioConfig.asset`へグループを足す |
 | 公開パラメーターが見つからない | `SetVolume`が警告「<グループ名>のボリュームがありません」を出し、音量を変えない | AudioMixerで音量を公開し、その名前をExposed Parameter Nameへ書く |
 | 名前が空、または比率が0〜1の外 | `ArgumentException`、`ArgumentOutOfRangeException`を投げる（`TryGetSource`の空の名前は`false`） | 呼び出し側の値を直す |
-| 初期化前に呼んだ | `SymphonyNotInitializedException`を投げる | 呼び出しを初期化後へ移す |
+| 初期化前に呼んだ | `NotInitializedException`を投げる | 呼び出しを初期化後へ移す |
 
 ## 守ること
 
@@ -84,6 +166,7 @@ if (Sonority.TryGetSource("Voice", out AudioSource voice))
 ## 関連
 
 - [AutoEnumGenerator](./AutoEnumGenerator.md)
+- [Manuscript](./Manuscript.md)
 - [Architecture.md](../Architecture.md)
 - [Deprecations.md](../Deprecations.md)
 - [CHANGELOG.md](../../CHANGELOG.md)

@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,67 +446,350 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link is-active" href="Architecture.html" aria-current="page">Architecture</a><a class="site-nav-link" href="Migration7.html">Migration</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="./">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link is-active" href="Architecture.html" aria-current="page">Architecture</a><a class="site-nav-link" href="Migration7.html">Migration</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Top</a><span class="sep">/</span><span class="current">Symphony Frameworkの構成</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#アセンブリ">アセンブリ</a></li><li><a href="#パッケージのディレクトリ">パッケージのディレクトリ</a></li><li><a href="#公開の入口と拡張点">公開の入口と拡張点</a></li><li><a href="#起動と終了">起動と終了</a></li><li><a href="#シーンロード時の連携">シーンロード時の連携</a></li></ul></details>
 <h1 id="symphony-frameworkの構成">Symphony Frameworkの構成</h1>
 <p>この文書は、利用側のコードから見たパッケージの構成です。どのアセンブリを参照し、どの型を入口にし、何が自動で動くかをまとめています。モジュールごとの使い方は<a href="index.html">Modules/</a>を参照してください。</p>
-<h2 id="アセンブリ">アセンブリ</h2>
-<div class="table-scroll"><table><thead><tr><th>アセンブリ</th><th>内容</th><th>利用側からの参照</th></tr></thead><tbody><tr><td><code>SymphonyFramework</code></td><td>Runtime API、Component、設定型、Utility</td><td>参照する</td></tr><tr><td><code>SymphonyFramework.Enum</code></td><td>プロジェクトのScene、Tag、Layer、Audio Groupから生成するenum</td><td>生成enumを使う場合だけ参照する</td></tr><tr><td><code>SymphonyFramework.PauseCategory</code></td><td>Project Settingsから生成したポーズカテゴリー</td><td>生成したカテゴリーを使う場合だけ参照する</td></tr><tr><td><code>SymphonyFramework.Core</code></td><td>RuntimeとEditorが共有する定数と基盤</td><td>通常は不要</td></tr><tr><td><code>SymphonyFramework.Editor</code></td><td>設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない</td><td>Editor用asmdefから必要なときだけ</td></tr></tbody></table></div>
-<p>Runtimeのコードから<code>SymphonyFramework.Editor</code>を参照しないでください。</p>
-<h2 id="パッケージのディレクトリ">パッケージのディレクトリ</h2>
-<pre><code class="language-text">SymphonyFramework/
+<h2 id="アセンブリ">アセンブリ<a class="heading-anchor" href="#アセンブリ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>アセンブリ</th><th>内容</th><th>利用側からの参照</th></tr></thead><tbody><tr><td><code>SymphonyFramework</code></td><td>Runtime API、Component、設定型、Utility</td><td>参照する</td></tr><tr><td><code>SymphonyFramework.Enum</code></td><td>プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（<code>IPausable</code> 継承のため <code>SymphonyFramework</code> を片方向参照）</td><td>生成物を使う場合だけ参照する</td></tr><tr><td><code>SymphonyFramework.Core</code></td><td>RuntimeとEditorが共有する定数と基盤</td><td>通常は不要</td></tr><tr><td><code>SymphonyFramework.Editor</code></td><td>設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない</td><td>Editor用asmdefから必要なときだけ</td></tr></tbody></table></div>
+<p>Runtimeのコードから<code>SymphonyFramework.Editor</code>や<code>SymphonyFramework.Enum</code>を参照しないでください。</p>
+<h2 id="パッケージのディレクトリ">パッケージのディレクトリ<a class="heading-anchor" href="#パッケージのディレクトリ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-text">SymphonyFramework/
 ├─ Core/                    Runtime／Editor共通の定数と基盤
 ├─ Runtime/                 Playerビルドへ含まれる機能
+│  ├─ Attacca/             Attacca（シーンロード）
 │  ├─ Attribute/           Inspector属性
-│  ├─ Audio/               Sonority（AudioSourceと音量）
+│  ├─ Composition/         起動と終了の順序
 │  ├─ Configs/             設定アセット
 │  ├─ Debug/               HUD、Logger、StopWatch
 │  ├─ Exception/           共通の例外
+│  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
+│  ├─ Manuscript/          Manuscript（セーブ）
 │  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
-│  ├─ Orchestrator/        起動と終了の順序
-│  ├─ Pause/               Fermata（ポーズ）
-│  ├─ SaveData/            Manuscript（セーブ）
-│  ├─ Scenes/              Attacca、Suite（シーン）
-│  ├─ Services/            Partitura（Service Locator）
+│  ├─ Partitura/           Partitura（Service Locator）
+│  ├─ Sonority/            Sonority（AudioSourceと音量）
+│  ├─ Suite/               Suite（シーンブロック）
 │  └─ Utility/             Awaitable、Tween、文字列等の補助
 ├─ Editor/                  Editor専用UI、Drawer、Generator
 ├─ Samples~/Runtime/        Package Managerから導入する利用例
 ├─ Tests/                   EditMode／PlayModeテスト
-└─ Documentation~/         利用者向けの文書（Modules/にモジュール別文書）</code></pre>
+└─ Documentation~/         利用者向けの文書（Modules/にモジュール別文書）</code></pre></div>
 <p><strong>各フォルダの<code>Internal/</code>は公開APIではありません。</strong> 利用側のコードは<code>Internal/</code>の型に依存しないでください。</p>
-<h2 id="公開の入口と拡張点">公開の入口と拡張点</h2>
+<h2 id="公開の入口と拡張点">公開の入口と拡張点<a class="heading-anchor" href="#公開の入口と拡張点" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>主要な機能はstaticなFacadeから使います。<code>new</code>や<code>.Instance</code>は使いません。</p>
-<div class="table-scroll"><table><thead><tr><th>モジュール</th><th>入口（Facade）</th><th>利用側が実装・継承する型</th></tr></thead><tbody><tr><td><a href="Modules/Partitura.html">Partitura</a></td><td><code>Partitura</code></td><td><code>IInjectable&lt;T...&gt;</code></td></tr><tr><td><a href="Modules/Attacca.html">Attacca</a></td><td><code>Attacca</code></td><td><code>IInitializeAsync</code></td></tr><tr><td><a href="Modules/Suite.html">Suite</a></td><td><code>Suite</code></td><td><code>SuiteAsset</code>（アセットとして作る）</td></tr><tr><td><a href="Modules/Manuscript.html">Manuscript</a></td><td><code>Manuscript</code></td><td><code>SaveDataContent</code>、<code>SaveDataLoaderStrategy</code></td></tr><tr><td><a href="Modules/Sonority.html">Sonority</a></td><td><code>Sonority</code></td><td>なし</td></tr><tr><td><a href="Modules/Fermata.html">Fermata</a></td><td><code>Fermata</code></td><td><code>IPausable</code>とその派生カテゴリー</td></tr></tbody></table></div>
-<p>照会APIが返す<code>ServiceRegistrationInfo</code>、<code>SceneLoadInfo</code>、<code>SuiteInfo</code>、<code>SaveDataEntryInfo</code>、<code>PauseInfo</code>は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。</p>
+<div class="table-scroll"><table><thead><tr><th>モジュール</th><th>入口（Facade）</th><th>利用側が実装・継承する型</th></tr></thead><tbody><tr><td><a href="Modules/Partitura.html">Partitura</a></td><td><code>Partitura</code></td><td><code>IInjectable&lt;T...&gt;</code></td></tr><tr><td><a href="Modules/Attacca.html">Attacca</a></td><td><code>Attacca</code></td><td><code>IInitializeAsync</code></td></tr><tr><td><a href="Modules/Suite.html">Suite</a></td><td><code>Suite</code></td><td><code>SuiteAsset</code>（アセットとして作る）</td></tr><tr><td><a href="Modules/Manuscript.html">Manuscript</a></td><td><code>Manuscript</code></td><td><code>Content</code>、<code>LoaderStrategy</code></td></tr><tr><td><a href="Modules/Sonority.html">Sonority</a></td><td><code>Sonority</code></td><td>なし</td></tr><tr><td><a href="Modules/Fermata.html">Fermata</a></td><td><code>Fermata</code></td><td><code>IPausable</code>とその派生カテゴリー</td></tr></tbody></table></div>
+<p>照会APIが返す<code>RegistrationInfo</code>、<code>LoadInfo</code>、<code>SuiteInfo</code>、<code>EntryInfo</code>、<code>Info</code>は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。</p>
 <p><code>SceneLoadConfig</code>、<code>AudioConfig</code>、<code>SaveDataConfig</code>は<code>internal</code>です。InspectorかProject Settingsから設定し、型として参照しないでください。</p>
-<h2 id="起動と終了">起動と終了</h2>
-<p><code>SymphonyOrchestrator</code>が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。</p>
+<h2 id="起動と終了">起動と終了<a class="heading-anchor" href="#起動と終了" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<p><code>Orchestrator</code>が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。</p>
 <ol><li>最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。</li><li>Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。</li><li>最初のシーンのロード後に、<code>SceneLoadConfig</code>の設定でシーンの管理を始める。</li><li>Play Modeを終えると、初期化と逆の順に解放する。</li></ol>
 <p>Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越されません。初期化前や解放後に呼んだときの動きは、各モジュール文書の「うまくいかないとき」にあります。</p>
-<h2 id="シーンロード時の連携">シーンロード時の連携</h2>
+<h2 id="シーンロード時の連携">シーンロード時の連携<a class="heading-anchor" href="#シーンロード時の連携" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>Attacca</code>（と<code>Suite</code>）でロードしたシーンは、次の順で準備されます。</p>
 <ol><li>シーンを非同期でロードする。</li><li>ルートGameObjectのうち<code>IInjectable&lt;T...&gt;</code>を実装したものへ、<code>Partitura</code>から依存を注入する。</li><li><code>IInitializeAsync</code>を実装したものの<code>InitializeAsync</code>を待つ。</li><li>優先度を評価してActive Sceneを決め、ロードを完了する。</li></ol>
-<p>2か3で失敗すると<code>SceneInitializationException</code>になります。この連携が必要なシーンでは<code>SceneManager.LoadScene</code>を直接使わず、<code>Attacca</code>か<code>Suite</code>を入口にしてください。</p>
+<p>2か3で失敗すると<code>InitializationException</code>になります。この連携が必要なシーンでは<code>SceneManager.LoadScene</code>を直接使わず、<code>Attacca</code>か<code>Suite</code>を入口にしてください。</p>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Architecture.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#アセンブリ">アセンブリ</a></li><li><a href="#パッケージのディレクトリ">パッケージのディレクトリ</a></li><li><a href="#公開の入口と拡張点">公開の入口と拡張点</a></li><li><a href="#起動と終了">起動と終了</a></li><li><a href="#シーンロード時の連携">シーンロード時の連携</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="./assets/search-index.js"></script>
+<script src="./assets/docs.js"></script>
 </body>
 </html>

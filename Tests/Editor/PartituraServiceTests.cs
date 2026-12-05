@@ -2,7 +2,7 @@
 
 using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -19,13 +19,13 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             bool registered = service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             Assert.That(registered, Is.False);
@@ -43,7 +43,7 @@ namespace SymphonyFramework.Tests
             bool registered = service.Register(
                 typeof(ServiceA),
                 null,
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: true);
 
             Assert.That(registered, Is.False);
@@ -64,13 +64,13 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             bool registered = service.Register(
                 typeof(ServiceA),
                 duplicate,
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: true);
 
             Assert.That(registered, Is.False);
@@ -89,12 +89,12 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
             service.Register(
                 typeof(ServiceB),
                 new ServiceB(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             Assert.That(host.AttachCount, Is.EqualTo(1));
@@ -114,7 +114,7 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
 
             Assert.That(wasAttached, Is.True);
@@ -130,7 +130,7 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
 
             bool unregistered = service.Unregister(typeof(ServiceA));
@@ -151,7 +151,7 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
 
             bool destroyed = service.Destroy(typeof(ServiceA));
@@ -184,7 +184,7 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             Assert.That(parameterlessCount, Is.Zero);
@@ -204,12 +204,12 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
             service.Unregister(typeof(ServiceB));
             service.Unregister(typeof(ServiceA));
@@ -228,7 +228,7 @@ namespace SymphonyFramework.Tests
             Assert.Throws<InvalidOperationException>(() => service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false));
 
             Assert.That(registry.Contains(typeof(ServiceA)), Is.False);
@@ -246,14 +246,14 @@ namespace SymphonyFramework.Tests
             Assert.Throws<InvalidOperationException>(() => service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: true));
 
             Assert.That(registry.Contains(typeof(ServiceA)), Is.False);
             Assert.That(host.DisposeCount, Is.EqualTo(1));
         }
 
-        private sealed class FakeServiceHost : IServiceHost
+        private sealed class FakeServiceHost : IHost
         {
             internal int AttachCount { get; private set; }
             internal int DetachCount { get; private set; }

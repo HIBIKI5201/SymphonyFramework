@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Pause;
+﻿using SymphonyFramework.FermataModule;
 using System;
 using System.Collections.Generic;
 using System.Text;

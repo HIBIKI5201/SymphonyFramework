@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,80 +446,431 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html" class="is-active" aria-current="page">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="../">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html" class="is-active" aria-current="page">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Manuscript</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#独自のファイル保存ローダーloaderstrategyを実装する">独自のファイル保存ローダー（LoaderStrategy）を実装する</a></li><li class="toc-h3"><a href="#保存失敗時にローダー文脈を調べて通知する">保存失敗時にローダー文脈を調べて通知する</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#manuscriptstatic">Manuscript（static）</a></li><li class="toc-h3"><a href="#継承クラス構造体列挙型例外">継承クラス・構造体・列挙型・例外</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#manuscript設定">Manuscript設定</a></li><li class="toc-h3"><a href="#manuscript-パネル">Manuscript パネル</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="manuscript">Manuscript</h1>
-<p>保存したいデータを型単位で読み込み、保持、保存、削除します。名前は音楽の「手稿譜」。演奏を残すために書き留めた楽譜のように、データ型ごとに書き残し、読み戻します。</p>
-<h2 id="目的と範囲">目的と範囲</h2>
-<p>セーブデータを型ごとに1つのインスタンスとして持ち、保存先の違いを意識せずに読み書きできるようにします。</p>
-<ul><li><strong>すること</strong>: 型単位の読み込み・キャッシュ・保存・削除・存在確認、保存先の差し替え（<code>SaveDataLoaderStrategy</code>）、保存先の失敗の診断</li><li><strong>しないこと</strong>: 暗黙の同期読み込み（<code>Get&lt;T&gt;()</code>は読み込み済みの値だけを返す）、複数スロットの管理、暗号化（必要なら独自ローダーで行う）</li></ul>
-<h2 id="入口">入口</h2>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SaveData</code></td></tr><tr><td>主な公開型</td><td><code>Manuscript</code> / <code>SaveDataContent</code> / <code>SaveDataLoaderStrategy</code> / <code>SaveDataEntryInfo</code> / <code>SaveDataOperationException</code></td></tr><tr><td>メニューパス</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>、<code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Manuscript</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/SaveDataConfig.asset</code></td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点</h2>
-<ol><li><strong>データは型ごとに1つのインスタンスとしてキャッシュされます。</strong> <code>LoadAsync&lt;T&gt;()</code>が返すインスタンスを編集し、<code>SaveAsync&lt;T&gt;()</code>でそのまま保存します。</li><li><strong>初回は必ず<code>await Manuscript.LoadAsync&lt;T&gt;()</code>で読みます。</strong> <code>Get&lt;T&gt;()</code>は読み込み済みの値だけを返します。非同期で読むローダーを同期で待つと完了できなくなるためです。</li><li><strong>保存先はローダーで決まります。</strong> 既定はJSONをPlayerPrefsへ保存します。ファイルやクラウドへ保存する場合は<code>SaveDataLoaderStrategy</code>を継承し、Project Settingsで選びます。</li></ol>
-<h2 id="機能一覧">機能一覧</h2>
-<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI</th><th>結果</th></tr></thead><tbody><tr><td>SAVE-01</td><td>読み込み</td><td><code>Manuscript.LoadAsync&lt;T&gt;()</code></td><td>保存先から読み、キャッシュしたインスタンスを返す</td></tr><tr><td>SAVE-02</td><td>取得</td><td><code>Manuscript.Get&lt;T&gt;()</code> / <code>IsLoaded&lt;T&gt;()</code></td><td>読み込み済みのインスタンスを返す・読み込み済みか調べる</td></tr><tr><td>SAVE-03</td><td>保存</td><td><code>Manuscript.SaveAsync&lt;T&gt;()</code></td><td>キャッシュしたインスタンスを保存先へ書く</td></tr><tr><td>SAVE-04</td><td>削除</td><td><code>Manuscript.DeleteAsync&lt;T&gt;()</code></td><td>保存値を消し、キャッシュを既定値へ戻す</td></tr><tr><td>SAVE-05</td><td>存在確認</td><td><code>Manuscript.Exists&lt;T&gt;()</code></td><td>保存先にデータがあるか調べる</td></tr><tr><td>SAVE-06</td><td>キャッシュの一覧</td><td><code>Manuscript.GetEntries()</code></td><td>型名の昇順に並んだ<code>SaveDataEntryInfo</code>のスナップショット。未初期化なら他のAPIと同じく<code>SymphonyNotInitializedException</code></td></tr><tr><td>SAVE-07</td><td>保存先の差し替え</td><td><code>SaveDataLoaderStrategy</code>（利用側が継承）</td><td>Project Settingsの選択肢へ自動で並ぶ</td></tr></tbody></table></div>
+<p>セーブデータの型ごとにインスタンスをキャッシュし、読み込み・保存・削除を行います。保存形式と保存先は設定で差し替えられます。名前は音楽の「自筆譜」。演奏の元になる譜面のように、ゲームの状態を読み書きする場所です。</p>
+<section class="video-guide" aria-label="解説動画ガイド"><div class="video-guide-header"><div class="video-guide-title"><span class="video-ep-badge">#4</span><span>動画で全体像を掴む（約2分30秒）</span></div><span class="video-role-note">動画＝2〜3分の全体像 ／ このページ＝API仕様・実践レシピ・逆引き正本</span></div><div class="video-embed-frame"><div class="video-placeholder"><span class="video-placeholder-status">解説動画 埋め込み枠（YouTube 公開待ち）</span><div class="video-placeholder-heading">#4 Manuscript — 型単位のセーブキャッシュとローダー差し替え</div><p class="video-placeholder-summary">Content単位のキャッシュ設計、LoadAsync / Get / SaveAsyncの基本フローとLoaderStrategy拡張の全体像を解説します。</p></div></div><div class="video-guide-actions"><span>Content単位のキャッシュ設計、LoadAsync / Get / SaveAsyncの基本フローとLoaderStrategy拡張の全体像を解説します。</span><span>YouTube 公開後に自動埋め込み</span></div></section>
+<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<p>セーブ処理のキャッシュ管理とI/Oの契約を統一し、ゲーム固有のデータ構造や保存先の変更に強くします。</p>
+<ul><li><strong>すること</strong>: 型ごとのインスタンスキャッシュ、非同期の読み込み・保存・削除、ローダー（保存形式と保存先）の差し替え、保存日時の記録</li><li><strong>しないこと</strong>: データの暗号化、クラウド同期、スロット番号による複数データの管理（必要な場合は<code>LoaderStrategy</code>やデータ設計側で扱う）</li></ul>
+<h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.ManuscriptModule</code></td></tr><tr><td>主な公開型</td><td><code>Manuscript</code> / <code>Content</code> / <code>LoaderStrategy</code> / <code>PlayerPrefsLoaderStrategy</code> / <code>EntryInfo</code> / <code>OperationEnum</code> / <code>OperationException</code></td></tr><tr><td>メニューパス</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>、<code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Manuscript</code> パネル</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/SaveDataConfig.asset</code></td></tr></tbody></table></div>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ol><li><strong>データは型ごとに1つのインスタンスとしてキャッシュされます。</strong> <code>LoadAsync&lt;T&gt;()</code>が返すインスタンスを編集し、<code>SaveAsync&lt;T&gt;()</code>でそのまま保存します。</li><li><strong>初回は必ず<code>await Manuscript.LoadAsync&lt;T&gt;()</code>で読みます。</strong> <code>Get&lt;T&gt;()</code>は読み込み済みの値だけを返します。非同期で読むローダーを同期で待つと完了できなくなるためです。</li><li><strong>保存先はローダーで決まります。</strong> 既定は<code>JsonUtility</code>によるJSONをPlayerPrefsへ保存します。ファイルやクラウドへ保存する場合は<code>LoaderStrategy</code>を継承し、Project Settingsで選びます。</li></ol>
+<h2 id="使い分け">使い分け<a class="heading-anchor" href="#使い分け" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>要件</th><th>選ぶ手段</th><th>備考</th></tr></thead><tbody><tr><td>単純なデータ・標準設定のまま手早く始める</td><td>既定の<code>JsonUtilityLoaderStrategy</code>（設定変更不要）</td><td>Unity標準<code>[Serializable]</code>規則に従う</td></tr><tr><td>Dictionary等を含むJSON変換をしたい</td><td>Project Settingsで<code>NewtonsoftLoaderStrategy</code>を選択</td><td>PlayerPrefs保存のままJSON形式だけ変更</td></tr><tr><td>ローカルファイル保存・暗号化・クラウド連携</td><td><code>LoaderStrategy</code>（または<code>PlayerPrefsLoaderStrategy</code>）を継承</td><td>Project Settingsの<code>Loader</code>選択肢に自動で並ぶ</td></tr></tbody></table></div>
+<h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI</th><th>結果</th></tr></thead><tbody><tr><td>SAVE-01</td><td>読み込み</td><td><code>Manuscript.LoadAsync&lt;T&gt;()</code></td><td>保存先から読み、キャッシュしたインスタンスを返す</td></tr><tr><td>SAVE-02</td><td>取得</td><td><code>Manuscript.Get&lt;T&gt;()</code> / <code>IsLoaded&lt;T&gt;()</code></td><td>読み込み済みのインスタンスを返す・読み込み済みか調べる</td></tr><tr><td>SAVE-03</td><td>保存</td><td><code>Manuscript.SaveAsync&lt;T&gt;()</code></td><td>キャッシュしたインスタンスを保存先へ書く</td></tr><tr><td>SAVE-04</td><td>削除</td><td><code>Manuscript.DeleteAsync&lt;T&gt;()</code></td><td>保存値を消し、キャッシュを既定値へ戻す</td></tr><tr><td>SAVE-05</td><td>存在確認</td><td><code>Manuscript.Exists&lt;T&gt;()</code></td><td>保存先にデータがあるか調べる</td></tr><tr><td>SAVE-06</td><td>キャッシュの一覧</td><td><code>Manuscript.GetEntries()</code></td><td>型名の昇順に並んだ<code>EntryInfo</code>のスナップショット。未初期化なら他のAPIと同じく<code>NotInitializedException</code></td></tr><tr><td>SAVE-07</td><td>保存先の差し替え</td><td><code>LoaderStrategy</code>（利用側が継承）</td><td>Project Settingsの選択肢へ自動で並ぶ</td></tr></tbody></table></div>
 <p>各APIには<code>Type</code>を受け取る版もあります。</p>
-<h2 id="クイックスタート">クイックスタート</h2>
-<pre><code class="language-csharp">using System;
-using SymphonyFramework.SaveData;
+<h2 id="クイックスタート">クイックスタート<a class="heading-anchor" href="#クイックスタート" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using System;
+using SymphonyFramework.ManuscriptModule;
 
 [Serializable]
-public sealed class PlayerData : SaveDataContent
+public sealed class PlayerData : Content
 {
     public int Level = 1;
     public int Gold;
-}</code></pre>
-<pre><code class="language-csharp">PlayerData data = await Manuscript.LoadAsync&lt;PlayerData&gt;();
+}</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">PlayerData data = await Manuscript.LoadAsync&lt;PlayerData&gt;();
 data.Gold += 100;
 await Manuscript.SaveAsync&lt;PlayerData&gt;();
 
 if (Manuscript.IsLoaded&lt;PlayerData&gt;())
 {
     PlayerData cached = Manuscript.Get&lt;PlayerData&gt;();
-}</code></pre>
-<h2 id="うまくいかないとき">うまくいかないとき</h2>
-<div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>未読み込みの型を<code>Get&lt;T&gt;()</code>した</td><td><code>InvalidOperationException</code>を投げる</td><td>先に<code>await Manuscript.LoadAsync&lt;T&gt;()</code>を呼ぶ。分からないときは<code>IsLoaded&lt;T&gt;()</code>で調べる</td></tr><tr><td>初期化前に呼んだ（<code>GetEntries()</code>を含む）</td><td><code>SymphonyNotInitializedException</code>を投げる</td><td>呼び出しを初期化後へ移す。Play前にも動く表示（Editorの拡張など）は例外を受け取り、未初期化として表示する</td></tr><tr><td>保存先で失敗した</td><td><code>SaveDataOperationException</code>を投げる</td><td><code>Operation</code>、<code>DataType</code>、<code>LoaderType</code>、<code>InnerException</code>で、どの操作・型・ローダーで失敗したかを見る</td></tr><tr><td>処理をキャンセルした</td><td><code>OperationCanceledException</code>のまま伝える</td><td>呼び出し側で捕捉する</td></tr><tr><td>ローダーが未設定</td><td>警告を出し、既定の<code>JsonUtility</code>ローダーを使う</td><td>Project SettingsのManuscriptでローダーを選ぶ</td></tr></tbody></table></div>
-<h2 id="守ること">守ること</h2>
-<ul><li>保存型は<code>SaveDataContent</code>を継承した、引数なしコンストラクタを持つ具象classにする。</li><li><code>Manuscript</code>がキャッシュするインスタンスを編集する。別のインスタンスを作って二重に管理しない。</li><li><strong><code>Data != null</code>を「読み込み済み」の判定に使わない。</strong> キャッシュは初回アクセス時に既定値で作られる。読み込み済みかは<code>SaveDataEntryInfo.IsLoaded</code>で調べる。</li><li>独自ローダーの<code>LoadJsonAsync</code>／<code>SaveJsonAsync</code>／<code>DeleteCoreAsync</code>は<code>Awaitable</code>を返す。同期で終わる場合は<code>SymphonyAwaitable.Completed()</code>と<code>SymphonyAwaitable.FromResult(json)</code>を返し、<code>null</code>を返さない。</li><li>独自ローダーの設定ScriptableObjectを手で作らない。Project Settingsの選択肢へ自動で並ぶ。</li><li>旧<code>SaveDataRegistry</code>は3.0.0で削除した。<code>Manuscript</code>（6.x までの<code>SaveStore</code>）を使う。</li></ul>
-<h2 id="editor機能">Editor機能</h2>
-<h3 id="manuscript設定">Manuscript設定</h3>
+}</code></pre></div>
+<h2 id="実践レシピ">実践レシピ<a class="heading-anchor" href="#実践レシピ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="独自のファイル保存ローダーloaderstrategyを実装する">独自のファイル保存ローダー（<code>LoaderStrategy</code>）を実装する<a class="heading-anchor" href="#独自のファイル保存ローダーloaderstrategyを実装する" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p><code>LoaderStrategy</code>を継承して<code>[Serializable]</code>を付けるだけで、<code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>の<code>Loader</code>ドロップダウンから選択可能になります。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using System;
+using System.IO;
+using System.Threading;
+using SymphonyFramework.ManuscriptModule;
+using UnityEngine;
+using UtilityAwaitable = SymphonyFramework.Utility.Awaitable;
+
+[Serializable]
+public sealed class FileSaveLoaderStrategy : LoaderStrategy
+{
+    protected override bool ExistsCore(Type dataType) =&gt;
+        File.Exists(GetFilePath(dataType));
+
+    protected override async UnityEngine.Awaitable&lt;string&gt; LoadJsonAsync(Type dataType, CancellationToken token)
+    {
+        string path = GetFilePath(dataType);
+        if (!File.Exists(path)) { return string.Empty; }
+        return await File.ReadAllTextAsync(path, token);
+    }
+
+    protected override async UnityEngine.Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token)
+    {
+        string path = GetFilePath(dataType);
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        await File.WriteAllTextAsync(path, json, token);
+    }
+
+    protected override UnityEngine.Awaitable DeleteCoreAsync(Type dataType, CancellationToken token)
+    {
+        string path = GetFilePath(dataType);
+        if (File.Exists(path)) { File.Delete(path); }
+        return UtilityAwaitable.Completed();
+    }
+
+    protected override string SerializeToJson(Type dataType, Content data) =&gt;
+        JsonUtility.ToJson(data);
+
+    protected override void OverwriteFromJson(Type dataType, string json, Content data) =&gt;
+        JsonUtility.FromJsonOverwrite(json, data);
+
+    private static string GetFilePath(Type dataType) =&gt;
+        Path.Combine(Application.persistentDataPath, $&quot;{dataType.FullName}.json&quot;);
+}</code></pre></div>
+<h3 id="保存失敗時にローダー文脈を調べて通知する">保存失敗時にローダー文脈を調べて通知する<a class="heading-anchor" href="#保存失敗時にローダー文脈を調べて通知する" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p><code>OperationException</code>は失敗した操作種別・型・ローダー型を保持しています。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.ManuscriptModule;
+using UnityEngine;
+
+try
+{
+    await Manuscript.SaveAsync&lt;PlayerData&gt;(destroyCancellationToken);
+}
+catch (OperationException error)
+{
+    Debug.LogError(
+        $&quot;操作 {error.Operation} 失敗 ({error.DataType.Name}, Loader: {error.LoaderType.Name}): {error.InnerException?.Message}&quot;);
+}</code></pre></div>
+<h2 id="apiリファレンス">APIリファレンス<a class="heading-anchor" href="#apiリファレンス" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="manuscriptstatic"><code>Manuscript</code>（static）<a class="heading-anchor" href="#manuscriptstatic" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>メソッド</th><th>戻り値</th><th>説明</th></tr></thead><tbody><tr><td><code>LoadAsync&lt;T&gt;(CancellationToken = default)</code> / <code>(Type, CancellationToken = default)</code></td><td><code>Awaitable&lt;T&gt;</code> / <code>Awaitable</code></td><td>保存先から読み込みキャッシュへ格納（未保存時は既定状態で生成）</td></tr><tr><td><code>Get&lt;T&gt;()</code> / <code>Get(Type)</code></td><td><code>T</code> / <code>Content</code></td><td>読み込み済みキャッシュを取得。未読み込みなら<code>InvalidOperationException</code></td></tr><tr><td><code>SaveAsync&lt;T&gt;(CancellationToken = default)</code> / <code>(Type, CancellationToken = default)</code></td><td><code>Awaitable</code></td><td>キャッシュ内容を保存先へ書き込む</td></tr><tr><td><code>DeleteAsync&lt;T&gt;(CancellationToken = default)</code> / <code>(Type, CancellationToken = default)</code></td><td><code>Awaitable</code></td><td>保存値を削除しキャッシュを既定値へ戻す</td></tr><tr><td><code>Exists&lt;T&gt;()</code> / <code>Exists(Type)</code></td><td><code>bool</code></td><td>保存先に永続化データが存在するか確認</td></tr><tr><td><code>IsLoaded&lt;T&gt;()</code> / <code>IsLoaded(Type)</code></td><td><code>bool</code></td><td>メモリキャッシュが読み込み済みか確認</td></tr><tr><td><code>GetEntries()</code></td><td><code>IReadOnlyList&lt;EntryInfo&gt;</code></td><td>追跡中の全セーブデータスナップショットを取得</td></tr></tbody></table></div>
+<h3 id="継承クラス構造体列挙型例外">継承クラス・構造体・列挙型・例外<a class="heading-anchor" href="#継承クラス構造体列挙型例外" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<div class="table-scroll"><table><thead><tr><th>型</th><th>種別</th><th>主なメンバー / 説明</th></tr></thead><tbody><tr><td><code>Content</code></td><td><code>abstract class : IDisposable</code></td><td><code>public string SaveDate</code>（自動更新）、<code>virtual void Dispose()</code></td></tr><tr><td><code>LoaderStrategy</code></td><td><code>abstract class</code></td><td><code>ExistsCore</code>, <code>LoadJsonAsync</code>, <code>SaveJsonAsync</code>, <code>DeleteCoreAsync</code>, <code>SerializeToJson</code>, <code>OverwriteFromJson</code></td></tr><tr><td><code>PlayerPrefsLoaderStrategy</code></td><td><code>abstract class : LoaderStrategy</code></td><td>PlayerPrefs I/O実装済み。<code>SerializeToJson</code> / <code>OverwriteFromJson</code>のみ実装すればよい中間基底</td></tr><tr><td><code>EntryInfo</code></td><td><code>readonly struct</code></td><td><code>Type DataType</code>, <code>Content Data</code>, <code>bool IsLoaded</code>, <code>string SaveDate</code></td></tr><tr><td><code>OperationEnum</code></td><td><code>enum</code></td><td><code>Load</code>, <code>Save</code>, <code>Delete</code></td></tr><tr><td><code>OperationException</code></td><td><code>Exception</code></td><td><code>OperationEnum Operation</code>, <code>Type DataType</code>, <code>Type LoaderType</code></td></tr></tbody></table></div>
+<h2 id="うまくいかないとき">うまくいかないとき<a class="heading-anchor" href="#うまくいかないとき" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>未読み込みの型を<code>Get&lt;T&gt;()</code>した</td><td><code>InvalidOperationException</code>を投げる</td><td>先に<code>await Manuscript.LoadAsync&lt;T&gt;()</code>を呼ぶ。分からないときは<code>IsLoaded&lt;T&gt;()</code>で調べる</td></tr><tr><td>初期化前に呼んだ（<code>GetEntries()</code>を含む）</td><td><code>NotInitializedException</code>を投げる</td><td>呼び出しを初期化後へ移す。Play前にも動く表示（Editorの拡張など）は例外を受け取り、未初期化として表示する</td></tr><tr><td>保存先で失敗した</td><td><code>OperationException</code>を投げる</td><td><code>Operation</code>、<code>DataType</code>、<code>LoaderType</code>、<code>InnerException</code>で、どの操作・型・ローダーで失敗したかを見る</td></tr><tr><td>処理をキャンセルした</td><td><code>OperationCanceledException</code>のまま伝える</td><td>呼び出し側で捕捉する</td></tr><tr><td>ローダーが未設定</td><td>警告を出し、既定の<code>JsonUtility</code>ローダーを使う</td><td>Project SettingsのManuscriptでローダーを選ぶ</td></tr></tbody></table></div>
+<h2 id="守ること">守ること<a class="heading-anchor" href="#守ること" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ul><li>保存型は<code>Content</code>を継承した、引数なしコンストラクタを持つ具象classにする。</li><li><code>Manuscript</code>がキャッシュするインスタンスを編集する。別のインスタンスを作って二重に管理しない。</li><li><strong><code>Data != null</code>を「読み込み済み」の判定に使わない。</strong> キャッシュは初回アクセス時に既定値で作られる。読み込み済みかは<code>EntryInfo.IsLoaded</code>で調べる。</li><li>独自ローダーの<code>LoadJsonAsync</code>／<code>SaveJsonAsync</code>／<code>DeleteCoreAsync</code>は<code>UnityEngine.Awaitable</code>を返す。同期で終わる場合は<code>SymphonyFramework.Utility.Awaitable.Completed()</code>と<code>FromResult(json)</code>を返し、<code>null</code>を返さない。</li><li>独自ローダーの設定ScriptableObjectを手で作らない。Project Settingsの選択肢へ自動で並ぶ。</li><li>旧<code>SaveDataRegistry</code>は3.0.0で削除した。<code>Manuscript</code>（6.x までの<code>SaveStore</code>）を使う。</li></ul>
+<h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="manuscript設定">Manuscript設定<a class="heading-anchor" href="#manuscript設定" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code></p>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Loader</td><td><code>SaveDataLoaderStrategy</code>を継承したローダー。<code>[SerializeReference]</code>で選ぶ</td></tr><tr><td>Current Loader Type</td><td>今のローダーの型名（読み取り専用）</td></tr><tr><td>Managed Save Data Types</td><td>Save Dataパネルへ表示する型のチェックボックス。名前空間の階層で並ぶ</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Loader</td><td><code>LoaderStrategy</code>を継承したローダー。<code>[SerializeReference]</code>で選ぶ</td></tr><tr><td>Current Loader Type</td><td>今のローダーの型名（読み取り専用）</td></tr><tr><td>Managed Save Data Types</td><td>Manuscriptパネルへ表示する型のチェックボックス。名前空間の階層で並ぶ</td></tr></tbody></table></div>
 <p><strong>保存先</strong>: ローダーは<code>Assets/Resources/SymphonyFramework/SaveDataConfig.asset</code>、管理対象のチェックは<code>ProjectSettings/Packages/symphonyframework/SaveDataVisibilityConfig.asset</code></p>
 <ul><li>ローダーを変えると、その場で<code>Manuscript</code>が読み直します。</li><li><code>SaveDataConfig</code>がまだ無い状態で開くと、未生成である旨と<code>設定アセットを生成</code>ボタンが出ます。画面を開くだけでは生成しません。</li></ul>
 <h4 id="managed-save-data-types">Managed Save Data Types</h4>
-<p><code>SaveDataContent</code>を継承した型は、どのアセンブリにあってもこの一覧へ並びます。チェックを外した型はSave Dataパネルへ出ません。</p>
+<p><code>Content</code>を継承した型は、どのアセンブリにあってもこの一覧へ並びます。チェックを外した型はManuscriptパネルへ出ません。</p>
 <div class="table-scroll"><table><thead><tr><th>規則</th><th>内容</th></tr></thead><tbody><tr><td>既定値</td><td>テスト用アセンブリ（<code>nunit.framework</code>または<code>UnityEngine.TestRunner</code>を参照する）の型は<code>false</code>、それ以外は<code>true</code></td></tr><tr><td>並び</td><td>名前空間の階層。分岐の無い名前空間は1行にまとめる</td></tr><tr><td>名前空間の行</td><td>配下の型をまとめて切り替える。混在しているときは混在表示になり、押すとすべて管理対象になる</td></tr><tr><td>保存</td><td>操作して切り替えた型だけを保存する。画面を開くだけでは設定ファイルは増えない</td></tr><tr><td>効く範囲</td><td><strong>Editorの表示だけ。</strong> <code>Manuscript</code>などの実行時APIはチェックに関係なく動く</td></tr></tbody></table></div>
-<h3 id="manuscript-パネル">Manuscript パネル</h3>
+<h3 id="manuscript-パネル">Manuscript パネル<a class="heading-anchor" href="#manuscript-パネル" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></p>
 <p>Managed Save Data Typesでチェックが入っている型を一覧にし、選んだ型をInspectorで編集できます。設定を変えると、開き直さずに一覧が入れ替わります。</p>
 <p>Inspectorの編集先はランプで示します。</p>
 <div class="table-scroll"><table><thead><tr><th>ランプ</th><th>編集先</th><th>Load</th><th>Save</th><th>Delete</th></tr></thead><tbody><tr><td>緑</td><td>実行中の<code>Manuscript</code>のインスタンス</td><td>保存先から読み直す</td><td>保存する</td><td>保存値を消して既定値へ戻す</td></tr><tr><td>黄</td><td>パネル専用のインスタンス（保存値を読み込み済み）</td><td>パネル専用へ読み込む</td><td>保存する。<code>Manuscript</code>へは登録しない</td><td>保存値を消して作り直す</td></tr><tr><td>赤</td><td>パネル専用の新しいインスタンス</td><td>同上</td><td>同上</td><td>同上</td></tr></tbody></table></div>
-<p>ロード中は赤のまま<code>Loading…</code>を表示し、終わるまで編集できません。パネル専用のインスタンスを編集すると<code>未保存の変更あり</code>が出ます。<code>Play Mode へ持ち越す</code>を有効にすると、Play Modeに入るときにその内容を保存先へ書き出します。この設定は開発者ごとの<code>UserSettings/SymphonyFramework/SymphonyUserSettingConfig.asset</code>に保存され、既定は無効です。</p>
-<h2 id="確かめ方">確かめ方</h2>
-<ul><li>Play Mode中にSave Dataパネルで型を選び、ランプが緑で、<code>LoadAsync</code>後の値が表示されることを見る。</li><li>Play Modeに入らずに保存値を確かめる場合は、パネルの<code>Load</code>で読み込む（黄になる）。</li><li>コードから確かめる場合は<code>Manuscript.GetEntries()</code>の<code>IsLoaded</code>と<code>SaveDate</code>をログへ出す。</li></ul>
-<h2 id="関連">関連</h2>
+<p>ロード中は赤のまま<code>Loading…</code>を表示し、終わるまで編集できません。パネル専用のインスタンスを編集すると<code>未保存の変更あり</code>が出ます。<code>Play Mode へ持ち越す</code>を有効にすると、Play Modeに入るときにその内容を保存先へ書き出します。この設定は開発者ごとの<code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code>に保存され、既定は無効です。</p>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ul><li>Play Mode中に<code>Manuscript</code>パネルで型を選び、ランプが緑で、<code>LoadAsync</code>後の値が表示されることを見る。</li><li>Play Modeに入らずに保存値を確かめる場合は、パネルの<code>Load</code>で読み込む（黄になる）。</li><li>コードから確かめる場合は<code>Manuscript.GetEntries()</code>の<code>IsLoaded</code>と<code>SaveDate</code>をログへ出す。</li></ul>
+<h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><a href="Utility.html">Utility</a></li><li><a href="../Architecture.html">Architecture.md</a></li><li><a href="../Deprecations.html">Deprecations.md</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
+<nav class="doc-pager" aria-label="モジュール移動"><a class="doc-pager-link" href="Suite.html"><span class="doc-pager-dir">← 前のモジュール</span><span class="doc-pager-title">Suite</span></a><a class="doc-pager-link is-next" href="Sonority.html"><span class="doc-pager-dir">次のモジュール →</span><span class="doc-pager-title">Sonority</span></a></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Modules/Manuscript.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#独自のファイル保存ローダーloaderstrategyを実装する">独自のファイル保存ローダー（LoaderStrategy）を実装する</a></li><li class="toc-h3"><a href="#保存失敗時にローダー文脈を調べて通知する">保存失敗時にローダー文脈を調べて通知する</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li class="toc-h3"><a href="#manuscriptstatic">Manuscript（static）</a></li><li class="toc-h3"><a href="#継承クラス構造体列挙型例外">継承クラス・構造体・列挙型・例外</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#manuscript設定">Manuscript設定</a></li><li class="toc-h3"><a href="#manuscript-パネル">Manuscript パネル</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

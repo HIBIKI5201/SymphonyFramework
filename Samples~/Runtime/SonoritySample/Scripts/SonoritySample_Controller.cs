@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Audio;
+﻿using SymphonyFramework.SonorityModule;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;

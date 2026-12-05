@@ -13,7 +13,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Scenes` |
+| namespace | `SymphonyFramework.SuiteModule` |
 | 主な公開型 | `Suite` / `SuiteAsset` / `SuiteEntry` / `SuiteInfo` / `SuiteLoadStateEnum` / `SuitePlanException` |
 | メニューパス | `Assets > Create > Symphony Framework > Suite` |
 | 設定の保存先 | 利用側プロジェクトの `SuiteAsset` アセット |
@@ -25,6 +25,13 @@
 3. **ブロックのロードを始めた時点で既にロードされていたシーンは、利用側の持ち物として扱います。** どのブロックのアンロードでも落ちません。
 4. **内部では[Attacca](./Attacca.md)と同じ仕組みでロードします。** 依存注入、`IInitializeAsync`、優先度によるActive Sceneの選択はAttaccaと同じに働きます。
 5. **ブロックが保持しているシーンは、`Attacca.UnloadAsync`からは落とせません。** 警告が出て`false`が返ります。片付けは`Suite.UnloadAsync`で行います。
+
+## 使い分け
+
+| 場面 | 選ぶ機能 | 特徴 |
+| --- | --- | --- |
+| 依存関係を持つ場面（ベース＋背景＋UI群）を切り替えたい | `Suite` | `SuiteAsset`でDAGを事前検証し、共通シーンを落とさず切替できる |
+| 1〜数シーンの単純な遷移・`LoadSceneMode.Single` | [Attacca](./Attacca.md) | アセット作成不要で、コードから直接シーン名を指定できる |
 
 ## 機能一覧
 
@@ -43,7 +50,7 @@
 | Suite Name | ブロックの識別名。空ならアセット名を使う。6.xの`Block Name`の値はそのまま読み込む |
 | Entries > Scene Name | ロードするシーン名。Build Settingsのシーンから選ぶ |
 | Entries > Depends On | **このシーンより先にロードを完了させるシーン名。** 候補は同じブロックのシーンだけ |
-| Entries > Priority | Active Sceneの選択に使う優先度。`SceneLoadRequest`と同じ意味 |
+| Entries > Priority | Active Sceneの選択に使う優先度。`LoadRequest`と同じ意味 |
 | Entries > Is Persistent | ブロックをアンロードしてもこのシーンを残す |
 
 ## クイックスタート
@@ -59,7 +66,7 @@ Suite: TownBlock
 ```
 
 ```csharp
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 using UnityEngine;
 
 public sealed class BlockSwitcher : MonoBehaviour
@@ -75,6 +82,60 @@ public sealed class BlockSwitcher : MonoBehaviour
     }
 }
 ```
+
+## 実践レシピ
+
+### 進捗通知と計画エラーのハンドリング付きでロードする
+
+編集直後のアセットやテスト構成での依存不備を安全に補足したい場合、`SuitePlanException`をキャッチして`Descriptions`の一覧を出力します。
+
+```csharp
+using System;
+using SymphonyFramework.SuiteModule;
+using UnityEngine;
+
+public sealed class SafeBlockLoader : MonoBehaviour
+{
+    [SerializeField] private SuiteAsset _stageBlock;
+
+    public async Awaitable<bool> TryLoadStageAsync()
+    {
+        IProgress<float> progress = new Progress<float>(
+            value => Debug.Log($"Suite Progress: {value:P0}"));
+
+        try
+        {
+            return await Suite.LoadAsync(_stageBlock, progress, destroyCancellationToken);
+        }
+        catch (SuitePlanException planError)
+        {
+            Debug.LogError($"{planError.SuiteName} の定義不備:\n" + string.Join("\n", planError.Descriptions));
+            return false;
+        }
+    }
+}
+```
+
+## APIリファレンス
+
+### `Suite`（static）
+
+| メソッド | 戻り値 | 説明 |
+| --- | --- | --- |
+| `LoadAsync(SuiteAsset block, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 依存順に各段階を並列ロードする |
+| `UnloadAsync(SuiteAsset block, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 保持を解放し、他ブロックや外部保持がないシーンをアンロードする |
+| `IsLoaded(string suiteName)` | `bool` | 指定名のブロックがロード完了済みかどうかを返す |
+| `TryGetInfo(string suiteName, out SuiteInfo suiteInfo)` | `bool` | 指定名のブロック状態スナップショットを取得 |
+| `GetInfos()` | `IReadOnlyList<SuiteInfo>` | 追跡中の全ブロック状態を取得 |
+
+### アセット・状態型・例外
+
+| 型 | 種別 | メンバー / 説明 |
+| --- | --- | --- |
+| `SuiteAsset` | `ScriptableObject` | `string SuiteName`, `IReadOnlyList<SuiteEntry> Entries` |
+| `SuiteEntry` | `class` | `string SceneName`, `IReadOnlyList<string> DependsOn`, `int Priority`, `bool IsPersistent` |
+| `SuiteInfo` | `readonly struct` | `string SuiteName`, `SuiteLoadStateEnum State`, `float Progress`, `IReadOnlyList<string> HeldSceneNames`, `int LayerCount` |
+| `SuitePlanException` | `Exception` | `string SuiteName`, `IReadOnlyList<string> Descriptions`（検出した依存異常の全一覧） |
 
 ## 状態
 

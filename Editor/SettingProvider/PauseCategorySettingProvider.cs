@@ -3,7 +3,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace SymphonyFramework.Editor.SettingProvider
+namespace SymphonyFramework.Editor
 {
     /// <summary>
     ///     ポーズカテゴリーのProject Settings画面を提供する。
@@ -21,7 +21,7 @@ namespace SymphonyFramework.Editor.SettingProvider
         internal const string LABEL = "Pause Category";
 
         /// <summary> SettingsProviderの完全な設定パス。 </summary>
-        internal const string SELF_PATH = SymphonySettingProvider.PROVIDER_PATH + LABEL;
+        internal const string SELF_PATH = SettingProvider.PROVIDER_PATH + LABEL;
 
         /// <summary>
         ///     ポーズカテゴリー設定用のSettingsProviderを生成する。
@@ -65,7 +65,7 @@ namespace SymphonyFramework.Editor.SettingProvider
         /// <param name="searchContext"> Project Settingsの検索文字列。 </param>
         private static void IMGUI(string searchContext)
         {
-            SymphonyDocumentationGUI.DrawOpenButton(SymphonyDocumentPageEnum.EditorTools);
+            DocumentationGUI.DrawOpenButton(DocumentPageEnum.EditorTools);
 
             EditorGUILayout.HelpBox(
                 "カテゴリーごとにポーズ状態を分けられます。"
