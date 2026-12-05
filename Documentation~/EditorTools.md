@@ -205,7 +205,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 ## 関連ドキュメント
 
-- [README.md](../README.md) — 機能一覧、インストール、Runtime APIのクイックスタート
+- [トップページ](./index.md) — 機能一覧、インストール、初期設定、各モジュールへの入口
 - [Modules/](./Modules/) — モジュールごとのEditor機能と利用方法
 - [Architecture.md](./Architecture.md) — アセンブリ構成、初期化順、公開型の関係
 - [Deprecations.md](./Deprecations.md) — 非推奨APIと削除予定

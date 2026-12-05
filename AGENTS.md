@@ -8,7 +8,7 @@
 
 | やること | 読むもの |
 | --- | --- |
-| 機能、インストール、初期設定を知る | [README.md](./README.md)の「主な機能」「インストール」「初期設定」 |
+| 機能、インストール、初期設定を知る | [Documentation~/index.md](./Documentation~/index.md)の「Symphony Frameworkでできること」「インストール」「初期設定」 |
 | namespaceや入口の型から、読むべきモジュール文書を引く | [AgentUsage.md](./Documentation~/AgentUsage.md) |
 | Partituraを使う | [Partitura.md](./Documentation~/Modules/Partitura.md) |
 | Attaccaを使う | [Attacca.md](./Documentation~/Modules/Attacca.md) |
