@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
 
 using UnityEngine.SceneManagement;
 
@@ -18,14 +18,14 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_TrackedScene_ExposesInitialDtos()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 4));
-            var service = new SceneLoadService(registry, new FakeSceneLoader());
-            using var viewModel = new SceneLoadViewModel(
-                new SceneLoadQuery(registry),
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game", 4));
+            var service = new LoadService(registry, new FakeSceneLoader());
+            using var viewModel = new LoadViewModel(
+                new LoadQuery(registry),
                 service);
 
-            IReadOnlyList<SceneLoadDto> sceneDtos = viewModel.Scenes.Value;
+            IReadOnlyList<LoadDto> sceneDtos = viewModel.Scenes.Value;
 
             Assert.That(sceneDtos, Has.Count.EqualTo(1));
             Assert.That(sceneDtos[0].SceneName, Is.EqualTo("Game"));
@@ -36,19 +36,19 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ServiceStateChanged_NewScene_NotifiesLatestDtos()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
-            using var viewModel = new SceneLoadViewModel(
-                new SceneLoadQuery(registry),
+            var service = new LoadService(registry, loader);
+            using var viewModel = new LoadViewModel(
+                new LoadQuery(registry),
                 service);
-            IReadOnlyList<SceneLoadDto> notified = null;
+            IReadOnlyList<LoadDto> notified = null;
             using IDisposable subscription = viewModel.Scenes.Subscribe(
                 sceneDtos => notified = sceneDtos,
                 notifyCurrent: false);
             loader.AddLoadedScene("Game");
 
-            service.TryRegisterLoadedScene(new SceneLoadRequest("Game", 6));
+            service.TryRegisterLoadedScene(new LoadRequest("Game", 6));
 
             Assert.That(notified, Is.Not.Null);
             Assert.That(notified, Has.Count.EqualTo(1));
@@ -60,18 +60,18 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ServiceStateChanged_SameDtoContent_DoesNotNotifyAgain()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
-            using var viewModel = new SceneLoadViewModel(
-                new SceneLoadQuery(registry),
+            var service = new LoadService(registry, loader);
+            using var viewModel = new LoadViewModel(
+                new LoadQuery(registry),
                 service);
             int notificationCount = 0;
             using IDisposable subscription = viewModel.Scenes.Subscribe(
                 _ => notificationCount++,
                 notifyCurrent: false);
             loader.AddLoadedScene("Game");
-            var request = new SceneLoadRequest("Game", 2);
+            var request = new LoadRequest("Game", 2);
 
             service.TryRegisterLoadedScene(request);
             service.TryRegisterLoadedScene(request);
@@ -83,11 +83,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Dispose_ServiceStateChanges_DoesNotNotifySubscribers()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             var loader = new FakeSceneLoader();
-            var service = new SceneLoadService(registry, loader);
-            var viewModel = new SceneLoadViewModel(
-                new SceneLoadQuery(registry),
+            var service = new LoadService(registry, loader);
+            var viewModel = new LoadViewModel(
+                new LoadQuery(registry),
                 service);
             int notificationCount = 0;
             viewModel.Scenes.Subscribe(
@@ -96,14 +96,14 @@ namespace SymphonyFramework.Tests
             viewModel.Dispose();
             loader.AddLoadedScene("Game");
 
-            service.TryRegisterLoadedScene(new SceneLoadRequest("Game"));
+            service.TryRegisterLoadedScene(new LoadRequest("Game"));
 
             Assert.That(notificationCount, Is.Zero);
             Assert.DoesNotThrow(viewModel.Dispose);
         }
 
         /// <summary> テスト用にロード済みSceneだけをメモリ上で管理する。 </summary>
-        private sealed class FakeSceneLoader : ISceneLoader
+        private sealed class FakeSceneLoader : ILoader
         {
             /// <inheritdoc />
             public string ActiveSceneName { get; private set; }

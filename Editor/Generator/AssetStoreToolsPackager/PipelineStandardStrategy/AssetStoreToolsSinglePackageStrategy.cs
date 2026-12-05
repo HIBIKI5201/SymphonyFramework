@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -69,7 +72,7 @@ namespace SymphonyFramework.Editor
                     // 出力時バージョンを加える前の計画が空なら、実体のないパッケージを作らない。
                     if (entry.AssetPaths.Count == 0)
                     {
-                        SymphonyDebugLogger.LogDirect($"使用中アセットなし: {entry.DirectoryPath}", LogKindEnum.Warning);
+                        Logger.LogDirect($"使用中アセットなし: {entry.DirectoryPath}", LogKindEnum.Warning);
                         return false;
                     }
 
@@ -96,7 +99,7 @@ namespace SymphonyFramework.Editor
             catch (Exception e)
             {
                 // 失敗した単位をマニフェストから除けるよう、例外を成否へ変換する。
-                SymphonyDebugLogger.LogDirect($"パッケージの出力に失敗しました: {entry.DirectoryPath}\n{e}", LogKindEnum.Error);
+                Logger.LogDirect($"パッケージの出力に失敗しました: {entry.DirectoryPath}\n{e}", LogKindEnum.Error);
                 return false;
             }
         }

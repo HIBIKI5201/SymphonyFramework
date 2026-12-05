@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Audio;
+﻿using SymphonyFramework.SonorityModule;
 
 using UnityEngine;
 
@@ -8,7 +8,7 @@ namespace SymphonyFrameWork.System
     ///     6.x の <c>AudioManager</c> を <see cref="Sonority" /> へ転送する。
     /// </summary>
     /// <remarks> 7.0.0 の移行期間だけ残す。8.0.0 で削除する。 </remarks>
-    [global::System.Obsolete("AudioManager は Sonority（名前空間 SymphonyFramework.Audio）へ改名しました。VolumeSliderChanged は SetVolume、GetAudioSource は TryGetSource / GetSource です。8.0.0 で削除します。")]
+    [global::System.Obsolete("AudioManager は Sonority（名前空間 SymphonyFramework.SonorityModule）へ改名しました。VolumeSliderChanged は SetVolume、GetAudioSource は TryGetSource / GetSource です。8.0.0 で削除します。")]
     public static class AudioManager
     {
         #region 外部向けAPI

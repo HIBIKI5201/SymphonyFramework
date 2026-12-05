@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Utility;
+using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
 using UnityEngine;
@@ -21,7 +20,7 @@ namespace SymphonyFramework.Editor
         sourceNamespace: "SymphonyFrameWork.Editor",
         sourceAssembly: "SymphonyFrameWork.Editor",
         sourceClassName: "SceneBlockWindow")]
-    public sealed partial class SuiteWindow : SymphonyVisualElement, IDisposable
+    public sealed partial class SuiteWindow : SymphonyFramework.Utility.VisualElement, IDisposable
     {
         #region 外部向けAPI
 
@@ -32,7 +31,7 @@ namespace SymphonyFramework.Editor
         ///     UXMLの基準パスはパッケージ導入とAssets直置きの双方を解決する。
         /// </remarks>
         public SuiteWindow() : base(
-            SymphonyAdministrator.UITK_UXML_PATH + "SuiteWindow.uxml",
+            Administrator.UITK_UXML_PATH + "SuiteWindow.uxml",
             InitializeTypeEnum.None,
             LoadTypeEnum.AssetDataBase)
         { }
@@ -92,10 +91,10 @@ namespace SymphonyFramework.Editor
         protected override Awaitable Initialize_S(VisualElement container)
         {
             // 非同期UXML初期化より先にWindowが閉じられた場合は、購読を開始しない。
-            if (_isDisposed) { return SymphonyAwaitable.Completed(); }
+            if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
 
             // RuntimeのDtoを表示するListViewを生成済みUXMLへ接続する。
-            SymphonyDocumentationGUI.BindOpenButton(container, SymphonyDocumentPageEnum.Suite);
+            DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Suite);
 
             _blockList = container.Q<ListView>("block-list");
             _blockList.makeItem = () => new Label();
@@ -113,7 +112,7 @@ namespace SymphonyFramework.Editor
             // ListViewの匿名ラムダは要素と同時に破棄されるが、static eventは明示解除できる形で購読する。
             EditorApplication.playModeStateChanged += PlayModeStateChangedHandler;
             BindViewModel();
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
         }
 
         /// <summary>

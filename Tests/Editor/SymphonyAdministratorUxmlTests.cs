@@ -16,34 +16,34 @@ namespace SymphonyFramework.Tests
         public void Instantiate_AllAdministratorPanels_UsesRegisteredCustomElements()
         {
             VisualTreeAsset windowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                EditorSymphonyConstant.UITK_PATH + "SymphonyWindow.uxml");
+                EditorConstant.UITK_PATH + "SymphonyWindow.uxml");
 
             Assert.That(windowTree, Is.Not.Null, "SymphonyWindow.uxmlを読み込めませんでした。");
 
             TemplateContainer container = windowTree.Instantiate();
-            PauseWindow pauseWindow = container.Q<PauseWindow>();
+            FermataWindow fermataWindow = container.Q<FermataWindow>();
             PartituraWindow serviceLocateWindow = container.Q<PartituraWindow>();
             AttaccaWindow sceneLoadWindow = container.Q<AttaccaWindow>();
-            SaveDataWindow saveDataWindow = container.Q<SaveDataWindow>();
+            ManuscriptWindow manuscriptWindow = container.Q<ManuscriptWindow>();
             AutoEnumGeneratorWindow autoEnumGeneratorWindow =
                 container.Q<AutoEnumGeneratorWindow>();
             DebugHUDWindow debugHUDWindow = container.Q<DebugHUDWindow>();
 
             try
             {
-                Assert.That(pauseWindow, Is.Not.Null);
+                Assert.That(fermataWindow, Is.Not.Null);
                 Assert.That(serviceLocateWindow, Is.Not.Null);
                 Assert.That(sceneLoadWindow, Is.Not.Null);
-                Assert.That(saveDataWindow, Is.Not.Null);
+                Assert.That(manuscriptWindow, Is.Not.Null);
                 Assert.That(autoEnumGeneratorWindow, Is.Not.Null);
                 Assert.That(debugHUDWindow, Is.Not.Null);
             }
             finally
             {
-                pauseWindow?.Dispose();
+                fermataWindow?.Dispose();
                 serviceLocateWindow?.Dispose();
                 sceneLoadWindow?.Dispose();
-                saveDataWindow?.Dispose();
+                manuscriptWindow?.Dispose();
                 debugHUDWindow?.Dispose();
             }
         }

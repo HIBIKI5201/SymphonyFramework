@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Utility;
+using SymphonyFramework.AttaccaModule;
 
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +21,7 @@ namespace SymphonyFramework.Editor
         sourceNamespace: "SymphonyFrameWork.Editor",
         sourceAssembly: "SymphonyFrameWork.Editor",
         sourceClassName: "SceneLoadWindow")]
-    public sealed partial class AttaccaWindow : SymphonyVisualElement, IDisposable
+    public sealed partial class AttaccaWindow : SymphonyFramework.Utility.VisualElement, IDisposable
     {
         #region 外部向けAPI
 
@@ -33,7 +32,7 @@ namespace SymphonyFramework.Editor
         ///     UXMLの基準パスはパッケージ導入とAssets直置きの双方を解決する。
         /// </remarks>
         public AttaccaWindow() : base(
-            SymphonyAdministrator.UITK_UXML_PATH + "AttaccaWindow.uxml",
+            Administrator.UITK_UXML_PATH + "AttaccaWindow.uxml",
             InitializeTypeEnum.None,
             LoadTypeEnum.AssetDataBase)
         { }
@@ -58,7 +57,7 @@ namespace SymphonyFramework.Editor
         #region 内部処理
 
         private IDisposable _sceneSubscription;
-        private List<SceneLoadDto> _sceneItems = new();
+        private List<LoadDto> _sceneItems = new();
         private ListView _sceneList;
         private bool _isDisposed;
 
@@ -80,7 +79,7 @@ namespace SymphonyFramework.Editor
                 case PlayModeStateChange.EnteredEditMode:
                     EditorApplication.delayCall -= DelayedBindViewModel;
                     UnbindViewModel();
-                    ApplyScenes(Array.Empty<SceneLoadDto>());
+                    ApplyScenes(Array.Empty<LoadDto>());
                     break;
             }
         }
@@ -93,16 +92,16 @@ namespace SymphonyFramework.Editor
         protected override Awaitable Initialize_S(VisualElement container)
         {
             // 非同期UXML初期化より先にWindowが閉じられた場合は、購読を開始しない。
-            if (_isDisposed) { return SymphonyAwaitable.Completed(); }
+            if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
 
             // RuntimeのDtoを表示するListViewを生成済みUXMLへ接続する。
-            SymphonyDocumentationGUI.BindOpenButton(container, SymphonyDocumentPageEnum.Attacca);
+            DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Attacca);
 
             _sceneList = container.Q<ListView>("scene-list");
             _sceneList.makeItem = () => new Label();
             _sceneList.bindItem = (element, index) =>
             {
-                SceneLoadDto scene = _sceneItems[index];
+                LoadDto scene = _sceneItems[index];
                 (element as Label).text =
                     $"Name : {scene.SceneName}\n"
                     + $"State : {scene.State}, Priority : {scene.Priority}\n"
@@ -114,7 +113,7 @@ namespace SymphonyFramework.Editor
             // ListViewの匿名ラムダは要素と同時に破棄されるが、static eventは明示解除できる形で購読する。
             EditorApplication.playModeStateChanged += PlayModeStateChangedHandler;
             BindViewModel();
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
         }
 
         /// <summary>
@@ -140,15 +139,15 @@ namespace SymphonyFramework.Editor
                 || !EditorApplication.isPlaying
                 || !Attacca.IsInitialized)
             {
-                ApplyScenes(Array.Empty<SceneLoadDto>());
+                ApplyScenes(Array.Empty<LoadDto>());
                 return;
             }
 
-            SceneLoadViewModel viewModel = Attacca.CurrentViewModel;
+            LoadViewModel viewModel = Attacca.CurrentViewModel;
             // CompositionがまだViewModelを公開していない場合は、未接続の空一覧にする。
             if (viewModel == null)
             {
-                ApplyScenes(Array.Empty<SceneLoadDto>());
+                ApplyScenes(Array.Empty<LoadDto>());
                 return;
             }
 
@@ -170,12 +169,12 @@ namespace SymphonyFramework.Editor
         ///     最新Dto一覧をListViewへ反映する。
         /// </summary>
         /// <param name="sceneDtos"> ViewModelが公開した変更不能なDto一覧。 </param>
-        private void ApplyScenes(IReadOnlyList<SceneLoadDto> sceneDtos)
+        private void ApplyScenes(IReadOnlyList<LoadDto> sceneDtos)
         {
             // 通知後に元の一覧が変化しても表示内容が揺れないよう、Window専用のスナップショットを作る。
             _sceneItems = sceneDtos == null
-                ? new List<SceneLoadDto>()
-                : new List<SceneLoadDto>(sceneDtos);
+                ? new List<LoadDto>()
+                : new List<LoadDto>(sceneDtos);
 
             // UXML構築前に初期値が通知された場合は、保持だけ行い表示更新を待つ。
             if (_sceneList == null) { return; }

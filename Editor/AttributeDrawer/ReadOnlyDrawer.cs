@@ -1,8 +1,10 @@
-﻿using UnityEditor;
+﻿using SymphonyFramework.Attribute;
+
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-namespace SymphonyFramework.Attribute
+namespace SymphonyFramework.Editor
 {
     /// <summary>
     ///     プロパティを変更不可の状態で描画する。

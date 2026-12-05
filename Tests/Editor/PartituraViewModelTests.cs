@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -18,7 +18,7 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 out _);
             var service = new PartituraService(registry, new FakeServiceHost());
             using var viewModel = new PartituraViewModel(
@@ -30,7 +30,7 @@ namespace SymphonyFramework.Tests
 
             Assert.That(serviceDtos, Has.Count.EqualTo(1));
             Assert.That(serviceDtos[0].ServiceTypeName, Is.EqualTo(nameof(ServiceA)));
-            Assert.That(serviceDtos[0].Lifetime, Is.EqualTo(ServiceLifetimeEnum.Persistent));
+            Assert.That(serviceDtos[0].Lifetime, Is.EqualTo(LifetimeEnum.Persistent));
         }
 
         /// <summary> 登録、解除、破棄のService eventで最新一覧を通知する。 </summary>
@@ -50,13 +50,13 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
             service.Unregister(typeof(ServiceA));
             service.Register(
                 typeof(ServiceB),
                 new ServiceB(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
             service.Destroy(typeof(ServiceB));
 
@@ -80,12 +80,12 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 disposeOnFailure: false);
 
             Assert.That(notificationCount, Is.EqualTo(1));
@@ -109,14 +109,14 @@ namespace SymphonyFramework.Tests
             service.Register(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 disposeOnFailure: false);
 
             Assert.That(notificationCount, Is.Zero);
             Assert.DoesNotThrow(viewModel.Dispose);
         }
 
-        private sealed class FakeServiceHost : IServiceHost
+        private sealed class FakeServiceHost : IHost
         {
             /// <inheritdoc />
             public void Attach(object instance) { }

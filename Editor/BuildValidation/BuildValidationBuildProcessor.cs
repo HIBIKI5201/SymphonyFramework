@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -50,7 +50,7 @@ namespace SymphonyFramework.Editor
         private static void CollectReport(BuildValidationReport report, StringBuilder errors)
         {
             if (report.HasErrors) { errors.AppendLine(report.CreateMessage()); }
-            else { SymphonyDebugLogger.LogDirect(report.CreateMessage()); }
+            else { Logger.LogDirect(report.CreateMessage()); }
         }
 
         #endregion

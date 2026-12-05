@@ -5,8 +5,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Pause;
-using SymphonyFramework.Utility;
+using SymphonyFramework.FermataModule;
 
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -38,7 +37,7 @@ namespace SymphonyFramework.Tests
         public IEnumerator NextFrameAsync_AdvancesFrame()
         {
             int startFrame = Time.frameCount;
-            Task task = SymphonyAwaitable.AsTask(Fermata.NextFrameAsync<IWaitCategory>());
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(Fermata.NextFrameAsync<IWaitCategory>());
 
             yield return new WaitUntil(() => task.IsCompleted);
 
@@ -51,7 +50,7 @@ namespace SymphonyFramework.Tests
         public IEnumerator WaitForSecondsAsync_CompletesAfterDuration()
         {
             float startedAt = Time.realtimeSinceStartup;
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Fermata.WaitForSecondsAsync<IWaitCategory>(0.1f));
 
             yield return new WaitUntil(() => task.IsCompleted);
@@ -72,7 +71,7 @@ namespace SymphonyFramework.Tests
         {
             Fermata.SetPause<IWaitCategory>(true);
 
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Fermata.WaitForSecondsAsync<IWaitCategory>(0.1f));
 
             for (int i = 0; i < 30; i++)
@@ -125,7 +124,7 @@ namespace SymphonyFramework.Tests
         public IEnumerator InvokeAsync_Awaited_RunsAction()
         {
             bool invoked = false;
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Fermata.InvokeAsync<IWaitCategory>(() => invoked = true, 0.05f));
 
             yield return new WaitUntil(() => task.IsCompleted);
@@ -171,7 +170,7 @@ namespace SymphonyFramework.Tests
         public IEnumerator DestroyAsync_Awaited_DestroysObject()
         {
             var target = new GameObject(nameof(DestroyAsync_Awaited_DestroysObject));
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Fermata.DestroyAsync<IWaitCategory>(target, 0.05f));
 
             yield return new WaitUntil(() => task.IsCompleted);
@@ -197,7 +196,7 @@ namespace SymphonyFramework.Tests
         public IEnumerator WaitUntilAsync_CompletesWhenConditionMet()
         {
             bool condition = false;
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Fermata.WaitUntilAsync<IWaitCategory>(() => condition));
 
             for (int i = 0; i < 3; i++)

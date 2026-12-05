@@ -3,7 +3,7 @@ using System.Reflection;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Scenes;
+using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
 

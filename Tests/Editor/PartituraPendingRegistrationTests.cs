@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 
@@ -19,7 +19,7 @@ namespace SymphonyFramework.Tests
             var service = new PartituraService(registry, host);
             var instance = new ServiceA();
 
-            service.EnqueuePendingRegistration(typeof(ServiceA), instance, ServiceLifetimeEnum.Scene);
+            service.EnqueuePendingRegistration(typeof(ServiceA), instance, LifetimeEnum.Scene);
             service.FlushPendingRegistrations();
 
             Assert.That(registry.Contains(typeof(ServiceA)), Is.True);
@@ -46,7 +46,7 @@ namespace SymphonyFramework.Tests
             var host = new FakeServiceHost();
             var service = new PartituraService(registry, host);
             var instance = new ServiceA();
-            service.EnqueuePendingRegistration(typeof(ServiceA), instance, ServiceLifetimeEnum.Scene);
+            service.EnqueuePendingRegistration(typeof(ServiceA), instance, LifetimeEnum.Scene);
 
             bool cancelled = service.CancelPendingRegistration(typeof(ServiceA), instance);
             service.FlushPendingRegistrations();
@@ -77,7 +77,7 @@ namespace SymphonyFramework.Tests
             var service = new PartituraService(registry, host);
             var hostObject = new GameObject("PendingRegistrationTest");
             Transform target = hostObject.transform;
-            service.EnqueuePendingRegistration(typeof(Transform), target, ServiceLifetimeEnum.Scene);
+            service.EnqueuePendingRegistration(typeof(Transform), target, LifetimeEnum.Scene);
 
             Object.DestroyImmediate(hostObject);
             service.FlushPendingRegistrations();
@@ -85,7 +85,7 @@ namespace SymphonyFramework.Tests
             Assert.That(registry.Contains(typeof(Transform)), Is.False);
         }
 
-        private sealed class FakeServiceHost : IServiceHost
+        private sealed class FakeServiceHost : IHost
         {
             internal int AttachCount { get; private set; }
 
@@ -114,7 +114,7 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _hostObject = new GameObject("Partitura Bridge Test Host");
-            ServiceHostComponent host = _hostObject.AddComponent<ServiceHostComponent>();
+            HostComponent host = _hostObject.AddComponent<HostComponent>();
             Partitura.Initialize(host);
         }
 
@@ -137,7 +137,7 @@ namespace SymphonyFramework.Tests
         {
             var instance = new BridgeService();
 
-            Partitura.EnqueueAutoRegistration(typeof(BridgeService), instance, ServiceLifetimeEnum.Scene);
+            Partitura.EnqueueAutoRegistration(typeof(BridgeService), instance, LifetimeEnum.Scene);
             Assert.That(Partitura.TryGet(out BridgeService _), Is.False);
 
             Partitura.FlushPendingRegistrations();
@@ -150,7 +150,7 @@ namespace SymphonyFramework.Tests
         public void CancelPendingRegistration_BeforeFlush_PreventsVisibleRegistration()
         {
             var instance = new BridgeService();
-            Partitura.EnqueueAutoRegistration(typeof(BridgeService), instance, ServiceLifetimeEnum.Scene);
+            Partitura.EnqueueAutoRegistration(typeof(BridgeService), instance, LifetimeEnum.Scene);
 
             bool cancelled = Partitura.CancelPendingRegistration(typeof(BridgeService), instance);
             Partitura.FlushPendingRegistrations();
@@ -222,8 +222,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void EnqueueAutoRegistration_NotInitialized_Throws()
         {
-            Assert.Throws<SymphonyNotInitializedException>(
-                () => Partitura.EnqueueAutoRegistration(typeof(object), new object(), ServiceLifetimeEnum.Scene));
+            Assert.Throws<NotInitializedException>(
+                () => Partitura.EnqueueAutoRegistration(typeof(object), new object(), LifetimeEnum.Scene));
         }
 
         /// <summary> 取り消しは何も無いものとしてfalseを返す。 </summary>

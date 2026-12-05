@@ -13,7 +13,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Audio` |
+| namespace | `SymphonyFramework.SonorityModule` |
 | 主な公開型 | `Sonority` |
 | メニューパス | なし |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/AudioConfig.asset` |
@@ -43,7 +43,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 ## クイックスタート
 
 ```csharp
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using UnityEngine;
 
 AudioSource bgm = Sonority.GetSource("BGM");
@@ -68,7 +68,7 @@ if (Sonority.TryGetSource("Voice", out AudioSource voice))
 | 未登録のグループ名を渡した | `GetSource`は`ArgumentException`、`TryGetSource`は`false`、`SetVolume`は何もしない | `AudioConfig.asset`へグループを足す |
 | 公開パラメーターが見つからない | `SetVolume`が警告「<グループ名>のボリュームがありません」を出し、音量を変えない | AudioMixerで音量を公開し、その名前をExposed Parameter Nameへ書く |
 | 名前が空、または比率が0〜1の外 | `ArgumentException`、`ArgumentOutOfRangeException`を投げる（`TryGetSource`の空の名前は`false`） | 呼び出し側の値を直す |
-| 初期化前に呼んだ | `SymphonyNotInitializedException`を投げる | 呼び出しを初期化後へ移す |
+| 初期化前に呼んだ | `NotInitializedException`を投げる | 呼び出しを初期化後へ移す |
 
 ## 守ること
 

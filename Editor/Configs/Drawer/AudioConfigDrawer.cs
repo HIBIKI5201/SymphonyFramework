@@ -27,7 +27,7 @@ namespace SymphonyFramework.Editor
             DrawDefaultInspector();
 
             // AudioMixerGroupの構成変更を利用者が明示的にenumへ反映できるようにする。
-            if (GUILayout.Button($"{EditorSymphonyConstant.AudioGroupTypeEnumName}Enumを再生成"))
+            if (GUILayout.Button($"{EditorConstant.AudioGroupTypeEnumName}Enumを再生成"))
             {
                 AutoEnumGenerator.AudioEnumGenerate();
             }

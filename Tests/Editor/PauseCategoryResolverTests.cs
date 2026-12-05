@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -54,7 +54,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_SingleCategory_ReturnsIt()
         {
-            IReadOnlyList<Type> categories = PauseCategoryResolver.Resolve(typeof(GameplayPausable));
+            IReadOnlyList<Type> categories = CategoryResolver.Resolve(typeof(GameplayPausable));
 
             Assert.That(categories, Is.EquivalentTo(new[] { typeof(IGameplayCategory) }));
         }
@@ -64,7 +64,7 @@ namespace SymphonyFramework.Tests
         public void Resolve_MultipleCategories_ReturnsAll()
         {
             IReadOnlyList<Type> categories =
-                PauseCategoryResolver.Resolve(typeof(GameplayAndUiPausable));
+                CategoryResolver.Resolve(typeof(GameplayAndUiPausable));
 
             Assert.That(
                 categories,
@@ -80,7 +80,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_DerivedCategory_IncludesBaseCategory()
         {
-            IReadOnlyList<Type> categories = PauseCategoryResolver.Resolve(typeof(HudPausable));
+            IReadOnlyList<Type> categories = CategoryResolver.Resolve(typeof(HudPausable));
 
             Assert.That(
                 categories,
@@ -97,18 +97,18 @@ namespace SymphonyFramework.Tests
         public void Resolve_NoCategory_ReturnsDefaultCategory()
         {
             IReadOnlyList<Type> categories =
-                PauseCategoryResolver.Resolve(typeof(UncategorizedPausable));
+                CategoryResolver.Resolve(typeof(UncategorizedPausable));
 
             Assert.That(
                 categories,
-                Is.EquivalentTo(new[] { PauseCategoryResolver.DefaultCategory }));
+                Is.EquivalentTo(new[] { CategoryResolver.DefaultCategory }));
         }
 
         /// <summary> 解決結果にIPausable自身は含まれない。 </summary>
         [Test]
         public void Resolve_CategorizedTarget_DoesNotIncludeIPausableItself()
         {
-            IReadOnlyList<Type> categories = PauseCategoryResolver.Resolve(typeof(GameplayPausable));
+            IReadOnlyList<Type> categories = CategoryResolver.Resolve(typeof(GameplayPausable));
 
             Assert.That(categories, Has.No.Member(typeof(IPausable)));
         }
@@ -117,15 +117,15 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_Null_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => PauseCategoryResolver.Resolve(null));
+            Assert.Throws<ArgumentNullException>(() => CategoryResolver.Resolve(null));
         }
 
         /// <summary> IPausableを継承したinterfaceはカテゴリーになる。 </summary>
         [Test]
         public void IsCategory_DerivedInterface_IsTrue()
         {
-            Assert.That(PauseCategoryResolver.IsCategory(typeof(IGameplayCategory)), Is.True);
-            Assert.That(PauseCategoryResolver.IsCategory(typeof(IHudCategory)), Is.True);
+            Assert.That(CategoryResolver.IsCategory(typeof(IGameplayCategory)), Is.True);
+            Assert.That(CategoryResolver.IsCategory(typeof(IHudCategory)), Is.True);
         }
 
         /// <summary>
@@ -134,10 +134,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void IsCategory_NotACategory_IsFalse()
         {
-            Assert.That(PauseCategoryResolver.IsCategory(typeof(IPausable)), Is.False);
-            Assert.That(PauseCategoryResolver.IsCategory(typeof(IDisposable)), Is.False);
-            Assert.That(PauseCategoryResolver.IsCategory(typeof(GameplayPausable)), Is.False);
-            Assert.That(PauseCategoryResolver.IsCategory(null), Is.False);
+            Assert.That(CategoryResolver.IsCategory(typeof(IPausable)), Is.False);
+            Assert.That(CategoryResolver.IsCategory(typeof(IDisposable)), Is.False);
+            Assert.That(CategoryResolver.IsCategory(typeof(GameplayPausable)), Is.False);
+            Assert.That(CategoryResolver.IsCategory(null), Is.False);
         }
 
         /// <summary>
@@ -151,18 +151,18 @@ namespace SymphonyFramework.Tests
         public void IsOperableCategory_IncludesDefaultCategory()
         {
             Assert.That(
-                PauseCategoryResolver.IsOperableCategory(typeof(IPausable)),
+                CategoryResolver.IsOperableCategory(typeof(IPausable)),
                 Is.True);
-            Assert.That(PauseCategoryResolver.IsOperableCategory(typeof(IGameplayCategory)), Is.True);
+            Assert.That(CategoryResolver.IsOperableCategory(typeof(IGameplayCategory)), Is.True);
         }
 
         /// <summary> 具象型と無関係なinterfaceは操作対象にならない。 </summary>
         [Test]
         public void IsOperableCategory_NotAnInterfaceOrUnrelated_IsFalse()
         {
-            Assert.That(PauseCategoryResolver.IsOperableCategory(typeof(GameplayPausable)), Is.False);
-            Assert.That(PauseCategoryResolver.IsOperableCategory(typeof(IDisposable)), Is.False);
-            Assert.That(PauseCategoryResolver.IsOperableCategory(null), Is.False);
+            Assert.That(CategoryResolver.IsOperableCategory(typeof(GameplayPausable)), Is.False);
+            Assert.That(CategoryResolver.IsOperableCategory(typeof(IDisposable)), Is.False);
+            Assert.That(CategoryResolver.IsOperableCategory(null), Is.False);
         }
 
         /// <summary> 操作対象にできる型の検証は通る。 </summary>
@@ -170,10 +170,10 @@ namespace SymphonyFramework.Tests
         public void ValidateOperableCategory_Category_DoesNotThrow()
         {
             Assert.DoesNotThrow(
-                () => PauseCategoryResolver.ValidateOperableCategory(
+                () => CategoryResolver.ValidateOperableCategory(
                     typeof(IGameplayCategory), "TCategory"));
             Assert.DoesNotThrow(
-                () => PauseCategoryResolver.ValidateOperableCategory(
+                () => CategoryResolver.ValidateOperableCategory(
                     typeof(IPausable), "TCategory"));
         }
 
@@ -187,7 +187,7 @@ namespace SymphonyFramework.Tests
         public void ValidateOperableCategory_ConcreteType_Throws()
         {
             Assert.Throws<ArgumentException>(
-                () => PauseCategoryResolver.ValidateOperableCategory(
+                () => CategoryResolver.ValidateOperableCategory(
                     typeof(GameplayPausable), "TCategory"));
         }
 
@@ -196,7 +196,7 @@ namespace SymphonyFramework.Tests
         public void ValidateOperableCategory_Null_Throws()
         {
             Assert.Throws<ArgumentNullException>(
-                () => PauseCategoryResolver.ValidateOperableCategory(null, "TCategory"));
+                () => CategoryResolver.ValidateOperableCategory(null, "TCategory"));
         }
 
         /// <summary> 既定カテゴリーはIPausable自身である。 </summary>
@@ -204,7 +204,7 @@ namespace SymphonyFramework.Tests
         public void DefaultCategory_IsIPausable()
         {
             Assert.That(
-                PauseCategoryResolver.DefaultCategory,
+                CategoryResolver.DefaultCategory,
                 Is.EqualTo(typeof(IPausable)));
         }
     }

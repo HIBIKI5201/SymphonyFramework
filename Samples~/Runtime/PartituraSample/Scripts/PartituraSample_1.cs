@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Services;
+﻿using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace SymphonyFramework.Samples.PartituraSample
@@ -11,7 +11,7 @@ namespace SymphonyFramework.Samples.PartituraSample
         {
             Partitura.RegisterWithAutoDispose(
                 this,
-                ServiceLifetimeEnum.Persistent);
+                LifetimeEnum.Persistent);
         }
     }
 }

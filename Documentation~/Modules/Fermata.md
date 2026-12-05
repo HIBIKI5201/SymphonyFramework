@@ -13,8 +13,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Pause` |
-| 主な公開型 | `Fermata` / `IPausable` / `PauseInfo` |
+| namespace | `SymphonyFramework.FermataModule` |
+| 主な公開型 | `Fermata` / `IPausable` / `Info` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Pause` パネル |
 | 設定の保存先 | `Project Settings > SymphonyFramework > Pause Category`（カテゴリー名の登録） |
 
@@ -35,7 +35,7 @@
 | PAUSE-04 | 変化の購読 | `AddPauseChangedHandler<TCategory>` / `RemovePauseChangedHandler<TCategory>` | カテゴリーの状態が変わったときに`bool`を受け取る。型引数を省くと「どれか1つでもポーズ中か」の変化を受け取る |
 | PAUSE-05 | ポーズに追従する待機 | `WaitForSecondsAsync` / `WaitForSeconds` / `NextFrameAsync` / `WaitUntilAsync` | ポーズ中の時間を数えずに待つ。`WaitUntilAsync`はポーズ中なら条件が成立しても再開しない |
 | PAUSE-06 | ポーズに追従する遅延処理 | `DestroyAsync` / `InvokeAsync` | ポーズ中を除いた時間の後に破棄・呼び出しする |
-| PAUSE-07 | 状態の照会 | `GetPauseInfo<TCategory>()` / `GetPauseInfo()` | 状態と件数のスナップショット。全体の場合`PauseInfo.Category`は`null` |
+| PAUSE-07 | 状態の照会 | `GetPauseInfo<TCategory>()` / `GetPauseInfo()` | 状態と件数のスナップショット。全体の場合`Info.Category`は`null` |
 | PAUSE-08 | カテゴリーの生成 | `Project Settings > SymphonyFramework > Pause Category` | 登録した名前から空のinterfaceを生成する |
 
 待機、遅延処理、変化の購読には、カテゴリーを指定する版（`<TCategory>`）と指定しない版があります。**指定しない版はすべてのカテゴリーを対象にし、どれか1つでもポーズ中なら止まります。**
@@ -45,7 +45,7 @@
 カテゴリーを定義します。手で書いても、Project Settingsから生成しても構いません。
 
 ```csharp
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 public interface IGameplayPausable : IPausable { }
 public interface IUiPausable : IPausable { }
@@ -93,7 +93,7 @@ await Fermata.WaitForSecondsAsync(1.0f, destroyCancellationToken);
 
 - 登録は有効化時、解除は無効化時に行う。登録時にカテゴリーを渡す必要は無い。
 - ポーズ中も止める待機には`Fermata.WaitForSecondsAsync`などを使い、`Task.Delay`や通常の`WaitForSeconds`で代用しない。
-- **非同期の待機APIが返す`Awaitable`は1回しか`await`できない。** フィールドへ持たず、その場で待つ。複数の待機は`SymphonyAwaitable.WhenAll`、`Task`と混ぜる場合は`SymphonyAwaitable.AsTask`を使う。
+- **非同期の待機APIが返す`Awaitable`は1回しか`await`できない。** フィールドへ持たず、その場で待つ。複数の待機は`Awaitable.WhenAll`、`Task`と混ぜる場合は`Awaitable.AsTask`を使う。
 - 全体の設定と照会は`SetPauseAll`と`IsPausedAny`を使う。
 
 ## Editor機能

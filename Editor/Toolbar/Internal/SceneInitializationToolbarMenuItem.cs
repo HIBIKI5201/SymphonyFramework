@@ -10,9 +10,9 @@ namespace SymphonyFramework.Editor
     /// <summary>
     ///     次回のPlay Mode開始時に初期シーン処理を行うか切り替える。
     /// </summary>
-    [SymphonyToolbarMenuItem]
+    [ToolbarMenuItem]
     internal sealed class SceneInitializationToolbarMenuItem
-        : ISymphonyToolbarMenuItem
+        : IToolbarMenuItem
     {
         #region 外部向けAPI
 
@@ -79,7 +79,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal SceneInitializationToolbarMenuItem()
             : this(
-                SymphonyConfigProvider.GetConfig<SceneLoadConfig>(),
+                ConfigProvider.GetConfig<SceneLoadConfig>(),
                 AssetDatabase.SaveAssets)
         {
         }

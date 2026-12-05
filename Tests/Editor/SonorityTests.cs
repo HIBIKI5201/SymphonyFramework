@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 using SymphonyFramework.Core;
 using SymphonyFramework.Exceptions;
 
@@ -26,7 +26,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Sonority.SetVolume("BGM", 0.5f),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 未初期化の必須取得は初期化前アクセスとして拒否する。 </summary>
@@ -35,7 +35,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Sonority.GetSource("BGM"),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 未初期化の任意取得も、設定漏れを隠さないよう拒否する。 </summary>
@@ -44,7 +44,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Sonority.TryGetSource("BGM", out _),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> Configに無いグループの必須取得は、設定漏れとして例外にする。 </summary>

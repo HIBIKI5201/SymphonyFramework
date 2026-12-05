@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 namespace SymphonyFramework.Editor
 {
@@ -87,7 +87,7 @@ namespace SymphonyFramework.Editor
             if (type.GetConstructor(Type.EmptyTypes) == null) { return false; }
 
             // セーブデータ契約を満たさない型は、同じ生成条件を持っていても対象外とする。
-            if (!typeof(SaveDataContent).IsAssignableFrom(type)) { return false; }
+            if (!typeof(Content).IsAssignableFrom(type)) { return false; }
 
             // UnityのSerializeReferenceで編集できるよう、Serializable指定を最後に確認する。
             return type.IsDefined(typeof(SerializableAttribute), false);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -14,13 +14,13 @@ namespace SymphonyFramework.Tests
     public sealed class SaveDataEntryRegistryTests
     {
         /// <summary> 検証用のセーブデータ型。 </summary>
-        private sealed class TestSaveData : SaveDataContent
+        private sealed class TestSaveData : Content
         {
             public int Value;
         }
 
         /// <summary> もう1つの検証用セーブデータ型。 </summary>
-        private sealed class OtherSaveData : SaveDataContent
+        private sealed class OtherSaveData : Content
         {
         }
 
@@ -31,7 +31,7 @@ namespace SymphonyFramework.Tests
         public void Entity_ExposesDataTypeAndContent()
         {
             var content = new TestSaveData();
-            var entity = new SaveDataEntryEntity(typeof(TestSaveData), content);
+            var entity = new EntryEntity(typeof(TestSaveData), content);
 
             Assert.That(entity.DataType, Is.EqualTo(typeof(TestSaveData)));
             Assert.That(entity.Content, Is.SameAs(content));
@@ -41,7 +41,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Entity_InitialState_IsNotLoaded()
         {
-            var entity = new SaveDataEntryEntity(typeof(TestSaveData), new TestSaveData());
+            var entity = new EntryEntity(typeof(TestSaveData), new TestSaveData());
 
             Assert.That(entity.IsLoaded, Is.False);
         }
@@ -51,7 +51,7 @@ namespace SymphonyFramework.Tests
         public void Entity_MarkLoadedIfCurrent_SameInstance_MarksLoaded()
         {
             var content = new TestSaveData();
-            var entity = new SaveDataEntryEntity(typeof(TestSaveData), content);
+            var entity = new EntryEntity(typeof(TestSaveData), content);
 
             bool marked = entity.MarkLoadedIfCurrent(content);
 
@@ -66,7 +66,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Entity_MarkLoadedIfCurrent_DifferentInstance_DoesNotMark()
         {
-            var entity = new SaveDataEntryEntity(typeof(TestSaveData), new TestSaveData());
+            var entity = new EntryEntity(typeof(TestSaveData), new TestSaveData());
 
             bool marked = entity.MarkLoadedIfCurrent(new TestSaveData());
 
@@ -79,7 +79,7 @@ namespace SymphonyFramework.Tests
         public void Entity_MarkUnloaded_ClearsLoadedState()
         {
             var content = new TestSaveData();
-            var entity = new SaveDataEntryEntity(typeof(TestSaveData), content);
+            var entity = new EntryEntity(typeof(TestSaveData), content);
             entity.MarkLoadedIfCurrent(content);
 
             entity.MarkUnloaded();
@@ -92,9 +92,9 @@ namespace SymphonyFramework.Tests
         public void Entity_NullArguments_Throw()
         {
             Assert.Throws<ArgumentNullException>(
-                () => new SaveDataEntryEntity(null, new TestSaveData()));
+                () => new EntryEntity(null, new TestSaveData()));
             Assert.Throws<ArgumentNullException>(
-                () => new SaveDataEntryEntity(typeof(TestSaveData), null));
+                () => new EntryEntity(typeof(TestSaveData), null));
         }
 
         #endregion
@@ -105,9 +105,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_GetOrCreate_CreatesEntry()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
 
             Assert.That(entry, Is.Not.Null);
             Assert.That(entry.DataType, Is.EqualTo(typeof(TestSaveData)));
@@ -118,10 +118,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_GetOrCreate_SameType_ReturnsSameEntry()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
-            SaveDataEntryEntity first = registry.GetOrCreate(typeof(TestSaveData));
-            SaveDataEntryEntity second = registry.GetOrCreate(typeof(TestSaveData));
+            EntryEntity first = registry.GetOrCreate(typeof(TestSaveData));
+            EntryEntity second = registry.GetOrCreate(typeof(TestSaveData));
 
             Assert.That(second, Is.SameAs(first));
         }
@@ -130,10 +130,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_GetOrCreate_DifferentTypes_AreIndependent()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
-            SaveDataEntryEntity first = registry.GetOrCreate(typeof(TestSaveData));
-            SaveDataEntryEntity second = registry.GetOrCreate(typeof(OtherSaveData));
+            EntryEntity first = registry.GetOrCreate(typeof(TestSaveData));
+            EntryEntity second = registry.GetOrCreate(typeof(OtherSaveData));
 
             Assert.That(second, Is.Not.SameAs(first));
             Assert.That(registry.GetEntities().Count, Is.EqualTo(2));
@@ -143,7 +143,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_IsLoaded_UnknownType_ReturnsFalse()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
             Assert.That(registry.IsLoaded(typeof(TestSaveData)), Is.False);
         }
@@ -152,8 +152,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_MarkLoaded_SameInstance_MarksLoaded()
         {
-            var registry = new SaveDataEntryRegistry();
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            var registry = new EntryRegistry();
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
 
             registry.MarkLoaded(typeof(TestSaveData), entry.Content);
 
@@ -164,7 +164,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_MarkLoaded_DifferentInstance_DoesNotMark()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(TestSaveData));
 
             registry.MarkLoaded(typeof(TestSaveData), new TestSaveData());
@@ -176,8 +176,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_MarkUnloaded_ClearsLoadedState()
         {
-            var registry = new SaveDataEntryRegistry();
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            var registry = new EntryRegistry();
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
             registry.MarkLoaded(typeof(TestSaveData), entry.Content);
 
             registry.MarkUnloaded(typeof(TestSaveData));
@@ -189,10 +189,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_GetEntities_ReturnsCopy()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(TestSaveData));
 
-            IReadOnlyList<SaveDataEntryEntity> first = registry.GetEntities();
+            IReadOnlyList<EntryEntity> first = registry.GetEntities();
             registry.GetOrCreate(typeof(OtherSaveData));
 
             Assert.That(first.Count, Is.EqualTo(1), "取得済みの一覧は後から追加されたエントリを含まない。");
@@ -203,8 +203,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_Clear_RemovesAllEntries()
         {
-            var registry = new SaveDataEntryRegistry();
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            var registry = new EntryRegistry();
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
             registry.MarkLoaded(typeof(TestSaveData), entry.Content);
 
             registry.Clear();
@@ -224,10 +224,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_Version_IncrementsOnlyOnActualChange()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             int initial = registry.Version;
 
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
             int afterCreate = registry.Version;
             Assert.That(afterCreate, Is.GreaterThan(initial), "新規作成で増える。");
 
@@ -264,7 +264,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_TryGetLoadingTask_NotRegistered_ReturnsFalse()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
             Assert.That(registry.TryGetLoadingTask(typeof(TestSaveData), out _), Is.False);
         }
@@ -277,7 +277,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_RegisterLoadingTaskIfPending_CompletedTask_IsNotRegistered()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
 
             registry.RegisterLoadingTaskIfPending(
                 typeof(TestSaveData),
@@ -293,7 +293,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Registry_RegisterLoadingTaskIfPending_PendingTask_IsRegistered()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             var completionSource = new global::System.Threading.Tasks.TaskCompletionSource<bool>();
 
             registry.RegisterLoadingTaskIfPending(typeof(TestSaveData), completionSource.Task);

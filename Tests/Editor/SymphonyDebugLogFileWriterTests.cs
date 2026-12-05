@@ -21,9 +21,9 @@ namespace SymphonyFramework.Tests
             string projectRootPath = Path.Combine(Path.GetTempPath(), "SymphonyProject");
             string assetsPath = Path.Combine(projectRootPath, "Assets");
             string expectedPath = Path.GetFullPath(
-                Path.Combine(projectRootPath, EditorSymphonyConstant.DEBUG_LOG_FILE_PATH));
+                Path.Combine(projectRootPath, EditorConstant.DEBUG_LOG_FILE_PATH));
 
-            string actualPath = EditorSymphonyConstant.ResolveDebugLogFileAbsolutePath(assetsPath);
+            string actualPath = EditorConstant.ResolveDebugLogFileAbsolutePath(assetsPath);
 
             Assert.That(actualPath, Is.EqualTo(expectedPath));
         }
@@ -40,7 +40,7 @@ namespace SymphonyFramework.Tests
                 Path.DirectorySeparatorChar,
                 Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
-            string actualPath = EditorSymphonyConstant.ResolveDebugLogFileAbsolutePath(assetsPath);
+            string actualPath = EditorConstant.ResolveDebugLogFileAbsolutePath(assetsPath);
 
             Assert.That(
                 actualPath.StartsWith(assetsPrefix, StringComparison.OrdinalIgnoreCase),

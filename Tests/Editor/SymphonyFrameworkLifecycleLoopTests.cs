@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-using SymphonyFramework.Orchestrator;
+using SymphonyFramework.Composition;
 
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
@@ -14,14 +14,14 @@ namespace SymphonyFramework.Tests
         [TearDown]
         public void TearDown()
         {
-            SymphonyFrameworkLifecycleLoop.Uninstall();
+            LifecycleLoop.Uninstall();
         }
 
         /// <summary> 挿入したノードがUpdate.ScriptRunBehaviourUpdateの直前に位置する。 </summary>
         [Test]
         public void Install_InsertsSystemImmediatelyBeforeScriptRunBehaviourUpdate()
         {
-            SymphonyFrameworkLifecycleLoop.Install(() => { });
+            LifecycleLoop.Install(() => { });
 
             (int insertedIndex, int scriptRunIndex) = FindIndices();
 
@@ -34,8 +34,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Install_CalledTwice_DoesNotDuplicateSystem()
         {
-            SymphonyFrameworkLifecycleLoop.Install(() => { });
-            SymphonyFrameworkLifecycleLoop.Install(() => { });
+            LifecycleLoop.Install(() => { });
+            LifecycleLoop.Install(() => { });
 
             Assert.That(CountInsertedSystems(), Is.EqualTo(1));
         }
@@ -44,19 +44,19 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Uninstall_RemovesInsertedSystem()
         {
-            SymphonyFrameworkLifecycleLoop.Install(() => { });
+            LifecycleLoop.Install(() => { });
 
-            SymphonyFrameworkLifecycleLoop.Uninstall();
+            LifecycleLoop.Uninstall();
 
             Assert.That(CountInsertedSystems(), Is.Zero);
-            Assert.That(SymphonyFrameworkLifecycleLoop.IsInstalled, Is.False);
+            Assert.That(LifecycleLoop.IsInstalled, Is.False);
         }
 
         /// <summary> 未挿入状態でのUninstallは例外を投げない。 </summary>
         [Test]
         public void Uninstall_WithoutInstall_DoesNothing()
         {
-            Assert.DoesNotThrow(() => SymphonyFrameworkLifecycleLoop.Uninstall());
+            Assert.DoesNotThrow(() => LifecycleLoop.Uninstall());
         }
 
         /// <summary> 挿入したノードのdelegateを直接呼ぶとtickが実行される。 </summary>
@@ -64,7 +64,7 @@ namespace SymphonyFramework.Tests
         public void Install_InvokesTickEveryManualUpdateCall()
         {
             int callCount = 0;
-            SymphonyFrameworkLifecycleLoop.Install(() => callCount++);
+            LifecycleLoop.Install(() => callCount++);
 
             InvokeInsertedSystem();
             InvokeInsertedSystem();
@@ -83,7 +83,7 @@ namespace SymphonyFramework.Tests
             {
                 if (children[i].type == typeof(Update.ScriptRunBehaviourUpdate)) { scriptRunIndex = i; }
                 else if (children[i].type != null
-                    && children[i].type.Name == "SymphonyFrameworkLifecycleSystem") { insertedIndex = i; }
+                    && children[i].type.Name == "LifecycleSystem") { insertedIndex = i; }
             }
 
             return (insertedIndex, scriptRunIndex);
@@ -96,7 +96,7 @@ namespace SymphonyFramework.Tests
             int count = 0;
             foreach (PlayerLoopSystem child in children)
             {
-                if (child.type != null && child.type.Name == "SymphonyFrameworkLifecycleSystem") { count++; }
+                if (child.type != null && child.type.Name == "LifecycleSystem") { count++; }
             }
 
             return count;
@@ -108,7 +108,7 @@ namespace SymphonyFramework.Tests
 
             foreach (PlayerLoopSystem child in children)
             {
-                if (child.type == null || child.type.Name != "SymphonyFrameworkLifecycleSystem") { continue; }
+                if (child.type == null || child.type.Name != "LifecycleSystem") { continue; }
 
                 child.updateDelegate.Invoke();
                 return;

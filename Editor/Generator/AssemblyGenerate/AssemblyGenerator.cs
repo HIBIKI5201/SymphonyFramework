@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -52,7 +55,7 @@ namespace SymphonyFramework.Editor
             // 参照元が無い状態では有効な定義を書き戻せないため、変更せず終了する。
             if (!File.Exists(mainAsmdefPath))
             {
-                SymphonyDebugLogger.LogDirect("メインアセンブリが見つかりません。リファレンスの追加は行われません", LogKindEnum.Error);
+                Logger.LogDirect("メインアセンブリが見つかりません。リファレンスの追加は行われません", LogKindEnum.Error);
                 return;
             }
 

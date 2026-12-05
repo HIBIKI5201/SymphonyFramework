@@ -16,7 +16,7 @@ namespace SymphonyFramework.Editor
     ///     コードから書き換える経路は持たせない。
     /// </remarks>
     [FilePath(
-        EditorSymphonyConstant.PROJCET_SETTING_FILE_PATH + nameof(PauseCategoryConfig) + ".asset",
+        EditorConstant.PROJCET_SETTING_FILE_PATH + nameof(PauseCategoryConfig) + ".asset",
         FilePathAttribute.Location.ProjectFolder)]
     internal sealed class PauseCategoryConfig : ScriptableSingleton<PauseCategoryConfig>
     {

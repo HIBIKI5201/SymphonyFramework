@@ -2,7 +2,7 @@
 
 using NUnit.Framework;
 
-using SymphonyFramework.Audio;
+using SymphonyFramework.SonorityModule;
 
 namespace SymphonyFramework.Tests
 {
@@ -15,14 +15,14 @@ namespace SymphonyFramework.Tests
         /// <summary> 指定名の検証用エントリを作る。 </summary>
         /// <param name="groupName"> グループ名。 </param>
         /// <returns> 検証用のエントリ。 </returns>
-        private static AudioGroupEntity CreateEntity(string groupName) =>
+        private static GroupEntity CreateEntity(string groupName) =>
             new(groupName, null, null, $"{groupName}Volume", 0f);
 
         /// <summary> 生成直後は未構築で空である。 </summary>
         [Test]
         public void InitialState_IsNotBuiltAndEmpty()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
 
             Assert.That(registry.IsBuilt, Is.False);
             Assert.That(registry.Count, Is.Zero);
@@ -32,11 +32,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryAdd_ThenTryGet_ReturnsEntity()
         {
-            var registry = new AudioGroupRegistry();
-            AudioGroupEntity entity = CreateEntity("BGM");
+            var registry = new GroupRegistry();
+            GroupEntity entity = CreateEntity("BGM");
 
             Assert.That(registry.TryAdd(entity), Is.True);
-            Assert.That(registry.TryGet("BGM", out AudioGroupEntity found), Is.True);
+            Assert.That(registry.TryGet("BGM", out GroupEntity found), Is.True);
             Assert.That(found, Is.SameAs(entity));
             Assert.That(registry.Count, Is.EqualTo(1));
         }
@@ -45,13 +45,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryAdd_DuplicateName_KeepsFirst()
         {
-            var registry = new AudioGroupRegistry();
-            AudioGroupEntity first = CreateEntity("BGM");
+            var registry = new GroupRegistry();
+            GroupEntity first = CreateEntity("BGM");
             registry.TryAdd(first);
 
             Assert.That(registry.TryAdd(CreateEntity("BGM")), Is.False);
 
-            registry.TryGet("BGM", out AudioGroupEntity found);
+            registry.TryGet("BGM", out GroupEntity found);
             Assert.That(found, Is.SameAs(first));
             Assert.That(registry.Count, Is.EqualTo(1));
         }
@@ -60,9 +60,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryGet_UnknownName_ReturnsFalse()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
 
-            Assert.That(registry.TryGet("SE", out AudioGroupEntity found), Is.False);
+            Assert.That(registry.TryGet("SE", out GroupEntity found), Is.False);
             Assert.That(found, Is.Null);
         }
 
@@ -70,7 +70,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryGet_EmptyName_ReturnsFalse()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
 
             Assert.That(registry.TryGet(null, out _), Is.False);
             Assert.That(registry.TryGet(string.Empty, out _), Is.False);
@@ -80,7 +80,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryAdd_Null_Throws()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
 
             Assert.Throws<ArgumentNullException>(() => registry.TryAdd(null));
         }
@@ -89,7 +89,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void MarkBuilt_SetsIsBuilt()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
 
             registry.MarkBuilt();
 
@@ -104,7 +104,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Clear_ResetsEntriesAndBuiltFlag()
         {
-            var registry = new AudioGroupRegistry();
+            var registry = new GroupRegistry();
             registry.TryAdd(CreateEntity("BGM"));
             registry.MarkBuilt();
 

@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using NUnit.Framework;
 
 using UnityEngine;
 using UnityEngine.TestTools;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Tests
 {
@@ -28,16 +31,16 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _received.Clear();
-            _previousRelay = CoreLogRelay.ExceptionHandler;
-            SymphonyDebugLogger.OnLogDirect += Receive;
+            _previousRelay = LogRelay.ExceptionHandler;
+            Logger.OnLogDirect += Receive;
         }
 
         /// <summary> 購読を解除し、Coreの中継先を戻す。 </summary>
         [TearDown]
         public void TearDown()
         {
-            SymphonyDebugLogger.OnLogDirect -= Receive;
-            CoreLogRelay.ExceptionHandler = _previousRelay;
+            Logger.OnLogDirect -= Receive;
+            LogRelay.ExceptionHandler = _previousRelay;
         }
 
         /// <summary> 例外をConsoleへ例外として出し、購読者へはError種別で通知する。 </summary>
@@ -46,7 +49,7 @@ namespace SymphonyFramework.Tests
         {
             LogAssert.Expect(LogType.Exception, new Regex(@"InvalidOperationException: 失敗しました"));
 
-            SymphonyDebugLogger.LogException(new InvalidOperationException("失敗しました"));
+            Logger.LogException(new InvalidOperationException("失敗しました"));
 
             Assert.That(_received, Has.Count.EqualTo(1));
             Assert.That(_received[0].kind, Is.EqualTo(LogKindEnum.Error));
@@ -60,7 +63,7 @@ namespace SymphonyFramework.Tests
         {
             LogAssert.Expect(LogType.Error, new Regex(@"nullの例外がLogExceptionへ渡されました。"));
 
-            Assert.That(() => SymphonyDebugLogger.LogException(null), Throws.Nothing);
+            Assert.That(() => Logger.LogException(null), Throws.Nothing);
 
             Assert.That(_received, Has.Count.EqualTo(1));
             Assert.That(_received[0].kind, Is.EqualTo(LogKindEnum.Error));
@@ -70,7 +73,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void DescribeException_Exception_ContainsTypeAndMessageOnOneLine()
         {
-            string described = SymphonyDebugLogger.DescribeException(new ArgumentNullException("引数"));
+            string described = Logger.DescribeException(new ArgumentNullException("引数"));
 
             Assert.That(described, Does.StartWith("System.ArgumentNullException: "));
             Assert.That(described, Does.Not.Contain("\n"));
@@ -81,10 +84,10 @@ namespace SymphonyFramework.Tests
         public void CoreLogRelay_HandlerInjected_RoutesExceptionToHandler()
         {
             List<Exception> routed = new();
-            CoreLogRelay.ExceptionHandler = routed.Add;
+            LogRelay.ExceptionHandler = routed.Add;
 
             InvalidOperationException exception = new("Coreからの例外");
-            CoreLogRelay.LogException(exception);
+            LogRelay.LogException(exception);
 
             Assert.That(routed, Is.EqualTo(new[] { exception }));
         }
@@ -93,22 +96,22 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CoreLogRelay_NoHandler_FallsBackToUnityDebug()
         {
-            CoreLogRelay.ExceptionHandler = null;
+            LogRelay.ExceptionHandler = null;
 
             LogAssert.Expect(LogType.Exception, new Regex(@"InvalidOperationException: 未注入"));
 
-            Assert.That(() => CoreLogRelay.LogException(new InvalidOperationException("未注入")), Throws.Nothing);
+            Assert.That(() => LogRelay.LogException(new InvalidOperationException("未注入")), Throws.Nothing);
         }
 
         /// <summary> 解除すると、注入前と同じUnity標準の出力へ戻る。 </summary>
         [Test]
         public void CoreLogRelay_Reset_ClearsInjectedHandler()
         {
-            CoreLogRelay.ExceptionHandler = _ => { };
+            LogRelay.ExceptionHandler = _ => { };
 
-            CoreLogRelay.Reset();
+            LogRelay.Reset();
 
-            Assert.That(CoreLogRelay.ExceptionHandler, Is.Null);
+            Assert.That(LogRelay.ExceptionHandler, Is.Null);
         }
 
         /// <summary> 通知の内容を記録する。 </summary>

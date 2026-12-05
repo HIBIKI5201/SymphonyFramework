@@ -13,24 +13,24 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Scenes` |
-| 主な公開型 | `Attacca` / `SceneLoadRequest` / `SceneLoadInfo` / `SceneLoadStateEnum` / `IInitializeAsync` / `SceneInitializationException` |
+| namespace | `SymphonyFramework.AttaccaModule` |
+| 主な公開型 | `Attacca` / `LoadRequest` / `LoadInfo` / `LoadStateEnum` / `IInitializeAsync` / `InitializationException` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Attacca` パネル |
 | 設定の保存先 | `Assets/Resources/SymphonyFramework/SceneLoadConfig.asset` |
 
 ## 仕組みの要点
 
 1. **シーンはいつもAdditiveでロードします。** `LoadSceneMode.Single`を指定すると、対象をAdditiveでロードした後に他の追跡シーンをアンロードします。
-2. **Active Sceneは優先度で決まります。** ロードしたシーンの優先度が今のActive Scene以上ならActiveにします。`SceneLoadRequest`はシーン名と優先度を1つの値として持ちます。
+2. **Active Sceneは優先度で決まります。** ロードしたシーンの優先度が今のActive Scene以上ならActiveにします。`LoadRequest`はシーン名と優先度を1つの値として持ちます。
 3. **ロードはシーンの初期化が終わるまで完了しません。** ルートGameObjectの`IInjectable<T...>`へ[Partitura](./Partitura.md)から依存を注入し、`IInitializeAsync`の完了を待ってから`true`を返します。
 4. **[Suite](./Suite.md)が保持しているシーンは、Attaccaからはアンロードしません。** 警告をログへ出して`false`を返します。Suiteのシーンは`Suite.UnloadAsync`で片付けます。
-5. **状態はスナップショットで読みます。** `GetSceneInfos`と`TryGetSceneInfo`が返す`SceneLoadInfo`は、取得した時点の値から変わりません。
+5. **状態はスナップショットで読みます。** `GetSceneInfos`と`TryGetSceneInfo`が返す`LoadInfo`は、取得した時点の値から変わりません。
 
 ## 機能一覧
 
 | ID | 機能 | 使うAPI | 結果 |
 | --- | --- | --- | --- |
-| SCN-01 | ロード | `LoadAsync`（`SceneLoadRequest` / シーン名 / それぞれの配列） | 成功で`true`。進捗を`IProgress<float>`へ通知する |
+| SCN-01 | ロード | `LoadAsync`（`LoadRequest` / シーン名 / それぞれの配列） | 成功で`true`。進捗を`IProgress<float>`へ通知する |
 | SCN-02 | アンロード | `UnloadAsync`（シーン名 / シーン名の配列） | 成功で`true`。Suiteが保持中のシーンを含む場合は何もせず`false` |
 | SCN-03 | Active Sceneの切り替え | `SetActiveScene` | 指定した追跡シーンをActiveにする |
 | SCN-04 | ロード済みシーンの追跡 | `RegisterLoadedScene` | `Attacca`を通さずにロードされたシーンを、優先度付きで追跡へ加える |
@@ -45,13 +45,13 @@
 
 ```csharp
 using System;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public async void OpenGameScene()
 {
-    var request = new SceneLoadRequest("Game", priority: 10);
+    var request = new LoadRequest("Game", priority: 10);
     IProgress<float> progress = new Progress<float>(
         value => Debug.Log($"Loading: {value:P0}"));
 
@@ -68,7 +68,7 @@ public async void OpenGameScene()
 }
 ```
 
-複数シーンは`SceneLoadRequest[]`を`LoadAsync`へ渡すと、シーン名と優先度の対応を崩さずにロードできます。
+複数シーンは`LoadRequest[]`を`LoadAsync`へ渡すと、シーン名と優先度の対応を崩さずにロードできます。
 
 ## Play開始時の初期シーン処理
 
@@ -82,7 +82,7 @@ public async void OpenGameScene()
 
 ## 状態
 
-`SceneLoadInfo.State`は`SceneLoadStateEnum`の値をとります。
+`LoadInfo.State`は`LoadStateEnum`の値をとります。
 
 | 状態 | 意味 |
 | --- | --- |
@@ -96,7 +96,7 @@ public async void OpenGameScene()
 | 起きること | この機能の動き | 対処 |
 | --- | --- | --- |
 | シーンがBuild Settingsに無い | `false`を返す | Build SettingsのScene Listへ追加する |
-| 依存注入か`IInitializeAsync`が失敗した | `SceneInitializationException`を投げる | 内側の例外を見て、注入する型が登録済みか、初期化処理が例外を投げていないかを確かめる |
+| 依存注入か`IInitializeAsync`が失敗した | `InitializationException`を投げる | 内側の例外を見て、注入する型が登録済みか、初期化処理が例外を投げていないかを確かめる |
 | シーン名がnull・空・空白 | `ArgumentException`を投げる | 呼び出し側の値を直す |
 | Suiteが保持しているシーンをアンロードした | 警告をログへ出し、何もせず`false`を返す | `Suite.UnloadAsync`でSuiteごとアンロードする |
 | `SceneManager.LoadScene`で遷移した | 優先度、依存注入、`IInitializeAsync`が働かない | `Attacca`を使う。既にロード済みのシーンは`RegisterLoadedScene`で追跡へ加える |

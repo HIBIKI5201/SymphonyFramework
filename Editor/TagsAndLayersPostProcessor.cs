@@ -1,11 +1,14 @@
 ﻿using System;
 using System.IO;
 
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -112,7 +115,7 @@ namespace SymphonyFramework.Editor
                     _managerPath = tagManagerPath;
                     _lastManagerContent = File.ReadAllText(tagManagerPath);
                 }
-                else { SymphonyDebugLogger.LogDirect($"{tagManagerPath}にアセットがありません。", LogKindEnum.Warning); }
+                else { Logger.LogDirect($"{tagManagerPath}にアセットがありません。", LogKindEnum.Warning); }
             }
 
             /// <summary> 監視対象の設定が変更されたときに発生する。 </summary>

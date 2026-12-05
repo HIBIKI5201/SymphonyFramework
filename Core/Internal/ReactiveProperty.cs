@@ -198,7 +198,7 @@ namespace SymphonyFramework.Core
 
             // 複数の購読者例外を1件に集約し、通知失敗の全体像を保持する。
             // CoreはRuntimeのロガーを直接参照できないため、中継口へ渡して集約先を揃える。
-            CoreLogRelay.LogException(new AggregateException(
+            LogRelay.LogException(new AggregateException(
                 $"[{nameof(ReactiveProperty<T>)}] 購読者への通知で例外が発生しました。",
                 exceptions));
         }

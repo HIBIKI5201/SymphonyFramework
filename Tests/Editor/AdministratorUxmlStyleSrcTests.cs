@@ -37,13 +37,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void StyleSrc_AllAdministratorUxml_PathAgreesWithGuid()
         {
-            if (EditorSymphonyConstant.IsPackage())
+            if (EditorConstant.IsPackage())
             {
                 Assert.Ignore(
                     "srcのパスはAssets直下配置の形式でしか書けないため、Packages配下では検証できません。");
             }
 
-            string uitkFolder = EditorSymphonyConstant.UITK_PATH.TrimEnd('/');
+            string uitkFolder = EditorConstant.UITK_PATH.TrimEnd('/');
             string[] uxmlGuids = AssetDatabase.FindAssets("t:VisualTreeAsset", new[] { uitkFolder });
 
             Assert.That(uxmlGuids, Is.Not.Empty,

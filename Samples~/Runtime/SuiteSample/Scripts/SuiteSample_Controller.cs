@@ -1,5 +1,5 @@
-﻿using SymphonyFramework.Scenes;
-using SymphonyFramework.Scenes;
+﻿using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 using System;
 using System.Collections.Generic;
 using System.Text;

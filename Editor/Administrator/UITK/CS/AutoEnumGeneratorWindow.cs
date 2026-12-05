@@ -1,5 +1,4 @@
-﻿using SymphonyFramework.Utility;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Scripting.APIUpdating;
@@ -15,7 +14,7 @@ namespace SymphonyFramework.Editor
         true,
         sourceNamespace: "SymphonyFrameWork.Editor",
         sourceAssembly: "SymphonyFrameWork.Editor")]
-    public sealed partial class AutoEnumGeneratorWindow : SymphonyVisualElement
+    public sealed partial class AutoEnumGeneratorWindow : SymphonyFramework.Utility.VisualElement
     {
         #region 外部向けAPI
 
@@ -26,7 +25,7 @@ namespace SymphonyFramework.Editor
         ///     UXMLの基準パスはパッケージ導入とAssets直置きの双方を解決する。
         /// </remarks>
         public AutoEnumGeneratorWindow() : base(
-            SymphonyAdministrator.UITK_UXML_PATH + "AutoEnumGeneratorWindow.uxml",
+            Administrator.UITK_UXML_PATH + "AutoEnumGeneratorWindow.uxml",
             InitializeTypeEnum.None,
             LoadTypeEnum.AssetDataBase)
         { }
@@ -41,10 +40,10 @@ namespace SymphonyFramework.Editor
         protected override Awaitable Initialize_S(VisualElement container)
         {
             // パネルから対応する利用者向けドキュメントを開けるようにする。
-            SymphonyDocumentationGUI.BindOpenButton(container, SymphonyDocumentPageEnum.AutoEnumGenerator);
+            DocumentationGUI.BindOpenButton(container, DocumentPageEnum.AutoEnumGenerator);
 
             // すべてのToggleを同じ設定アセットへ接続し、変更を即時反映する。
-            AutoEnumGeneratorConfig config = SymphonyEditorConfigProvider.GetConfig<AutoEnumGeneratorConfig>();
+            AutoEnumGeneratorConfig config = EditorConfigProvider.GetConfig<AutoEnumGeneratorConfig>();
 
             (Toggle toggle, Button button) sceneList = GetElement("scene");
             sceneList.toggle.value = config.AutoSceneListUpdate;
@@ -65,7 +64,7 @@ namespace SymphonyFramework.Editor
             layers.button.clicked += () => AutoEnumGenerator.LayersEnumGenerate();
 
             // VisualElementと同じ寿命の匿名ラムダは、Window破棄時に要素ごと解放される。
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
 
             // UXML内で同じ名前を持つ操作単位からToggleとButtonを取得する。
             (Toggle toggle, Button button) GetElement(string name) =>

@@ -1,4 +1,4 @@
-﻿using SymphonyFramework.Debugger.HUD;
+﻿using SymphonyFramework.Debugger;
 using SymphonyFramework.Exceptions;
 using System;
 using System.Text;
@@ -26,9 +26,9 @@ namespace SymphonyFramework.Samples.DebuggerSample
             try
             {
                 // AddTextは表示内容だけを登録し、ShortcutまたはShowが届くまでHUDを生成しない。
-                SymphonyDebugHUD.AddText(_textFunc);
+                HUD.AddText(_textFunc);
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 // SymphonyOrchestratorの初期化前（Playモード外など）はHUDを操作できない。
                 return false;
@@ -51,9 +51,9 @@ namespace SymphonyFramework.Samples.DebuggerSample
 
             try
             {
-                SymphonyDebugHUD.RemoveText(_textFunc);
+                HUD.RemoveText(_textFunc);
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 return false;
             }

@@ -151,12 +151,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Validate_AdministratorUxml_ReturnsNoErrors()
         {
-            if (EditorSymphonyConstant.IsPackage())
+            if (EditorConstant.IsPackage())
             {
                 Assert.Ignore("検証対象はAssets配下に限るため、Packages配下では検証できません。");
             }
 
-            string uitkFolder = EditorSymphonyConstant.UITK_PATH.TrimEnd('/');
+            string uitkFolder = EditorConstant.UITK_PATH.TrimEnd('/');
             string[] uxmlGuids = AssetDatabase.FindAssets("t:VisualTreeAsset", new[] { uitkFolder });
             Assert.That(uxmlGuids, Is.Not.Empty, $"{uitkFolder} にUXMLが見つかりません。");
 

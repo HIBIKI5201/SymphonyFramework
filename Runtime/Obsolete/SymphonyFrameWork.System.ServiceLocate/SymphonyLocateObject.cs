@@ -1,6 +1,6 @@
 ﻿using System.Threading;
 
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 
@@ -11,7 +11,7 @@ namespace SymphonyFrameWork.System.ServiceLocate
     /// </summary>
     /// <remarks> 7.0.0 の移行期間だけ残す。8.0.0 で削除する。 </remarks>
     /// <typeparam name="T"> 取得するサービスの型。 </typeparam>
-    [global::System.Obsolete("SymphonyLocateObject<T> は PartituraReference<T>（名前空間 SymphonyFramework.Services）へ改名しました。GetInstance は Get / TryGet です。8.0.0 で削除します。")]
+    [global::System.Obsolete("SymphonyLocateObject<T> は PartituraReference<T>（名前空間 SymphonyFramework.PartituraModule）へ改名しました。GetInstance は Get / TryGet です。8.0.0 で削除します。")]
     public sealed class SymphonyLocateObject<T> where T : class
     {
         #region 外部向けAPI

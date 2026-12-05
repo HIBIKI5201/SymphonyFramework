@@ -28,7 +28,7 @@ namespace SymphonyFramework.Tests
                 ["com.unity.modules.uielements"] = "1.0.0",
             };
 
-            string manifestPath = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "package.json");
+            string manifestPath = Path.Combine(EditorConstant.FRAMEWORK_PATH, "package.json");
             JObject manifest = JObject.Parse(File.ReadAllText(manifestPath));
             JObject dependencies = (JObject)manifest["dependencies"];
 

@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Threading;
 
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 
 using UnityEngine;
 
@@ -15,15 +15,15 @@ namespace SymphonyFrameWork.System
     ///     入れ子の <see cref="IPausable" /> は、6.x のポーズカテゴリーの生成物をコンパイルさせ、
     ///     Editor の起動時の移行（<c>PauseCategoryGenerator.MigrateLegacyAssembly</c>）を走らせるためにも要る。
     /// </remarks>
-    [global::System.Obsolete("PauseManager は Fermata（名前空間 SymphonyFramework.Pause）へ改名しました。Fermata を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("PauseManager は Fermata（名前空間 SymphonyFramework.FermataModule）へ改名しました。Fermata を使用してください。8.0.0 で削除します。")]
     public static class PauseManager
     {
         #region 外部向けAPI
 
         /// <summary>
-        ///     6.x のポーズ通知の契約とカテゴリーの基底。新しい <see cref="SymphonyFramework.Pause.IPausable" /> を継承する。
+        ///     6.x のポーズ通知の契約とカテゴリーの基底。新しい <see cref="SymphonyFramework.FermataModule.IPausable" /> を継承する。
         /// </summary>
-        public interface IPausable : SymphonyFramework.Pause.IPausable
+        public interface IPausable : SymphonyFramework.FermataModule.IPausable
         {
             #region 外部向けAPI
 
@@ -53,20 +53,20 @@ namespace SymphonyFrameWork.System
         }
 
         /// <summary> <see cref="Fermata.GetPauseInfo()" /> へ転送する。 </summary>
-        public static PauseInfo GetPauseInfo() => Fermata.GetPauseInfo();
+        public static Info GetPauseInfo() => Fermata.GetPauseInfo();
 
         /// <summary> <see cref="Fermata.SetPause{TCategory}" /> へ転送する。 </summary>
-        public static void SetPause<TCategory>(bool isPaused) where TCategory : SymphonyFramework.Pause.IPausable
+        public static void SetPause<TCategory>(bool isPaused) where TCategory : SymphonyFramework.FermataModule.IPausable
         {
             // 6.x の PauseManager.IPausable は既定カテゴリーを表していたため、新しい IPausable へ読み替える。
-            if (IsLegacyDefault<TCategory>()) { Fermata.SetPause<SymphonyFramework.Pause.IPausable>(isPaused); }
+            if (IsLegacyDefault<TCategory>()) { Fermata.SetPause<SymphonyFramework.FermataModule.IPausable>(isPaused); }
             else { Fermata.SetPause<TCategory>(isPaused); }
         }
 
         /// <summary> <see cref="Fermata.IsPaused{TCategory}" /> へ転送する。 </summary>
-        public static bool IsPaused<TCategory>() where TCategory : SymphonyFramework.Pause.IPausable =>
+        public static bool IsPaused<TCategory>() where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.IsPaused<SymphonyFramework.Pause.IPausable>()
+                ? Fermata.IsPaused<SymphonyFramework.FermataModule.IPausable>()
                 : Fermata.IsPaused<TCategory>();
 
         /// <summary> <see cref="Fermata.SetPauseAll" /> へ転送する。 </summary>
@@ -77,26 +77,26 @@ namespace SymphonyFrameWork.System
 
         /// <summary> <see cref="Fermata.AddPauseChangedHandler{TCategory}" /> へ転送する。 </summary>
         public static void AddPauseChangedHandler<TCategory>(global::System.Action<bool> handler)
-            where TCategory : SymphonyFramework.Pause.IPausable
+            where TCategory : SymphonyFramework.FermataModule.IPausable
         {
             // 6.x の PauseManager.IPausable は既定カテゴリーを表していたため、新しい IPausable へ読み替える。
-            if (IsLegacyDefault<TCategory>()) { Fermata.AddPauseChangedHandler<SymphonyFramework.Pause.IPausable>(handler); }
+            if (IsLegacyDefault<TCategory>()) { Fermata.AddPauseChangedHandler<SymphonyFramework.FermataModule.IPausable>(handler); }
             else { Fermata.AddPauseChangedHandler<TCategory>(handler); }
         }
 
         /// <summary> <see cref="Fermata.RemovePauseChangedHandler{TCategory}" /> へ転送する。 </summary>
         public static void RemovePauseChangedHandler<TCategory>(global::System.Action<bool> handler)
-            where TCategory : SymphonyFramework.Pause.IPausable
+            where TCategory : SymphonyFramework.FermataModule.IPausable
         {
             // 6.x の PauseManager.IPausable は既定カテゴリーを表していたため、新しい IPausable へ読み替える。
-            if (IsLegacyDefault<TCategory>()) { Fermata.RemovePauseChangedHandler<SymphonyFramework.Pause.IPausable>(handler); }
+            if (IsLegacyDefault<TCategory>()) { Fermata.RemovePauseChangedHandler<SymphonyFramework.FermataModule.IPausable>(handler); }
             else { Fermata.RemovePauseChangedHandler<TCategory>(handler); }
         }
 
         /// <summary> <see cref="Fermata.GetPauseInfo{TCategory}" /> へ転送する。 </summary>
-        public static PauseInfo GetPauseInfo<TCategory>() where TCategory : SymphonyFramework.Pause.IPausable =>
+        public static Info GetPauseInfo<TCategory>() where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.GetPauseInfo<SymphonyFramework.Pause.IPausable>()
+                ? Fermata.GetPauseInfo<SymphonyFramework.FermataModule.IPausable>()
                 : Fermata.GetPauseInfo<TCategory>();
 
         /// <summary> 旧 <c>PausableNextFrameAsync</c>。<see cref="Fermata.NextFrameAsync(CancellationToken)" /> へ転送する。 </summary>
@@ -105,9 +105,9 @@ namespace SymphonyFrameWork.System
 
         /// <summary> 旧 <c>PausableNextFrameAsync</c>。<see cref="Fermata.NextFrameAsync{TCategory}" /> へ転送する。 </summary>
         public static Awaitable PausableNextFrameAsync<TCategory>(CancellationToken token = default)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.NextFrameAsync<SymphonyFramework.Pause.IPausable>(token)
+                ? Fermata.NextFrameAsync<SymphonyFramework.FermataModule.IPausable>(token)
                 : Fermata.NextFrameAsync<TCategory>(token);
 
         /// <summary> 旧 <c>PausableWaitForSecond</c>。<see cref="Fermata.WaitForSeconds(float)" /> へ転送する。 </summary>
@@ -115,9 +115,9 @@ namespace SymphonyFrameWork.System
 
         /// <summary> 旧 <c>PausableWaitForSecond</c>。<see cref="Fermata.WaitForSeconds{TCategory}" /> へ転送する。 </summary>
         public static IEnumerator PausableWaitForSecond<TCategory>(float time)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.WaitForSeconds<SymphonyFramework.Pause.IPausable>(time)
+                ? Fermata.WaitForSeconds<SymphonyFramework.FermataModule.IPausable>(time)
                 : Fermata.WaitForSeconds<TCategory>(time);
 
         /// <summary> 旧 <c>PausableWaitForSecondAsync</c>。<see cref="Fermata.WaitForSecondsAsync(float, CancellationToken)" /> へ転送する。 </summary>
@@ -126,9 +126,9 @@ namespace SymphonyFrameWork.System
 
         /// <summary> 旧 <c>PausableWaitForSecondAsync</c>。<see cref="Fermata.WaitForSecondsAsync{TCategory}" /> へ転送する。 </summary>
         public static Awaitable PausableWaitForSecondAsync<TCategory>(float time, CancellationToken token = default)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.WaitForSecondsAsync<SymphonyFramework.Pause.IPausable>(time, token)
+                ? Fermata.WaitForSecondsAsync<SymphonyFramework.FermataModule.IPausable>(time, token)
                 : Fermata.WaitForSecondsAsync<TCategory>(time, token);
 
         /// <summary> 旧 <c>PausableWaitUntil</c>。<see cref="Fermata.WaitUntilAsync(global::System.Func{bool}, CancellationToken)" /> へ転送する。 </summary>
@@ -139,9 +139,9 @@ namespace SymphonyFrameWork.System
         public static Awaitable PausableWaitUntil<TCategory>(
             global::System.Func<bool> action,
             CancellationToken token = default)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.WaitUntilAsync<SymphonyFramework.Pause.IPausable>(action, token)
+                ? Fermata.WaitUntilAsync<SymphonyFramework.FermataModule.IPausable>(action, token)
                 : Fermata.WaitUntilAsync<TCategory>(action, token);
 
         /// <summary> 旧 <c>PausableDestroy</c>。<see cref="Fermata.DestroyAsync(GameObject, float, CancellationToken)" /> へ転送する。 </summary>
@@ -150,9 +150,9 @@ namespace SymphonyFrameWork.System
 
         /// <summary> 旧 <c>PausableDestroy</c>。<see cref="Fermata.DestroyAsync{TCategory}" /> へ転送する。 </summary>
         public static Awaitable PausableDestroy<TCategory>(GameObject obj, float t, CancellationToken token = default)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.DestroyAsync<SymphonyFramework.Pause.IPausable>(obj, t, token)
+                ? Fermata.DestroyAsync<SymphonyFramework.FermataModule.IPausable>(obj, t, token)
                 : Fermata.DestroyAsync<TCategory>(obj, t, token);
 
         /// <summary> 旧 <c>PausableInvoke</c>。<see cref="Fermata.InvokeAsync(global::System.Action, float, CancellationToken)" /> へ転送する。 </summary>
@@ -164,9 +164,9 @@ namespace SymphonyFrameWork.System
             global::System.Action action,
             float t,
             CancellationToken token = default)
-            where TCategory : SymphonyFramework.Pause.IPausable =>
+            where TCategory : SymphonyFramework.FermataModule.IPausable =>
             IsLegacyDefault<TCategory>()
-                ? Fermata.InvokeAsync<SymphonyFramework.Pause.IPausable>(action, t, token)
+                ? Fermata.InvokeAsync<SymphonyFramework.FermataModule.IPausable>(action, t, token)
                 : Fermata.InvokeAsync<TCategory>(action, t, token);
 
         #endregion

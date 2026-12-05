@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using NUnit.Framework;
 

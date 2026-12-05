@@ -18,7 +18,7 @@
         /// <exception cref="global::System.InvalidOperationException"> 旧型を継承していないデータ型を渡した場合。 </exception>
         internal static SaveDataContent AsLegacy(
             global::System.Type dataType,
-            SymphonyFramework.SaveData.SaveDataContent data)
+            SymphonyFramework.ManuscriptModule.Content data)
         {
             // null の扱いは派生型の実装に任せ、橋渡しでは変えない。
             if (data == null) { return null; }
@@ -27,7 +27,7 @@
             return data as SaveDataContent
                 ?? throw new global::System.InvalidOperationException(
                     $"{dataType?.Name ?? data.GetType().Name} は旧 SymphonyFrameWork.System.SaveSystem.SaveDataContent を継承していないため、"
-                    + "旧 SaveDataLoaderStrategy では読み書きできません。ローダーの using を SymphonyFramework.SaveData へ書き換えてください。");
+                    + "旧 SaveDataLoaderStrategy では読み書きできません。ローダーの using を SymphonyFramework.ManuscriptModule へ書き換えてください。");
         }
 
         #endregion
