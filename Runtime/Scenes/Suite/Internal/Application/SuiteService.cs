@@ -18,7 +18,7 @@ namespace SymphonyFramework.Scenes
         /// <param name="registry"> ブロックとシーン保持の追跡状態。 </param>
         /// <param name="loader"> シーン操作の実行手段。 </param>
         /// <exception cref="ArgumentNullException"> registryまたはloaderがnullの場合。 </exception>
-        internal SuiteService(SuiteRegistry registry, IBlockSceneLoader loader)
+        internal SuiteService(SuiteRegistry registry, IBlockLoader loader)
         {
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));
@@ -138,7 +138,7 @@ namespace SymphonyFramework.Scenes
         #region 内部処理
 
         private readonly SuiteRegistry _registry;
-        private readonly IBlockSceneLoader _loader;
+        private readonly IBlockLoader _loader;
 
         private readonly Dictionary<string, Task<bool>> _pendingLoads =
             new(StringComparer.Ordinal);
@@ -191,7 +191,7 @@ namespace SymphonyFramework.Scenes
             foreach (IReadOnlyList<string> layer in entity.Layers)
             {
                 // 保持と外部保持の記録は、実際のロードを開始する前に確定させる。
-                List<SceneLoadRequest> requests = new(layer.Count);
+                List<LoadRequest> requests = new(layer.Count);
                 foreach (string sceneName in layer)
                 {
                     bool isLoadedOutsideBlocks =
@@ -203,7 +203,7 @@ namespace SymphonyFramework.Scenes
                     // 既にロード済みのシーンは、他のブロックや利用側の所有物として再ロードしない。
                     if (!_loader.IsSceneLoaded(sceneName))
                     {
-                        requests.Add(new SceneLoadRequest(sceneName, entity.GetPriority(sceneName)));
+                        requests.Add(new LoadRequest(sceneName, entity.GetPriority(sceneName)));
                     }
                 }
 

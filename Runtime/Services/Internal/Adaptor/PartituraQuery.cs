@@ -33,7 +33,7 @@ namespace SymphonyFramework.Services
             // 登録中のEntityが無い場合は、payloadを公開しない。
             if (!_registry.TryGet(
                 serviceType,
-                out ServiceRegistrationEntity entity))
+                out RegistrationEntity entity))
             {
                 instance = null;
                 return false;
@@ -60,12 +60,12 @@ namespace SymphonyFramework.Services
         /// <returns> 登録中のServiceを取得できた場合はtrue。 </returns>
         internal bool TryGetInfo(
             Type serviceType,
-            out ServiceRegistrationInfo registrationInfo)
+            out RegistrationInfo registrationInfo)
         {
             // 登録中のEntityが無い場合は、既定値を返して未取得を明示する。
             if (!_registry.TryGet(
                 serviceType,
-                out ServiceRegistrationEntity entity))
+                out RegistrationEntity entity))
             {
                 registrationInfo = default;
                 return false;
@@ -80,11 +80,11 @@ namespace SymphonyFramework.Services
         ///     登録中Serviceの公開スナップショット一覧を返す。
         /// </summary>
         /// <returns> 型の完全名を基準にordinal昇順で並んだ変更不能な一覧。 </returns>
-        internal IReadOnlyList<ServiceRegistrationInfo> GetInfos()
+        internal IReadOnlyList<RegistrationInfo> GetInfos()
         {
             // 呼び出しごとのスナップショットを、Registryの列挙順に依存しない順序で構築する。
-            List<ServiceRegistrationEntity> entities = GetSortedEntities();
-            ServiceRegistrationInfo[] registrationInfos = new ServiceRegistrationInfo[entities.Count];
+            List<RegistrationEntity> entities = GetSortedEntities();
+            RegistrationInfo[] registrationInfos = new RegistrationInfo[entities.Count];
 
             // 内部Entityを公開用の値へ1件ずつ変換する。
             for (int i = 0; i < entities.Count; i++) { registrationInfos[i] = CreateInfo(entities[i]); }
@@ -99,13 +99,13 @@ namespace SymphonyFramework.Services
         internal IReadOnlyList<PartituraDto> GetDtos()
         {
             // 表示更新値を、Registryの列挙順に依存しない順序で構築する。
-            List<ServiceRegistrationEntity> entities = GetSortedEntities();
+            List<RegistrationEntity> entities = GetSortedEntities();
             PartituraDto[] serviceDtos = new PartituraDto[entities.Count];
 
             // Entityから表示に必要な値だけを抽出する。
             for (int i = 0; i < entities.Count; i++)
             {
-                ServiceRegistrationEntity entity = entities[i];
+                RegistrationEntity entity = entities[i];
                 serviceDtos[i] = new PartituraDto(
                     entity.ServiceType.Name,
                     GetInstanceName(entity.Instance),
@@ -126,8 +126,8 @@ namespace SymphonyFramework.Services
         /// </summary>
         /// <param name="entity"> 変換元Entity。 </param>
         /// <returns> 公開スナップショット。 </returns>
-        private static ServiceRegistrationInfo CreateInfo(
-            ServiceRegistrationEntity entity) =>
+        private static RegistrationInfo CreateInfo(
+            RegistrationEntity entity) =>
             new(
                 entity.ServiceType,
                 entity.Instance,
@@ -141,7 +141,7 @@ namespace SymphonyFramework.Services
         private static string GetInstanceName(object instance)
         {
             // ComponentはUnityの破棄済み判定を通し、通常のnullと区別して表示する。
-            if (instance is Component component) { return component == null ? "(Destroyed)" : component.name; }
+            if (instance is UnityEngine.Component component) { return component == null ? "(Destroyed)" : component.name; }
 
             // Component以外のUnity Objectにも、Unity固有の破棄済み判定を適用する。
             if (instance is UnityEngine.Object unityObject)
@@ -157,10 +157,10 @@ namespace SymphonyFramework.Services
         ///     RegistryのEntityを型の完全名を基準にordinal昇順で複製する。
         /// </summary>
         /// <returns> 並べ替え済みEntity一覧。 </returns>
-        private List<ServiceRegistrationEntity> GetSortedEntities()
+        private List<RegistrationEntity> GetSortedEntities()
         {
             // Registryの列挙状態を変更せずに絞り込みと並べ替えを行うため、一覧を複製する。
-            List<ServiceRegistrationEntity> entities = new(
+            List<RegistrationEntity> entities = new(
                 _registry.Entities.Values);
 
             // 解除済みEntityを除外してから、環境に依存しないordinal順へ固定する。
@@ -176,8 +176,8 @@ namespace SymphonyFramework.Services
         /// <param name="right"> 右辺のEntity。 </param>
         /// <returns> 比較結果。 </returns>
         private static int CompareEntities(
-            ServiceRegistrationEntity left,
-            ServiceRegistrationEntity right) =>
+            RegistrationEntity left,
+            RegistrationEntity right) =>
             StringComparer.Ordinal.Compare(
                 GetTypeName(left.ServiceType),
                 GetTypeName(right.ServiceType));

@@ -4,12 +4,14 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using SymphonyFramework.Config;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Scenes
 {
@@ -51,18 +53,18 @@ namespace SymphonyFramework.Scenes
         /// <param name="sceneName"> 状態を取得するシーン名。 </param>
         /// <param name="state"> 取得できたシーン状態。 </param>
         /// <returns> 状態を取得できた場合はtrue。 </returns>
-        public static bool TryGetState(string sceneName, out SceneLoadStateEnum state)
+        public static bool TryGetState(string sceneName, out LoadStateEnum state)
         {
             EnsureInitialized();
 
             // 追跡中ならQueryのスナップショットから状態を返し、未追跡ならNoneへ統一する。
-            if (_query.TryGetInfo(sceneName, out SceneLoadInfo sceneInfo))
+            if (_query.TryGetInfo(sceneName, out LoadInfo sceneInfo))
             {
                 state = sceneInfo.State;
                 return true;
             }
 
-            state = SceneLoadStateEnum.None;
+            state = LoadStateEnum.None;
             return false;
         }
 
@@ -70,7 +72,7 @@ namespace SymphonyFramework.Scenes
         ///     追跡中シーンの不変な状態スナップショット一覧を返す。
         /// </summary>
         /// <returns> シーン名のordinal昇順で並んだ変更不能な一覧。 </returns>
-        public static IReadOnlyList<SceneLoadInfo> GetSceneInfos()
+        public static IReadOnlyList<LoadInfo> GetSceneInfos()
         {
             // 内部Entityへの参照を漏らさず、Queryが固定した公開値だけを返す。
             EnsureInitialized();
@@ -85,7 +87,7 @@ namespace SymphonyFramework.Scenes
         /// <returns> 状態を取得できた場合はtrue。 </returns>
         public static bool TryGetSceneInfo(
             string sceneName,
-            out SceneLoadInfo sceneInfo)
+            out LoadInfo sceneInfo)
         {
             // 内部Entityへの参照を漏らさず、Queryが固定した公開値だけを返す。
             EnsureInitialized();
@@ -118,7 +120,7 @@ namespace SymphonyFramework.Scenes
             if (string.IsNullOrWhiteSpace(sceneName)) { return false; }
 
             return _service.TryRegisterLoadedScene(
-                new SceneLoadRequest(sceneName, priority));
+                new LoadRequest(sceneName, priority));
         }
 
         /// <summary>
@@ -130,9 +132,9 @@ namespace SymphonyFramework.Scenes
         /// <param name="token"> ロード処理を中断するためのトークン。 </param>
         /// <returns> ロードに成功した場合はtrue。 </returns>
         /// <exception cref="ArgumentException"> リクエストのシーン名がnull、空、空白の場合。 </exception>
-        /// <exception cref="SceneInitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
+        /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
-            SceneLoadRequest request,
+            LoadRequest request,
             IProgress<float> progress = null,
             LoadSceneMode mode = LoadSceneMode.Additive,
             CancellationToken token = default)
@@ -141,7 +143,7 @@ namespace SymphonyFramework.Scenes
             EnsureInitialized();
             ValidateRequest(request, nameof(request));
 
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
                     request,
                     progress,
@@ -159,7 +161,7 @@ namespace SymphonyFramework.Scenes
         /// <param name="token"> ロード処理を中断するためのトークン。 </param>
         /// <returns> ロードに成功した場合はtrue。 </returns>
         /// <exception cref="ArgumentException"> シーン名がnull、空、空白の場合。 </exception>
-        /// <exception cref="SceneInitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
+        /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
             string sceneName,
             IProgress<float> progress = null,
@@ -170,8 +172,8 @@ namespace SymphonyFramework.Scenes
             EnsureInitialized();
 
             // 公開引数をRequestへ変換し、指定トークンをServiceへそのまま渡す。
-            SceneLoadRequest request = new(sceneName, priority);
-            return SymphonyAwaitable.FromTask(
+            LoadRequest request = new(sceneName, priority);
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
                     request,
                     progress,
@@ -188,16 +190,16 @@ namespace SymphonyFramework.Scenes
         /// <returns> すべてロードできた場合はtrue。 </returns>
         /// <exception cref="ArgumentNullException"> リクエスト一覧がnullの場合。 </exception>
         /// <exception cref="ArgumentException"> リクエスト一覧が空、または無効なシーン名を含む場合。 </exception>
-        /// <exception cref="SceneInitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
+        /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
-            SceneLoadRequest[] requests,
+            LoadRequest[] requests,
             IProgress<float> progress = null,
             CancellationToken token = default)
         {
             // 全入力を同期検証してから、指定トークンを各ロードと集約待機へ伝播する。
             EnsureInitialized();
             ValidateRequests(requests);
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScenes(requests, progress, token));
         }
 
@@ -210,7 +212,7 @@ namespace SymphonyFramework.Scenes
         /// <returns> すべてロードできた場合はtrue。 </returns>
         /// <exception cref="ArgumentNullException"> シーン名一覧がnullの場合。 </exception>
         /// <exception cref="ArgumentException"> シーン名一覧が空、または無効なシーン名を含む場合。 </exception>
-        /// <exception cref="SceneInitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
+        /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
             string[] sceneNames,
             IProgress<float> progress = null,
@@ -220,10 +222,10 @@ namespace SymphonyFramework.Scenes
             ValidateSceneNames(sceneNames);
 
             // 同じ既定優先度を持つRequestへ変換し、入力順を維持してServiceへ渡す。
-            SceneLoadRequest[] requests = new SceneLoadRequest[sceneNames.Length];
-            for (int i = 0; i < sceneNames.Length; i++) { requests[i] = new SceneLoadRequest(sceneNames[i]); }
+            LoadRequest[] requests = new LoadRequest[sceneNames.Length];
+            for (int i = 0; i < sceneNames.Length; i++) { requests[i] = new LoadRequest(sceneNames[i]); }
 
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScenes(
                     requests,
                     progress,
@@ -253,10 +255,10 @@ namespace SymphonyFramework.Scenes
             }
 
             // Suiteが保持中のシーンは、何もアンロードせず失敗として返す。
-            if (IsHeldBySuite(sceneName)) { return SymphonyAwaitable.FromResult(false); }
+            if (IsHeldBySuite(sceneName)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             // 指定トークンをアンロード待機へそのまま渡す。
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.UnloadScene(
                     sceneName,
                     progress,
@@ -284,9 +286,9 @@ namespace SymphonyFramework.Scenes
             // 一部だけアンロードして状態を半端にしないよう、全件を開始前に確かめる。
             bool anyHeld = false;
             foreach (string sceneName in sceneNames) { anyHeld |= IsHeldBySuite(sceneName); }
-            if (anyHeld) { return SymphonyAwaitable.FromResult(false); }
+            if (anyHeld) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.UnloadScenes(
                     sceneNames,
                     progress,
@@ -333,7 +335,7 @@ namespace SymphonyFramework.Scenes
             }
 
             // 指定トークンを毎フレームの待機へ伝播し、キャンセル時は待機を中断する。
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.WaitForLoadSceneAsync(sceneName, token));
         }
 
@@ -341,10 +343,10 @@ namespace SymphonyFramework.Scenes
 
         #region 内部処理
 
-        private static SceneLoadRegistry _registry;
-        private static SceneLoadService _service;
-        private static SceneLoadQuery _query;
-        private static SceneLoadViewModel _viewModel;
+        private static LoadRegistry _registry;
+        private static LoadService _service;
+        private static LoadQuery _query;
+        private static LoadViewModel _viewModel;
         private static Func<string, bool> _isHeldBySuite;
 
         /// <summary> Attaccaが初期化済みかどうか。 </summary>
@@ -369,14 +371,14 @@ namespace SymphonyFramework.Scenes
         internal static bool IsSuiteHoldQuerySet => _isHeldBySuite != null;
 
         /// <summary> Compositionが所有する現在のScene Load ViewModel。 </summary>
-        internal static SceneLoadViewModel CurrentViewModel => _viewModel;
+        internal static LoadViewModel CurrentViewModel => _viewModel;
 
         /// <summary> Compositionが所有する現在のScene Load Service。 </summary>
         /// <remarks>
         ///     Suiteのように、Scene Loadの操作を土台にする別サブシステムへ
         ///     Compositionが注入するための読み取り専用accessorである。公開APIには広げない。
         /// </remarks>
-        internal static SceneLoadService CurrentService => _service;
+        internal static LoadService CurrentService => _service;
 
         /// <summary>
         ///     OrchestratorからAttaccaを初期化する。
@@ -387,10 +389,10 @@ namespace SymphonyFramework.Scenes
             ResetRuntimeState();
 
             // Composition Rootで依存を生成し、Command、Query、ViewModelへ同じRegistryを共有する。
-            _registry = new SceneLoadRegistry();
-            _service = new SceneLoadService(_registry, new UnitySceneLoader());
-            _query = new SceneLoadQuery(_registry);
-            _viewModel = new SceneLoadViewModel(_query, _service);
+            _registry = new LoadRegistry();
+            _service = new LoadService(_registry, new UnityLoader());
+            _query = new LoadQuery(_registry);
+            _viewModel = new LoadViewModel(_query, _service);
         }
 
         /// <summary>
@@ -440,7 +442,7 @@ namespace SymphonyFramework.Scenes
         {
             if (_isHeldBySuite == null || !_isHeldBySuite(sceneName)) { return false; }
 
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 $"[{nameof(Attacca)}] {sceneName} はSuiteが保持しているためアンロードしません。Suite.UnloadAsyncでアンロードしてください。",
                 LogKindEnum.Warning);
             return true;
@@ -452,7 +454,7 @@ namespace SymphonyFramework.Scenes
         private static void EnsureInitialized()
         {
             // Compositionの一部でも欠けている場合は、不完全な状態で処理を続行させない。
-            if (!IsInitialized) { throw new SymphonyNotInitializedException(typeof(Attacca)); }
+            if (!IsInitialized) { throw new NotInitializedException(typeof(Attacca)); }
         }
 
         /// <summary>
@@ -461,7 +463,7 @@ namespace SymphonyFramework.Scenes
         /// <param name="request"> 検証するRequest。 </param>
         /// <param name="parameterName"> 例外へ設定する引数名。 </param>
         private static void ValidateRequest(
-            SceneLoadRequest request,
+            LoadRequest request,
             string parameterName)
         {
             // Requestの既定値では対象を識別できないため、非同期処理の開始前に拒否する。
@@ -477,7 +479,7 @@ namespace SymphonyFramework.Scenes
         ///     Scene Load Request一覧が有効か検証する。
         /// </summary>
         /// <param name="requests"> 検証するRequest一覧。 </param>
-        private static void ValidateRequests(SceneLoadRequest[] requests)
+        private static void ValidateRequests(LoadRequest[] requests)
         {
             // nullの一覧は空配列と区別し、呼び出し契約違反として通知する。
             if (requests == null) { throw new ArgumentNullException(nameof(requests)); }

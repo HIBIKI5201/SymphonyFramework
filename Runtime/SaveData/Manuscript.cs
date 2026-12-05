@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 
@@ -13,7 +12,7 @@ namespace SymphonyFramework.SaveData
     /// <summary>
     ///     プロジェクト設定に従ってセーブデータを一括管理する。
     /// </summary>
-    /// <remarks> 引数を検証して<see cref="SaveDataService"/>へ転送し、状態は保持しない。 </remarks>
+    /// <remarks> 引数を検証して<see cref="ManuscriptService"/>へ転送し、状態は保持しない。 </remarks>
     public static class Manuscript
     {
         #region 外部向けAPI
@@ -21,8 +20,8 @@ namespace SymphonyFramework.SaveData
         /// <summary>
         ///     指定型の永続化データが存在するか確認する。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で存在確認に失敗した場合。 </exception>
-        public static bool Exists<T>() where T : SaveDataContent, new()
+        /// <exception cref="OperationException"> ローダーまたは保存先で存在確認に失敗した場合。 </exception>
+        public static bool Exists<T>() where T : Content, new()
         {
             // ジェネリック制約で保証した型をType版の共通検証と処理へ渡す。
             return Exists(typeof(T));
@@ -31,7 +30,7 @@ namespace SymphonyFramework.SaveData
         /// <summary>
         ///     指定型の永続化データが存在するか確認する。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で存在確認に失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で存在確認に失敗した場合。 </exception>
         public static bool Exists(Type dataType)
         {
             // 保存先へ副作用を発生させる前に公開APIの型契約を検証する。
@@ -44,7 +43,7 @@ namespace SymphonyFramework.SaveData
         /// </summary>
         /// <remarks> 暗黙の読み込みは行わず、初回取得前に<see cref="LoadAsync{T}"/>をawaitする。 </remarks>
         /// <exception cref="InvalidOperationException"> 対象型がまだ読み込まれていない場合。 </exception>
-        public static T Get<T>() where T : SaveDataContent, new()
+        public static T Get<T>() where T : Content, new()
         {
             // 型安全な戻り値を提供しつつ、取得条件はType版へ集約する。
             return (T)Get(typeof(T));
@@ -57,7 +56,7 @@ namespace SymphonyFramework.SaveData
         ///     暗黙の読み込みは行わず、初回取得前に<see cref="LoadAsync(Type, CancellationToken)"/>をawaitする。
         /// </remarks>
         /// <exception cref="InvalidOperationException"> 対象型がまだ読み込まれていない場合。 </exception>
-        public static SaveDataContent Get(Type dataType)
+        public static Content Get(Type dataType)
         {
             // 未読込時に既定値キャッシュを返さないよう、Serviceの明示的な取得経路へ渡す。
             ValidateDataType(dataType);
@@ -67,7 +66,7 @@ namespace SymphonyFramework.SaveData
         /// <summary>
         ///     指定型が読み込み済みか確認する。
         /// </summary>
-        public static bool IsLoaded<T>() where T : SaveDataContent, new()
+        public static bool IsLoaded<T>() where T : Content, new()
         {
             // ジェネリック型をType版へ集約し、読み込み済み判定を一経路に保つ。
             return IsLoaded(typeof(T));
@@ -86,23 +85,23 @@ namespace SymphonyFramework.SaveData
         /// <summary>
         ///     指定型の保存済みデータをキャッシュへ非同期に読み込む。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable<T> LoadAsync<T>(CancellationToken token = default)
-            where T : SaveDataContent, new()
+            where T : Content, new()
         {
             // Unity Awaitableへ変換する前に型と初期化状態を確定する。
             ValidateDataType(typeof(T));
-            SaveDataService service = EnsureInitialized();
+            ManuscriptService service = EnsureInitialized();
 
             // 読み込み後の同じキャッシュを型付きで返すTaskを、呼び出しごとのAwaitableへ変換する。
-            return SymphonyAwaitable.FromTask(LoadAndGetAsync<T>(service, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(LoadAndGetAsync<T>(service, token));
         }
 
         /// <summary>
         ///     指定型の保存済みデータをキャッシュへ非同期に読み込む。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable LoadAsync(Type dataType, CancellationToken token = default)
         {
@@ -111,55 +110,55 @@ namespace SymphonyFramework.SaveData
 
             // 重複ロード中は同じTaskが返るが、FromTaskが呼び出しごとに新しい
             // Awaitableを作るため、Awaitableを共有できないという制約と両立する。
-            return SymphonyAwaitable.FromTask(EnsureInitialized().LoadAsync(dataType, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(EnsureInitialized().LoadAsync(dataType, token));
         }
 
         /// <summary>
         ///     指定型のキャッシュを保存先へ非同期に書き込む。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で保存に失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で保存に失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable SaveAsync<T>(CancellationToken token = default)
-            where T : SaveDataContent, new() => SaveAsync(typeof(T), token);
+            where T : Content, new() => SaveAsync(typeof(T), token);
 
         /// <summary>
         ///     指定型のキャッシュを保存先へ非同期に書き込む。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で保存に失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で保存に失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable SaveAsync(Type dataType, CancellationToken token = default)
         {
             // 保存日時や保存先を変更する前に、公開APIの型契約を検証する。
             ValidateDataType(dataType);
-            return SymphonyAwaitable.FromTask(EnsureInitialized().SaveAsync(dataType, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(EnsureInitialized().SaveAsync(dataType, token));
         }
 
         /// <summary>
         ///     指定型の保存済みデータを削除し、キャッシュを既定値へ戻す。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で削除または再読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で削除または再読み込みに失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable DeleteAsync<T>(CancellationToken token = default)
-            where T : SaveDataContent, new() => DeleteAsync(typeof(T), token);
+            where T : Content, new() => DeleteAsync(typeof(T), token);
 
         /// <summary>
         ///     指定型の保存済みデータを削除し、キャッシュを既定値へ戻す。
         /// </summary>
-        /// <exception cref="SaveDataOperationException"> ローダーまたは保存先で削除または再読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationException"> ローダーまたは保存先で削除または再読み込みに失敗した場合。 </exception>
         /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
         public static Awaitable DeleteAsync(Type dataType, CancellationToken token = default)
         {
             // 削除やキャッシュ状態の変更を始める前に、公開APIの型契約を検証する。
             ValidateDataType(dataType);
-            return SymphonyAwaitable.FromTask(EnsureInitialized().DeleteAsync(dataType, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(EnsureInitialized().DeleteAsync(dataType, token));
         }
 
         /// <summary>
         ///     キャッシュされている全エントリのスナップショットを取得する。
         /// </summary>
         /// <returns> <see cref="Type.FullName"/>のordinal昇順で並んだ読み取り専用一覧。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> Manuscriptが未初期化の場合。 </exception>
-        public static IReadOnlyList<SaveDataEntryInfo> GetEntries()
+        /// <exception cref="NotInitializedException"> Manuscriptが未初期化の場合。 </exception>
+        public static IReadOnlyList<EntryInfo> GetEntries()
         {
             // 他のAPIと同じく、未初期化を空の一覧で隠さず明示する例外にする。
             EnsureInitialized();
@@ -170,10 +169,10 @@ namespace SymphonyFramework.SaveData
 
         #region 内部処理
 
-        private static SaveDataService _service;
-        private static SaveDataQuery _query;
-        private static SaveDataViewModel _viewModel;
-        private static SaveDataViewStore _viewStore;
+        private static ManuscriptService _service;
+        private static ManuscriptQuery _query;
+        private static ManuscriptViewModel _viewModel;
+        private static ManuscriptViewStore _viewStore;
 
         /// <summary> Save Storeが初期化済みかどうか。 </summary>
         internal static bool IsInitialized => _service != null;
@@ -182,11 +181,11 @@ namespace SymphonyFramework.SaveData
         /// <remarks>
         ///     未初期化の場合はnull。<see cref="OnCurrentViewModelChanged"/>で差し替えを検知する。
         /// </remarks>
-        internal static SaveDataViewModel CurrentViewModel => _viewModel;
+        internal static ManuscriptViewModel CurrentViewModel => _viewModel;
 
         /// <summary> Viewの操作と問い合わせを受け付ける現在のStore。 </summary>
         /// <remarks> 未初期化の場合はnull。操作のたびに現在値を取得する。 </remarks>
-        internal static SaveDataViewStore CurrentViewStore => _viewStore;
+        internal static ManuscriptViewStore CurrentViewStore => _viewStore;
 
         /// <summary> <see cref="CurrentViewModel"/>が差し替わったときに発行される。 </summary>
         /// <remarks> Save DataはEdit Modeでも初期化されるため、Play Mode遷移以外でも発行される。 </remarks>
@@ -207,7 +206,7 @@ namespace SymphonyFramework.SaveData
         /// </summary>
         /// <param name="loaderResolver"> 現在のConfigに対応するローダーを返す処理。 </param>
         internal static void ConfigureLoaderResolver(
-            Func<SaveDataLoaderStrategy> loaderResolver)
+            Func<LoaderStrategy> loaderResolver)
         {
             // 初期化不能な構成を作らないよう、解決処理が無い設定を拒否する。
             if (loaderResolver == null) { throw new ArgumentNullException(nameof(loaderResolver)); }
@@ -217,11 +216,11 @@ namespace SymphonyFramework.SaveData
             _service?.Reset();
 
             // 同じRegistryをCommand、Query、ViewModel、ViewStoreで共有し、状態と表示の参照先を揃える。
-            SaveDataEntryRegistry registry = new();
-            _service = new SaveDataService(registry, loaderResolver);
-            _query = new SaveDataQuery(registry);
-            _viewModel = new SaveDataViewModel(_query, _service);
-            _viewStore = new SaveDataViewStore(_query, _service);
+            EntryRegistry registry = new();
+            _service = new ManuscriptService(registry, loaderResolver);
+            _query = new ManuscriptQuery(registry);
+            _viewModel = new ManuscriptViewModel(_query, _service);
+            _viewStore = new ManuscriptViewStore(_query, _service);
 
             // Editor表示が新しいViewModelとViewStoreを取得できるよう、Composition完了後に差し替えを通知する。
             OnCurrentViewModelChanged?.Invoke();
@@ -241,7 +240,7 @@ namespace SymphonyFramework.SaveData
         ///     現在選択されているローダーを取得する。
         /// </summary>
         /// <remarks> Adaptorが選んだ実装は公開せず、状態表示用のEditorウィンドウからのみ参照する。 </remarks>
-        internal static SaveDataLoaderStrategy GetCurrentLoader() => EnsureInitialized().GetCurrentLoader();
+        internal static LoaderStrategy GetCurrentLoader() => EnsureInitialized().GetCurrentLoader();
 
         /// <summary>
         ///     読み込み完了後のインスタンスを返す。
@@ -251,9 +250,9 @@ namespace SymphonyFramework.SaveData
         /// <param name="token"> 処理を中断するためのトークン。 </param>
         /// <returns> 読み込み後のインスタンス。 </returns>
         private static async Task<T> LoadAndGetAsync<T>(
-            SaveDataService service,
+            ManuscriptService service,
             CancellationToken token)
-            where T : SaveDataContent, new()
+            where T : Content, new()
         {
             // ロード完了を待ってから、Serviceが読み込み済みと確認した同じキャッシュを取得する。
             await service.LoadAsync(typeof(T), token);
@@ -264,10 +263,10 @@ namespace SymphonyFramework.SaveData
         ///     Compositionからローダーが注入済みであることを確認する。
         /// </summary>
         /// <returns> 処理を委譲するService。 </returns>
-        private static SaveDataService EnsureInitialized()
+        private static ManuscriptService EnsureInitialized()
         {
             // 未初期化をNullReferenceExceptionへ遅延させず、必要なCompositionを明示する例外へ変換する。
-            return _service ?? throw new SymphonyNotInitializedException(typeof(Manuscript));
+            return _service ?? throw new NotInitializedException(typeof(Manuscript));
         }
 
         /// <summary>
@@ -291,9 +290,9 @@ namespace SymphonyFramework.SaveData
             }
 
             // 保存日時と破棄の共通ライフサイクルを持たない型は保存対象にしない。
-            if (!typeof(SaveDataContent).IsAssignableFrom(dataType))
+            if (!typeof(Content).IsAssignableFrom(dataType))
             {
-                throw new ArgumentException($"{nameof(SaveDataContent)} を継承した型を指定してください。", nameof(dataType));
+                throw new ArgumentException($"{nameof(Content)} を継承した型を指定してください。", nameof(dataType));
             }
         }
 

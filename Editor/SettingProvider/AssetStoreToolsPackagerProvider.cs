@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,9 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-namespace SymphonyFramework.Editor.SettingProvider
+using Logger = SymphonyFramework.Debugger.Logger;
+
+namespace SymphonyFramework.Editor
 {
     /// <summary>
     ///     Asset Store Tools PackagerのProject Settings画面を提供する。
@@ -25,7 +27,7 @@ namespace SymphonyFramework.Editor.SettingProvider
         public const string LABEL = "Asset Store Tools Packager";
 
         /// <summary> SettingsProviderの完全な設定パス。 </summary>
-        public const string SELF_PATH = SymphonySettingProvider.PROVIDER_PATH + LABEL;
+        public const string SELF_PATH = SettingProvider.PROVIDER_PATH + LABEL;
 
         /// <summary>
         ///     Packager設定用のSettingsProviderを生成する。
@@ -69,7 +71,7 @@ namespace SymphonyFramework.Editor.SettingProvider
         /// </summary>
         private static void IMGUI(string searchContext)
         {
-            SymphonyDocumentationGUI.DrawOpenButton(SymphonyDocumentPageEnum.AssetStoreToolsPackager);
+            DocumentationGUI.DrawOpenButton(DocumentPageEnum.AssetStoreToolsPackager);
 
             // 入力途中のパスごとに設定ファイルを生成しないよう、パスだけを保存してReloadは明示操作に任せる。
             string assetStoreToolsPath = AssetStoreToolsPackagerData.AssetStoreToolsPath;
@@ -188,7 +190,7 @@ namespace SymphonyFramework.Editor.SettingProvider
         private static AssetStoreToolsPackagePipeline CreateDefaultPipelineAsset()
         {
             // 利用側が明示的に生成を選んだ時点で、Editor用Resourcesの保存先を用意する。
-            string directory = EditorSymphonyConstant.RESOURCES_EDITOR_PATH;
+            string directory = EditorConstant.RESOURCES_EDITOR_PATH;
 
             try
             {
@@ -202,7 +204,7 @@ namespace SymphonyFramework.Editor.SettingProvider
                     or ArgumentException
                     or NotSupportedException)
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"[{nameof(AssetStoreToolsPackagerProvider)}]\n"
                     + $"パイプラインの配置先を生成できませんでした: {directory}\n{exception.Message}", LogKindEnum.Error);
                 return null;
@@ -221,7 +223,7 @@ namespace SymphonyFramework.Editor.SettingProvider
             AssetDatabase.CreateAsset(pipeline, path);
             AssetDatabase.SaveAssets();
 
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 $"[{nameof(AssetStoreToolsPackagerProvider)}]\n"
                 + $"既定のパイプラインを生成しました: {path}");
 
@@ -279,6 +281,7 @@ namespace SymphonyFramework.Editor.SettingProvider
                 if (GUILayout.Button("Save", GUILayout.Width(100)))
                 {
                     AssetStoreToolsPackagerConfigStore.Save(_config);
+
                     Reload();
                 }
             }

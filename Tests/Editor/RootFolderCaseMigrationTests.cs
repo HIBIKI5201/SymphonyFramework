@@ -125,8 +125,8 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> 設定に保存されるローダーは、6.xの名前空間とアセンブリ名からの移行属性を持つ。 </summary>
-        [TestCase(typeof(JsonUtilitySaveDataLoaderStrategy))]
-        [TestCase(typeof(NewtonsoftSaveDataLoaderStrategy))]
+        [TestCase(typeof(JsonUtilityLoaderStrategy))]
+        [TestCase(typeof(NewtonsoftLoaderStrategy))]
         public void SaveDataLoaders_HaveMovedFromLegacyAssembly(Type loaderType)
         {
             CustomAttributeData attribute = loaderType

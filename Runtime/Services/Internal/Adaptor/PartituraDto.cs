@@ -18,7 +18,7 @@ namespace SymphonyFramework.Services
         internal PartituraDto(
             string serviceTypeName,
             string instanceName,
-            ServiceLifetimeEnum lifetime)
+            LifetimeEnum lifetime)
         {
             // 表示更新の比較単位となる3つの値を固定する。
             ServiceTypeName = serviceTypeName;
@@ -33,7 +33,7 @@ namespace SymphonyFramework.Services
         internal string InstanceName { get; }
 
         /// <summary> 登録時に指定された登録方式。 </summary>
-        internal ServiceLifetimeEnum Lifetime { get; }
+        internal LifetimeEnum Lifetime { get; }
 
         /// <summary>
         ///     指定した更新値と同値か判定する。

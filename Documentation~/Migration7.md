@@ -16,24 +16,42 @@
 
 | 6.x | 7.0.0 | 主な型 |
 | --- | --- | --- |
-| `SymphonyFrameWork` | `SymphonyFramework` | `SymphonyComponentUtil`、`SymphonyStringUtil`、`IGameObject` |
-| `SymphonyFrameWork.Attribute` | `SymphonyFramework.Attribute` | Inspector 属性 |
+| `SymphonyFrameWork` | `SymphonyFramework` / `SymphonyFramework.Utility` | `IGameObject`（`SymphonyFramework`）、`ComponentUtil`、`StringUtil`（`Utility`） |
+| `SymphonyFrameWork.Attribute` | `SymphonyFramework.Attribute` | Inspector 属性（Drawer は `SymphonyFramework.Editor`） |
 | `SymphonyFrameWork.Config` | `SymphonyFramework.Config` | 設定アセット |
-| `SymphonyFrameWork.Core` | `SymphonyFramework.Core` | `SymphonyConstant`、`EditorSymphonyConstant` |
-| `SymphonyFrameWork.Debugger` / `.HUD` / `.Logger` | `SymphonyFramework.Debugger` / `.HUD` / `.Logger` | `SymphonyDebugLogger`、`SymphonyDebugHUD`、`SymphonyStopWatch` |
-| `SymphonyFrameWork.Editor` / `.Debugger` / `.SettingProvider` | `SymphonyFramework.Editor` / `.Debugger` / `.SettingProvider` | Editor 拡張 |
-| `SymphonyFrameWork.Exceptions` | `SymphonyFramework.Exceptions` | `SymphonyNotInitializedException` |
-| `SymphonyFrameWork.Utility` | `SymphonyFramework.Utility` | `SymphonyTween`、`SymphonyAwaitable`、`SymphonyVisualElement` |
-| `SymphonyFrameWork.System.ServiceLocate` | `SymphonyFramework.Services` | `Partitura`（旧 `ServiceLocator` / `ServiceInjector`） |
-| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.Scenes` | `Attacca`（旧 `SceneLoader`） |
+| `SymphonyFrameWork.Core` | `SymphonyFramework.Core` | `Constant`、`EditorConstant` |
+| `SymphonyFrameWork.Debugger` / `.HUD` / `.Logger` | `SymphonyFramework.Debugger` | `Logger`、`HUD`、`StopWatch`、`LogKindEnum` |
+| `SymphonyFrameWork.Editor` / `.SettingProvider` | `SymphonyFramework.Editor` | Editor 拡張、SettingProvider、属性 Drawer |
+| `SymphonyFrameWork.Editor.Debugger` / `.Logger` | `SymphonyFramework.Editor.Debugger` | `McpTools` |
+| `SymphonyFrameWork.Exceptions` | `SymphonyFramework.Exceptions` | `NotInitializedException` |
+| `SymphonyFrameWork.Utility` | `SymphonyFramework.Utility` | `Awaitable`、`Tween`、`VisualElement`、`ComponentUtil`、`StringUtil` |
+| `SymphonyFrameWork.System.ServiceLocate` | `SymphonyFramework.Services` | `Partitura`（旧 `ServiceLocator` / `ServiceInjector`）、`Component` |
+| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.Scenes` | `Attacca`（旧 `SceneLoader`）、`LoadInfo`、`LoadRequest` |
 | `SymphonyFrameWork.System.SceneBlock` | `SymphonyFramework.Scenes` | `Suite`（旧 `SceneBlockLoader`） |
-| `SymphonyFrameWork.System.SaveSystem` | `SymphonyFramework.SaveData` | `Manuscript`（旧 `SaveStore`） |
+| `SymphonyFrameWork.System.SaveSystem` | `SymphonyFramework.SaveData` | `Manuscript`（旧 `SaveStore`）、`Content`、`LoaderStrategy` |
 | `SymphonyFrameWork.System`（Audio） | `SymphonyFramework.Audio` | `Sonority`（旧 `AudioManager`） |
-| `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.Pause` | `Fermata`（旧 `PauseManager`）、`IPausable`、`PauseInfo` |
+| `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.Pause` | `Fermata`（旧 `PauseManager`）、`IPausable`、`Info` |
 
 アセンブリ名も `SymphonyFramework` / `SymphonyFramework.Core` / `SymphonyFramework.Editor` になりました。**自前の asmdef から名前で参照している場合は書き換えてください。** GUID で参照している場合はそのまま動きます。
 
 ## 型とメンバーの対応
+
+### Core・Debug・Utility・Editor
+
+| 6.x | 7.0.0 |
+| --- | --- |
+| `SymphonyConstant` / `EditorSymphonyConstant` | `Constant` / `EditorConstant` |
+| `SymphonyAwaitable` / `SymphonyTween` / `SymphonyVisualElement` | `Awaitable` / `Tween` / `VisualElement`（`SymphonyFramework.Utility`） |
+| `SymphonyComponentUtil` / `SymphonyStringUtil` | `ComponentUtil` / `StringUtil`（`SymphonyFramework.Utility`） |
+| `SymphonyDebugLogger` / `SymphonyDebugHUD` / `SymphonyStopWatch` | `Logger` / `HUD` / `StopWatch`（`SymphonyFramework.Debugger`） |
+| `SymphonyNotInitializedException` | `NotInitializedException` |
+| `SymphonyConfigManager` / `SymphonyEditorConfigLocator` / `SymphonyUserSettingConfig` | `ConfigManager` / `EditorConfigProvider` / `UserSettingConfig` |
+| `SymphonyAdministrator` / `SymphonyAssetProtector` / `SymphonyPackageLoader` | `Administrator` / `AssetProtector` / `PackageLoader` |
+| `SymphonyDocumentation` / `SymphonyDocumentPageEnum` / `SymphonyMcpTools` | `Documentation` / `DocumentPageEnum` / `McpTools` |
+| `SymphonySettingProvider` / `SaveDataSettingProvider` | `SettingProvider` / `ManuscriptSettingProvider` |
+| `PauseWindow` / `SaveDataWindow` / `SaveDataDebugState` | `FermataWindow` / `ManuscriptWindow` / `ManuscriptDebugState` |
+
+`Awaitable`、`VisualElement`、`Logger`、`Component` は `UnityEngine` / `UnityEngine.UIElements` の型と同名です。両方の名前空間を `using` しているスクリプトでは `global::SymphonyFramework.<Namespace>.<Type>` または `using` エイリアスで区別してください。
 
 ### Partitura（旧 Service Locator）
 
@@ -47,12 +65,13 @@
 | `ServiceLocator.RegisterAfterLocate<T>(Action<T>)` | `Partitura.WhenRegistered<T>(Action<T>)` |
 | `ServiceLocator.RegisterAfterLocate<T>(Action)` | `Partitura.WhenRegistered<T>(_ => …)` |
 | `ServiceInjector.Inject` / `CreateInstance` | `Partitura.Inject` / `CreateInstance` |
-| `ServiceLocateComponent` | `ServiceComponent` |
+| `ServiceLocateComponent` | `Component` |
 | `SymphonyLocateObject<T>`（`GetInstance` / `GetInstanceAsync` / `TryGetInstance`） | `PartituraReference<T>`（`Get` / `GetAsync` / `TryGet`） |
-| `LocateTypeEnum.Singleton` / `.Locator` | `ServiceLifetimeEnum.Persistent` / `.Scene` |
-| `ServiceRegistrationInfo.LocateType` | `ServiceRegistrationInfo.Lifetime` |
-| `SymphonyConfigLocator`（public） | 削除（内部の `SymphonyConfigProvider` になった） |
-| `SymphonyEditorConfigLocator` | `SymphonyEditorConfigProvider` |
+| `LocateTypeEnum.Singleton` / `.Locator` | `LifetimeEnum.Persistent` / `.Scene` |
+| `ServiceRegistrationInfo`（`LocateType`） | `RegistrationInfo`（`Lifetime`） |
+| `ServiceNotRegisteredException` | `NotRegisteredException` |
+| `SymphonyConfigLocator`（public） | 削除（内部の `ConfigProvider` になった） |
+| `SymphonyEditorConfigLocator` | `EditorConfigProvider` |
 
 ### Attacca と Suite（旧 Scene Loader と Scene Block）
 
@@ -63,6 +82,7 @@
 | 進捗の `Action<float> loadingAction` | `IProgress<float> progress` |
 | `SceneLoader.IsExist` / `GetExistScene` | `Attacca.IsLoaded` / `TryGetScene` |
 | `SceneLoader.RegisterAfterSceneLoad` / `WaitForLoadSceneAsync` | `Attacca.WhenLoaded` / `WaitForLoadAsync` |
+| `SceneLoadInfo` / `SceneLoadRequest` / `SceneLoadStateEnum` / `SceneInitializationException` | `LoadInfo` / `LoadRequest` / `LoadStateEnum` / `InitializationException` |
 | `SceneBlockLoader.TryGetBlockInfo` / `GetBlockInfos` | `Suite.TryGetInfo` / `GetInfos` |
 | `SceneBlockAsset` / `SceneBlockEntry` / `SceneBlockInfo` / `SceneBlockLoadStateEnum` / `SceneBlockPlanException` | `SuiteAsset` / `SuiteEntry` / `SuiteInfo` / `SuiteLoadStateEnum` / `SuitePlanException` |
 | `SceneBlockAsset.BlockName` / `SceneBlockInfo.BlockName` | `SuiteAsset.SuiteName` / `SuiteInfo.SuiteName` |
@@ -72,6 +92,8 @@
 | 6.x | 7.0.0 |
 | --- | --- |
 | `SaveStore`（`Exists` / `Get` / `IsLoaded` / `LoadAsync` / `SaveAsync` / `DeleteAsync` / `GetEntries`） | `Manuscript`（メソッド名は同じ） |
+| `SaveDataContent` / `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` | `Content` / `LoaderStrategy` / `PlayerPrefsLoaderStrategy` |
+| `SaveDataEntryInfo` / `SaveDataOperationEnum` / `SaveDataOperationException` | `EntryInfo` / `OperationEnum` / `OperationException` |
 | `AudioManager.VolumeSliderChanged(name, value)` | `Sonority.SetVolume(name, value)` |
 | `AudioManager.GetAudioSource(name)`（未登録は `null`） | `Sonority.TryGetSource(name, out source)` / `Sonority.GetSource(name)`（未登録は例外） |
 
@@ -80,6 +102,7 @@
 | 6.x | 7.0.0 |
 | --- | --- |
 | `PauseManager.IPausable`（入れ子） | `IPausable`（トップレベル） |
+| `PauseInfo` | `Info` |
 | `PauseManager.IPausable.RegisterPauseManager(x)` / `UnregisterPauseManager(x)` | `Fermata.Register(x)` / `Fermata.Unregister(x)` |
 | `PauseManager.Pause`（プロパティ） | `Fermata.SetPauseAll` / `Fermata.IsPausedAny` |
 | `PauseManager.OnPauseChanged`（イベント） | `Fermata.AddPauseChangedHandler(Action<bool>)` / `RemovePauseChangedHandler(Action<bool>)` |
@@ -134,10 +157,10 @@
 
 - **自前の asmdef から、フレームワークや生成物を名前で参照している。** `SymphonyFrameWork*` は `SymphonyFramework*` に、`SymphonyFrameWork.PauseCategory` は `SymphonyFramework.Enum` に書き換えます。
 - **`IInjectable<T>` の `Inject` を明示的に実装している**（`void IInjectable<Foo>.Inject(Foo foo)`）。旧 `IInjectable<T>` は新しい型を継承しているだけなので、宣言元が合いません。`using SymphonyFramework.Services;` へ書き換えてください。暗黙の実装（`public void Inject(Foo foo)`）はそのまま動きます。
-- **旧 `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` を継承したローダーへ、新しい `SaveDataContent` だけを継承したデータを渡す。** 旧ローダーは旧 `SaveDataContent` を受け取る形のまま動くよう橋渡ししているため、新しい型だけのデータでは `InvalidOperationException` になります。ローダーとデータの `using` を同時に書き換えてください。
-- **旧 `SaveStore.Get(Type)` の戻り値を、旧 `SaveDataContent` 型の変数で受けている。** 戻り値は新しい `SaveDataContent` です。
+- **旧 `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` を継承したローダーへ、新しい `Content` だけを継承したデータを渡す。** 旧ローダーは旧 `SaveDataContent` を受け取る形のまま動くよう橋渡ししているため、新しい型だけのデータでは `InvalidOperationException` になります。ローダーとデータの `using` を同時に書き換えてください。
+- **旧 `SaveStore.Get(Type)` の戻り値を、旧 `SaveDataContent` 型の変数で受けている。** 戻り値は新しい `Content` です。
 - **旧 `SceneBlockLoader` の戻り値を `SceneBlockInfo` と明示的に書いている。** 戻り値は `SuiteInfo` です（書き換えツールが型名を書き換えた後は通ります）。
-- 改名したメンバー（`ServiceRegistrationInfo.LocateType`、`SuiteAsset.BlockName` など）、`SymphonyDocumentPageEnum` と `SymphonyMcpTools` の改名、削除したAPI、`SymphonyConfigLocator`。
+- 改名したメンバー（`RegistrationInfo.Lifetime`、`SuiteAsset.SuiteName` など）、`DocumentPageEnum` と `McpTools` の改名、削除したAPI、`SymphonyConfigLocator`。
 - サンプル。旧サンプルを消して、Package Manager から新しい名前のサンプルを入れ直してください。サンプルで保存した値は、データ型の名前が変わったため読み込まれません。
 
 ## 旧名の書き換えツール
@@ -146,15 +169,16 @@
 
 | 書き換えるもの | 書き換え方 |
 | --- | --- |
-| `using SymphonyFrameWork.X;` で取り込んだ旧名前空間の型 | 型名を新しい名前にし（`SceneBlockAsset` → `SuiteAsset`）、新しい名前空間の `using` を足す。属性の短縮名（`[SubclassSelector]`）も対象 |
-| 完全修飾の旧名（`SymphonyFrameWork.X.Type`） | 新しい完全修飾名にする |
+| `using SymphonyFrameWork.X;` で取り込んだ旧名前空間の型 | 型名を新しい名前にし（`SceneBlockAsset` → `SuiteAsset`、`SymphonyTween` → `Tween` など）、新しい名前空間の `using` を足す。属性の短縮名（`[SubclassSelector]`）も対象 |
+| 完全修飾の旧名（`SymphonyFrameWork.X.Old`） | 新しい完全修飾名にする |
+| `UnityEngine` 等と名前が重なる型（`Awaitable` / `VisualElement` / `Logger` / `Component`） | 該当の `using` があるファイルでは `global::SymphonyFramework.<Ns>.<Type>` の完全修飾へ書き換え、CS0104 を防ぐ |
 | 旧名前空間から移った拡張メソッド（`LogAndCheckComponentNull` など） | 呼んでいれば、新しい名前空間の `using` を足す |
 | 使わなくなった `using SymphonyFrameWork.X;` | 消す |
 
 次のものは書き換えません。
 
 - **転送用の旧名（`ServiceLocator`、`SaveStore` など）。** 名前もメンバーも変わるため、機械的に置き換えると別の API を呼ぶことになります。警告のまま残り、旧 `using` も残します。下の表に沿って手で書き換えてください。
-  - 転送と同じ名前の型（`SaveDataContent` など）を持つ新しい名前空間は、`using` すると名前が曖昧（CS0104）になります。その名前空間の型は `global::SymphonyFramework.SaveData.SaveDataEntryInfo` のように完全修飾で書きます
+  - 転送と同じ名前の型（`IPausable` など）を持つ新しい名前空間は、`using` すると名前が曖昧（CS0104）になります。その名前空間の型は `global::SymphonyFramework.SaveData.EntryInfo` のように完全修飾で書きます
 - メンバー名の変更（`SuiteAsset.BlockName` → `SuiteName` など）と、削除した API。
 - コメントと文字列の中の旧名、自前の asmdef の参照、利用側の名前空間（`namespace SymphonyFrameWork.Samples` など）。
 
@@ -167,11 +191,11 @@
 | `System.ServiceLocate.ServiceLocator` / `ServiceInjector` | `Partitura` |
 | `System.ServiceLocate.SymphonyLocateObject<T>` | `PartituraReference<T>` |
 | `System.ServiceLocate.IInjectable` / `IInjectable<T0…T3>` | 同名の新しい型を継承 |
-| `System.ServiceLocate.LocateTypeEnum` | `ServiceLifetimeEnum` へ変換 |
+| `System.ServiceLocate.LocateTypeEnum` | `LifetimeEnum` へ変換 |
 | `System.SceneLoad.SceneLoader` | `Attacca` |
 | `System.SceneBlock.SceneBlockLoader` | `Suite` |
 | `System.SaveSystem.SaveStore` | `Manuscript` |
-| `System.SaveSystem.SaveDataContent` / `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` | 同名の新しい型を継承 |
+| `System.SaveSystem.SaveDataContent` / `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` | `Content` / `LoaderStrategy` / `PlayerPrefsLoaderStrategy` を継承 |
 | `System.AudioManager` | `Sonority` |
 | `System.PauseManager`（入れ子の `IPausable` を含む） | `Fermata`、`IPausable` |
 

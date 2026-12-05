@@ -14,6 +14,8 @@ using UnityEditor;
 using UnityEditor.Toolbars;
 using UnityEngine;
 
+using MainToolbar = SymphonyFramework.Editor.MainToolbar;
+
 namespace SymphonyFramework.Tests
 {
     /// <summary> Symphony Frameworkのメインツールバーメニューを検証する。 </summary>
@@ -23,8 +25,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CreateToolbarMenu_HasMainToolbarRegistration_UsesRightDock()
         {
-            MethodInfo factory = typeof(SymphonyMainToolbar).GetMethod(
-                nameof(SymphonyMainToolbar.CreateToolbarMenu),
+            MethodInfo factory = typeof(MainToolbar).GetMethod(
+                nameof(MainToolbar.CreateToolbarMenu),
                 BindingFlags.Static | BindingFlags.NonPublic);
 
             Assert.That(factory, Is.Not.Null);
@@ -34,7 +36,7 @@ namespace SymphonyFramework.Tests
             Assert.That(attribute, Is.Not.Null);
             Assert.That(
                 attribute.path,
-                Is.EqualTo(SymphonyMainToolbar.ToolbarMenuElementPath));
+                Is.EqualTo(MainToolbar.ToolbarMenuElementPath));
             Assert.That(
                 attribute.defaultDockPosition,
                 Is.EqualTo(MainToolbarDockPosition.Right));
@@ -45,8 +47,8 @@ namespace SymphonyFramework.Tests
         public void CreateToolbarMenu_ReturnsDropdownWithFrameworkLabelAndIcon()
         {
             MainToolbarDropdown dropdown =
-                SymphonyMainToolbar.CreateToolbarMenu();
-            Texture2D expectedIcon = SymphonyMainToolbar.LoadToolbarIcon(
+                MainToolbar.CreateToolbarMenu();
+            Texture2D expectedIcon = MainToolbar.LoadToolbarIcon(
                 EditorGUIUtility.isProSkin);
 
             Assert.That(dropdown.content.text, Is.EqualTo("Symphony Framework"));
@@ -57,8 +59,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CreateItems_RegisteredSceneItem_DiscoversSceneInitializationItem()
         {
-            IReadOnlyList<ISymphonyToolbarMenuItem> items =
-                SymphonyToolbarMenuCatalog.CreateItems();
+            IReadOnlyList<IToolbarMenuItem> items =
+                ToolbarMenuCatalog.CreateItems();
 
             Assert.That(
                 items.Any(item => item is SceneInitializationToolbarMenuItem),
@@ -69,15 +71,15 @@ namespace SymphonyFramework.Tests
         [Test]
         public void OrderItems_MixedPriority_SortsByPriorityThenPath()
         {
-            ISymphonyToolbarMenuItem[] items =
+            IToolbarMenuItem[] items =
             {
                 new TestToolbarMenuItem("Zulu", 20),
                 new TestToolbarMenuItem("Beta", 10),
                 new TestToolbarMenuItem("Alpha", 10),
             };
 
-            IReadOnlyList<ISymphonyToolbarMenuItem> ordered =
-                SymphonyToolbarMenuCatalog.OrderItems(items);
+            IReadOnlyList<IToolbarMenuItem> ordered =
+                ToolbarMenuCatalog.OrderItems(items);
 
             Assert.That(
                 ordered.Select(item => item.Path),
@@ -150,15 +152,15 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ToolbarIcons_PackageAssets_ExistAndAreReadable()
         {
-            Assert.That(SymphonyMainToolbar.LoadToolbarIcon(false), Is.Not.Null);
-            Assert.That(SymphonyMainToolbar.LoadToolbarIcon(true), Is.Not.Null);
+            Assert.That(MainToolbar.LoadToolbarIcon(false), Is.Not.Null);
+            Assert.That(MainToolbar.LoadToolbarIcon(true), Is.Not.Null);
         }
 
         /// <summary> Lucideの再配布に必要な著作権表示と許諾文を同梱する。 </summary>
         [Test]
         public void ThirdPartyNotices_LucideLicense_ContainsRequiredNotices()
         {
-            string path = EditorSymphonyConstant.FRAMEWORK_PATH
+            string path = EditorConstant.FRAMEWORK_PATH
                 + "/Third Party Notices.md";
             TextAsset notices = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
 
@@ -169,7 +171,7 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> テスト用の未登録メニュー項目。 </summary>
-        private sealed class TestToolbarMenuItem : ISymphonyToolbarMenuItem
+        private sealed class TestToolbarMenuItem : IToolbarMenuItem
         {
             /// <summary> 指定したパスと優先度を保持する。 </summary>
             internal TestToolbarMenuItem(string path, int priority)

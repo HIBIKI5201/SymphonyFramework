@@ -2,10 +2,13 @@
 using System.Collections.Generic;
 using System.IO;
 
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -85,7 +88,7 @@ namespace SymphonyFramework.Editor
                 // 一部の出力ファイルが欠けていても、残りの選択項目は継続して取り込む。
                 if (!File.Exists(packagePath))
                 {
-                    SymphonyDebugLogger.LogDirect(
+                    Logger.LogDirect(
                         $"{LOG_PREFIX}\nパッケージが見つかりませんでした: {packagePath}", LogKindEnum.Error);
                     continue;
                 }
@@ -97,13 +100,13 @@ namespace SymphonyFramework.Editor
                 }
                 catch (Exception e)
                 {
-                    SymphonyDebugLogger.LogDirect(
+                    Logger.LogDirect(
                         $"{LOG_PREFIX}\nパッケージのインポートに失敗しました: {packagePath}\n{e}", LogKindEnum.Error);
                 }
             }
 
             // 1件も開始できなかった場合は、成功を示すログを出さない。
-            if (importedCount > 0) { SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n{importedCount}件のパッケージをインポートしました。"); }
+            if (importedCount > 0) { Logger.LogDirect($"{LOG_PREFIX}\n{importedCount}件のパッケージをインポートしました。"); }
 
             return importedCount;
         }

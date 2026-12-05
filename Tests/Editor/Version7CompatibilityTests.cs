@@ -7,6 +7,7 @@ using NUnit.Framework;
 
 using SymphonyFramework.Attribute;
 using SymphonyFramework.Core;
+using SymphonyFramework.Debugger;
 using SymphonyFramework.Editor;
 using SymphonyFramework.Editor.Debugger;
 using SymphonyFramework.Exceptions;
@@ -23,7 +24,12 @@ using LegacyPause = SymphonyFrameWork.System;
 using LegacySave = SymphonyFrameWork.System.SaveSystem;
 using LegacyServices = SymphonyFrameWork.System.ServiceLocate;
 
+using Awaitable = UnityEngine.Awaitable;
+using Component = SymphonyFramework.Services.Component;
+using Logger = SymphonyFramework.Debugger.Logger;
 using Object = UnityEngine.Object;
+using UtilityAwaitable = SymphonyFramework.Utility.Awaitable;
+using UtilityVisualElement = SymphonyFramework.Utility.VisualElement;
 
 // 旧APIの転送そのものを検証するため、旧APIの参照を警告しない。
 #pragma warning disable CS0618
@@ -70,16 +76,10 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 名前空間だけ移った型は、6.x の名前を指す [MovedFrom] を持つ。 </summary>
         [TestCase(typeof(ReadOnlyAttribute), "SymphonyFrameWork.Attribute", "SymphonyFrameWork", null)]
-        [TestCase(typeof(SymphonyTween), "SymphonyFrameWork.Utility", "SymphonyFrameWork", null)]
-        [TestCase(typeof(SymphonyNotInitializedException), "SymphonyFrameWork.Exceptions", "SymphonyFrameWork", null)]
-        [TestCase(typeof(PauseInfo), "SymphonyFrameWork.System", "SymphonyFrameWork", null)]
         [TestCase(typeof(IInitializeAsync), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", null)]
-        [TestCase(typeof(SceneLoadRequest), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", null)]
-        [TestCase(typeof(SaveDataEntryInfo), "SymphonyFrameWork.System.SaveSystem", "SymphonyFrameWork", null)]
-        [TestCase(typeof(ServiceRegistrationInfo), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", null)]
-        [TestCase(typeof(SymphonyConstant), "SymphonyFrameWork.Core", "SymphonyFrameWork.Core", null)]
-        [TestCase(typeof(SymphonyConfigManager), "SymphonyFrameWork.Editor", "SymphonyFrameWork.Editor", null)]
-        [TestCase(typeof(SymphonyMcpTools), "SymphonyFrameWork.Editor.Debugger", "SymphonyFrameWork.Editor", null)]
+        [TestCase(typeof(LogKindEnum), "SymphonyFrameWork.Debugger.Logger", "SymphonyFrameWork", null)]
+        [TestCase(typeof(DisplayTextDecoratorDrawer), "SymphonyFrameWork.Attribute", "SymphonyFrameWork.Editor", null)]
+        [TestCase(typeof(AssetStoreToolsPackagerProvider), "SymphonyFrameWork.Editor.SettingProvider", "SymphonyFrameWork.Editor", null)]
         public void NamespaceOnlyMovedType_HasMovedFrom(
             Type type,
             string sourceNamespace,
@@ -90,15 +90,40 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> 名前も変わった型は、6.x の型名も [MovedFrom] に持つ。 </summary>
-        [TestCase(typeof(SuiteAsset), "SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset")]
-        [TestCase(typeof(SuiteEntry), "SymphonyFrameWork.System.SceneBlock", "SceneBlockEntry")]
-        [TestCase(typeof(SuiteInfo), "SymphonyFrameWork.System.SceneBlock", "SceneBlockInfo")]
-        [TestCase(typeof(SuiteLoadStateEnum), "SymphonyFrameWork.System.SceneBlock", "SceneBlockLoadStateEnum")]
-        [TestCase(typeof(SuitePlanException), "SymphonyFrameWork.System.SceneBlock", "SceneBlockPlanException")]
-        [TestCase(typeof(ServiceComponent), "SymphonyFrameWork.System.ServiceLocate", "ServiceLocateComponent")]
-        public void RenamedType_HasMovedFromWithClassName(Type type, string sourceNamespace, string sourceClassName)
+        [TestCase(typeof(SuiteAsset), "SymphonyFrameWork.System.SceneBlock", "SymphonyFrameWork", "SceneBlockAsset")]
+        [TestCase(typeof(SuiteEntry), "SymphonyFrameWork.System.SceneBlock", "SymphonyFrameWork", "SceneBlockEntry")]
+        [TestCase(typeof(SuiteInfo), "SymphonyFrameWork.System.SceneBlock", "SymphonyFrameWork", "SceneBlockInfo")]
+        [TestCase(typeof(SuiteLoadStateEnum), "SymphonyFrameWork.System.SceneBlock", "SymphonyFrameWork", "SceneBlockLoadStateEnum")]
+        [TestCase(typeof(SuitePlanException), "SymphonyFrameWork.System.SceneBlock", "SymphonyFrameWork", "SceneBlockPlanException")]
+        [TestCase(typeof(Component), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceLocateComponent")]
+        [TestCase(typeof(RegistrationInfo), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceRegistrationInfo")]
+        [TestCase(typeof(NotRegisteredException), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceNotRegisteredException")]
+        [TestCase(typeof(LoadRequest), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", "SceneLoadRequest")]
+        [TestCase(typeof(EntryInfo), "SymphonyFrameWork.System.SaveSystem", "SymphonyFrameWork", "SaveDataEntryInfo")]
+        [TestCase(typeof(Info), "SymphonyFrameWork.System", "SymphonyFrameWork", "PauseInfo")]
+        [TestCase(typeof(Tween), "SymphonyFrameWork.Utility", "SymphonyFrameWork", "SymphonyTween")]
+        [TestCase(typeof(UtilityAwaitable), "SymphonyFrameWork.Utility", "SymphonyFrameWork", "SymphonyAwaitable")]
+        [TestCase(typeof(UtilityVisualElement), "SymphonyFrameWork.Utility", "SymphonyFrameWork", "SymphonyVisualElement")]
+        [TestCase(typeof(ComponentUtil), "SymphonyFrameWork", "SymphonyFrameWork", "SymphonyComponentUtil")]
+        [TestCase(typeof(StringUtil), "SymphonyFrameWork", "SymphonyFrameWork", "SymphonyStringUtil")]
+        [TestCase(typeof(Logger), "SymphonyFrameWork.Debugger.Logger", "SymphonyFrameWork", "SymphonyDebugLogger")]
+        [TestCase(typeof(HUD), "SymphonyFrameWork.Debugger.HUD", "SymphonyFrameWork", "SymphonyDebugHUD")]
+        [TestCase(typeof(StopWatch), "SymphonyFrameWork.Debugger", "SymphonyFrameWork", "SymphonyStopWatch")]
+        [TestCase(typeof(NotInitializedException), "SymphonyFrameWork.Exceptions", "SymphonyFrameWork", "SymphonyNotInitializedException")]
+        [TestCase(typeof(Constant), "SymphonyFrameWork.Core", "SymphonyFrameWork.Core", "SymphonyConstant")]
+        [TestCase(typeof(ConfigManager), "SymphonyFrameWork.Editor", "SymphonyFrameWork.Editor", "SymphonyConfigManager")]
+        [TestCase(typeof(FermataWindow), "SymphonyFrameWork.Editor", "SymphonyFrameWork.Editor", "PauseWindow")]
+        [TestCase(typeof(ManuscriptWindow), "SymphonyFrameWork.Editor", "SymphonyFrameWork.Editor", "SaveDataWindow")]
+        [TestCase(typeof(SettingProvider), "SymphonyFrameWork.Editor.SettingProvider", "SymphonyFrameWork.Editor", "SymphonySettingProvider")]
+        [TestCase(typeof(ManuscriptSettingProvider), "SymphonyFrameWork.Editor.SettingProvider", "SymphonyFrameWork.Editor", "SaveDataSettingProvider")]
+        [TestCase(typeof(McpTools), "SymphonyFrameWork.Editor.Debugger", "SymphonyFrameWork.Editor", "SymphonyMcpTools")]
+        public void RenamedType_HasMovedFromWithClassName(
+            Type type,
+            string sourceNamespace,
+            string sourceAssembly,
+            string sourceClassName)
         {
-            AssertMovedFrom(type, sourceNamespace, "SymphonyFrameWork", sourceClassName);
+            AssertMovedFrom(type, sourceNamespace, sourceAssembly, sourceClassName);
         }
 
         /// <summary> [MovedFrom] はすべて 6.x の名前空間とアセンブリを指す。 </summary>
@@ -162,18 +187,18 @@ namespace SymphonyFramework.Tests
             Assert.That(LegacyServices.ServiceLocator.GetInstance<ServiceA>(), Is.SameAs(service));
         }
 
-        /// <summary> 旧 LocateTypeEnum は、同じ順序の ServiceLifetimeEnum へ変換される。 </summary>
-        [TestCase(LegacyServices.LocateTypeEnum.Singleton, ServiceLifetimeEnum.Persistent)]
-        [TestCase(LegacyServices.LocateTypeEnum.Locator, ServiceLifetimeEnum.Scene)]
+        /// <summary> 旧 LocateTypeEnum は、同じ順序の LifetimeEnum へ変換される。 </summary>
+        [TestCase(LegacyServices.LocateTypeEnum.Singleton, LifetimeEnum.Persistent)]
+        [TestCase(LegacyServices.LocateTypeEnum.Locator, LifetimeEnum.Scene)]
         public void ServiceLocator_LocateType_ConvertsToLifetime(
             LegacyServices.LocateTypeEnum locateType,
-            ServiceLifetimeEnum expected)
+            LifetimeEnum expected)
         {
             using PartituraScope scope = new();
 
             LegacyServices.ServiceLocator.RegisterInstance(new ServiceA(), locateType);
 
-            Assert.That(Partitura.TryGetRegistrationInfo(typeof(ServiceA), out ServiceRegistrationInfo info), Is.True);
+            Assert.That(Partitura.TryGetRegistrationInfo(typeof(ServiceA), out RegistrationInfo info), Is.True);
             Assert.That(info.Lifetime, Is.EqualTo(expected));
         }
 
@@ -325,9 +350,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void LegacyPausable_WithoutCategory_BelongsToDefaultCategory()
         {
-            IReadOnlyList<Type> categories = PauseCategoryResolver.Resolve(typeof(LegacyPausable));
+            IReadOnlyList<Type> categories = CategoryResolver.Resolve(typeof(LegacyPausable));
 
-            Assert.That(categories, Is.EqualTo(new[] { PauseCategoryResolver.DefaultCategory }));
+            Assert.That(categories, Is.EqualTo(new[] { CategoryResolver.DefaultCategory }));
         }
 
         /// <summary> 旧 IPausable をカテゴリーに指定すると、既定カテゴリーとして扱う。 </summary>
@@ -350,9 +375,9 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 旧 SaveDataContent の派生型は、新しい基底型として扱える。 </summary>
         [Test]
-        public void LegacySaveDataContent_IsNewSaveDataContent()
+        public void LegacySaveDataContent_IsNewContent()
         {
-            Assert.That(typeof(SaveDataContent).IsAssignableFrom(typeof(LegacySaveData)), Is.True);
+            Assert.That(typeof(Content).IsAssignableFrom(typeof(LegacySaveData)), Is.True);
         }
 
         /// <summary> 旧ローダーの、旧型を受け取る override へ橋渡しされる。 </summary>
@@ -394,7 +419,7 @@ namespace SymphonyFramework.Tests
 
                 Assert.That(
                     () => LegacySave.SaveStore.GetEntries(),
-                    Throws.TypeOf<SymphonyNotInitializedException>());
+                    Throws.TypeOf<NotInitializedException>());
             }
             finally
             {
@@ -411,8 +436,8 @@ namespace SymphonyFramework.Tests
         private static IEnumerable<Assembly> FrameworkAssemblies() => new[]
         {
             typeof(Partitura).Assembly,
-            typeof(SymphonyConstant).Assembly,
-            typeof(SymphonyConfigManager).Assembly,
+            typeof(Constant).Assembly,
+            typeof(ConfigManager).Assembly,
         };
 
         /// <summary> [MovedFrom] の値を確かめる。 </summary>
@@ -442,7 +467,7 @@ namespace SymphonyFramework.Tests
             {
                 Partitura.ResetRuntimeState();
                 _hostObject = new GameObject("Version7 Compatibility Host");
-                Partitura.Initialize(_hostObject.AddComponent<ServiceHostComponent>());
+                Partitura.Initialize(_hostObject.AddComponent<HostComponent>());
             }
 
             public void Dispose()
@@ -499,7 +524,7 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 7.0.0 の書き方のセーブデータ。 </summary>
         [Serializable]
-        private sealed class NewOnlySaveData : SaveDataContent { }
+        private sealed class NewOnlySaveData : Content { }
 
         /// <summary> 6.x の書き方のまま、旧型を受け取るメソッドを override したローダー。 </summary>
         private sealed class LegacyLoader : LegacySave.SaveDataLoaderStrategy
@@ -507,7 +532,7 @@ namespace SymphonyFramework.Tests
             public const string JSON = "legacy";
 
             /// <summary> 新しい基底型の引数で呼び、橋渡しを通す。 </summary>
-            public string Serialize(SaveDataContent data) => SerializeToJson(data.GetType(), data);
+            public string Serialize(Content data) => SerializeToJson(data.GetType(), data);
 
             protected override string SerializeToJson(Type dataType, LegacySave.SaveDataContent data) => JSON;
 

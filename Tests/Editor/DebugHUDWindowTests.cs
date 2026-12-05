@@ -16,7 +16,7 @@ namespace SymphonyFramework.Tests
         public void Instantiate_DebugHUDPanel_ContainsStatusAndButtons()
         {
             VisualTreeAsset tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                EditorSymphonyConstant.UITK_PATH + "UXML/DebugHUDWindow.uxml");
+                EditorConstant.UITK_PATH + "UXML/DebugHUDWindow.uxml");
 
             Assert.That(tree, Is.Not.Null);
             TemplateContainer container = tree.Instantiate();

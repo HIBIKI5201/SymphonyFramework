@@ -1,6 +1,6 @@
 ﻿using UnityEngine.Scripting.APIUpdating;
 
-namespace SymphonyFramework.Debugger.Logger
+namespace SymphonyFramework.Debugger
 {
     /// <summary>
     ///     出力するログの重要度を表す。

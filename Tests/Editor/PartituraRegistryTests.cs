@@ -19,13 +19,13 @@ namespace SymphonyFramework.Tests
             bool registered = registry.TryRegister(
                 typeof(ServiceA),
                 instance,
-                ServiceLifetimeEnum.Persistent,
-                out ServiceRegistrationEntity registeredEntity);
+                LifetimeEnum.Persistent,
+                out RegistrationEntity registeredEntity);
 
             Assert.That(registered, Is.True);
             Assert.That(registry.TryGet(
                 typeof(ServiceA),
-                out ServiceRegistrationEntity foundEntity), Is.True);
+                out RegistrationEntity foundEntity), Is.True);
             Assert.That(foundEntity, Is.SameAs(registeredEntity));
             Assert.That(foundEntity.Instance, Is.SameAs(instance));
         }
@@ -40,20 +40,20 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(ServiceA),
                 first,
-                ServiceLifetimeEnum.Scene,
-                out ServiceRegistrationEntity firstEntity);
+                LifetimeEnum.Scene,
+                out RegistrationEntity firstEntity);
 
             bool registered = registry.TryRegister(
                 typeof(ServiceA),
                 second,
-                ServiceLifetimeEnum.Persistent,
-                out ServiceRegistrationEntity duplicateEntity);
+                LifetimeEnum.Persistent,
+                out RegistrationEntity duplicateEntity);
 
             Assert.That(registered, Is.False);
             Assert.That(duplicateEntity, Is.Null);
             Assert.That(registry.TryGet(
                 typeof(ServiceA),
-                out ServiceRegistrationEntity foundEntity), Is.True);
+                out RegistrationEntity foundEntity), Is.True);
             Assert.That(foundEntity, Is.SameAs(firstEntity));
             Assert.That(foundEntity.Instance, Is.SameAs(first));
         }
@@ -66,12 +66,12 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
-                out ServiceRegistrationEntity entity);
+                LifetimeEnum.Scene,
+                out RegistrationEntity entity);
 
             bool removed = registry.TryRemove(
                 typeof(ServiceA),
-                out ServiceRegistrationEntity removedEntity);
+                out RegistrationEntity removedEntity);
 
             Assert.That(removed, Is.True);
             Assert.That(removedEntity, Is.SameAs(entity));
@@ -156,8 +156,8 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(ServiceA),
                 new ServiceA(),
-                ServiceLifetimeEnum.Scene,
-                out ServiceRegistrationEntity entity);
+                LifetimeEnum.Scene,
+                out RegistrationEntity entity);
             registry.RegisterWaitingAction<ServiceB>(() => invocationCount++);
 
             registry.Clear();

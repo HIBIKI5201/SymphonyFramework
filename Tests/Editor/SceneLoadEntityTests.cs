@@ -11,11 +11,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_LoadingState_StoresInitialValues()
         {
-            var entity = new SceneLoadEntity("Game", 4);
+            var entity = new LoadEntity("Game", 4);
 
             Assert.That(entity.Name, Is.EqualTo("Game"));
             Assert.That(entity.Priority, Is.EqualTo(4));
-            Assert.That(entity.State, Is.EqualTo(SceneLoadStateEnum.Loading));
+            Assert.That(entity.State, Is.EqualTo(LoadStateEnum.Loading));
             Assert.That(entity.Progress, Is.Zero);
         }
 
@@ -27,7 +27,7 @@ namespace SymphonyFramework.Tests
             float input,
             float expected)
         {
-            var entity = new SceneLoadEntity("Game");
+            var entity = new LoadEntity("Game");
 
             entity.ReportProgress(input);
 
@@ -38,12 +38,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CompleteLoading_LoadingEntity_TransitionsToComplete()
         {
-            var entity = new SceneLoadEntity("Game");
+            var entity = new LoadEntity("Game");
             entity.ReportProgress(0.5f);
 
             entity.CompleteLoading();
 
-            Assert.That(entity.State, Is.EqualTo(SceneLoadStateEnum.Complete));
+            Assert.That(entity.State, Is.EqualTo(LoadStateEnum.Complete));
             Assert.That(entity.Progress, Is.EqualTo(1f));
         }
 
@@ -51,13 +51,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void StartUnloading_CompleteEntity_TransitionsToUnloading()
         {
-            var entity = new SceneLoadEntity(
+            var entity = new LoadEntity(
                 "Game",
-                state: SceneLoadStateEnum.Complete);
+                state: LoadStateEnum.Complete);
 
             entity.StartUnloading();
 
-            Assert.That(entity.State, Is.EqualTo(SceneLoadStateEnum.Unloading));
+            Assert.That(entity.State, Is.EqualTo(LoadStateEnum.Unloading));
             Assert.That(entity.Progress, Is.Zero);
         }
 
@@ -65,7 +65,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void UpdatePriority_DifferentValue_UpdatesPriority()
         {
-            var entity = new SceneLoadEntity("Game", 1);
+            var entity = new LoadEntity("Game", 1);
 
             bool changed = entity.UpdatePriority(5);
 

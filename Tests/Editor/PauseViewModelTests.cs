@@ -41,19 +41,19 @@ namespace SymphonyFramework.Tests
             public void Resume() { }
         }
 
-        private PauseService _service;
-        private PauseQuery _query;
-        private PauseViewModel _viewModel;
+        private FermataService _service;
+        private FermataQuery _query;
+        private FermataViewModel _viewModel;
 
         /// <summary> 各テストごとに独立したViewModelを構築する。 </summary>
         [SetUp]
         public void SetUp()
         {
-            var state = new PauseStateEntity();
+            var state = new StateEntity();
             var registry = new PausableRegistry();
-            _service = new PauseService(state, registry);
-            _query = new PauseQuery(state, registry);
-            _viewModel = new PauseViewModel(_query, _service);
+            _service = new FermataService(state, registry);
+            _query = new FermataQuery(state, registry);
+            _viewModel = new FermataViewModel(_query, _service);
         }
 
         /// <summary> ViewModelを破棄して次のテストへ状態を持ち越さない。 </summary>
@@ -68,8 +68,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullArguments_Throw()
         {
-            Assert.Throws<ArgumentNullException>(() => new PauseViewModel(null, _service));
-            Assert.Throws<ArgumentNullException>(() => new PauseViewModel(_query, null));
+            Assert.Throws<ArgumentNullException>(() => new FermataViewModel(null, _service));
+            Assert.Throws<ArgumentNullException>(() => new FermataViewModel(_query, null));
         }
 
         /// <summary> 生成直後はQueryの現在値をそのまま公開する。 </summary>
@@ -130,7 +130,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.Register(new UiPausable());
 
-            IReadOnlyList<PauseCategoryDto> categories = _viewModel.State.Value.Categories;
+            IReadOnlyList<CategoryDto> categories = _viewModel.State.Value.Categories;
 
             Assert.That(
                 categories.Select(category => category.CategoryName),
@@ -151,7 +151,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.Register(new TestPausable());
 
-            IReadOnlyList<PauseCategoryDto> categories = _viewModel.State.Value.Categories;
+            IReadOnlyList<CategoryDto> categories = _viewModel.State.Value.Categories;
             List<string> names = categories.Select(category => category.CategoryName).ToList();
 
             Assert.That(names, Is.Ordered.Using((IComparer<string>)StringComparer.Ordinal));
@@ -164,7 +164,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.SetPaused(typeof(IGameplayCategory), true);
 
-            PauseCategoryDto category = _viewModel.State.Value.Categories
+            CategoryDto category = _viewModel.State.Value.Categories
                 .First(item => item.CategoryName == nameof(IGameplayCategory));
 
             Assert.That(category.IsPaused, Is.True);

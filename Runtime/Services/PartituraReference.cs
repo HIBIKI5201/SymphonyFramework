@@ -1,7 +1,6 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 
@@ -29,7 +28,7 @@ namespace SymphonyFramework.Services
         ///     登録済みであることが必須のインスタンスを取得する。
         /// </summary>
         /// <returns> キャッシュまたはPartituraから取得したインスタンス。 </returns>
-        /// <exception cref="ServiceNotRegisteredException"> キャッシュが無く、指定型も登録されていない場合。 </exception>
+        /// <exception cref="NotRegisteredException"> キャッシュが無く、指定型も登録されていない場合。 </exception>
         public T Get()
         {
             T instance = GetCachedInstance();
@@ -57,10 +56,10 @@ namespace SymphonyFramework.Services
             // キャッシュ済みなら登録待機を避け、呼び出しごとの新しいAwaitableで即座に返す。
             if (instance != null)
             {
-                return SymphonyAwaitable.FromResult(instance);
+                return SymphonyFramework.Utility.Awaitable.FromResult(instance);
             }
 
-            return SymphonyAwaitable.FromTask(LocateAndCacheAsync(grace, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(LocateAndCacheAsync(grace, token));
         }
 
         /// <summary>

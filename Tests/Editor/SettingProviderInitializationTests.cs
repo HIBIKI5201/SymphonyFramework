@@ -26,7 +26,7 @@ namespace SymphonyFramework.Tests
         /// </remarks>
         private static readonly string[] ForbiddenInitializationEntryPoints =
         {
-            "SymphonyConfigManager.AllConfigCheck",
+            "ConfigManager.AllConfigCheck",
             "PackageInitializer.Initialize",
         };
 
@@ -38,7 +38,7 @@ namespace SymphonyFramework.Tests
         public void SettingProviders_Source_DoesNotStartPackageWideInitialization()
         {
             string directory = Path.Combine(
-                EditorSymphonyConstant.FRAMEWORK_PATH, "Editor", "SettingProvider");
+                EditorConstant.FRAMEWORK_PATH, "Editor", "SettingProvider");
 
             Assert.That(Directory.Exists(directory), Is.True, $"'{directory}' が見つかりません。");
 
@@ -65,8 +65,8 @@ namespace SymphonyFramework.Tests
                 violations,
                 Is.Empty,
                 "SettingsProviderのcallbackからpackage-wideな初期化を開始しないでください。"
-                + $" 整備が必要な場合は {nameof(SymphonyEditorOrchestrator)}."
-                + $"{nameof(SymphonyEditorOrchestrator.RequestPackageSetup)} へ委譲します。"
+                + $" 整備が必要な場合は {nameof(EditorOrchestrator)}."
+                + $"{nameof(EditorOrchestrator.RequestPackageSetup)} へ委譲します。"
                 + $"\n{string.Join("\n", violations)}");
         }
 
@@ -74,18 +74,18 @@ namespace SymphonyFramework.Tests
         [Test]
         public void RequestPackageSetup_AfterInitialization_ReturnsTrue()
         {
-            Assert.That(SymphonyEditorOrchestrator.RequestPackageSetup(), Is.True);
+            Assert.That(EditorOrchestrator.RequestPackageSetup(), Is.True);
         }
 
         /// <summary> 整備の要求を繰り返しても、例外にならず設定アセットが揃ったままになる。 </summary>
         [Test]
         public void RequestPackageSetup_CalledTwice_KeepsConfigAvailable()
         {
-            Assert.That(() => SymphonyEditorOrchestrator.RequestPackageSetup(), Throws.Nothing);
-            Assert.That(() => SymphonyEditorOrchestrator.RequestPackageSetup(), Throws.Nothing);
+            Assert.That(() => EditorOrchestrator.RequestPackageSetup(), Throws.Nothing);
+            Assert.That(() => EditorOrchestrator.RequestPackageSetup(), Throws.Nothing);
 
-            Assert.That(SymphonyConfigProvider.GetConfig<SaveDataConfig>(), Is.Not.Null);
-            Assert.That(SymphonyConfigProvider.GetConfig<DebugHUDConfig>(), Is.Not.Null);
+            Assert.That(ConfigProvider.GetConfig<SaveDataConfig>(), Is.Not.Null);
+            Assert.That(ConfigProvider.GetConfig<DebugHUDConfig>(), Is.Not.Null);
         }
     }
 }

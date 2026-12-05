@@ -28,14 +28,14 @@ namespace SymphonyFrameWork.System.SceneLoad
         public static bool IsExist(string sceneName) => Attacca.IsLoaded(sceneName);
 
         /// <summary> <see cref="Attacca.TryGetState" /> へ転送する。 </summary>
-        public static bool TryGetState(string sceneName, out SceneLoadStateEnum state) =>
+        public static bool TryGetState(string sceneName, out LoadStateEnum state) =>
             Attacca.TryGetState(sceneName, out state);
 
         /// <summary> <see cref="Attacca.GetSceneInfos" /> へ転送する。 </summary>
-        public static IReadOnlyList<SceneLoadInfo> GetSceneInfos() => Attacca.GetSceneInfos();
+        public static IReadOnlyList<LoadInfo> GetSceneInfos() => Attacca.GetSceneInfos();
 
         /// <summary> <see cref="Attacca.TryGetSceneInfo" /> へ転送する。 </summary>
-        public static bool TryGetSceneInfo(string sceneName, out SceneLoadInfo sceneInfo) =>
+        public static bool TryGetSceneInfo(string sceneName, out LoadInfo sceneInfo) =>
             Attacca.TryGetSceneInfo(sceneName, out sceneInfo);
 
         /// <summary> <see cref="Attacca.SetActiveScene" /> へ転送する。 </summary>
@@ -45,9 +45,9 @@ namespace SymphonyFrameWork.System.SceneLoad
         public static bool RegisterLoadedScene(string sceneName, int priority) =>
             Attacca.RegisterLoadedScene(sceneName, priority);
 
-        /// <summary> 旧 <c>LoadSceneAsync</c>。<see cref="Attacca.LoadAsync(SceneLoadRequest, global::System.IProgress{float}, LoadSceneMode, CancellationToken)" /> へ転送する。 </summary>
+        /// <summary> 旧 <c>LoadSceneAsync</c>。<see cref="Attacca.LoadAsync(LoadRequest, global::System.IProgress{float}, LoadSceneMode, CancellationToken)" /> へ転送する。 </summary>
         public static Awaitable<bool> LoadSceneAsync(
-            SceneLoadRequest request,
+            LoadRequest request,
             global::System.IProgress<float> progress = null,
             LoadSceneMode mode = LoadSceneMode.Additive,
             CancellationToken token = default) =>
@@ -64,7 +64,7 @@ namespace SymphonyFrameWork.System.SceneLoad
 
         /// <summary> 旧 <c>LoadScenesAsync</c>。<see cref="Attacca" /> の配列版へ転送する。 </summary>
         public static Awaitable<bool> LoadScenesAsync(
-            SceneLoadRequest[] requests,
+            LoadRequest[] requests,
             global::System.IProgress<float> progress = null,
             CancellationToken token = default) =>
             Attacca.LoadAsync(requests, progress, token);

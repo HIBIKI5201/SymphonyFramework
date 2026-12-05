@@ -15,7 +15,7 @@ namespace SymphonyFramework.Services
         ///     1件の依存関係を解決して対象へ注入する。
         /// </summary>
         /// <exception cref="ArgumentNullException"> 注入対象がnullの場合。 </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 必須サービスが未登録の場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 必須サービスが未登録の場合。 </exception>
         public static void Inject<T0>(IInjectable<T0> target)
             where T0 : class
         {
@@ -30,7 +30,7 @@ namespace SymphonyFramework.Services
         ///     2件の依存関係を解決して対象へ注入する。
         /// </summary>
         /// <exception cref="ArgumentNullException"> 注入対象がnullの場合。 </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 必須サービスが未登録の場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 必須サービスが未登録の場合。 </exception>
         public static void Inject<T0, T1>(IInjectable<T0, T1> target)
             where T0 : class
             where T1 : class
@@ -48,7 +48,7 @@ namespace SymphonyFramework.Services
         ///     3件の依存関係を解決して対象へ注入する。
         /// </summary>
         /// <exception cref="ArgumentNullException"> 注入対象がnullの場合。 </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 必須サービスが未登録の場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 必須サービスが未登録の場合。 </exception>
         public static void Inject<T0, T1, T2>(IInjectable<T0, T1, T2> target)
             where T0 : class
             where T1 : class
@@ -68,7 +68,7 @@ namespace SymphonyFramework.Services
         ///     4件の依存関係を解決して対象へ注入する。
         /// </summary>
         /// <exception cref="ArgumentNullException"> 注入対象がnullの場合。 </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 必須サービスが未登録の場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 必須サービスが未登録の場合。 </exception>
         public static void Inject<T0, T1, T2, T3>(IInjectable<T0, T1, T2, T3> target)
             where T0 : class
             where T1 : class
@@ -95,7 +95,7 @@ namespace SymphonyFramework.Services
         /// <exception cref="InvalidOperationException">
         ///     publicなコンストラクタが無い場合、または引数が最多のものを1つに決められない場合。
         /// </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 解決できず既定値も無い引数がある場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 解決できず既定値も無い引数がある場合。 </exception>
         public static T CreateInstance<T>() where T : class =>
             (T)CreateInstance(typeof(T));
 
@@ -109,7 +109,7 @@ namespace SymphonyFramework.Services
         /// <exception cref="InvalidOperationException">
         ///     publicなコンストラクタが無い場合、または引数が最多のものを1つに決められない場合。
         /// </exception>
-        /// <exception cref="ServiceNotRegisteredException"> 解決できず既定値も無い引数がある場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 解決できず既定値も無い引数がある場合。 </exception>
         /// <remarks>
         ///     **publicなコンストラクタのうち、引数が最も多いものを使う。**
         ///     引数はPartituraの登録から解決し、登録が無い引数は既定値があればそれを使う。
@@ -118,12 +118,12 @@ namespace SymphonyFramework.Services
         public static object CreateInstance(Type type)
         {
             // 生成できない型は、依存の解決を始める前に拒否する。
-            ServiceConstructionPlanner.ValidateCreatableType(type, nameof(type));
+            ConstructionPlanner.ValidateCreatableType(type, nameof(type));
 
-            ConstructorInfo constructor = ServiceConstructionPlanner.SelectConstructor(type);
+            ConstructorInfo constructor = ConstructionPlanner.SelectConstructor(type);
 
             // 全引数を解決してから1回だけ呼び、半端に構築された対象を残さない。
-            object[] arguments = ServiceConstructionPlanner.ResolveArguments(
+            object[] arguments = ConstructionPlanner.ResolveArguments(
                 constructor,
                 ResolveService);
 

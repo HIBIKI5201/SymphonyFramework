@@ -1,15 +1,16 @@
 ﻿using SymphonyFramework.Debugger;
-using SymphonyFramework.Debugger.HUD;
-using SymphonyFramework.Debugger.Logger;
 using SymphonyFramework.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
+
+using Logger = SymphonyFramework.Debugger.Logger;
+
 namespace SymphonyFramework.Samples.DebuggerSample
 {
-    /// <summary> SymphonyDebugLogger、SymphonyDebugHUD、SymphonyStopWatchの使い方を実演する。 </summary>
+    /// <summary> Logger、HUD、SymphonyStopWatchの使い方を実演する。 </summary>
     public sealed class DebuggerSample_Controller : MonoBehaviour
     {
         private const string WORKLOAD_STOPWATCH_ID = "DebuggerSample_Workload";
@@ -47,7 +48,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Log Normal")]
         public void LogNormal()
         {
-            SymphonyDebugLogger.LogDirect("DebuggerSampleからの通常ログです。", LogKindEnum.Normal, this);
+            Logger.LogDirect("DebuggerSampleからの通常ログです。", LogKindEnum.Normal, this);
             AddCommentary("LogDirectでLogKind.Normalのログを出力しました。");
         }
 
@@ -55,7 +56,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Log Warning")]
         public void LogWarning()
         {
-            SymphonyDebugLogger.LogDirect("DebuggerSampleからの警告ログです。", LogKindEnum.Warning, this);
+            Logger.LogDirect("DebuggerSampleからの警告ログです。", LogKindEnum.Warning, this);
             AddCommentary("LogDirectでLogKind.Warningのログを出力しました。");
         }
 
@@ -63,7 +64,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Log Error")]
         public void LogError()
         {
-            SymphonyDebugLogger.LogDirect("DebuggerSampleからのエラーログです。", LogKindEnum.Error, this);
+            Logger.LogDirect("DebuggerSampleからのエラーログです。", LogKindEnum.Error, this);
             AddCommentary("LogDirectでLogKind.Errorのログを出力しました。");
         }
 
@@ -71,7 +72,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Log For Editor Only")]
         public void LogForEditorOnly()
         {
-            SymphonyDebugLogger.LogDirectForEditor("DebuggerSampleからのEditor限定ログです。");
+            Logger.LogDirectForEditor("DebuggerSampleからのEditor限定ログです。");
             AddCommentary("LogDirectForEditorを呼びました。Editorでのみ出力され、ビルドでは呼び出しごと消えます。");
         }
 
@@ -80,7 +81,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         public void AddLogText()
         {
             _pendingLogLineCount++;
-            SymphonyDebugLogger.AddText($"蓄積された{_pendingLogLineCount}行目のメッセージです。");
+            Logger.AddText($"蓄積された{_pendingLogLineCount}行目のメッセージです。");
             AddCommentary($"AddTextで{_pendingLogLineCount}行目を蓄積しました。Flushするまで出力されません。");
         }
 
@@ -88,7 +89,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("New Log Text")]
         public void NewLogText()
         {
-            SymphonyDebugLogger.NewText("蓄積し直した1行目のメッセージです。");
+            Logger.NewText("蓄積し直した1行目のメッセージです。");
             _pendingLogLineCount = 1;
             AddCommentary("NewTextで蓄積済みのログを破棄し、新しい1行目から作り直しました。");
         }
@@ -103,7 +104,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
                 return;
             }
 
-            SymphonyDebugLogger.LogText(LogKindEnum.Normal, clearText: true, context: this);
+            Logger.LogText(LogKindEnum.Normal, clearText: true, context: this);
             AddCommentary($"LogTextで蓄積した{_pendingLogLineCount}行を1つのログとして出力し、蓄積を破棄しました。");
             _pendingLogLineCount = 0;
         }
@@ -122,7 +123,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Show HUD")]
         public void ShowHud()
         {
-            SymphonyDebugHUD.Show();
+            HUD.Show();
             AddCommentary("HUDを表示しました。FPSとメモリ使用量が画面左上に出ます。");
         }
 
@@ -130,7 +131,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Hide HUD")]
         public void HideHud()
         {
-            SymphonyDebugHUD.Hide();
+            HUD.Hide();
             AddCommentary("HUDを非表示にしました。登録済みの追加テキストは再表示後も維持されます。");
         }
 
@@ -178,7 +179,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
 
             try
             {
-                await SymphonyDebugHUD.AddText(
+                await HUD.AddText(
                     "DebuggerSampleからの一時表示テキストです。",
                     TOAST_DURATION_SECONDS,
                     Color.cyan,
@@ -189,7 +190,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
             catch (OperationCanceledException)
             {
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 AddCommentary("HUDが初期化されていないため一時表示できませんでした。");
             }
@@ -203,9 +204,9 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Measure Workload")]
         public void MeasureWorkload()
         {
-            SymphonyStopWatch.Start(WORKLOAD_STOPWATCH_ID, "workload time is");
+            StopWatch.Start(WORKLOAD_STOPWATCH_ID, "workload time is");
             RunWorkload();
-            SymphonyStopWatch.Stop(WORKLOAD_STOPWATCH_ID);
+            StopWatch.Stop(WORKLOAD_STOPWATCH_ID);
             AddCommentary($"Start/Stopで{WORKLOAD_ITERATION_COUNT}回の文字列連結を計測しました。結果はConsoleに出ます。");
         }
 
@@ -213,7 +214,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         [ContextMenu("Stop Unknown Stopwatch")]
         public void StopUnknownStopwatch()
         {
-            SymphonyStopWatch.Stop(UNKNOWN_STOPWATCH_ID);
+            StopWatch.Stop(UNKNOWN_STOPWATCH_ID);
             AddCommentary("開始していないIDをStopしました。Consoleへ警告が出ます。");
         }
 
@@ -246,7 +247,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
             GUILayout.Label($"Toast State         : {(_isToastRunning ? "showing" : "idle")}");
             GUILayout.Space(8f);
 
-            GUILayout.Label("SymphonyDebugLogger");
+            GUILayout.Label("Logger");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Log Normal")) { LogNormal(); }
             if (GUILayout.Button("Log Warning")) { LogWarning(); }
@@ -265,7 +266,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
             GUILayout.EndHorizontal();
             GUILayout.Space(8f);
 
-            GUILayout.Label("SymphonyDebugHUD");
+            GUILayout.Label("HUD");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Show HUD")) { ShowHud(); }
             if (GUILayout.Button("Hide HUD")) { HideHud(); }
@@ -278,7 +279,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
             GUILayout.EndHorizontal();
             GUILayout.Space(8f);
 
-            GUILayout.Label("SymphonyStopWatch");
+            GUILayout.Label("StopWatch");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Measure Workload")) { MeasureWorkload(); }
             if (GUILayout.Button("Stop Unknown Id")) { StopUnknownStopwatch(); }

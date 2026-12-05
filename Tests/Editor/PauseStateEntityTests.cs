@@ -22,7 +22,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void InitialState_IsNotPaused()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
 
             Assert.That(state.IsPausedAny, Is.False);
             Assert.That(state.IsPaused(typeof(IGameplayCategory)), Is.False);
@@ -33,7 +33,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SetPaused_DifferentValue_ChangesStateAndReportsChange()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
 
             bool changed = state.SetPaused(typeof(IGameplayCategory), true);
 
@@ -49,7 +49,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SetPaused_SameValue_ReportsNoChange()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
             state.SetPaused(typeof(IGameplayCategory), true);
 
             bool changed = state.SetPaused(typeof(IGameplayCategory), true);
@@ -62,7 +62,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SetPaused_InitialFalse_ReportsNoChange()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
 
             Assert.That(state.SetPaused(typeof(IGameplayCategory), false), Is.False);
         }
@@ -76,7 +76,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SetPaused_PerCategory_IsIndependent()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
 
             state.SetPaused(typeof(IGameplayCategory), true);
 
@@ -88,7 +88,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void IsPausedAny_OneCategoryPaused_IsTrue()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
             state.SetPaused(typeof(IGameplayCategory), true);
             state.SetPaused(typeof(IUiCategory), false);
 
@@ -99,7 +99,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void IsPausedAny_AllCategoriesResumed_IsFalse()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
             state.SetPaused(typeof(IGameplayCategory), true);
             state.SetPaused(typeof(IUiCategory), true);
 
@@ -118,7 +118,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Categories_ResumedCategory_Remains()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
             state.SetPaused(typeof(IGameplayCategory), true);
             state.SetPaused(typeof(IGameplayCategory), false);
 
@@ -129,7 +129,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Reset_ClearsEveryCategory()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
             state.SetPaused(typeof(IGameplayCategory), true);
             state.SetPaused(typeof(IUiCategory), true);
 
@@ -143,7 +143,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void NullCategory_Throws()
         {
-            PauseStateEntity state = new();
+            StateEntity state = new();
 
             Assert.Throws<ArgumentNullException>(() => state.IsPaused(null));
             Assert.Throws<ArgumentNullException>(() => state.SetPaused(null, true));

@@ -18,9 +18,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_NoSelection_ReturnsNone()
         {
-            SaveDataBindingSourceEnum source = SaveDataBindingState.Resolve(false, true, true);
+            ManuscriptBindingSourceEnum source = ManuscriptBindingState.Resolve(false, true, true);
 
-            Assert.That(source, Is.EqualTo(SaveDataBindingSourceEnum.None));
+            Assert.That(source, Is.EqualTo(ManuscriptBindingSourceEnum.None));
         }
 
         /// <summary>
@@ -29,9 +29,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_RegistryLoaded_ReturnsRegistry()
         {
-            SaveDataBindingSourceEnum source = SaveDataBindingState.Resolve(true, true, false);
+            ManuscriptBindingSourceEnum source = ManuscriptBindingState.Resolve(true, true, false);
 
-            Assert.That(source, Is.EqualTo(SaveDataBindingSourceEnum.Registry));
+            Assert.That(source, Is.EqualTo(ManuscriptBindingSourceEnum.Registry));
         }
 
         /// <summary>
@@ -40,9 +40,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_LocalContentLoaded_ReturnsLoaded()
         {
-            SaveDataBindingSourceEnum source = SaveDataBindingState.Resolve(true, false, true);
+            ManuscriptBindingSourceEnum source = ManuscriptBindingState.Resolve(true, false, true);
 
-            Assert.That(source, Is.EqualTo(SaveDataBindingSourceEnum.Loaded));
+            Assert.That(source, Is.EqualTo(ManuscriptBindingSourceEnum.Loaded));
         }
 
         /// <summary>
@@ -51,9 +51,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_LocalContentNotLoaded_ReturnsInstance()
         {
-            SaveDataBindingSourceEnum source = SaveDataBindingState.Resolve(true, false, false);
+            ManuscriptBindingSourceEnum source = ManuscriptBindingState.Resolve(true, false, false);
 
-            Assert.That(source, Is.EqualTo(SaveDataBindingSourceEnum.Instance));
+            Assert.That(source, Is.EqualTo(ManuscriptBindingSourceEnum.Instance));
         }
 
         /// <summary>
@@ -62,9 +62,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Resolve_RegistryLoaded_TakesPrecedenceOverLocalContent()
         {
-            SaveDataBindingSourceEnum source = SaveDataBindingState.Resolve(true, true, true);
+            ManuscriptBindingSourceEnum source = ManuscriptBindingState.Resolve(true, true, true);
 
-            Assert.That(source, Is.EqualTo(SaveDataBindingSourceEnum.Registry));
+            Assert.That(source, Is.EqualTo(ManuscriptBindingSourceEnum.Registry));
         }
 
         /// <summary>
@@ -73,12 +73,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetLampUssClassName_EverySource_ReturnsDistinctName()
         {
-            Array sources = Enum.GetValues(typeof(SaveDataBindingSourceEnum));
+            Array sources = Enum.GetValues(typeof(ManuscriptBindingSourceEnum));
             HashSet<string> classNames = new();
 
-            foreach (SaveDataBindingSourceEnum source in sources)
+            foreach (ManuscriptBindingSourceEnum source in sources)
             {
-                classNames.Add(SaveDataBindingState.GetLampUssClassName(source));
+                classNames.Add(ManuscriptBindingState.GetLampUssClassName(source));
             }
 
             Assert.That(classNames.Count, Is.EqualTo(sources.Length));
@@ -90,10 +90,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AllLampUssClassNames_ContainsEveryClassName()
         {
-            foreach (SaveDataBindingSourceEnum source in Enum.GetValues(typeof(SaveDataBindingSourceEnum)))
+            foreach (ManuscriptBindingSourceEnum source in Enum.GetValues(typeof(ManuscriptBindingSourceEnum)))
             {
-                string className = SaveDataBindingState.GetLampUssClassName(source);
-                Assert.That(SaveDataBindingState.AllLampUssClassNames, Does.Contain(className));
+                string className = ManuscriptBindingState.GetLampUssClassName(source);
+                Assert.That(ManuscriptBindingState.AllLampUssClassNames, Does.Contain(className));
             }
         }
 
@@ -103,9 +103,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetDisplayText_EverySource_ReturnsNonEmpty()
         {
-            foreach (SaveDataBindingSourceEnum source in Enum.GetValues(typeof(SaveDataBindingSourceEnum)))
+            foreach (ManuscriptBindingSourceEnum source in Enum.GetValues(typeof(ManuscriptBindingSourceEnum)))
             {
-                Assert.That(SaveDataBindingState.GetDisplayText(source), Is.Not.Empty);
+                Assert.That(ManuscriptBindingState.GetDisplayText(source), Is.Not.Empty);
             }
         }
 
@@ -115,7 +115,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void BuildStatusSuffix_Loading_ReportsLoading()
         {
-            string suffix = SaveDataBindingState.BuildStatusSuffix(true, false);
+            string suffix = ManuscriptBindingState.BuildStatusSuffix(true, false);
 
             Assert.That(suffix, Does.Contain("Loading"));
         }
@@ -126,7 +126,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void BuildStatusSuffix_Dirty_ReportsUnsavedChange()
         {
-            string suffix = SaveDataBindingState.BuildStatusSuffix(false, true);
+            string suffix = ManuscriptBindingState.BuildStatusSuffix(false, true);
 
             Assert.That(suffix, Does.Contain("未保存"));
         }
@@ -137,7 +137,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void BuildStatusSuffix_Idle_ReturnsEmpty()
         {
-            string suffix = SaveDataBindingState.BuildStatusSuffix(false, false);
+            string suffix = ManuscriptBindingState.BuildStatusSuffix(false, false);
 
             Assert.That(suffix, Is.Empty);
         }

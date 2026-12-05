@@ -13,7 +13,7 @@ namespace SymphonyFramework.Editor
     ///     プロジェクト共有のビルド前検証設定を保持する。
     /// </summary>
     [FilePath(
-        EditorSymphonyConstant.PROJCET_SETTING_FILE_PATH + nameof(BuildValidationConfig) + ".asset",
+        EditorConstant.PROJCET_SETTING_FILE_PATH + nameof(BuildValidationConfig) + ".asset",
         FilePathAttribute.Location.ProjectFolder)]
     internal sealed class BuildValidationConfig : ScriptableSingleton<BuildValidationConfig>
     {

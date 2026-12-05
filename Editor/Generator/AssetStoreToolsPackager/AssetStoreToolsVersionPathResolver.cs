@@ -88,7 +88,7 @@ namespace SymphonyFramework.Editor
 
             return string.Equals(
                 fileName,
-                EditorSymphonyConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME,
+                EditorConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME,
                 StringComparison.OrdinalIgnoreCase);
         }
 

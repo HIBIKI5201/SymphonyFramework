@@ -3,7 +3,6 @@ using System.Collections;
 using System.Threading;
 
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -13,7 +12,7 @@ namespace SymphonyFramework.Pause
     /// <summary>
     ///     ポーズ状態の操作とポーズ対応の待機APIを提供する。
     /// </summary>
-    /// <remarks> 引数を検証し、状態操作を<see cref="PauseService"/>へ委譲する。 </remarks>
+    /// <remarks> 引数を検証し、状態操作を<see cref="FermataService"/>へ委譲する。 </remarks>
     public static class Fermata
     {
         #region 外部向けAPI
@@ -22,8 +21,8 @@ namespace SymphonyFramework.Pause
         ///     ポーズ機構の管理状態を取得する。
         /// </summary>
         /// <returns> 現在のポーズ状態と購読件数。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
-        public static PauseInfo GetPauseInfo()
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        public static Info GetPauseInfo()
         {
             return EnsureQuery().GetInfo();
         }
@@ -38,13 +37,13 @@ namespace SymphonyFramework.Pause
         ///     そのカテゴリーを実装した対象だけが停止し、他のカテゴリーの対象は動き続ける。
         ///     <see cref="IPausable"/>自身を指定すると、カテゴリーを明示していない対象を操作する。
         /// </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
         public static void SetPause<TCategory>(bool isPaused)
             where TCategory : IPausable
         {
-            PauseService service = EnsureInitialized();
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            FermataService service = EnsureInitialized();
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             service.SetPaused(typeof(TCategory), isPaused);
         }
@@ -55,13 +54,13 @@ namespace SymphonyFramework.Pause
         /// <typeparam name="TCategory"> 対象のカテゴリー。 </typeparam>
         /// <returns> ポーズ中の場合はtrue。 </returns>
         /// <remarks> 一度も止めていないカテゴリーはfalseを返す。 </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
         public static bool IsPaused<TCategory>()
             where TCategory : IPausable
         {
-            PauseService service = EnsureInitialized();
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            FermataService service = EnsureInitialized();
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return service.IsPaused(typeof(TCategory));
         }
@@ -74,7 +73,7 @@ namespace SymphonyFramework.Pause
         ///     **「全部止める」はカテゴリーではなく操作である。** 全体を表すカテゴリー型を
         ///     作ると、利用側が「それも実装するべきか」を毎回考えることになる。
         /// </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         public static void SetPauseAll(bool isPaused)
         {
             EnsureInitialized().SetPausedAll(isPaused);
@@ -84,7 +83,7 @@ namespace SymphonyFramework.Pause
         ///     どれか1つでもカテゴリーがポーズ中かどうかを返す。
         /// </summary>
         /// <returns> 1つでもポーズ中の場合はtrue。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         public static bool IsPausedAny()
         {
             return EnsureInitialized().IsPausedAny;
@@ -95,7 +94,7 @@ namespace SymphonyFramework.Pause
         /// </summary>
         /// <param name="handler"> 新しいポーズ状態を受け取る処理。 </param>
         /// <remarks> 同じ値の再設定では通知しない。 </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         public static void AddPauseChangedHandler(Action<bool> handler)
         {
@@ -106,7 +105,7 @@ namespace SymphonyFramework.Pause
         ///     全カテゴリーをまとめたポーズ状態の通知の購読を解除する。
         /// </summary>
         /// <param name="handler"> 購読時に渡した処理。 </param>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         public static void RemovePauseChangedHandler(Action<bool> handler)
         {
@@ -122,14 +121,14 @@ namespace SymphonyFramework.Pause
         ///     **eventはジェネリックにできないためメソッドで提供する。** C#で型パラメータを
         ///     持てるのはメソッドと型だけであり、eventはメンバーであるため書けない。
         /// </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
         public static void AddPauseChangedHandler<TCategory>(Action<bool> handler)
             where TCategory : IPausable
         {
-            PauseService service = EnsureInitialized();
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            FermataService service = EnsureInitialized();
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             service.AddPauseChangedHandler(typeof(TCategory), handler);
         }
@@ -139,14 +138,14 @@ namespace SymphonyFramework.Pause
         /// </summary>
         /// <typeparam name="TCategory"> 対象のカテゴリー。 </typeparam>
         /// <param name="handler"> 購読時に渡した処理。 </param>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
         public static void RemovePauseChangedHandler<TCategory>(Action<bool> handler)
             where TCategory : IPausable
         {
-            PauseService service = EnsureInitialized();
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            FermataService service = EnsureInitialized();
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             service.RemovePauseChangedHandler(typeof(TCategory), handler);
         }
@@ -156,13 +155,13 @@ namespace SymphonyFramework.Pause
         /// </summary>
         /// <typeparam name="TCategory"> 対象のカテゴリー。 </typeparam>
         /// <returns> そのカテゴリーのポーズ状態と、属する対象の件数。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
-        public static PauseInfo GetPauseInfo<TCategory>()
+        public static Info GetPauseInfo<TCategory>()
             where TCategory : IPausable
         {
-            PauseQuery query = EnsureQuery();
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            FermataQuery query = EnsureQuery();
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return query.GetInfo(typeof(TCategory));
         }
@@ -186,7 +185,7 @@ namespace SymphonyFramework.Pause
         public static Awaitable NextFrameAsync<TCategory>(CancellationToken token = default)
             where TCategory : IPausable
         {
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return NextFrameCoreAsync(static query => query.IsPaused(typeof(TCategory)), token);
         }
@@ -244,7 +243,7 @@ namespace SymphonyFramework.Pause
             CancellationToken token = default)
             where TCategory : IPausable
         {
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return WaitForSecondsCoreAsync(
                 static query => query.IsPaused(typeof(TCategory)), seconds, nameof(seconds), token);
@@ -275,7 +274,7 @@ namespace SymphonyFramework.Pause
             CancellationToken token = default)
             where TCategory : IPausable
         {
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return WaitUntilCoreAsync(static query => query.IsPaused(typeof(TCategory)), action, token);
         }
@@ -316,7 +315,7 @@ namespace SymphonyFramework.Pause
             where TCategory : IPausable
         {
             ValidateDestroyArguments(obj, seconds);
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return DestroyAfterDelayCoreAsync(
                 static query => query.IsPaused(typeof(TCategory)), obj, seconds, token);
@@ -358,7 +357,7 @@ namespace SymphonyFramework.Pause
             where TCategory : IPausable
         {
             ValidateInvokeArguments(action, seconds);
-            PauseCategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
+            CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
             return InvokeAfterDelayCoreAsync(
                 static query => query.IsPaused(typeof(TCategory)), action, seconds, token);
@@ -369,7 +368,7 @@ namespace SymphonyFramework.Pause
         /// </summary>
         /// <param name="pausable"> ポーズ通知を受け取る対象。 </param>
         /// <remarks> 対象が実装しているカテゴリーのポーズ状態が変わったときに、Pause / Resumeを呼ぶ。 </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         public static void Register(IPausable pausable)
         {
             // PauseとResumeを同じ対象へ通知できるよう、Serviceへ購読を委譲する。
@@ -380,7 +379,7 @@ namespace SymphonyFramework.Pause
         ///     ポーズ状態の変更通知から解除する。
         /// </summary>
         /// <param name="pausable"> ポーズ通知を解除する対象。 </param>
-        /// <exception cref="SymphonyNotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
         public static void Unregister(IPausable pausable)
         {
             // 登録時の通知処理を特定して除去できるServiceへ解除を委譲する。
@@ -391,9 +390,9 @@ namespace SymphonyFramework.Pause
 
         #region 内部処理
 
-        private static PauseService _service;
-        private static PauseQuery _query;
-        private static PauseViewModel _viewModel;
+        private static FermataService _service;
+        private static FermataQuery _query;
+        private static FermataViewModel _viewModel;
 
         /// <summary>
         ///     ポーズ状態を考慮して次のフレームまで待機する本体。
@@ -406,10 +405,10 @@ namespace SymphonyFramework.Pause
         ///     カテゴリーを指定しない版は「いずれかのカテゴリーがポーズ中」を判定に使う。
         /// </remarks>
         private static async Awaitable NextFrameCoreAsync(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             CancellationToken token)
         {
-            PauseQuery query = EnsureQuery();
+            FermataQuery query = EnsureQuery();
 
             // 呼び出し時点でポーズ中なら待機を1フレーム延長し、フレーム処理の進行を遅らせる。
             if (isPaused(query)) { await Awaitable.NextFrameAsync(token); }
@@ -431,16 +430,16 @@ namespace SymphonyFramework.Pause
         ///     Enumeratorを受け取るだけでは何も起きないという、従来からの挙動を保つ。
         /// </remarks>
         private static IEnumerator WaitForSecondsCore(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             float seconds,
             string parameterName,
             Type category = null)
         {
-            PauseQuery query = EnsureQuery();
+            FermataQuery query = EnsureQuery();
 
             if (category != null)
             {
-                PauseCategoryResolver.ValidateOperableCategory(category, "TCategory");
+                CategoryResolver.ValidateOperableCategory(category, "TCategory");
             }
 
             ValidateDuration(seconds, parameterName);
@@ -462,12 +461,12 @@ namespace SymphonyFramework.Pause
         /// <param name="token"> 待機を中断するためのトークン。 </param>
         /// <returns> 待機処理を表すAwaitable。 </returns>
         private static async Awaitable WaitForSecondsCoreAsync(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             float seconds,
             string parameterName,
             CancellationToken token)
         {
-            PauseQuery query = EnsureQuery();
+            FermataQuery query = EnsureQuery();
             ValidateDuration(seconds, parameterName);
 
             // ポーズ中のdeltaTimeを残り時間へ反映せず、待機の進行をポーズ状態へ追従させる。
@@ -486,17 +485,17 @@ namespace SymphonyFramework.Pause
         /// <param name="token"> 待機を中断するためのトークン。 </param>
         /// <returns> 条件成立までの待機処理を表すAwaitable。 </returns>
         private static async Awaitable WaitUntilCoreAsync(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             Func<bool> action,
             CancellationToken token)
         {
-            PauseQuery query = EnsureQuery();
+            FermataQuery query = EnsureQuery();
 
             // 終了条件を評価できない待機は開始させない。
             if (action == null) { throw new ArgumentNullException(nameof(action)); }
 
             // 条件は毎フレーム観測し、Tweenなど外部で進む処理の完了へ追従する。
-            await SymphonyAwaitable.WaitWhile(() => !action.Invoke(), token);
+            await SymphonyFramework.Utility.Awaitable.WaitWhile(() => !action.Invoke(), token);
 
             // 条件成立時点がポーズ中なら、後続処理を同じフレームで再開させない。
             if (isPaused(query)) { await Awaitable.NextFrameAsync(token); }
@@ -511,7 +510,7 @@ namespace SymphonyFramework.Pause
         /// <param name="token"> 待機を中断するためのトークン。 </param>
         /// <returns> 破棄までの待機を表すAwaitable。 </returns>
         private static async Awaitable DestroyAfterDelayCoreAsync(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             GameObject obj,
             float durationSeconds,
             CancellationToken token)
@@ -531,7 +530,7 @@ namespace SymphonyFramework.Pause
         /// <param name="token"> 待機を中断するためのトークン。 </param>
         /// <returns> 実行までの待機を表すAwaitable。 </returns>
         private static async Awaitable InvokeAfterDelayCoreAsync(
-            Func<PauseQuery, bool> isPaused,
+            Func<FermataQuery, bool> isPaused,
             Action action,
             float durationSeconds,
             CancellationToken token)
@@ -578,18 +577,18 @@ namespace SymphonyFramework.Pause
         ///     Compositionから内部レイヤーが結合済みであることを確認する。
         /// </summary>
         /// <returns> 処理を委譲するService。 </returns>
-        private static PauseService EnsureInitialized()
+        private static FermataService EnsureInitialized()
         {
-            return _service ?? throw new SymphonyNotInitializedException(typeof(Fermata));
+            return _service ?? throw new NotInitializedException(typeof(Fermata));
         }
 
         /// <summary>
         ///     Compositionから読み取り層が結合済みであることを確認する。
         /// </summary>
         /// <returns> 状態を読み取るQuery。 </returns>
-        private static PauseQuery EnsureQuery()
+        private static FermataQuery EnsureQuery()
         {
-            return _query ?? throw new SymphonyNotInitializedException(typeof(Fermata));
+            return _query ?? throw new NotInitializedException(typeof(Fermata));
         }
 
         /// <summary>
@@ -613,7 +612,7 @@ namespace SymphonyFramework.Pause
         internal static bool IsInitialized => _service != null;
 
         /// <summary> 状態表示に接続するためのViewModel。未初期化の場合はnull。 </summary>
-        internal static PauseViewModel CurrentViewModel => _viewModel;
+        internal static FermataViewModel CurrentViewModel => _viewModel;
 
         /// <summary>
         ///     ポーズ状態とイベント購読を初期状態へ戻し、内部レイヤーを結合する。
@@ -624,11 +623,11 @@ namespace SymphonyFramework.Pause
             ResetRuntimeState();
 
             // 状態と購読を共有するService、Query、ViewModelを同じCompositionで結合する。
-            PauseStateEntity state = new();
+            StateEntity state = new();
             PausableRegistry registry = new();
-            _service = new PauseService(state, registry);
-            _query = new PauseQuery(state, registry);
-            _viewModel = new PauseViewModel(_query, _service);
+            _service = new FermataService(state, registry);
+            _query = new FermataQuery(state, registry);
+            _viewModel = new FermataViewModel(_query, _service);
         }
 
         /// <summary>

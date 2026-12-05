@@ -16,28 +16,28 @@ namespace SymphonyFramework.Tests
         [TestCase("Missing")]
         public void TryGetInfo_UntrackedScene_ReturnsFalse(string sceneName)
         {
-            var query = new SceneLoadQuery(new SceneLoadRegistry());
+            var query = new LoadQuery(new LoadRegistry());
 
-            bool found = query.TryGetInfo(sceneName, out SceneLoadInfo sceneInfo);
+            bool found = query.TryGetInfo(sceneName, out LoadInfo sceneInfo);
 
             Assert.That(found, Is.False);
-            Assert.That(sceneInfo, Is.EqualTo(default(SceneLoadInfo)));
+            Assert.That(sceneInfo, Is.EqualTo(default(LoadInfo)));
         }
 
         /// <summary> Entityの全観測値とActive判定をInfoへ変換する。 </summary>
         [Test]
         public void TryGetInfo_TrackedActiveScene_ReturnsSnapshot()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 7));
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game", 7));
             registry.SetActiveScene("Game");
-            var query = new SceneLoadQuery(registry);
+            var query = new LoadQuery(registry);
 
-            bool found = query.TryGetInfo("Game", out SceneLoadInfo sceneInfo);
+            bool found = query.TryGetInfo("Game", out LoadInfo sceneInfo);
 
             Assert.That(found, Is.True);
             Assert.That(sceneInfo.SceneName, Is.EqualTo("Game"));
-            Assert.That(sceneInfo.State, Is.EqualTo(SceneLoadStateEnum.Complete));
+            Assert.That(sceneInfo.State, Is.EqualTo(LoadStateEnum.Complete));
             Assert.That(sceneInfo.Priority, Is.EqualTo(7));
             Assert.That(sceneInfo.Progress, Is.EqualTo(1f));
             Assert.That(sceneInfo.IsActive, Is.True);
@@ -47,13 +47,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_MultipleScenes_ReturnsOrdinalOrder()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Zebra"));
-            registry.RegisterLoaded(new SceneLoadRequest("Alpha"));
-            registry.RegisterLoaded(new SceneLoadRequest("middle"));
-            var query = new SceneLoadQuery(registry);
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Zebra"));
+            registry.RegisterLoaded(new LoadRequest("Alpha"));
+            registry.RegisterLoaded(new LoadRequest("middle"));
+            var query = new LoadQuery(registry);
 
-            IReadOnlyList<SceneLoadInfo> sceneInfos = query.GetInfos();
+            IReadOnlyList<LoadInfo> sceneInfos = query.GetInfos();
 
             Assert.That(
                 new[]
@@ -69,20 +69,20 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_EntityChangesAfterRead_PreservesPreviousSnapshot()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 2));
-            var query = new SceneLoadQuery(registry);
-            IReadOnlyList<SceneLoadInfo> previous = query.GetInfos();
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game", 2));
+            var query = new LoadQuery(registry);
+            IReadOnlyList<LoadInfo> previous = query.GetInfos();
 
-            SceneLoadEntity entity = registry.StartLoading(
-                new SceneLoadRequest("Game", 10));
+            LoadEntity entity = registry.StartLoading(
+                new LoadRequest("Game", 10));
             entity.ReportProgress(0.5f);
-            IReadOnlyList<SceneLoadInfo> current = query.GetInfos();
+            IReadOnlyList<LoadInfo> current = query.GetInfos();
 
-            Assert.That(previous[0].State, Is.EqualTo(SceneLoadStateEnum.Complete));
+            Assert.That(previous[0].State, Is.EqualTo(LoadStateEnum.Complete));
             Assert.That(previous[0].Priority, Is.EqualTo(2));
             Assert.That(previous[0].Progress, Is.EqualTo(1f));
-            Assert.That(current[0].State, Is.EqualTo(SceneLoadStateEnum.Loading));
+            Assert.That(current[0].State, Is.EqualTo(LoadStateEnum.Loading));
             Assert.That(current[0].Priority, Is.EqualTo(10));
             Assert.That(current[0].Progress, Is.EqualTo(0.5f));
         }
@@ -91,16 +91,16 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetDtos_TrackedActiveScene_ReturnsDisplayValues()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 3));
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game", 3));
             registry.SetActiveScene("Game");
-            var query = new SceneLoadQuery(registry);
+            var query = new LoadQuery(registry);
 
-            IReadOnlyList<SceneLoadDto> sceneDtos = query.GetDtos();
+            IReadOnlyList<LoadDto> sceneDtos = query.GetDtos();
 
             Assert.That(sceneDtos, Has.Count.EqualTo(1));
             Assert.That(sceneDtos[0].SceneName, Is.EqualTo("Game"));
-            Assert.That(sceneDtos[0].State, Is.EqualTo(SceneLoadStateEnum.Complete));
+            Assert.That(sceneDtos[0].State, Is.EqualTo(LoadStateEnum.Complete));
             Assert.That(sceneDtos[0].Priority, Is.EqualTo(3));
             Assert.That(sceneDtos[0].Progress, Is.EqualTo(1f));
             Assert.That(sceneDtos[0].IsActive, Is.True);

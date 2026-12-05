@@ -20,7 +20,7 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _hostObject = new GameObject("Partitura Test Host");
-            ServiceHostComponent host = _hostObject.AddComponent<ServiceHostComponent>();
+            HostComponent host = _hostObject.AddComponent<HostComponent>();
             Partitura.Initialize(host);
         }
 
@@ -50,7 +50,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Get_NotRegistered_ThrowsServiceNotRegisteredException()
         {
-            Assert.Throws<ServiceNotRegisteredException>(() => Partitura.Get<ServiceA>());
+            Assert.Throws<NotRegisteredException>(() => Partitura.Get<ServiceA>());
         }
 
         /// <summary> 破棄済みのUnity Objectは未登録と同じ例外にする。 </summary>
@@ -61,7 +61,7 @@ namespace SymphonyFramework.Tests
             Partitura.Register(_target);
             Object.DestroyImmediate(_target);
 
-            Assert.Throws<ServiceNotRegisteredException>(() => Partitura.Get<GameObject>());
+            Assert.Throws<NotRegisteredException>(() => Partitura.Get<GameObject>());
         }
 
         /// <summary> 別インスタンスを渡したDestroyは、登録を消さずfalseを返す。 </summary>
@@ -135,7 +135,7 @@ namespace SymphonyFramework.Tests
         {
             _target = new GameObject("Lifetime Target");
             Transform persistent = _target.transform;
-            Partitura.Register(persistent, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(persistent, LifetimeEnum.Persistent);
 
             Assert.That(persistent.parent, Is.SameAs(_hostObject.transform));
         }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using SymphonyFramework.Services;
-using SymphonyFramework.Utility;
 
 using UnityEditor;
 using UnityEngine;
@@ -22,8 +21,7 @@ namespace SymphonyFramework.Editor
         sourceNamespace: "SymphonyFrameWork.Editor",
         sourceAssembly: "SymphonyFrameWork.Editor",
         sourceClassName: "ServiceLocateWindow")]
-    public sealed partial class PartituraWindow :
-        SymphonyVisualElement,
+    public sealed partial class PartituraWindow : SymphonyFramework.Utility.VisualElement,
         IDisposable
     {
         #region 外部向けAPI
@@ -35,7 +33,7 @@ namespace SymphonyFramework.Editor
         ///     UXMLの基準パスはパッケージ導入とAssets直置きの双方を解決する。
         /// </remarks>
         public PartituraWindow() : base(
-            SymphonyAdministrator.UITK_UXML_PATH + "PartituraWindow.uxml",
+            Administrator.UITK_UXML_PATH + "PartituraWindow.uxml",
             InitializeTypeEnum.None,
             LoadTypeEnum.AssetDataBase)
         { }
@@ -95,10 +93,10 @@ namespace SymphonyFramework.Editor
         protected override Awaitable Initialize_S(VisualElement container)
         {
             // 非同期UXML初期化より先にWindowが閉じられた場合は、購読を開始しない。
-            if (_isDisposed) { return SymphonyAwaitable.Completed(); }
+            if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
 
             // RuntimeのDtoとUser Settingsを表示するVisualElementをUXMLへ接続する。
-            SymphonyDocumentationGUI.BindOpenButton(container, SymphonyDocumentPageEnum.Partitura);
+            DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Partitura);
 
             _locateList = container.Q<ListView>("locate-list");
             _locateList.makeItem = () => new Label();
@@ -117,7 +115,7 @@ namespace SymphonyFramework.Editor
             // ListViewの匿名ラムダは要素と同時に破棄されるが、static eventは明示解除できる形で購読する。
             EditorApplication.playModeStateChanged += PlayModeStateChangedHandler;
             BindViewModel();
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
         }
 
         /// <summary>
@@ -197,8 +195,8 @@ namespace SymphonyFramework.Editor
         private static void InitializeLogToggles(VisualElement container)
         {
             // 三種類のログ設定を同じUser Settingsアセットへ接続する。
-            SymphonyUserSettingConfig config =
-                SymphonyEditorConfigProvider.GetConfig<SymphonyUserSettingConfig>();
+            UserSettingConfig config =
+                EditorConfigProvider.GetConfig<UserSettingConfig>();
 
             Toggle setInstanceLogActive =
                 container.Q<Toggle>("set_instance-log-active");

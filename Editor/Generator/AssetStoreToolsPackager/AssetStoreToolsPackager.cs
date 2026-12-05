@@ -1,11 +1,14 @@
 ﻿using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -24,7 +27,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     AssetStoreToolsのパッケージ出力ウィンドウを開く。
         /// </summary>
-        [MenuItem(SymphonyConstant.TOOL_MENU_PATH + nameof(ExportAssetStoreToolsFolder), priority = 100)]
+        [MenuItem(Constant.TOOL_MENU_PATH + nameof(ExportAssetStoreToolsFolder), priority = 100)]
         public static void ExportAssetStoreToolsFolder()
         {
             // 設定検証とウィンドウの再利用は表示側へ集約する。
@@ -95,7 +98,7 @@ namespace SymphonyFramework.Editor
             // パイプライン無しでは手順の順序と出力形式を確定できない。
             if (pipeline == null)
             {
-                SymphonyDebugLogger.LogDirect($"[{nameof(AssetStoreToolsPackager)}]\nパイプラインが指定されていません。", LogKindEnum.Error);
+                Logger.LogDirect($"[{nameof(AssetStoreToolsPackager)}]\nパイプラインが指定されていません。", LogKindEnum.Error);
                 return null;
             }
 

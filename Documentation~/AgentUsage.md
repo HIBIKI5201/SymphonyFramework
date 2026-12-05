@@ -14,7 +14,7 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | Partitura | `SymphonyFramework.Services` | `Partitura` | [Partitura](./Modules/Partitura.md) |
 | Attacca | `SymphonyFramework.Scenes` | `Attacca` | [Attacca](./Modules/Attacca.md) |
 | Suite | `SymphonyFramework.Scenes` | `Suite`, `SuiteAsset` | [Suite](./Modules/Suite.md) |
-| Manuscript | `SymphonyFramework.SaveData` | `Manuscript`, `SaveDataContent`, `SaveDataLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
+| Manuscript | `SymphonyFramework.SaveData` | `Manuscript`, `Content`, `LoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
 | Sonority | `SymphonyFramework.Audio` | `Sonority` | [Sonority](./Modules/Sonority.md) |
 | Fermata | `SymphonyFramework.Pause` | `Fermata` | [Fermata](./Modules/Fermata.md) |
 

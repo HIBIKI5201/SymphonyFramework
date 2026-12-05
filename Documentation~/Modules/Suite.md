@@ -43,7 +43,7 @@
 | Suite Name | ブロックの識別名。空ならアセット名を使う。6.xの`Block Name`の値はそのまま読み込む |
 | Entries > Scene Name | ロードするシーン名。Build Settingsのシーンから選ぶ |
 | Entries > Depends On | **このシーンより先にロードを完了させるシーン名。** 候補は同じブロックのシーンだけ |
-| Entries > Priority | Active Sceneの選択に使う優先度。`SceneLoadRequest`と同じ意味 |
+| Entries > Priority | Active Sceneの選択に使う優先度。`LoadRequest`と同じ意味 |
 | Entries > Is Persistent | ブロックをアンロードしてもこのシーンを残す |
 
 ## クイックスタート

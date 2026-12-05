@@ -13,27 +13,27 @@ namespace SymphonyFramework.Tests
         [Test]
         public void RegisterLoaded_ValidRequest_CanBeFound()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
 
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 3));
+            registry.RegisterLoaded(new LoadRequest("Game", 3));
 
-            Assert.That(registry.TryGet("Game", out SceneLoadEntity entity), Is.True);
+            Assert.That(registry.TryGet("Game", out LoadEntity entity), Is.True);
             Assert.That(entity.Priority, Is.EqualTo(3));
-            Assert.That(entity.State, Is.EqualTo(SceneLoadStateEnum.Complete));
+            Assert.That(entity.State, Is.EqualTo(LoadStateEnum.Complete));
         }
 
         /// <summary> Unity側一覧との同期時に既存Entityの優先度を維持する。 </summary>
         [Test]
         public void Synchronize_ExistingScene_PreservesPriority()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game", 7));
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game", 7));
 
             registry.Synchronize(new[] { "Game", "Hud" }, "Game");
 
-            Assert.That(registry.TryGet("Game", out SceneLoadEntity game), Is.True);
+            Assert.That(registry.TryGet("Game", out LoadEntity game), Is.True);
             Assert.That(game.Priority, Is.EqualTo(7));
-            Assert.That(registry.TryGet("Hud", out SceneLoadEntity hud), Is.True);
+            Assert.That(registry.TryGet("Hud", out LoadEntity hud), Is.True);
             Assert.That(hud.Priority, Is.Zero);
             Assert.That(registry.ActiveSceneName, Is.EqualTo("Game"));
         }
@@ -42,12 +42,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryGetHighestPriorityLoaded_MultipleEntities_ReturnsHighest()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Low", 1));
-            registry.RegisterLoaded(new SceneLoadRequest("High", 10));
-            registry.StartLoading(new SceneLoadRequest("Loading", 100));
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Low", 1));
+            registry.RegisterLoaded(new LoadRequest("High", 10));
+            registry.StartLoading(new LoadRequest("Loading", 100));
 
-            bool found = registry.TryGetHighestPriorityLoaded(out SceneLoadEntity entity);
+            bool found = registry.TryGetHighestPriorityLoaded(out LoadEntity entity);
 
             Assert.That(found, Is.True);
             Assert.That(entity.Name, Is.EqualTo("High"));
@@ -57,13 +57,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TakeLoadedAction_PendingAction_ReturnsOnlyOnce()
         {
-            var registry = new SceneLoadRegistry();
+            var registry = new LoadRegistry();
             int invocationCount = 0;
             bool invokeImmediately = registry.RegisterLoadedAction(
                 "Game",
                 () => invocationCount++);
 
-            registry.RegisterLoaded(new SceneLoadRequest("Game"));
+            registry.RegisterLoaded(new LoadRequest("Game"));
             Action action = registry.TakeLoadedAction("Game");
             action?.Invoke();
 
@@ -76,8 +76,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void RegisterLoadedAction_CompletedEntity_RequestsImmediateInvocation()
         {
-            var registry = new SceneLoadRegistry();
-            registry.RegisterLoaded(new SceneLoadRequest("Game"));
+            var registry = new LoadRegistry();
+            registry.RegisterLoaded(new LoadRequest("Game"));
 
             bool invokeImmediately = registry.RegisterLoadedAction(
                 "Game",

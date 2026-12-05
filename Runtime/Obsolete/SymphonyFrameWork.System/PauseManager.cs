@@ -53,7 +53,7 @@ namespace SymphonyFrameWork.System
         }
 
         /// <summary> <see cref="Fermata.GetPauseInfo()" /> へ転送する。 </summary>
-        public static PauseInfo GetPauseInfo() => Fermata.GetPauseInfo();
+        public static Info GetPauseInfo() => Fermata.GetPauseInfo();
 
         /// <summary> <see cref="Fermata.SetPause{TCategory}" /> へ転送する。 </summary>
         public static void SetPause<TCategory>(bool isPaused) where TCategory : SymphonyFramework.Pause.IPausable
@@ -94,7 +94,7 @@ namespace SymphonyFrameWork.System
         }
 
         /// <summary> <see cref="Fermata.GetPauseInfo{TCategory}" /> へ転送する。 </summary>
-        public static PauseInfo GetPauseInfo<TCategory>() where TCategory : SymphonyFramework.Pause.IPausable =>
+        public static Info GetPauseInfo<TCategory>() where TCategory : SymphonyFramework.Pause.IPausable =>
             IsLegacyDefault<TCategory>()
                 ? Fermata.GetPauseInfo<SymphonyFramework.Pause.IPausable>()
                 : Fermata.GetPauseInfo<TCategory>();

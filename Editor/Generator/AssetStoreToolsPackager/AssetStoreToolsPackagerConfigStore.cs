@@ -1,9 +1,12 @@
 ﻿using Newtonsoft.Json;
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -24,7 +27,7 @@ namespace SymphonyFramework.Editor
             // 未設定のルートを有効な相対パスとして扱わない。
             if (string.IsNullOrEmpty(root)) { return string.Empty; }
 
-            return CombinePath(root, EditorSymphonyConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME);
+            return CombinePath(root, EditorConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME);
         }
 
         /// <summary>
@@ -38,7 +41,7 @@ namespace SymphonyFramework.Editor
             // 対象フォルダが未設定なら、設定ファイルの読み込み先を決められない。
             if (string.IsNullOrEmpty(configPath))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
                 return null;
             }
 
@@ -55,7 +58,7 @@ namespace SymphonyFramework.Editor
                 // 除外設定が無視されるため、壊れたファイルとして扱う。
                 if (config == null)
                 {
-                    SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定ファイルの内容が空です: {configPath}", LogKindEnum.Error);
+                    Logger.LogDirect($"{LOG_PREFIX}\n設定ファイルの内容が空です: {configPath}", LogKindEnum.Error);
                     return null;
                 }
 
@@ -63,12 +66,12 @@ namespace SymphonyFramework.Editor
             }
             catch (JsonException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定ファイルの解析に失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n設定ファイルの解析に失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定ファイルの読み込みに失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n設定ファイルの読み込みに失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
         }
@@ -87,7 +90,7 @@ namespace SymphonyFramework.Editor
             // 対象フォルダが未設定なら、設定ファイルの保存先を決められない。
             if (string.IsNullOrEmpty(configPath))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
                 return false;
             }
 
@@ -103,7 +106,7 @@ namespace SymphonyFramework.Editor
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定ファイルの保存に失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n設定ファイルの保存に失敗しました: {configPath}\n{e.Message}", LogKindEnum.Error);
                 return false;
             }
         }
@@ -130,7 +133,7 @@ namespace SymphonyFramework.Editor
             // パッケージ出力へ進み、次回の読み込みでも同じ状態が繰り返される。
             if (!Save(config)) { return null; }
 
-            SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定ファイルを生成しました: {configPath}");
+            Logger.LogDirect($"{LOG_PREFIX}\n設定ファイルを生成しました: {configPath}");
 
             return config.Normalize();
         }
@@ -145,7 +148,7 @@ namespace SymphonyFramework.Editor
             // 設定済みの保存先が存在する場合だけ、ファイル書き込みを許可する。
             if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory)) { return true; }
 
-            SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダが存在しません: {directory}", LogKindEnum.Error);
+            Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダが存在しません: {directory}", LogKindEnum.Error);
             return false;
         }
 

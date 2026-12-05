@@ -15,14 +15,14 @@ namespace SymphonyFramework.Tests
         {
             var instance = new object();
 
-            var entity = new ServiceRegistrationEntity(
+            var entity = new RegistrationEntity(
                 typeof(object),
                 instance,
-                ServiceLifetimeEnum.Persistent);
+                LifetimeEnum.Persistent);
 
             Assert.That(entity.ServiceType, Is.EqualTo(typeof(object)));
             Assert.That(entity.Instance, Is.SameAs(instance));
-            Assert.That(entity.Lifetime, Is.EqualTo(ServiceLifetimeEnum.Persistent));
+            Assert.That(entity.Lifetime, Is.EqualTo(LifetimeEnum.Persistent));
             Assert.That(entity.IsRegistered, Is.True);
         }
 
@@ -30,10 +30,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Unregister_CalledTwice_ChangesOnlyOnce()
         {
-            var entity = new ServiceRegistrationEntity(
+            var entity = new RegistrationEntity(
                 typeof(object),
                 new object(),
-                ServiceLifetimeEnum.Scene);
+                LifetimeEnum.Scene);
 
             bool first = entity.Unregister();
             bool second = entity.Unregister();
@@ -48,10 +48,10 @@ namespace SymphonyFramework.Tests
         public void Constructor_NullServiceType_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>
-                _ = new ServiceRegistrationEntity(
+                _ = new RegistrationEntity(
                     null,
                     new object(),
-                    ServiceLifetimeEnum.Scene));
+                    LifetimeEnum.Scene));
         }
 
         /// <summary> payloadがnullならDomain不変条件違反として拒否する。 </summary>
@@ -59,10 +59,10 @@ namespace SymphonyFramework.Tests
         public void Constructor_NullInstance_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>
-                _ = new ServiceRegistrationEntity(
+                _ = new RegistrationEntity(
                     typeof(object),
                     null,
-                    ServiceLifetimeEnum.Scene));
+                    LifetimeEnum.Scene));
         }
     }
 }

@@ -41,7 +41,7 @@
 3. 利用側asmdefから`SymphonyFramework`を参照する。自動生成enumを使う場合だけ`SymphonyFramework.Enum`も参照する。
 4. `SceneLoadConfig`、`AudioConfig`、`SaveDataConfig`は`internal`である。InspectorまたはProject Settingsから設定し、型として参照しない。
 5. 主要APIはstatic Facadeである。`new`や`.Instance`を使わない。
-6. 初期化は`SymphonyOrchestrator`が自動実行する。Bootstrap用GameObjectや専用シーンを作らない。
+6. 初期化は`Orchestrator`が自動実行する。Bootstrap用GameObjectや専用シーンを作らない。
 7. Runtimeコードから`SymphonyFramework.Editor`を参照しない。
 8. 登録APIと解除APIを同じライフサイクルの対として実装する。
 9. `Library/SymphonyFramework/Cache/Log.txt`はEditor用の生成キャッシュである。編集もコミットもせず、不要なら削除してよい。

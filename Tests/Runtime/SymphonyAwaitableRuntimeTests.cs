@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -21,8 +20,8 @@ namespace SymphonyFramework.Tests
         {
             int frameCount = 0;
             float startedAt = Time.realtimeSinceStartup;
-            Task task = SymphonyAwaitable.AsTask(
-                SymphonyAwaitable.WithTimeout(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
+                SymphonyFramework.Utility.Awaitable.WithTimeout(
                     token => WaitUntilCanceledAsync(
                         token,
                         () => frameCount++),
@@ -44,8 +43,8 @@ namespace SymphonyFramework.Tests
         {
             using var cancellationSource = new CancellationTokenSource();
             bool receivedTimeoutCancellation = false;
-            Task task = SymphonyAwaitable.AsTask(
-                SymphonyAwaitable.WithTimeout(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
+                SymphonyFramework.Utility.Awaitable.WithTimeout(
                     token =>
                     {
                         receivedTimeoutCancellation = token.IsCancellationRequested;
@@ -68,8 +67,8 @@ namespace SymphonyFramework.Tests
         public IEnumerator WaitWhile_CanceledAfterWaiting_PropagatesCancellation()
         {
             using var cancellationSource = new CancellationTokenSource();
-            Task task = SymphonyAwaitable.AsTask(
-                SymphonyAwaitable.WaitWhile(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
+                SymphonyFramework.Utility.Awaitable.WaitWhile(
                     () => true,
                     cancellationSource.Token));
 
@@ -139,7 +138,7 @@ namespace SymphonyFramework.Tests
         private static async Task<int> AwaitFromTaskAndGetContinuationThreadAsync(
             Task task)
         {
-            await SymphonyAwaitable.FromTask(task);
+            await SymphonyFramework.Utility.Awaitable.FromTask(task);
             return Thread.CurrentThread.ManagedThreadId;
         }
 
@@ -151,7 +150,7 @@ namespace SymphonyFramework.Tests
             Task<int> task,
             Action<int> resultObserver)
         {
-            int result = await SymphonyAwaitable.FromTask(task);
+            int result = await SymphonyFramework.Utility.Awaitable.FromTask(task);
             resultObserver.Invoke(result);
             return Thread.CurrentThread.ManagedThreadId;
         }

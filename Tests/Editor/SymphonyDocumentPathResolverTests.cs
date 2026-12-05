@@ -24,9 +24,9 @@ namespace SymphonyFramework.Tests
                 Directory.CreateDirectory(Path.GetDirectoryName(expected));
                 File.WriteAllText(expected, "<!DOCTYPE html>");
 
-                bool resolved = SymphonyDocumentPathResolver.TryResolveLocalPath(
+                bool resolved = DocumentPathResolver.TryResolveLocalPath(
                     root,
-                    SymphonyDocumentPageEnum.Attacca,
+                    DocumentPageEnum.Attacca,
                     out string localPath);
 
                 Assert.That(resolved, Is.True);
@@ -46,9 +46,9 @@ namespace SymphonyFramework.Tests
 
             try
             {
-                bool resolved = SymphonyDocumentPathResolver.TryResolveLocalPath(
+                bool resolved = DocumentPathResolver.TryResolveLocalPath(
                     root,
-                    SymphonyDocumentPageEnum.Attacca,
+                    DocumentPageEnum.Attacca,
                     out string localPath);
 
                 Assert.That(resolved, Is.False);
@@ -64,9 +64,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void TryResolveLocalPath_EmptyRoot_ReturnsFalse()
         {
-            bool resolved = SymphonyDocumentPathResolver.TryResolveLocalPath(
+            bool resolved = DocumentPathResolver.TryResolveLocalPath(
                 string.Empty,
-                SymphonyDocumentPageEnum.Attacca,
+                DocumentPageEnum.Attacca,
                 out string localPath);
 
             Assert.That(resolved, Is.False);
@@ -77,13 +77,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ResolveFallbackUrl_KnownPage_PointsToMarkdownOnMain()
         {
-            string url = SymphonyDocumentPathResolver.ResolveFallbackUrl(
-                SymphonyDocumentPageEnum.Attacca);
+            string url = DocumentPathResolver.ResolveFallbackUrl(
+                DocumentPageEnum.Attacca);
 
             Assert.That(
                 url,
                 Is.EqualTo(
-                    SymphonyDocumentPathResolver.REPOSITORY_URL
+                    DocumentPathResolver.REPOSITORY_URL
                     + "/blob/main/Documentation~/Modules/Attacca.md"));
         }
 
@@ -91,13 +91,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ResolveFallbackUrl_IndexPage_PointsToIndexMarkdownOnMain()
         {
-            string url = SymphonyDocumentPathResolver.ResolveFallbackUrl(
-                SymphonyDocumentPageEnum.Index);
+            string url = DocumentPathResolver.ResolveFallbackUrl(
+                DocumentPageEnum.Index);
 
             Assert.That(
                 url,
                 Is.EqualTo(
-                    SymphonyDocumentPathResolver.REPOSITORY_URL
+                    DocumentPathResolver.REPOSITORY_URL
                     + "/blob/main/Documentation~/index.md"));
         }
 
@@ -108,7 +108,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ToFileUrl_PathWithSpace_IsPercentEncoded()
         {
-            string url = SymphonyDocumentPathResolver.ToFileUrl(
+            string url = DocumentPathResolver.ToFileUrl(
                 Path.Combine(Path.GetTempPath(), "Sinfonia Studio", "index.html"));
 
             Assert.That(url, Does.StartWith("file:///"));
@@ -120,11 +120,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AllPages_HaveDocumentFileName()
         {
-            foreach (SymphonyDocumentPageEnum page in
-                     Enum.GetValues(typeof(SymphonyDocumentPageEnum)))
+            foreach (DocumentPageEnum page in
+                     Enum.GetValues(typeof(DocumentPageEnum)))
             {
                 Assert.That(
-                    SymphonyDocumentPathResolver.TryGetDocumentName(page, out string documentName),
+                    DocumentPathResolver.TryGetDocumentName(page, out string documentName),
                     Is.True,
                     $"{page} に対応する文書名がありません。");
                 Assert.That(documentName, Is.Not.Empty);
@@ -138,13 +138,13 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AllPages_HaveGeneratedHtmlInPackage()
         {
-            string frameworkRoot = SymphonyConstant.GetFrameworkAbsolutePath();
+            string frameworkRoot = Constant.GetFrameworkAbsolutePath();
 
-            foreach (SymphonyDocumentPageEnum page in
-                     Enum.GetValues(typeof(SymphonyDocumentPageEnum)))
+            foreach (DocumentPageEnum page in
+                     Enum.GetValues(typeof(DocumentPageEnum)))
             {
                 Assert.That(
-                    SymphonyDocumentPathResolver.TryResolveLocalPath(frameworkRoot, page, out _),
+                    DocumentPathResolver.TryResolveLocalPath(frameworkRoot, page, out _),
                     Is.True,
                     $"{page} の同梱HTMLが見つかりません。"
                     + " python scripts/build_module_docs.py を実行してください。");

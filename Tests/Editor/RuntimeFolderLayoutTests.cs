@@ -20,7 +20,7 @@ namespace SymphonyFramework.Tests
         public void RuntimeService_OldFolder_DoesNotExist()
         {
             Assert.That(
-                Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime", "Service")),
+                Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime", "Service")),
                 Is.False,
                 "Runtime/Service/ の各サブシステムは機能名のフォルダへ移しました（7.0.0、#225）。");
         }
@@ -29,7 +29,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Fermata_LivesInRuntimePause()
         {
-            string pause = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime", "Pause");
+            string pause = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime", "Pause");
 
             Assert.That(File.Exists(Path.Combine(pause, "Fermata.cs")), Is.True, "Fermata.cs が Runtime/Pause/ にありません。");
             Assert.That(File.Exists(Path.Combine(pause, "IPausable.cs")), Is.True, "IPausable.cs が Runtime/Pause/ にありません。");
@@ -39,7 +39,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Partitura_LivesInRuntimeServices()
         {
-            string runtime = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime");
+            string runtime = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime");
 
             Assert.That(
                 File.Exists(Path.Combine(runtime, "Services", "Partitura.cs")),
@@ -55,7 +55,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AttaccaAndSuite_LiveInRuntimeScenes()
         {
-            string runtime = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime");
+            string runtime = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime");
 
             Assert.That(
                 File.Exists(Path.Combine(runtime, "Scenes", "Attacca", "Attacca.cs")),
@@ -79,7 +79,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void ManuscriptAndSonority_LiveInOwnRuntimeFolders()
         {
-            string runtime = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime");
+            string runtime = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime");
 
             Assert.That(
                 File.Exists(Path.Combine(runtime, "SaveData", "Manuscript.cs")),
@@ -104,9 +104,25 @@ namespace SymphonyFramework.Tests
         public void RuntimeSystem_OldFolderName_DoesNotExist()
         {
             Assert.That(
-                Directory.Exists(Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Runtime", "System")),
+                Directory.Exists(Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime", "System")),
                 Is.False,
                 "Runtime/System/ は使いません（Issue #106、7.0.0 #225）。");
+        }
+
+        /// <summary> Orchestrator は Runtime/Composition/ にあり、旧置き場 Runtime/Orchestrator/ は残っていない。 </summary>
+        [Test]
+        public void Orchestrator_LivesInRuntimeComposition()
+        {
+            string runtime = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime");
+
+            Assert.That(
+                File.Exists(Path.Combine(runtime, "Composition", "Internal", "Orchestrator.cs")),
+                Is.True,
+                "Orchestrator.cs が Runtime/Composition/Internal/ にありません。");
+            Assert.That(
+                Directory.Exists(Path.Combine(runtime, "Orchestrator")),
+                Is.False,
+                "Runtime/Orchestrator/ は Runtime/Composition/ へ移しました（7.0.0）。");
         }
     }
 }

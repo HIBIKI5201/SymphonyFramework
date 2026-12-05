@@ -17,8 +17,8 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _hostObject = new GameObject("Partitura Test Host");
-            ServiceHostComponent host =
-                _hostObject.AddComponent<ServiceHostComponent>();
+            HostComponent host =
+                _hostObject.AddComponent<HostComponent>();
             Partitura.Initialize(host);
         }
 
@@ -44,19 +44,19 @@ namespace SymphonyFramework.Tests
             Partitura.Register(
                 typeof(ZebraService),
                 zebra,
-                ServiceLifetimeEnum.Scene);
+                LifetimeEnum.Scene);
             Partitura.Register(
                 typeof(AlphaService),
                 alpha,
-                ServiceLifetimeEnum.Persistent);
+                LifetimeEnum.Persistent);
 
-            IReadOnlyList<ServiceRegistrationInfo> registrationInfos =
+            IReadOnlyList<RegistrationInfo> registrationInfos =
                 Partitura.GetRegistrationInfos();
 
             Assert.That(registrationInfos, Has.Count.EqualTo(2));
             Assert.That(registrationInfos[0].ServiceType, Is.EqualTo(typeof(AlphaService)));
             Assert.That(registrationInfos[0].Instance, Is.SameAs(alpha));
-            Assert.That(registrationInfos[0].Lifetime, Is.EqualTo(ServiceLifetimeEnum.Persistent));
+            Assert.That(registrationInfos[0].Lifetime, Is.EqualTo(LifetimeEnum.Persistent));
             Assert.That(registrationInfos[1].ServiceType, Is.EqualTo(typeof(ZebraService)));
             Assert.That(registrationInfos[1].Instance, Is.SameAs(zebra));
         }
@@ -66,19 +66,19 @@ namespace SymphonyFramework.Tests
         public void TryGetRegistrationInfo_RegisteredMissingAndNullTypes_UsesTryContract()
         {
             var instance = new AlphaService();
-            Partitura.Register(instance, ServiceLifetimeEnum.Scene);
+            Partitura.Register(instance, LifetimeEnum.Scene);
 
             bool found = Partitura.TryGetRegistrationInfo(
                 typeof(AlphaService),
-                out ServiceRegistrationInfo registrationInfo);
+                out RegistrationInfo registrationInfo);
             bool missing = Partitura.TryGetRegistrationInfo(
                 typeof(ZebraService),
-                out ServiceRegistrationInfo missingInfo);
+                out RegistrationInfo missingInfo);
 
             Assert.That(found, Is.True);
             Assert.That(registrationInfo.Instance, Is.SameAs(instance));
             Assert.That(missing, Is.False);
-            Assert.That(missingInfo, Is.EqualTo(default(ServiceRegistrationInfo)));
+            Assert.That(missingInfo, Is.EqualTo(default(RegistrationInfo)));
             Assert.Throws<ArgumentNullException>(() =>
                 Partitura.TryGetRegistrationInfo(null, out _));
         }

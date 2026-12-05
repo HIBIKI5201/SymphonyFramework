@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using SymphonyFramework.SaveData;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -21,7 +20,7 @@ namespace SymphonyFramework.Tests
     {
         /// <summary> 検証用のセーブデータ型。 </summary>
         [Serializable]
-        public sealed class AwaitableTestSaveData : SaveDataContent
+        public sealed class AwaitableTestSaveData : Content
         {
             public int Value;
         }
@@ -32,7 +31,7 @@ namespace SymphonyFramework.Tests
         ///     この型はどのテストからもロードしない。
         /// </summary>
         [Serializable]
-        public sealed class NeverLoadedTestSaveData : SaveDataContent
+        public sealed class NeverLoadedTestSaveData : Content
         {
             public int Value;
         }
@@ -41,7 +40,7 @@ namespace SymphonyFramework.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            Task task = SymphonyAwaitable.AsTask(
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.DeleteAsync<AwaitableTestSaveData>());
 
             yield return new WaitUntil(() => task.IsCompleted);
@@ -55,19 +54,19 @@ namespace SymphonyFramework.Tests
         public IEnumerator SaveAsync_ThenLoadAsync_RoundTripsValue()
         {
             // 3.0.0からGetは暗黙のロードを行わないため、先にロードして正本を確定させる。
-            Task<AwaitableTestSaveData> initialTask = SymphonyAwaitable.AsTask(
+            Task<AwaitableTestSaveData> initialTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => initialTask.IsCompleted);
             initialTask.GetAwaiter().GetResult().Value = 42;
 
-            Task saveTask = SymphonyAwaitable.AsTask(
+            Task saveTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.SaveAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => saveTask.IsCompleted);
             saveTask.GetAwaiter().GetResult();
 
             Manuscript.Get<AwaitableTestSaveData>().Value = 0;
 
-            Task<AwaitableTestSaveData> loadTask = SymphonyAwaitable.AsTask(
+            Task<AwaitableTestSaveData> loadTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => loadTask.IsCompleted);
 
@@ -79,17 +78,17 @@ namespace SymphonyFramework.Tests
         [UnityTest]
         public IEnumerator DeleteAsync_ResetsToDefault()
         {
-            Task<AwaitableTestSaveData> initialTask = SymphonyAwaitable.AsTask(
+            Task<AwaitableTestSaveData> initialTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => initialTask.IsCompleted);
             initialTask.GetAwaiter().GetResult().Value = 7;
 
-            Task saveTask = SymphonyAwaitable.AsTask(
+            Task saveTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.SaveAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => saveTask.IsCompleted);
             saveTask.GetAwaiter().GetResult();
 
-            Task deleteTask = SymphonyAwaitable.AsTask(
+            Task deleteTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.DeleteAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => deleteTask.IsCompleted);
             deleteTask.GetAwaiter().GetResult();
@@ -114,7 +113,7 @@ namespace SymphonyFramework.Tests
         [UnityTest]
         public IEnumerator Get_AfterLoad_ReturnsLoadedInstance()
         {
-            Task<AwaitableTestSaveData> loadTask = SymphonyAwaitable.AsTask(
+            Task<AwaitableTestSaveData> loadTask = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync<AwaitableTestSaveData>());
             yield return new WaitUntil(() => loadTask.IsCompleted);
 
@@ -132,9 +131,9 @@ namespace SymphonyFramework.Tests
         [UnityTest]
         public IEnumerator LoadAsync_CalledTwice_BothComplete()
         {
-            Task first = SymphonyAwaitable.AsTask(
+            Task first = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync(typeof(AwaitableTestSaveData)));
-            Task second = SymphonyAwaitable.AsTask(
+            Task second = SymphonyFramework.Utility.Awaitable.AsTask(
                 Manuscript.LoadAsync(typeof(AwaitableTestSaveData)));
 
             yield return new WaitUntil(() => first.IsCompleted && second.IsCompleted);

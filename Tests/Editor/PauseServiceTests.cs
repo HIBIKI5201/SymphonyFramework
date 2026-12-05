@@ -63,13 +63,13 @@ namespace SymphonyFramework.Tests
             public void Resume() => ResumeCount++;
         }
 
-        private PauseService _service;
+        private FermataService _service;
 
         /// <summary> 各テストごとに独立したServiceを構築する。 </summary>
         [SetUp]
         public void SetUp()
         {
-            _service = new PauseService(new PauseStateEntity(), new PausableRegistry());
+            _service = new FermataService(new StateEntity(), new PausableRegistry());
         }
 
         /// <summary> 引数を省略した生成は拒否される。 </summary>
@@ -77,9 +77,9 @@ namespace SymphonyFramework.Tests
         public void Constructor_NullArguments_Throw()
         {
             Assert.Throws<ArgumentNullException>(
-                () => new PauseService(null, new PausableRegistry()));
+                () => new FermataService(null, new PausableRegistry()));
             Assert.Throws<ArgumentNullException>(
-                () => new PauseService(new PauseStateEntity(), null));
+                () => new FermataService(new StateEntity(), null));
         }
 
         /// <summary> ポーズ状態の変更が新しい値とともに1回通知される。 </summary>
@@ -363,7 +363,7 @@ namespace SymphonyFramework.Tests
             Assert.That(_service.CountPausablesIn(typeof(IGameplayCategory)), Is.EqualTo(2));
             Assert.That(_service.CountPausablesIn(typeof(IUiCategory)), Is.EqualTo(1));
             Assert.That(
-                _service.CountPausablesIn(PauseCategoryResolver.DefaultCategory),
+                _service.CountPausablesIn(CategoryResolver.DefaultCategory),
                 Is.EqualTo(1));
         }
 

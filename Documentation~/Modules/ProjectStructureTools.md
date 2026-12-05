@@ -14,8 +14,8 @@
 | 項目 | 内容 |
 | --- | --- |
 | namespace | `SymphonyFramework.Editor` |
-| 主な公開型 | `FolderGenerator` / `AssemblyGenerator` / `AssemblyDefinitionData` / `SymphonyPackageLoader` |
-| メニューパス | `Tools > SymphonyFramework > FolderGenerator` / `SymphonyPackageLoader` |
+| 主な公開型 | `FolderGenerator` / `AssemblyGenerator` / `AssemblyDefinitionData` / `PackageLoader` |
+| メニューパス | `Tools > SymphonyFramework > FolderGenerator` / `PackageLoader` |
 | 設定の保存先 | `FolderStructure.md` / `PackageList.txt`。Assembly Definitionは指定パスへ生成 |
 
 ## 機能一覧
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | PST-01 | フォルダの生成 | `Tools > SymphonyFramework > FolderGenerator` | `FolderStructure.md` の構成を `Assets/` に作る。既存のフォルダは作り直さない |
 | PST-02 | asmdefの生成 | 他のEditor機能から呼ばれる（メニューなし） | 無いasmdefだけを作り、参照を重複なく足す |
-| PST-03 | 推奨パッケージの導入 | `Tools > SymphonyFramework > SymphonyPackageLoader` | 不足分をダイアログで確かめてから導入する |
+| PST-03 | 推奨パッケージの導入 | `Tools > SymphonyFramework > PackageLoader` | 不足分をダイアログで確かめてから導入する |
 
 ## Editor機能
 
@@ -49,11 +49,11 @@ Assembly Definition（`.asmdef`）の生成と、既存asmdefへのGUID参照追
 - 既に存在する `.asmdef` は上書きしません。
 - 参照の追加はGUID重複を避けます。同じ参照を二重に追加しません。
 
-### SymphonyPackageLoader
+### PackageLoader
 
 Frameworkが推奨するUnity公式パッケージの導入状況を確認し、不足分の導入をダイアログで確認します。
 
-**入口**: `Tools > SymphonyFramework > SymphonyPackageLoader`
+**入口**: `Tools > SymphonyFramework > PackageLoader`
 
 **対象パッケージの定義**: `<Frameworkルート>/Editor/PackageLoader/PackageList.txt`（1行1パッケージ）
 

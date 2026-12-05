@@ -4,11 +4,12 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Services
 {
@@ -28,7 +29,7 @@ namespace SymphonyFramework.Services
         /// <typeparam name="T"> 登録するインスタンスの型。 </typeparam>
         /// <param name="instance"> 登録するインスタンス。 </param>
         /// <param name="type"> PersistentまたはSceneの登録方式。 </param>
-        public static bool Register<T>(T instance, ServiceLifetimeEnum type = DEFAULT_LIFETIME) where T : class
+        public static bool Register<T>(T instance, LifetimeEnum type = DEFAULT_LIFETIME) where T : class
         {
             return Register(typeof(T), instance, type);
         }
@@ -39,7 +40,7 @@ namespace SymphonyFramework.Services
         /// <param name="type"> 登録時のキーとして使用する実行時型。 </param>
         /// <param name="instance"> 登録するインスタンス。 </param>
         /// <param name="lifetime"> PersistentまたはSceneの登録方式。 </param>
-        public static bool Register(Type type, object instance, ServiceLifetimeEnum lifetime = DEFAULT_LIFETIME)
+        public static bool Register(Type type, object instance, LifetimeEnum lifetime = DEFAULT_LIFETIME)
         {
             return RegisterCore(
                 type,
@@ -58,7 +59,7 @@ namespace SymphonyFramework.Services
         /// <remarks> 型重複で登録に失敗した場合は候補を自動解放する。 </remarks>
         public static bool RegisterWithAutoDispose<T>(
             T instance,
-            ServiceLifetimeEnum type = DEFAULT_LIFETIME)
+            LifetimeEnum type = DEFAULT_LIFETIME)
             where T : class
         {
             return RegisterWithAutoDispose(
@@ -78,7 +79,7 @@ namespace SymphonyFramework.Services
         public static bool RegisterWithAutoDispose(
             Type type,
             object instance,
-            ServiceLifetimeEnum lifetime = DEFAULT_LIFETIME)
+            LifetimeEnum lifetime = DEFAULT_LIFETIME)
         {
             return RegisterCore(
                 type,
@@ -119,7 +120,7 @@ namespace SymphonyFramework.Services
             // 登録が無い型の解除要求だけを警告し、呼び出し側へ失敗を返す。
             if (!unregistered)
             {
-                SymphonyDebugLogger.LogDirect($"{type.Name}は登録されていません。", LogKindEnum.Warning);
+                Logger.LogDirect($"{type.Name}は登録されていません。", LogKindEnum.Warning);
                 return false;
             }
 
@@ -127,7 +128,7 @@ namespace SymphonyFramework.Services
             // Editor向け解除ログが有効な場合だけ、正常な状態変更を記録する。
             if (PartituraLogOption.IsDestroyInstanceLogEnabled)
             {
-                SymphonyDebugLogger.LogDirect($"{type.Name}が登録解除されました。");
+                Logger.LogDirect($"{type.Name}が登録解除されました。");
             }
 #endif
             return true;
@@ -174,7 +175,7 @@ namespace SymphonyFramework.Services
             // 未登録型は破棄できないため警告し、Hostへ処理を渡さない。
             if (!_query.Contains(type))
             {
-                SymphonyDebugLogger.LogDirect($"{type.Name}は登録されていません", LogKindEnum.Warning);
+                Logger.LogDirect($"{type.Name}は登録されていません", LogKindEnum.Warning);
                 return false;
             }
 
@@ -185,7 +186,7 @@ namespace SymphonyFramework.Services
             // Editor向け破棄ログが有効な場合だけ、正常な状態変更を記録する。
             if (PartituraLogOption.IsDestroyInstanceLogEnabled)
             {
-                SymphonyDebugLogger.LogDirect($"{typeof(T).Name}が破棄されました");
+                Logger.LogDirect($"{typeof(T).Name}が破棄されました");
             }
 #endif
             return true;
@@ -231,7 +232,7 @@ namespace SymphonyFramework.Services
         /// </summary>
         /// <remarks> 未初期化の場合は何も登録されていないものとして空一覧を返す。 </remarks>
         /// <returns> 型の完全名を基準にordinal昇順で並んだ登録情報一覧。 </returns>
-        public static IReadOnlyList<ServiceRegistrationInfo> GetRegistrationInfos()
+        public static IReadOnlyList<RegistrationInfo> GetRegistrationInfos()
         {
             // 未初期化時もQueryと同じ具象型の空一覧を返し、観測可能な型の差を作らない。
             if (!IsInitialized) { return _emptyRegistrationInfos; }
@@ -248,7 +249,7 @@ namespace SymphonyFramework.Services
         /// <returns> 登録情報を取得できた場合はtrue。 </returns>
         public static bool TryGetRegistrationInfo(
             Type serviceType,
-            out ServiceRegistrationInfo registrationInfo)
+            out RegistrationInfo registrationInfo)
         {
             // null引数は状態によらず呼び出し側の誤りなので、未初期化判定より先に検証する。
             if (serviceType == null) { throw new ArgumentNullException(nameof(serviceType)); }
@@ -268,7 +269,7 @@ namespace SymphonyFramework.Services
         /// </summary>
         /// <typeparam name="T"> 取得したい必須サービスの型。 </typeparam>
         /// <returns> 登録済みのインスタンス。 </returns>
-        /// <exception cref="ServiceNotRegisteredException"> 指定型が登録されていない場合。 </exception>
+        /// <exception cref="NotRegisteredException"> 指定型が登録されていない場合。 </exception>
         public static T Get<T>() where T : class
         {
             // 必須取得では未初期化を未登録と区別して通知する。
@@ -277,7 +278,7 @@ namespace SymphonyFramework.Services
             // Editor向け取得ログが有効な場合だけ、要求された型を記録する。
             if (PartituraLogOption.IsGetInstanceLogEnabled)
             {
-                SymphonyDebugLogger.AddText(
+                Logger.AddText(
                     $"Partitura\n{typeof(T).Name}の取得がリクエストされました。");
             }
 #endif
@@ -288,7 +289,7 @@ namespace SymphonyFramework.Services
                 out object registeredInstance)
                 ? (T)registeredInstance
                 : default;
-            if (!IsAvailableInstance(instance)) { throw new ServiceNotRegisteredException(typeof(T)); }
+            if (!IsAvailableInstance(instance)) { throw new NotRegisteredException(typeof(T)); }
 
             return instance;
         }
@@ -337,7 +338,7 @@ namespace SymphonyFramework.Services
         {
             // 登録待機を開始できるCompositionが構築済みであることを保証する。
             EnsureInitialized();
-            return SymphonyAwaitable.FromTask(GetInstanceInternalAsync<T>(grace, token));
+            return SymphonyFramework.Utility.Awaitable.FromTask(GetInstanceInternalAsync<T>(grace, token));
         }
 
         /// <summary>
@@ -356,7 +357,7 @@ namespace SymphonyFramework.Services
         {
             // 登録待機を開始できるCompositionが構築済みであることを保証する。
             EnsureInitialized();
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 TryGetInstanceInternalAsync<T>(grace, token));
         }
 
@@ -435,7 +436,7 @@ namespace SymphonyFramework.Services
         /// <param name="instance"> 現在の登録と同一か確認するインスタンス。 </param>
         /// <returns> 同一インスタンスの登録を解除できた場合はtrue。 </returns>
         /// <remarks>
-        ///     型引数を持てない <see cref="ServiceComponent" /> の自動解除と、
+        ///     型引数を持てない <see cref="Component" /> の自動解除と、
         ///     <see cref="Unregister{T}(T)" /> が共有する。
         ///     未初期化、未登録、別インスタンスの登録はいずれも警告を出さずfalseを返す。
         /// </remarks>
@@ -471,11 +472,11 @@ namespace SymphonyFramework.Services
         /// <param name="instance"> 登録するpayload。 </param>
         /// <param name="lifetime"> 登録方式。 </param>
         /// <remarks>
-        ///     <see cref="ServiceComponent"/>の自動登録専用の入口。実際の登録は
+        ///     <see cref="Component"/>の自動登録専用の入口。実際の登録は
         ///     <see cref="FlushPendingRegistrations"/>がOnEnableとStartの間の同期フェーズで行う。
         /// </remarks>
-        /// <exception cref="SymphonyNotInitializedException"> Compositionが未構築の場合。 </exception>
-        internal static void EnqueueAutoRegistration(Type type, object instance, ServiceLifetimeEnum lifetime)
+        /// <exception cref="NotInitializedException"> Compositionが未構築の場合。 </exception>
+        internal static void EnqueueAutoRegistration(Type type, object instance, LifetimeEnum lifetime)
         {
             // 登録系の未初期化は例外のまま扱う既存方針（Register等）に合わせる。
             EnsureInitialized();
@@ -514,7 +515,7 @@ namespace SymphonyFramework.Services
         ///     Compositionが生成した所有先を使用してPartituraの状態を初期化する。
         /// </summary>
         /// <param name="host"> Persistent登録のComponentの所有と解放を行うHost。 </param>
-        internal static void Initialize(ServiceHostComponent host)
+        internal static void Initialize(HostComponent host)
         {
             // 不完全なCompositionを作らないよう、所有先の欠落を初期化前に拒否する。
             if (host == null) { throw new ArgumentNullException(nameof(host)); }
@@ -552,7 +553,7 @@ namespace SymphonyFramework.Services
         private static void EnsureInitialized()
         {
             // Compositionの一部でも欠けている場合は、部分初期化状態で処理を続けない。
-            if (!IsInitialized) { throw new SymphonyNotInitializedException(typeof(Partitura)); }
+            if (!IsInitialized) { throw new NotInitializedException(typeof(Partitura)); }
         }
 
         /// <summary>
@@ -576,7 +577,7 @@ namespace SymphonyFramework.Services
         private static bool RegisterCore(
             Type type,
             object instance,
-            ServiceLifetimeEnum lifetime,
+            LifetimeEnum lifetime,
             bool disposeOnFailure)
         {
             // 登録状態を保持できるCompositionが構築済みであることを保証する。
@@ -594,8 +595,8 @@ namespace SymphonyFramework.Services
             }
 
             // enumの未定義値ではHostの所有方針を決められないため、登録前に拒否する。
-            if (lifetime != ServiceLifetimeEnum.Scene
-                && lifetime != ServiceLifetimeEnum.Persistent)
+            if (lifetime != LifetimeEnum.Scene
+                && lifetime != LifetimeEnum.Persistent)
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(lifetime),
@@ -614,16 +615,16 @@ namespace SymphonyFramework.Services
             // Editor向け登録ログが有効な場合だけ、payload名と登録方式を記録する。
             if (registered && PartituraLogOption.IsSetInstanceLogEnabled)
             {
-                string instanceName = instance is Component component
+                string instanceName = instance is UnityEngine.Component component
                     ? component.name
                     : instance.GetType().Name;
                 string lifetimeName = lifetime switch
                 {
-                    ServiceLifetimeEnum.Scene => "Scene",
-                    ServiceLifetimeEnum.Persistent => "Persistent",
+                    LifetimeEnum.Scene => "Scene",
+                    LifetimeEnum.Persistent => "Persistent",
                     _ => string.Empty
                 };
-                SymphonyDebugLogger.LogDirect($"{type.Name}クラスの{instanceName}が{lifetimeName}登録されました");
+                Logger.LogDirect($"{type.Name}クラスの{instanceName}が{lifetimeName}登録されました");
             }
 #endif
             return registered;
@@ -665,6 +666,7 @@ namespace SymphonyFramework.Services
             using CancellationTokenRegistration cancellationRegistration = token.Register(
                 () => completionSource.TrySetCanceled());
 
+
             timeoutSource.CancelAfter(grace * 1000);
 
             // 完了理由にかかわらず、残った待機callbackを必ず解除する。
@@ -704,15 +706,15 @@ namespace SymphonyFramework.Services
             }
         }
 
-        private const ServiceLifetimeEnum DEFAULT_LIFETIME = ServiceLifetimeEnum.Scene;
+        private const LifetimeEnum DEFAULT_LIFETIME = LifetimeEnum.Scene;
 
         // 初期化済みのGetRegistrationInfosはPartituraQueryがArray.AsReadOnlyで返すため、
         // 未初期化の空一覧も同じ具象型に揃える。状態によって戻り値の型が変わると、
         // Countプロパティの有無のように利用側から観測できる差になる。
-        private static readonly IReadOnlyList<ServiceRegistrationInfo> _emptyRegistrationInfos =
-            Array.AsReadOnly(Array.Empty<ServiceRegistrationInfo>());
+        private static readonly IReadOnlyList<RegistrationInfo> _emptyRegistrationInfos =
+            Array.AsReadOnly(Array.Empty<RegistrationInfo>());
 
-        private static ServiceHostComponent _host;
+        private static HostComponent _host;
         private static PartituraRegistry _registry;
         private static PartituraService _service;
         private static PartituraQuery _query;

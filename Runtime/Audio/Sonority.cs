@@ -5,12 +5,15 @@ using SymphonyFramework.Exceptions;
 
 using UnityEngine;
 
+
+using SymphonyFramework.Config;
+
 namespace SymphonyFramework.Audio
 {
     /// <summary>
     ///     オーディオ再生APIを提供する。
     /// </summary>
-    /// <remarks> 引数を検証して<see cref="AudioService"/>へ処理を委譲する。 </remarks>
+    /// <remarks> 引数を検証して<see cref="SonorityService"/>へ処理を委譲する。 </remarks>
     public static class Sonority
     {
         #region 外部向けAPI
@@ -22,11 +25,11 @@ namespace SymphonyFramework.Audio
         /// <param name="value"> 0から1までの音量割合。 </param>
         /// <exception cref="ArgumentException"> nameがnullまたは空の場合。 </exception>
         /// <exception cref="ArgumentOutOfRangeException"> valueが0から1の範囲外の場合。 </exception>
-        /// <exception cref="SymphonyNotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
         /// <remarks> Configに無いグループ名は、反映先が無いため何も変更しない。 </remarks>
         public static void SetVolume(string name, float value)
         {
-            AudioService service = EnsureInitialized();
+            SonorityService service = EnsureInitialized();
             ValidateName(name);
 
             // AudioMixerへ渡すdB値へ変換できる0から1の割合だけを受け付ける。
@@ -47,11 +50,11 @@ namespace SymphonyFramework.Audio
         /// <param name="name"> Configに登録されたオーディオグループ名。 </param>
         /// <returns> 対応するAudioSource。 </returns>
         /// <exception cref="ArgumentException"> nameがnullまたは空、またはConfigに無いグループ名の場合。 </exception>
-        /// <exception cref="SymphonyNotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
         /// <remarks> グループが無いかもしれない場合は <see cref="TryGetSource" /> を使う。 </remarks>
         public static AudioSource GetSource(string name)
         {
-            AudioService service = EnsureInitialized();
+            SonorityService service = EnsureInitialized();
             ValidateName(name);
 
             // 必須取得のため、未登録をnullで返さず呼び出し側へ設定漏れとして知らせる。
@@ -72,10 +75,10 @@ namespace SymphonyFramework.Audio
         /// <param name="name"> Configに登録されたオーディオグループ名。 </param>
         /// <param name="source"> 取得できたAudioSource。取得できない場合はnull。 </param>
         /// <returns> 取得できた場合はtrue。nameがnullまたは空、Configに無いグループ名の場合はfalse。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
         public static bool TryGetSource(string name, out AudioSource source)
         {
-            AudioService service = EnsureInitialized();
+            SonorityService service = EnsureInitialized();
 
             // 入力欄の途中の値などを渡しても落ちないよう、取得できない名前はfalseで返す。
             source = string.IsNullOrEmpty(name) ? null : service.GetAudioSource(name);
@@ -86,15 +89,15 @@ namespace SymphonyFramework.Audio
 
         #region 内部処理
 
-        private static AudioService _service;
+        private static SonorityService _service;
 
         /// <summary>
         ///     Compositionから内部レイヤーが結合済みであることを確認する。
         /// </summary>
         /// <returns> 処理を委譲するService。 </returns>
-        private static AudioService EnsureInitialized()
+        private static SonorityService EnsureInitialized()
         {
-            return _service ?? throw new SymphonyNotInitializedException(typeof(Sonority));
+            return _service ?? throw new NotInitializedException(typeof(Sonority));
         }
 
         /// <summary>
@@ -124,10 +127,10 @@ namespace SymphonyFramework.Audio
             ResetRuntimeState();
 
             // AudioMixer設定、グループ状態、Unityオブジェクトの寿命を各内部層へ分離して結合する。
-            _service = new AudioService(
+            _service = new SonorityService(
                 config,
-                new AudioGroupRegistry(),
-                new AudioSourceHost(systemObjectFactory));
+                new GroupRegistry(),
+                new SourceHost(systemObjectFactory));
         }
 
         /// <summary>

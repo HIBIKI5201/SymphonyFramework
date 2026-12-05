@@ -3,7 +3,7 @@ using SymphonyFramework.SaveData;
 using System;
 using UnityEngine;
 
-namespace SymphonyFramework
+namespace SymphonyFramework.Config
 {
     /// <summary>
     ///     セーブデータのシリアライズ方式と保存先を選択する。
@@ -17,14 +17,14 @@ namespace SymphonyFramework
         #region 外部向けAPI
 
         /// <summary> 現在選択されているセーブデータローダー。 </summary>
-        public SaveDataLoaderStrategy Loader => _loader;
+        public LoaderStrategy Loader => _loader;
 
         #endregion
 
         #region 内部処理
 
         [SerializeReference, SubclassSelector, Tooltip("セーブデータの変換と永続化を担当するローダー。")]
-        private SaveDataLoaderStrategy _loader = new JsonUtilitySaveDataLoaderStrategy();
+        private LoaderStrategy _loader = new JsonUtilityLoaderStrategy();
 
         #endregion
     }

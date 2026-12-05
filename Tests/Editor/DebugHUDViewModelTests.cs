@@ -2,18 +2,18 @@
 
 using NUnit.Framework;
 
-using SymphonyFramework.Debugger.HUD;
+using SymphonyFramework.Debugger;
 
 namespace SymphonyFramework.Tests
 {
     /// <summary> DebugHUDViewModelの差分通知と破棄契約を検証する。 </summary>
     public sealed class DebugHUDViewModelTests
     {
-        private DebugHUDViewModel _viewModel;
+        private HUDViewModel _viewModel;
 
         /// <summary> 各テスト用ViewModelを生成する。 </summary>
         [SetUp]
-        public void SetUp() => _viewModel = new DebugHUDViewModel();
+        public void SetUp() => _viewModel = new HUDViewModel();
 
         /// <summary> ViewModelを破棄する。 </summary>
         [TearDown]
@@ -27,7 +27,7 @@ namespace SymphonyFramework.Tests
             using IDisposable subscription =
                 _viewModel.State.Subscribe(_ => notifiedCount++, notifyCurrent: false);
 
-            _viewModel.SetState(new DebugHUDDto(true, true, false, 0));
+            _viewModel.SetState(new HUDDto(true, true, false, 0));
 
             Assert.That(notifiedCount, Is.EqualTo(1));
         }
@@ -36,7 +36,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void SetState_EquivalentDto_DoesNotNotifyAgain()
         {
-            DebugHUDDto state = new(true, true, false, 2);
+            HUDDto state = new(true, true, false, 2);
             _viewModel.SetState(state);
             int notifiedCount = 0;
             using IDisposable subscription =
@@ -57,7 +57,7 @@ namespace SymphonyFramework.Tests
             _viewModel.Dispose();
 
             Assert.Throws<ObjectDisposedException>(() =>
-                _viewModel.SetState(new DebugHUDDto(true, true, true, 1)));
+                _viewModel.SetState(new HUDDto(true, true, true, 1)));
             Assert.That(notifiedCount, Is.Zero);
         }
     }

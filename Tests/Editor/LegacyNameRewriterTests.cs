@@ -53,8 +53,8 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 result.Text,
                 Is.EqualTo(
-                    "using SymphonyFramework.Debugger.Logger;\n"
-                    + "class A { void M() { SymphonyDebugLogger.LogDirect(\"x\", LogKindEnum.Warning); } }\n"));
+                    "using SymphonyFramework.Debugger;\n"
+                    + "class A { void M() { Logger.LogDirect(\"x\", LogKindEnum.Warning); } }\n"));
         }
 
         /// <summary> 属性は Attribute を除いた短縮名でも書き換える。 </summary>
@@ -126,7 +126,7 @@ namespace SymphonyFramework.Tests
                 Is.EqualTo(
                     "using SymphonyFrameWork.System.SaveSystem;\n"
                     + "class Data : SaveDataContent { }\n"
-                    + "class A { void M() { foreach (global::SymphonyFramework.SaveData.SaveDataEntryInfo entry in SaveStore.GetEntries()) { } } }\n"));
+                    + "class A { void M() { foreach (global::SymphonyFramework.SaveData.EntryInfo entry in SaveStore.GetEntries()) { } } }\n"));
             Assert.That(result.AddedUsings, Is.Empty);
         }
 
@@ -140,8 +140,8 @@ namespace SymphonyFramework.Tests
 
             LegacyNameRewriteResult result = LegacyNameRewriter.Rewrite(source, CreateMap());
 
-            Assert.That(result.AddedUsings, Is.EqualTo(new[] { "SymphonyFramework.Debugger.Logger" }));
-            Assert.That(result.Text, Does.StartWith("using SymphonyFramework.Debugger.Logger;\n"));
+            Assert.That(result.AddedUsings, Is.EqualTo(new[] { "SymphonyFramework.Debugger" }));
+            Assert.That(result.Text, Does.StartWith("using SymphonyFramework.Debugger;\n"));
             Assert.That(result.Text, Does.Not.Contain("SymphonyFrameWork"));
         }
 
@@ -204,6 +204,27 @@ namespace SymphonyFramework.Tests
             Assert.That(result.Text, Is.SameAs(source));
         }
 
+        /// <summary> UnityEngine 併用時に Awaitable / Logger / Component へ書き換えるときは CS0104 を避けるため完全修飾にする。 </summary>
+        [TestCase(
+            "using SymphonyFrameWork.Utility;\nusing UnityEngine;\nclass A { void M() { SymphonyAwaitable.Completed(); } }\n",
+            "using UnityEngine;\nclass A { void M() { global::SymphonyFramework.Utility.Awaitable.Completed(); } }\n")]
+        [TestCase(
+            "using SymphonyFrameWork.Debugger.Logger;\nusing UnityEngine;\nclass A { void M() { SymphonyDebugLogger.LogDirect(\"x\"); } }\n",
+            "using UnityEngine;\nclass A { void M() { global::SymphonyFramework.Debugger.Logger.LogDirect(\"x\"); } }\n")]
+        [TestCase(
+            "using SymphonyFrameWork.System.ServiceLocate;\nusing UnityEngine;\nclass A { ServiceLocateComponent _c; }\n",
+            "using UnityEngine;\nclass A { global::SymphonyFramework.Services.Component _c; }\n")]
+        [TestCase(
+            "using SymphonyFrameWork.Utility;\nusing UnityEngine.UIElements;\nclass A : SymphonyVisualElement { }\n",
+            "using UnityEngine.UIElements;\nclass A : global::SymphonyFramework.Utility.VisualElement { }\n")]
+        public void Rewrite_UnityEngineCollision_UsesGlobalQualifiedName(string source, string expected)
+        {
+            LegacyNameRewriteResult result = LegacyNameRewriter.Rewrite(source, CreateMap());
+
+            Assert.That(result.Text, Is.EqualTo(expected));
+            Assert.That(result.AddedUsings, Is.Empty);
+        }
+
         /// <summary> 足す using の改行は、元の本文の改行に合わせる。 </summary>
         [Test]
         public void Rewrite_PreservesLineEndings()
@@ -218,7 +239,7 @@ namespace SymphonyFramework.Tests
             Assert.That(
                 result.Text,
                 Is.EqualTo(
-                    "using SymphonyFramework.Debugger.Logger;\r\n"
+                    "using SymphonyFramework.Debugger;\r\n"
                     + "using SymphonyFramework.Scenes;\r\n"
                     + "class A { SuiteAsset _a; LogKindEnum _k; }\r\n"));
             Assert.That(result.Text.Replace("\r\n", string.Empty), Does.Not.Contain("\n"));
@@ -231,11 +252,14 @@ namespace SymphonyFramework.Tests
             {
                 new("SymphonyFrameWork.System.SceneBlock", "SceneBlockAsset", "SymphonyFramework.Scenes", "SuiteAsset"),
                 new("SymphonyFrameWork.System.SceneBlock", "SceneBlockInfo", "SymphonyFramework.Scenes", "SuiteInfo"),
-                new("SymphonyFrameWork.Debugger.Logger", "SymphonyDebugLogger", "SymphonyFramework.Debugger.Logger", "SymphonyDebugLogger"),
-                new("SymphonyFrameWork.Debugger.Logger", "LogKindEnum", "SymphonyFramework.Debugger.Logger", "LogKindEnum"),
+                new("SymphonyFrameWork.Debugger.Logger", "SymphonyDebugLogger", "SymphonyFramework.Debugger", "Logger"),
+                new("SymphonyFrameWork.Debugger.Logger", "LogKindEnum", "SymphonyFramework.Debugger", "LogKindEnum"),
                 new("SymphonyFrameWork.Attribute", "SubclassSelectorAttribute", "SymphonyFramework.Attribute", "SubclassSelectorAttribute"),
                 new("SymphonyFrameWork.Attribute", "OldMarkerAttribute", "SymphonyFramework.Attribute", "NewMarkerAttribute"),
-                new("SymphonyFrameWork.System.SaveSystem", "SaveDataEntryInfo", "SymphonyFramework.SaveData", "SaveDataEntryInfo"),
+                new("SymphonyFrameWork.System.SaveSystem", "SaveDataEntryInfo", "SymphonyFramework.SaveData", "EntryInfo"),
+                new("SymphonyFrameWork.Utility", "SymphonyAwaitable", "SymphonyFramework.Utility", "Awaitable"),
+                new("SymphonyFrameWork.Utility", "SymphonyVisualElement", "SymphonyFramework.Utility", "VisualElement"),
+                new("SymphonyFrameWork.System.ServiceLocate", "ServiceLocateComponent", "SymphonyFramework.Services", "Component"),
             };
             (string, string)[] forwarders =
             {
@@ -248,12 +272,12 @@ namespace SymphonyFramework.Tests
                 ("SymphonyFramework.Scenes", "SuiteAsset"),
                 ("SymphonyFramework.Scenes", "Suite"),
                 ("SymphonyFramework.SaveData", "SaveDataContent"),
-                ("SymphonyFramework.SaveData", "SaveDataEntryInfo"),
-                ("SymphonyFramework.Debugger.Logger", "SymphonyDebugLogger"),
+                ("SymphonyFramework.SaveData", "EntryInfo"),
+                ("SymphonyFramework.Debugger", "Logger"),
             };
             LegacyNameMap.ExtensionEntry[] extensions =
             {
-                new("SymphonyFrameWork.Debugger.Logger", "SymphonyFramework.Debugger.Logger", new[] { "LogAndCheckComponentNull" }),
+                new("SymphonyFrameWork.Debugger.Logger", "SymphonyFramework.Debugger", new[] { "LogAndCheckComponentNull" }),
             };
 
             return new LegacyNameMap(entries, forwarders, publicTypes, extensions);

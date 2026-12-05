@@ -13,8 +13,8 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Utility`（`SymphonyAwaitable` / `SymphonyTween` / `SymphonyVisualElement`）、`SymphonyFramework`（`SymphonyStringUtil` / `SymphonyComponentUtil`） |
-| 主な公開型 | `SymphonyAwaitable` / `SymphonyTween` / `SymphonyStringUtil` / `SymphonyComponentUtil` / `SymphonyVisualElement` |
+| namespace | `SymphonyFramework.Utility` |
+| 主な公開型 | `Awaitable` / `Tween` / `StringUtil` / `ComponentUtil` / `VisualElement` |
 | メニューパス | なし |
 | 設定の保存先 | なし |
 
@@ -22,17 +22,17 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 
 | ID | 型 | 機能 |
 | --- | --- | --- |
-| UTIL-01 | `SymphonyAwaitable` | Unityの`Awaitable`へ、完了済みの値、合成（`WhenAll`）、条件待機、タイムアウト、`Task`との橋渡し（`AsTask`）、バックグラウンド実行を足す |
-| UTIL-02 | `SymphonyTween` | 指定した時間の間、`AnimationCurve`またはLerpで値を毎フレーム更新する |
-| UTIL-03 | `SymphonyStringUtil` | リッチテキストのカラータグを挿入・削除する |
-| UTIL-04 | `SymphonyComponentUtil` | Componentの取得と追加、自身を除く子からの取得を行う |
-| UTIL-05 | `SymphonyVisualElement` | UI ToolkitのVisualElementをC#から制御する基底class |
+| UTIL-01 | `Awaitable` | Unityの`Awaitable`へ、完了済みの値、合成（`WhenAll`）、条件待機、タイムアウト、`Task`との橋渡し（`AsTask`）、バックグラウンド実行を足す |
+| UTIL-02 | `Tween` | 指定した時間の間、`AnimationCurve`またはLerpで値を毎フレーム更新する |
+| UTIL-03 | `StringUtil` | リッチテキストのカラータグを挿入・削除する |
+| UTIL-04 | `ComponentUtil` | Componentの取得と追加、自身を除く子からの取得を行う |
+| UTIL-05 | `VisualElement` | UI ToolkitのVisualElementをC#から制御する基底class |
 
 ## 守ること
 
-- **`Awaitable`は1回しか`await`できず、保存も共有もできない。** フィールドへ持たず、その場で待つ。複数の待機は`SymphonyAwaitable.WhenAll`、`Task`と混ぜる場合は`SymphonyAwaitable.AsTask`を使う。
-- 同期で終わる`Awaitable`を返す場合は`SymphonyAwaitable.Completed()`と`SymphonyAwaitable.FromResult(value)`を返し、`null`を返さない。
-- `SymphonyComponentUtil.GetComponentInChildrenExcludeSelf`は、既定では非アクティブな子を探さない。含める場合だけ`includeInactive: true`を指定する。
+- **`Awaitable`は1回しか`await`できず、保存も共有もできない。** フィールドへ持たず、その場で待つ。複数の待機は`Awaitable.WhenAll`、`Task`と混ぜる場合は`Awaitable.AsTask`を使う。
+- 同期で終わる`Awaitable`を返す場合は`Awaitable.Completed()`と`Awaitable.FromResult(value)`を返し、`null`を返さない。
+- `ComponentUtil.GetComponentInChildrenExcludeSelf`は、既定では非アクティブな子を探さない。含める場合だけ`includeInactive: true`を指定する。
 
 ## 関連
 

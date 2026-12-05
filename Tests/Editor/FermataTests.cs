@@ -61,7 +61,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Fermata.SetPause<IGameplayCategory>(true),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 未初期化の状態照会は初期化前アクセスとして拒否する。 </summary>
@@ -70,7 +70,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Fermata.IsPaused<IGameplayCategory>(),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 未初期化の一括操作は初期化前アクセスとして拒否する。 </summary>
@@ -79,10 +79,10 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Fermata.SetPauseAll(true),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
             Assert.That(
                 () => Fermata.IsPausedAny(),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary> 未初期化のカテゴリー情報取得は初期化前アクセスとして拒否する。 </summary>
@@ -91,7 +91,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Fermata.GetPauseInfo<IGameplayCategory>(),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary>
@@ -207,7 +207,7 @@ namespace SymphonyFramework.Tests
             Fermata.Register(new GameplayPausable());
             Fermata.SetPause<IGameplayCategory>(true);
 
-            PauseInfo info = Fermata.GetPauseInfo<IGameplayCategory>();
+            Info info = Fermata.GetPauseInfo<IGameplayCategory>();
 
             Assert.That(info.IsPaused, Is.True);
             Assert.That(info.PausableSubscriberCount, Is.EqualTo(1));
@@ -220,7 +220,7 @@ namespace SymphonyFramework.Tests
         {
             Fermata.Initialize();
 
-            PauseInfo info = Fermata.GetPauseInfo();
+            Info info = Fermata.GetPauseInfo();
 
             Assert.That(info.Category, Is.Null);
         }
@@ -250,7 +250,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AddPauseChangedHandler_WithoutCategory_NotInitialized_Throws()
         {
-            Assert.Throws<SymphonyNotInitializedException>(() => Fermata.AddPauseChangedHandler(_ => { }));
+            Assert.Throws<NotInitializedException>(() => Fermata.AddPauseChangedHandler(_ => { }));
         }
 
         /// <summary>
@@ -313,7 +313,7 @@ namespace SymphonyFramework.Tests
 
             Assert.That(
                 () => Fermata.IsPaused<IGameplayCategory>(),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
 
             Fermata.Initialize();
             Assert.That(Fermata.IsPaused<IGameplayCategory>(), Is.False);

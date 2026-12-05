@@ -11,7 +11,7 @@ namespace SymphonyFramework.Samples.PartituraSample
         {
             Partitura.RegisterWithAutoDispose(
                 this,
-                ServiceLifetimeEnum.Persistent);
+                LifetimeEnum.Persistent);
         }
     }
 }

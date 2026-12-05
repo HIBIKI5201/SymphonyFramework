@@ -140,7 +140,7 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary> 常に成功する検証用のシーン操作。 </summary>
-        private sealed class StubBlockSceneLoader : IBlockSceneLoader
+        private sealed class StubBlockSceneLoader : IBlockLoader
         {
             /// <summary>
             ///     ロード済みとみなすかを返す。
@@ -157,11 +157,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> 常に成功。 </returns>
             public Task<bool> LoadScenesAsync(
-                IReadOnlyList<SceneLoadRequest> requests,
+                IReadOnlyList<LoadRequest> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                foreach (SceneLoadRequest request in requests) { _loadedScenes.Add(request.SceneName); }
+                foreach (LoadRequest request in requests) { _loadedScenes.Add(request.SceneName); }
 
                 return Task.FromResult(true);
             }

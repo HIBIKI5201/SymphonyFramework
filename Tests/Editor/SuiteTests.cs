@@ -27,7 +27,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Suite.LoadAsync(null),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Suite.UnloadAsync(null),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 () => Suite.GetInfos(),
-                Throws.TypeOf<SymphonyNotInitializedException>());
+                Throws.TypeOf<NotInitializedException>());
         }
 
         /// <summary>
@@ -217,7 +217,7 @@ namespace SymphonyFramework.Tests
         private static void Initialize()
         {
             // 初期化状態の検証だけを行うため、Serviceは生成するだけで操作しない。
-            Suite.Initialize(new SceneLoadService(new SceneLoadRegistry(), new UnitySceneLoader()));
+            Suite.Initialize(new LoadService(new LoadRegistry(), new UnityLoader()));
         }
     }
 }

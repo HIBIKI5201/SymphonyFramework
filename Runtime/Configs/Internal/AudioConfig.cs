@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
-namespace SymphonyFramework
+namespace SymphonyFramework.Config
 {
     /// <summary>
     ///     Sonorityが使用するミキサーとグループ設定を保持する。

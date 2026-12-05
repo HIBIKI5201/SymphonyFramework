@@ -21,8 +21,8 @@ namespace SymphonyFramework.Tests
         {
             AlphaDependency alpha = new();
             BetaDependency beta = new();
-            Partitura.Register(typeof(AlphaDependency), alpha, ServiceLifetimeEnum.Scene);
-            Partitura.Register(typeof(BetaDependency), beta, ServiceLifetimeEnum.Scene);
+            Partitura.Register(typeof(AlphaDependency), alpha, LifetimeEnum.Scene);
+            Partitura.Register(typeof(BetaDependency), beta, LifetimeEnum.Scene);
 
             TwoDependencies instance = Partitura.CreateInstance<TwoDependencies>();
 
@@ -47,9 +47,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CreateInstance_MissingDependency_Throws()
         {
-            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), ServiceLifetimeEnum.Scene);
+            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), LifetimeEnum.Scene);
 
-            ServiceNotRegisteredException exception = Assert.Throws<ServiceNotRegisteredException>(
+            NotRegisteredException exception = Assert.Throws<NotRegisteredException>(
                 () => Partitura.CreateInstance<TwoDependencies>());
 
             Assert.That(exception.ServiceType, Is.EqualTo(typeof(BetaDependency)));
@@ -64,12 +64,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CreateInstance_AfterResetRuntimeState_TreatsDependenciesAsMissing()
         {
-            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), ServiceLifetimeEnum.Scene);
+            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), LifetimeEnum.Scene);
             Partitura.ResetRuntimeState();
 
             Assert.That(
                 () => Partitura.CreateInstance<OneDependency>(),
-                Throws.TypeOf<ServiceNotRegisteredException>());
+                Throws.TypeOf<NotRegisteredException>());
         }
 
         /// <summary>
@@ -123,7 +123,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void CreateInstance_MissingWithDefault_UsesDefaultValue()
         {
-            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), ServiceLifetimeEnum.Scene);
+            Partitura.Register(typeof(AlphaDependency), new AlphaDependency(), LifetimeEnum.Scene);
 
             WithDefaultValue instance = Partitura.CreateInstance<WithDefaultValue>();
 
@@ -140,7 +140,7 @@ namespace SymphonyFramework.Tests
         public void TryAutoInject_AfterAddingCreateInstance_StillInjects()
         {
             AlphaDependency alpha = new();
-            Partitura.Register(typeof(AlphaDependency), alpha, ServiceLifetimeEnum.Scene);
+            Partitura.Register(typeof(AlphaDependency), alpha, LifetimeEnum.Scene);
             InjectableTarget target = new();
 
             bool result = Partitura.TryAutoInject(target);
@@ -159,7 +159,7 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             _hostObject = new GameObject("Service Injector Test Host");
-            ServiceHostComponent host = _hostObject.AddComponent<ServiceHostComponent>();
+            HostComponent host = _hostObject.AddComponent<HostComponent>();
             Partitura.Initialize(host);
         }
 

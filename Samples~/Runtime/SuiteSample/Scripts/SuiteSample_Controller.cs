@@ -1,5 +1,4 @@
 ﻿using SymphonyFramework.Scenes;
-using SymphonyFramework.Scenes;
 using System;
 using System.Collections.Generic;
 using System.Text;

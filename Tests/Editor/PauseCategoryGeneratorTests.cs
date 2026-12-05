@@ -169,7 +169,7 @@ namespace SymphonyFramework.Tests
         {
             Assert.That(
                 PauseCategoryGenerator.GeneratePath,
-                Is.EqualTo(EditorSymphonyConstant.ENUM_PATH + "/PauseCategory"));
+                Is.EqualTo(EditorConstant.ENUM_PATH + "/PauseCategory"));
         }
 
         /// <summary> 6.19.0以前の専用asmdefの名前を、6.15の旧表記も含めて移行対象にする。 </summary>
@@ -215,7 +215,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void FrameworkAsmdef_DoesNotReferenceGeneratedAssembly()
         {
-            string json = File.ReadAllText(EditorSymphonyConstant.FRAMEWORK_PATH + "/SymphonyFramework.asmdef");
+            string json = File.ReadAllText(EditorConstant.FRAMEWORK_PATH + "/SymphonyFramework.asmdef");
             AssemblyDefinitionData asmdef = JsonUtility.FromJson<AssemblyDefinitionData>(json);
 
             foreach (string reference in asmdef.references)

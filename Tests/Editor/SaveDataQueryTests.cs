@@ -14,12 +14,12 @@ namespace SymphonyFramework.Tests
     public sealed class SaveDataQueryTests
     {
         /// <summary> 型名がordinal順で先に来る検証用セーブデータ型。 </summary>
-        private sealed class AlphaSaveData : SaveDataContent
+        private sealed class AlphaSaveData : Content
         {
         }
 
         /// <summary> 型名がordinal順で後に来る検証用セーブデータ型。 </summary>
-        private sealed class BetaSaveData : SaveDataContent
+        private sealed class BetaSaveData : Content
         {
         }
 
@@ -27,19 +27,19 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullRegistry_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new SaveDataQuery(null));
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptQuery(null));
         }
 
         /// <summary> 登録順に関係なく型の完全名でordinal昇順に並ぶ。 </summary>
         [Test]
         public void GetInfos_SortsByTypeFullName()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(BetaSaveData));
             registry.GetOrCreate(typeof(AlphaSaveData));
-            var query = new SaveDataQuery(registry);
+            var query = new ManuscriptQuery(registry);
 
-            IReadOnlyList<SaveDataEntryInfo> infos = query.GetInfos();
+            IReadOnlyList<EntryInfo> infos = query.GetInfos();
 
             Assert.That(
                 new[] { infos[0].DataType, infos[1].DataType },
@@ -50,12 +50,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetDtos_SortsByTypeFullName()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(BetaSaveData));
             registry.GetOrCreate(typeof(AlphaSaveData));
-            var query = new SaveDataQuery(registry);
+            var query = new ManuscriptQuery(registry);
 
-            IReadOnlyList<SaveDataDto> dtos = query.GetDtos();
+            IReadOnlyList<ManuscriptDto> dtos = query.GetDtos();
 
             Assert.That(
                 new[] { dtos[0].DataType, dtos[1].DataType },
@@ -70,11 +70,11 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_DistinguishesCachedFromLoaded()
         {
-            var registry = new SaveDataEntryRegistry();
-            SaveDataEntryEntity entry = registry.GetOrCreate(typeof(AlphaSaveData));
-            var query = new SaveDataQuery(registry);
+            var registry = new EntryRegistry();
+            EntryEntity entry = registry.GetOrCreate(typeof(AlphaSaveData));
+            var query = new ManuscriptQuery(registry);
 
-            SaveDataEntryInfo created = query.GetInfos()[0];
+            EntryInfo created = query.GetInfos()[0];
             Assert.That(created.Data, Is.Not.Null);
             Assert.That(created.IsLoaded, Is.False);
 
@@ -91,9 +91,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_IsNotCached()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(AlphaSaveData));
-            var query = new SaveDataQuery(registry);
+            var query = new ManuscriptQuery(registry);
 
             Assert.That(query.GetInfos().Count, Is.EqualTo(1));
 
@@ -106,15 +106,15 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_ReturnsReadOnlyList()
         {
-            var registry = new SaveDataEntryRegistry();
+            var registry = new EntryRegistry();
             registry.GetOrCreate(typeof(AlphaSaveData));
-            var query = new SaveDataQuery(registry);
+            var query = new ManuscriptQuery(registry);
 
             Assert.That(
-                ((IList<SaveDataEntryInfo>)query.GetInfos()).IsReadOnly,
+                ((IList<EntryInfo>)query.GetInfos()).IsReadOnly,
                 Is.True);
             Assert.That(
-                ((IList<SaveDataDto>)query.GetDtos()).IsReadOnly,
+                ((IList<ManuscriptDto>)query.GetDtos()).IsReadOnly,
                 Is.True);
         }
 
@@ -122,7 +122,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetInfos_EmptyRegistry_ReturnsEmpty()
         {
-            var query = new SaveDataQuery(new SaveDataEntryRegistry());
+            var query = new ManuscriptQuery(new EntryRegistry());
 
             Assert.That(query.GetInfos(), Is.Empty);
             Assert.That(query.GetDtos(), Is.Empty);

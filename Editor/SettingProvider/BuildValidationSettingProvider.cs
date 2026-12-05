@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 
-using SymphonyFramework.Editor.SettingProvider;
 
 using UnityEditor;
 using UnityEngine;
@@ -18,7 +17,7 @@ namespace SymphonyFramework.Editor
         internal const string LABEL = "Build Validation";
 
         /// <summary> Project Settings上の設定パス。 </summary>
-        internal const string SELF_PATH = SymphonySettingProvider.PROVIDER_PATH + LABEL;
+        internal const string SELF_PATH = SettingProvider.PROVIDER_PATH + LABEL;
 
         /// <summary>
         ///     表示期間に対応した編集状態を持つ画面を作成する。
@@ -72,7 +71,7 @@ namespace SymphonyFramework.Editor
             if (_serializedConfig == null) { ReloadSettings(); }
             // 別の編集経路で変更された値も、表示を続けたまま取り込む。
             _serializedConfig.Update();
-            SymphonyDocumentationGUI.DrawOpenButton(SymphonyDocumentPageEnum.BuildValidation);
+            DocumentationGUI.DrawOpenButton(DocumentPageEnum.BuildValidation);
             EditorGUILayout.HelpBox(
                 "Validate On Buildを有効にした検証だけがビルド前に実行されます。"
                 + " 手動実行はTools > SymphonyFramework > Build Validationから行えます。", MessageType.Info);

@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Scenes
 {
@@ -34,7 +36,7 @@ namespace SymphonyFramework.Scenes
         /// <exception cref="ArgumentException"> blockにエントリが1件も無い場合。 </exception>
         /// <exception cref="SuitePlanException"> 依存グラフを解決できない場合。 </exception>
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、または同じブロックがアンロード中の場合。 </exception>
-        /// <exception cref="SymphonyNotInitializedException"> Suiteが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Suiteが未初期化の場合。 </exception>
         public static Awaitable<bool> LoadAsync(
             SuiteAsset block,
             IProgress<float> progress = null,
@@ -44,7 +46,7 @@ namespace SymphonyFramework.Scenes
             EnsureInitialized();
             ValidateBlock(block);
 
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadBlock(
                     block.SuiteName,
                     block.GetInstanceID(),
@@ -62,7 +64,7 @@ namespace SymphonyFramework.Scenes
         /// <returns> アンロードが必要なシーンをすべて処理できた場合はtrue。 </returns>
         /// <exception cref="ArgumentNullException"> blockがnullの場合。 </exception>
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、または同じブロックがロード中の場合。 </exception>
-        /// <exception cref="SymphonyNotInitializedException"> Suiteが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Suiteが未初期化の場合。 </exception>
         public static Awaitable<bool> UnloadAsync(
             SuiteAsset block,
             IProgress<float> progress = null,
@@ -73,7 +75,7 @@ namespace SymphonyFramework.Scenes
             // アンロードは既存の追跡だけを見るため、エントリの中身は要求しない。
             if (block == null) { throw new ArgumentNullException(nameof(block)); }
 
-            return SymphonyAwaitable.FromTask(
+            return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.UnloadBlock(
                     block.SuiteName,
                     block.GetInstanceID(),
@@ -86,7 +88,7 @@ namespace SymphonyFramework.Scenes
         /// </summary>
         /// <param name="suiteName"> 確認するブロック名。 </param>
         /// <returns> 追跡中の場合はtrue。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> Suiteが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Suiteが未初期化の場合。 </exception>
         public static bool IsLoaded(string suiteName)
         {
             // Entityを公開せず、Queryが生成する不変な状態の存在だけを確認する。
@@ -100,7 +102,7 @@ namespace SymphonyFramework.Scenes
         /// <param name="suiteName"> 取得するブロック名。 </param>
         /// <param name="suiteInfo"> 取得できたスナップショット。 </param>
         /// <returns> 取得できた場合はtrue。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> Suiteが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Suiteが未初期化の場合。 </exception>
         public static bool TryGetInfo(string suiteName, out SuiteInfo suiteInfo)
         {
             EnsureInitialized();
@@ -111,7 +113,7 @@ namespace SymphonyFramework.Scenes
         ///     追跡中の全ブロックの状態スナップショットを取得する。
         /// </summary>
         /// <returns> ブロック名のOrdinal順に並んだスナップショット。 </returns>
-        /// <exception cref="SymphonyNotInitializedException"> Suiteが未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Suiteが未初期化の場合。 </exception>
         public static IReadOnlyList<SuiteInfo> GetInfos()
         {
             EnsureInitialized();
@@ -150,7 +152,7 @@ namespace SymphonyFramework.Scenes
         /// </summary>
         /// <param name="sceneLoadService"> シーン操作を実行するScene Load Service。 </param>
         /// <exception cref="ArgumentNullException"> sceneLoadServiceがnullの場合。 </exception>
-        internal static void Initialize(SceneLoadService sceneLoadService)
+        internal static void Initialize(LoadService sceneLoadService)
         {
             // Domain Reloadなしの再初期化でも古い保持情報を残さない。
             ResetRuntimeState();
@@ -158,7 +160,7 @@ namespace SymphonyFramework.Scenes
             _registry = new SuiteRegistry();
             _service = new SuiteService(
                 _registry,
-                new SceneLoadServiceLoader(sceneLoadService));
+                new LoadServiceLoader(sceneLoadService));
             _query = new SuiteQuery(_registry);
             _viewModel = new SuiteViewModel(_query, _service);
         }
@@ -237,7 +239,7 @@ namespace SymphonyFramework.Scenes
                 }
                 catch (Exception exception)
                 {
-                    SymphonyDebugLogger.LogException(exception);
+                    Logger.LogException(exception);
                     return false;
                 }
             }
@@ -248,11 +250,11 @@ namespace SymphonyFramework.Scenes
         /// <summary>
         ///     Suiteが利用可能な状態か検証する。
         /// </summary>
-        /// <exception cref="SymphonyNotInitializedException"> 未初期化の場合。 </exception>
+        /// <exception cref="NotInitializedException"> 未初期化の場合。 </exception>
         private static void EnsureInitialized()
         {
             // Compositionの一部でも欠けている場合は、不完全な状態で処理を続行させない。
-            if (!IsInitialized) { throw new SymphonyNotInitializedException(typeof(Suite)); }
+            if (!IsInitialized) { throw new NotInitializedException(typeof(Suite)); }
         }
 
         /// <summary>

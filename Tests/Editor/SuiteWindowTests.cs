@@ -16,7 +16,7 @@ namespace SymphonyFramework.Tests
         public void Instantiate_SuitePanel_ContainsListAndDocumentButton()
         {
             VisualTreeAsset tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                EditorSymphonyConstant.UITK_PATH + "UXML/SuiteWindow.uxml");
+                EditorConstant.UITK_PATH + "UXML/SuiteWindow.uxml");
 
             Assert.That(tree, Is.Not.Null);
 
@@ -30,7 +30,7 @@ namespace SymphonyFramework.Tests
         public void SymphonyWindow_ContainsSuitePanel()
         {
             VisualTreeAsset tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                EditorSymphonyConstant.UITK_PATH + "SymphonyWindow.uxml");
+                EditorConstant.UITK_PATH + "SymphonyWindow.uxml");
 
             Assert.That(tree, Is.Not.Null);
 

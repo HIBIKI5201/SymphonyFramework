@@ -60,7 +60,7 @@ namespace SymphonyFramework.Tests
             "AutoEnumGeneratorWindow",
             "DisplayTextAttribute",
             "DisplayTextDecoratorDrawer",
-            "EditorSymphonyConstant",
+            "EditorConstant",
             "EnumGenerator",
             "FolderGenerator",
             "IGameObject",
@@ -71,42 +71,42 @@ namespace SymphonyFramework.Tests
             "LogKindEnum",
             "PackageDirectoryInfo",
             "PartituraWindow",
-            "PauseWindow",
-            "PlayerPrefsSaveDataLoaderStrategy",
+            "FermataWindow",
+            "PlayerPrefsLoaderStrategy",
             "ReadOnlyAttribute",
             "ReadOnlyDrawer",
-            "SaveDataContent",
-            "SaveDataDebugState",
-            "SaveDataEntryInfo",
-            "SaveDataLoaderStrategy",
-            "SaveDataOperationEnum",
-            "SaveDataOperationException",
-            "SaveDataSettingProvider",
-            "SaveDataWindow",
+            "Content",
+            "ManuscriptDebugState",
+            "EntryInfo",
+            "LoaderStrategy",
+            "OperationEnum",
+            "OperationException",
+            "ManuscriptSettingProvider",
+            "ManuscriptWindow",
             "Manuscript",
-            "SceneInitializationException",
+            "InitializationException",
             "SceneLoadConfigDrawer",
-            "SceneLoadStateEnum",
+            "LoadStateEnum",
             "AttaccaWindow",
             "SceneNameSelectorDrawer",
-            "ServiceComponent",
-            "ServiceLifetimeEnum",
-            "ServiceNotRegisteredException",
+            "Component",
+            "LifetimeEnum",
+            "NotRegisteredException",
             "SubclassSelectorDrawer",
-            "SymphonyAdministrator",
-            "SymphonyAssetProtector",
-            "SymphonyConfigManager",
-            "SymphonyConstant",
-            "SymphonyDebugLogger",
-            "SymphonyDocumentPageEnum",
-            "SymphonyDocumentation",
-            "SymphonyEditorConfigProvider",
-            "SymphonyNotInitializedException",
-            "SymphonyPackageLoader",
-            "SymphonyStopWatch",
-            "SymphonyTween",
-            "SymphonyUserSettingConfig",
-            "SymphonyVisualElement",
+            "Administrator",
+            "AssetProtector",
+            "ConfigManager",
+            "Constant",
+            "Logger",
+            "DocumentPageEnum",
+            "Documentation",
+            "EditorConfigProvider",
+            "NotInitializedException",
+            "PackageLoader",
+            "StopWatch",
+            "Tween",
+            "UserSettingConfig",
+            "VisualElement",
             "TagSelectorDrawer",
             "TagsAndLayersPostProcessor",
             "TagsAndLayersSettingData",
@@ -184,7 +184,7 @@ namespace SymphonyFramework.Tests
 
             foreach (string area in new[] { "Runtime", "Core", "Editor" })
             {
-                string root = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, area);
+                string root = Path.Combine(EditorConstant.FRAMEWORK_PATH, area);
 
                 Assert.That(Directory.Exists(root), Is.True, $"'{root}' が見つかりません。");
 
@@ -221,7 +221,7 @@ namespace SymphonyFramework.Tests
         private static HashSet<string> TestedTypeNames()
         {
             const string suffix = "Tests";
-            string root = Path.Combine(EditorSymphonyConstant.FRAMEWORK_PATH, "Tests", "Editor");
+            string root = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Tests", "Editor");
 
             Assert.That(Directory.Exists(root), Is.True, $"'{root}' が見つかりません。");
 

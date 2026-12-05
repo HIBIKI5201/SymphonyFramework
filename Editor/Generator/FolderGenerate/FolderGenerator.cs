@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,10 +23,10 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     規定のディレクトリ構成を生成する。
         /// </summary>
-        [MenuItem(SymphonyConstant.TOOL_MENU_PATH + nameof(FolderGenerator), priority = 100)]
+        [MenuItem(Constant.TOOL_MENU_PATH + nameof(FolderGenerator), priority = 100)]
         public static void GenerateFolder()
         {
-            SymphonyDebugLogger.NewText($"[{nameof(GenerateFolder)}]");
+            Logger.NewText($"[{nameof(GenerateFolder)}]");
 
             string[] assetsFolders = LoadFolderPaths(STRUCTURE_PATH);
 
@@ -38,14 +38,14 @@ namespace SymphonyFramework.Editor
                 if (!AssetDatabase.IsValidFolder(path))
                 {
                     FolderCreate(path);
-                    SymphonyDebugLogger.AddText($"フォルダ作成: {path}");
+                    Logger.AddText($"フォルダ作成: {path}");
                 }
             }
 
             // すべてのフォルダを作成した後に一度だけAssetDatabaseへ反映する。
             AssetDatabase.Refresh();
 
-            SymphonyDebugLogger.LogText();
+            Logger.LogText();
             EditorUtility.DisplayDialog("フォルダを生成", "フォルダを生成しました", "OK");
         }
 
@@ -89,7 +89,7 @@ namespace SymphonyFramework.Editor
 
         private const string ASSETS_PATH = "Assets";
         private static readonly string STRUCTURE_PATH =
-            EditorSymphonyConstant.FRAMEWORK_PATH + "/Editor/Generator/FolderGenerate/FolderStructure.md";
+            EditorConstant.FRAMEWORK_PATH + "/Editor/Generator/FolderGenerate/FolderStructure.md";
 
         /// <summary>
         ///     パスのフォルダを生成する。

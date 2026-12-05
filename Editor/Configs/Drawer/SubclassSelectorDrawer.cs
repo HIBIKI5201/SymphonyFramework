@@ -1,5 +1,5 @@
 ﻿using SymphonyFramework.Attribute;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +7,9 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+using Logger = SymphonyFramework.Debugger.Logger;
+
 namespace SymphonyFramework.Editor
 {
     /// <summary>
@@ -258,7 +261,7 @@ namespace SymphonyFramework.Editor
             FieldInfo fieldInfo = GetFieldInfo(property);
             if (fieldInfo == null)
             {
-                SymphonyDebugLogger.LogDirect($"Could not find field for property {property.propertyPath}", LogKindEnum.Warning);
+                Logger.LogDirect($"Could not find field for property {property.propertyPath}", LogKindEnum.Warning);
                 return null;
             }
 

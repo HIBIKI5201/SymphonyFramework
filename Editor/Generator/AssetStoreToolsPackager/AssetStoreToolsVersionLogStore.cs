@@ -1,13 +1,16 @@
 ﻿using Newtonsoft.Json;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -28,7 +31,7 @@ namespace SymphonyFramework.Editor
             // 未設定のルートを有効な相対パスとして扱わない。
             if (string.IsNullOrEmpty(root)) { return string.Empty; }
 
-            return CombinePath(root, EditorSymphonyConstant.ASSET_STORE_TOOLS_VERSION_LOG_FILE_NAME);
+            return CombinePath(root, EditorConstant.ASSET_STORE_TOOLS_VERSION_LOG_FILE_NAME);
         }
 
         /// <summary>
@@ -46,7 +49,7 @@ namespace SymphonyFramework.Editor
             // 対象フォルダが未設定なら、バージョンログの読み込み先を決められない。
             if (string.IsNullOrEmpty(logPath))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
                 return null;
             }
 
@@ -62,7 +65,7 @@ namespace SymphonyFramework.Editor
                 // 空ファイルやnullリテラルから既定値を生成すると、既存リビジョンが巻き戻る。
                 if (log == null)
                 {
-                    SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nバージョンログの内容が空です: {logPath}", LogKindEnum.Error);
+                    Logger.LogDirect($"{LOG_PREFIX}\nバージョンログの内容が空です: {logPath}", LogKindEnum.Error);
                     return null;
                 }
 
@@ -70,12 +73,12 @@ namespace SymphonyFramework.Editor
             }
             catch (JsonException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nバージョンログの解析に失敗しました: {logPath}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nバージョンログの解析に失敗しました: {logPath}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nバージョンログの読み込みに失敗しました: {logPath}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nバージョンログの読み込みに失敗しました: {logPath}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
         }
@@ -94,7 +97,7 @@ namespace SymphonyFramework.Editor
             // 対象フォルダが未設定なら、バージョンログの保存先を決められない。
             if (string.IsNullOrEmpty(logPath))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダのパスが設定されていません。", LogKindEnum.Error);
                 return false;
             }
 
@@ -123,7 +126,7 @@ namespace SymphonyFramework.Editor
 
             string path = CombinePath(
                 directoryPath,
-                EditorSymphonyConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME);
+                EditorConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME);
 
             return TryWriteJson(path, exportedVersion, "出力時バージョン");
         }
@@ -147,7 +150,7 @@ namespace SymphonyFramework.Editor
 
             string path = CombinePath(
                 directoryPath,
-                EditorSymphonyConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME);
+                EditorConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME);
 
             // バージョンファイルが無いパッケージは未導入として扱う。
             if (!File.Exists(path)) { return false; }
@@ -161,7 +164,7 @@ namespace SymphonyFramework.Editor
                 // 空ファイルやnullリテラルは、導入済みリビジョンとして扱えない。
                 if (exportedVersion == null)
                 {
-                    SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの内容が空です: {path}", LogKindEnum.Error);
+                    Logger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの内容が空です: {path}", LogKindEnum.Error);
                     return false;
                 }
 
@@ -170,12 +173,12 @@ namespace SymphonyFramework.Editor
             }
             catch (JsonException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの解析に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの解析に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
                 return false;
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの読み込みに失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n出力時バージョンの読み込みに失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
                 return false;
             }
         }
@@ -192,7 +195,7 @@ namespace SymphonyFramework.Editor
 
             string path = Path.Combine(
                 exportDirectoryPath,
-                EditorSymphonyConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME);
+                EditorConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME);
 
             // 統合パッケージだけの出力ではマニフェストを作らないため、未検出は正常系とする。
             if (!File.Exists(path)) { return null; }
@@ -204,18 +207,18 @@ namespace SymphonyFramework.Editor
                         File.ReadAllText(path));
 
                 // ファイルは存在しても内容が無ければ、候補を構築できないことを記録する。
-                if (manifest == null) { SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nマニフェストの内容が空です: {path}", LogKindEnum.Error); }
+                if (manifest == null) { Logger.LogDirect($"{LOG_PREFIX}\nマニフェストの内容が空です: {path}", LogKindEnum.Error); }
 
                 return manifest;
             }
             catch (JsonException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nマニフェストの解析に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nマニフェストの解析に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nマニフェストの読み込みに失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nマニフェストの読み込みに失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
                 return null;
             }
         }
@@ -235,7 +238,7 @@ namespace SymphonyFramework.Editor
 
             string path = Path.Combine(
                 exportFullPath,
-                EditorSymphonyConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME);
+                EditorConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME);
 
             return TryWriteJson(path, manifest, "パッケージマニフェスト");
         }
@@ -258,7 +261,7 @@ namespace SymphonyFramework.Editor
             // 初期値の列挙元が存在しなければ、空ログを生成して設定誤りを隠さない。
             if (!Directory.Exists(root))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダが存在しません: {root}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\nAssetStoreToolsフォルダが存在しません: {root}", LogKindEnum.Error);
                 return null;
             }
 
@@ -271,7 +274,7 @@ namespace SymphonyFramework.Editor
             // 永続化できなかったログを返すと、メモリ上だけでリビジョン管理が始まるため失敗とする。
             if (!TryWriteJson(logPath, log.Normalize(), "バージョンログ")) { return null; }
 
-            SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\nバージョンログを生成しました: {logPath}");
+            Logger.LogDirect($"{LOG_PREFIX}\nバージョンログを生成しました: {logPath}");
             return log.Normalize();
         }
 
@@ -288,7 +291,7 @@ namespace SymphonyFramework.Editor
             // 保存先が無い場合は、親ディレクトリを暗黙に生成せず設定誤りとして扱う。
             if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n{displayName}の書き出し先が存在しません: {directory}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n{displayName}の書き出し先が存在しません: {directory}", LogKindEnum.Error);
                 return false;
             }
 
@@ -300,7 +303,7 @@ namespace SymphonyFramework.Editor
             }
             catch (IOException e)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n{displayName}の保存に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n{displayName}の保存に失敗しました: {path}\n{e.Message}", LogKindEnum.Error);
                 return false;
             }
         }

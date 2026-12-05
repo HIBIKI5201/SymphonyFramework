@@ -56,6 +56,39 @@ namespace SymphonyFramework.Editor
             "class", "struct", "interface", "enum", "record", "delegate", "namespace",
         };
 
+        /// <summary> Unity 既定の名前空間と型名が重なる組み合わせ。併用時は CS0104 を避けるため完全修飾で書く。 </summary>
+        private static readonly Dictionary<string, (string Namespace, string Name)[]> ExternalCollisions = new(StringComparer.Ordinal)
+        {
+            ["UnityEngine"] = new[]
+            {
+                ("SymphonyFramework.Utility", "Awaitable"),
+                ("SymphonyFramework.Debugger", "Logger"),
+                ("SymphonyFramework.Services", "Component"),
+            },
+            ["UnityEngine.UIElements"] = new[]
+            {
+                ("SymphonyFramework.Utility", "VisualElement"),
+            },
+        };
+
+        private static bool HasExternalCollision(
+            string newNamespace,
+            string newName,
+            HashSet<string> existingUsings)
+        {
+            foreach (KeyValuePair<string, (string Namespace, string Name)[]> pair in ExternalCollisions)
+            {
+                if (!existingUsings.Contains(pair.Key)) { continue; }
+
+                foreach ((string targetNamespace, string targetName) in pair.Value)
+                {
+                    if (targetNamespace == newNamespace && targetName == newName) { return true; }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         ///     本文の字句。識別子と記号だけを持ち、コメント・文字列・プリプロセッサ行は含めない。
         /// </summary>
@@ -186,9 +219,26 @@ namespace SymphonyFramework.Editor
                         continue;
                     }
 
+                    // UnityEngine 等と名前が重なる型を使う場合、拡張メソッドが不要なら using を足さず完全修飾にする（CS0104 を防ぐ）。
+                    bool needsNamespaceForExtensions = extensionNamespaces.Contains(newNamespace);
+                    bool hasExternalCollision = uses.Any(use =>
+                        HasExternalCollision(use.Entry.NewNamespace, use.Entry.NewName, existingUsings));
+                    if (hasExternalCollision && !needsNamespaceForExtensions && !existingUsings.Contains(newNamespace))
+                    {
+                        foreach (SimpleNameUse use in uses)
+                        {
+                            ReplaceSimpleName(use, $"global::{use.Entry.NewNamespace}.{use.Entry.NewName}");
+                        }
+
+                        continue;
+                    }
+
                     foreach (SimpleNameUse use in uses)
                     {
-                        ReplaceSimpleName(use, use.Entry.NewName);
+                        string replacement = HasExternalCollision(use.Entry.NewNamespace, use.Entry.NewName, existingUsings)
+                            ? $"global::{use.Entry.NewNamespace}.{use.Entry.NewName}"
+                            : use.Entry.NewName;
+                        ReplaceSimpleName(use, replacement);
                     }
 
                     if (!existingUsings.Contains(newNamespace)) { addedUsings.Add(newNamespace); }

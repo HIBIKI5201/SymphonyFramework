@@ -1,11 +1,14 @@
 ﻿using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -35,7 +38,7 @@ namespace SymphonyFramework.Editor
             // 出力元が指定されていない場合は、空の計画を確認画面へ渡さない。
             if (directories == null || directories.Length == 0)
             {
-                SymphonyDebugLogger.LogDirect("パッケージ化するフォルダが存在しませんでした。", LogKindEnum.Warning);
+                Logger.LogDirect("パッケージ化するフォルダが存在しませんでした。", LogKindEnum.Warning);
                 return null;
             }
 
@@ -43,7 +46,7 @@ namespace SymphonyFramework.Editor
             // 強制包含規則を確定できない場合は、提示内容と出力内容の一致を保証できないため中断する。
             if (config == null)
             {
-                SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n設定を読み込めなかったためパッケージを出力しませんでした。", LogKindEnum.Error);
+                Logger.LogDirect($"{LOG_PREFIX}\n設定を読み込めなかったためパッケージを出力しませんでした。", LogKindEnum.Error);
                 return null;
             }
 
@@ -113,7 +116,7 @@ namespace SymphonyFramework.Editor
                 catch (Exception e)
                 {
                     // 失敗した手順だけを記録し、残りの手順で確認可能な計画を組み立てる。
-                    SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n手順の計画に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
+                    Logger.LogDirect($"{LOG_PREFIX}\n手順の計画に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
                 }
             }
         }
@@ -137,7 +140,7 @@ namespace SymphonyFramework.Editor
                 catch (Exception e)
                 {
                     // 1手順の失敗で、独立して出力できる後続手順を巻き添えにしない。
-                    SymphonyDebugLogger.LogDirect($"{LOG_PREFIX}\n手順の実行に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
+                    Logger.LogDirect($"{LOG_PREFIX}\n手順の実行に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
                 }
             }
         }
@@ -174,7 +177,7 @@ namespace SymphonyFramework.Editor
             // 確認後に対象が無くなった場合も、空の出力フォルダは作らない。
             if (plan == null || plan.Entries.Count == 0)
             {
-                SymphonyDebugLogger.LogDirect("パッケージ化するフォルダが存在しませんでした。", LogKindEnum.Warning);
+                Logger.LogDirect("パッケージ化するフォルダが存在しませんでした。", LogKindEnum.Warning);
                 return;
             }
 
@@ -195,13 +198,13 @@ namespace SymphonyFramework.Editor
             // バージョン記録だけでも完了したことを明示し、設定漏れを正常出力と誤認させない。
             if (plan.Steps.Count == 0)
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"{LOG_PREFIX}\n手順が1つも設定されていないため、出力時バージョンの書き出しだけを行いました。", LogKindEnum.Warning);
             }
 
             RunExecuteSteps(context);
 
-            SymphonyDebugLogger.LogDirect(BuildExportCompletionMessage(
+            Logger.LogDirect(BuildExportCompletionMessage(
                 context.ExportFullPath,
                 context.ExportLocalPath));
         }
@@ -301,7 +304,7 @@ namespace SymphonyFramework.Editor
         /// <returns> スラッシュ区切りのアセットパス。 </returns>
         private static string BuildExportedVersionPath(string directoryPath)
             => directoryPath.Replace("\\", "/").TrimEnd('/')
-               + "/" + EditorSymphonyConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME;
+               + "/" + EditorConstant.ASSET_STORE_TOOLS_EXPORTED_VERSION_FILE_NAME;
 
         /// <summary>
         ///     計画中の各ディレクトリへ出力時バージョンを書き出す。

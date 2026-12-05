@@ -62,7 +62,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void IsTestAssembly_FrameworkEditorAssembly_ReturnsFalse()
         {
-            bool result = SaveDataTypeCatalog.IsTestAssembly(typeof(SaveDataWindow).Assembly);
+            bool result = SaveDataTypeCatalog.IsTestAssembly(typeof(ManuscriptWindow).Assembly);
 
             Assert.That(result, Is.False);
         }
@@ -123,15 +123,15 @@ namespace SymphonyFramework.Tests
         }
 
         [Serializable]
-        private sealed class SerializableSaveData : SaveDataContent { }
+        private sealed class SerializableSaveData : Content { }
 
         [Serializable]
-        private abstract class AbstractSaveData : SaveDataContent { }
+        private abstract class AbstractSaveData : Content { }
 
-        private sealed class NonSerializableSaveData : SaveDataContent { }
+        private sealed class NonSerializableSaveData : Content { }
 
         [Serializable]
-        private sealed class SaveDataWithoutDefaultConstructor : SaveDataContent
+        private sealed class SaveDataWithoutDefaultConstructor : Content
         {
             /// <summary>
             ///     引数を要求して暗黙の引数なしコンストラクタを持たせない。

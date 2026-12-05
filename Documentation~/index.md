@@ -115,8 +115,8 @@ asmdefを使うゲーム側コードは`SymphonyFramework`を参照してくだ�
 | [Manuscript](./Modules/Manuscript.md) | 保存、ローダー、Manuscript設定、Manuscript パネル |
 | [Sonority](./Modules/Sonority.md) | AudioSource取得、音量制御、AudioConfig |
 | [Fermata](./Modules/Fermata.md) | ポーズ、通知、ポーズ対応待機、Pause パネル |
-| [Debug](./Modules/Debug.md) | `SymphonyDebugHUD`、`SymphonyDebugLogger`、`SymphonyStopWatch`、ログのファイル出力 |
-| [Utility](./Modules/Utility.md) | `SymphonyAwaitable`、`SymphonyTween`、`SymphonyStringUtil`、`SymphonyComponentUtil`、`SymphonyVisualElement` |
+| [Debug](./Modules/Debug.md) | `HUD`、`Logger`、`StopWatch`、ログのファイル出力 |
+| [Utility](./Modules/Utility.md) | `Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` |
 | [Inspector属性](./Modules/InspectorAttributes.md) | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` |
 
 各モジュールの文書に、目的と範囲、機能一覧、クイックスタート、うまくいかないとき、守ること、対応するEditor機能、確かめ方がまとまっています。利用者が使うための情報だけを載せ、フレームワーク内部のクラス構成は載せません。
@@ -131,10 +131,10 @@ asmdefを使うゲーム側コードは`SymphonyFramework`を参照してくだ�
 | [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca、Suite、Save Data、Pauseの状態確認 |
 | [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) | Scene、Tag、Layer、Audio Groupのenum生成 |
 | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) | Asset Store Toolsの出力、差分インポート、出力パイプライン |
-| [Project Structure Tools](./Modules/ProjectStructureTools.md) | FolderGenerator、AssemblyGenerator、SymphonyPackageLoader |
+| [Project Structure Tools](./Modules/ProjectStructureTools.md) | FolderGenerator、AssemblyGenerator、PackageLoader |
 | [Build Validation](./Modules/BuildValidation.md) | UXML依存とフォント設定の手動・ビルド前検証。既定ではビルド時の検証は無効 |
 
-Runtimeモジュールに紐づくEditor機能（Manuscript設定、Partituraのログ設定、`SymphonyDebugHUD`、`SymphonyMcpTools`、Inspector属性）は、上の[機能ごとの使い方](#機能ごとの使い方)から各モジュール文書を参照してください。
+Runtimeモジュールに紐づくEditor機能（Manuscript設定、Partituraのログ設定、`HUD`、`McpTools`、Inspector属性）は、上の[機能ごとの使い方](#機能ごとの使い方)から各モジュール文書を参照してください。
 
 ## サンプル
 

@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using SymphonyFramework.SaveData;
-using SymphonyFramework.Utility;
 
 using UnityEngine;
 
@@ -21,13 +20,13 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 検証用のセーブデータ型。 </summary>
         [Serializable]
-        private sealed class TestSaveData : SaveDataContent
+        private sealed class TestSaveData : Content
         {
             public int Value;
         }
 
         /// <summary> 保存先をメモリ上のDictionaryに置き換えたローダー。 </summary>
-        private sealed class MemorySaveDataLoader : SaveDataLoaderStrategy
+        private sealed class MemorySaveDataLoader : LoaderStrategy
         {
             private readonly Dictionary<Type, string> _storage = new();
 
@@ -42,7 +41,7 @@ namespace SymphonyFramework.Tests
             protected override Awaitable<string> LoadJsonAsync(Type dataType, CancellationToken token)
             {
                 _storage.TryGetValue(dataType, out string json);
-                return SymphonyAwaitable.FromResult(json);
+                return SymphonyFramework.Utility.Awaitable.FromResult(json);
             }
 
             /// <summary>
@@ -51,7 +50,7 @@ namespace SymphonyFramework.Tests
             protected override Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token)
             {
                 _storage[dataType] = json;
-                return SymphonyAwaitable.Completed();
+                return SymphonyFramework.Utility.Awaitable.Completed();
             }
 
             /// <summary>
@@ -60,27 +59,27 @@ namespace SymphonyFramework.Tests
             protected override Awaitable DeleteCoreAsync(Type dataType, CancellationToken token)
             {
                 _storage.Remove(dataType);
-                return SymphonyAwaitable.Completed();
+                return SymphonyFramework.Utility.Awaitable.Completed();
             }
 
             /// <summary>
             ///     セーブデータをJSONへ変換する。
             /// </summary>
-            protected override string SerializeToJson(Type dataType, SaveDataContent data) =>
+            protected override string SerializeToJson(Type dataType, Content data) =>
                 JsonUtility.ToJson(data);
 
             /// <summary>
             ///     JSONを既存のセーブデータへ上書きする。
             /// </summary>
-            protected override void OverwriteFromJson(Type dataType, string json, SaveDataContent data) =>
+            protected override void OverwriteFromJson(Type dataType, string json, Content data) =>
                 JsonUtility.FromJsonOverwrite(json, data);
         }
 
-        private SaveDataEntryRegistry _registry;
-        private SaveDataService _service;
-        private SaveDataQuery _query;
-        private SaveDataViewModel _viewModel;
-        private SaveDataViewStore _viewStore;
+        private EntryRegistry _registry;
+        private ManuscriptService _service;
+        private ManuscriptQuery _query;
+        private ManuscriptViewModel _viewModel;
+        private ManuscriptViewStore _viewStore;
 
         /// <summary>
         ///     各テスト用のQuery、Service、ViewModel、ViewStoreを構築する。
@@ -88,12 +87,12 @@ namespace SymphonyFramework.Tests
         [SetUp]
         public void SetUp()
         {
-            _registry = new SaveDataEntryRegistry();
+            _registry = new EntryRegistry();
             MemorySaveDataLoader loader = new();
-            _service = new SaveDataService(_registry, () => loader);
-            _query = new SaveDataQuery(_registry);
-            _viewModel = new SaveDataViewModel(_query, _service);
-            _viewStore = new SaveDataViewStore(_query, _service);
+            _service = new ManuscriptService(_registry, () => loader);
+            _query = new ManuscriptQuery(_registry);
+            _viewModel = new ManuscriptViewModel(_query, _service);
+            _viewStore = new ManuscriptViewStore(_query, _service);
         }
 
         /// <summary>
@@ -112,7 +111,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullQuery_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new SaveDataViewStore(null, _service));
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(null, _service));
         }
 
         /// <summary>
@@ -121,7 +120,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullService_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new SaveDataViewStore(_query, null));
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(_query, null));
         }
 
         /// <summary>
@@ -150,7 +149,7 @@ namespace SymphonyFramework.Tests
         {
             await _viewStore.LoadAsync(typeof(TestSaveData));
 
-            SaveDataContent registryInstance = _service.Get(typeof(TestSaveData));
+            Content registryInstance = _service.Get(typeof(TestSaveData));
             Assert.That(
                 _viewStore.GetLoadedContent(typeof(TestSaveData)),
                 Is.SameAs(registryInstance));

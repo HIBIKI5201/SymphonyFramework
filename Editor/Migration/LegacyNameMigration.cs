@@ -5,12 +5,15 @@ using System.Linq;
 using System.Text;
 
 using SymphonyFramework.Core;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 
 using UnityEditor;
 using UnityEditor.Compilation;
 
 using UnityEngine;
+
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -35,7 +38,7 @@ namespace SymphonyFramework.Editor
         ///     旧名を使うスクリプトがあれば、メニューの場所を警告ログで知らせる。1セッションに1回だけ行う。
         /// </summary>
         /// <remarks>
-        ///     <see cref="SymphonyEditorOrchestrator" /> の初期化の最後に呼ぶ。
+        ///     <see cref="EditorOrchestrator" /> の初期化の最後に呼ぶ。
         ///     **失敗しても例外を投げず、初期化を止めない。** 知らせるだけの処理のためである。
         /// </remarks>
         internal static void NotifyIfNeeded()
@@ -49,14 +52,14 @@ namespace SymphonyFramework.Editor
                 List<Candidate> candidates = FindCandidates(LegacyNameMap.CreateFromLoadedAssemblies());
                 if (candidates.Count == 0) { return; }
 
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"[{nameof(LegacyNameMigration)}] 6.x の名前（SymphonyFrameWork）を使うスクリプトが {candidates.Count} 件あります。"
                     + $" メニュー「{MENU_PATH}」で 7.0.0 の名前へ書き換えられます。",
                     LogKindEnum.Warning);
             }
             catch (Exception exception)
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"[{nameof(LegacyNameMigration)}] 6.x の名前を探せませんでした。"
                     + $" type: '{exception.GetType().FullName}', reason: '{exception.Message}'",
                     LogKindEnum.Warning);
@@ -71,7 +74,7 @@ namespace SymphonyFramework.Editor
         private const string MENU_NAME = "Migrate 6.x Names";
 
         /// <summary> メニュー項目のパス。 </summary>
-        private const string MENU_PATH = SymphonyConstant.TOOL_MENU_PATH + MENU_NAME;
+        private const string MENU_PATH = Constant.TOOL_MENU_PATH + MENU_NAME;
 
         /// <summary> 起動時に知らせたかを1セッションの間だけ覚えるキー。 </summary>
         private const string NOTIFIED_SESSION_KEY = "SymphonyFramework.LegacyNameMigration.Notified";
@@ -148,7 +151,7 @@ namespace SymphonyFramework.Editor
             }
 
             AssetDatabase.Refresh();
-            SymphonyDebugLogger.LogDirect(
+            Logger.LogDirect(
                 $"[{nameof(LegacyNameMigration)}] {writtenCount} / {candidates.Count} ファイルを書き換えました。"
                 + " 残るエラーは移行ガイド Migration7.md のメンバー名の対応を見て直してください。");
         }
@@ -182,7 +185,7 @@ namespace SymphonyFramework.Editor
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
-                    SymphonyDebugLogger.LogDirect(
+                    Logger.LogDirect(
                         $"[{nameof(LegacyNameMigration)}] '{fullPath}' を読めませんでした: {exception.Message}",
                         LogKindEnum.Warning);
                 }
@@ -206,7 +209,7 @@ namespace SymphonyFramework.Editor
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                SymphonyDebugLogger.LogDirect(
+                Logger.LogDirect(
                     $"[{nameof(LegacyNameMigration)}] '{candidate.Path}' を書き換えられませんでした: {exception.Message}",
                     LogKindEnum.Warning);
                 return false;
@@ -221,7 +224,7 @@ namespace SymphonyFramework.Editor
             if (result.RemainingForwarders.Count > 0) { log.Append($"、残した旧名: {string.Join(", ", result.RemainingForwarders)}"); }
             foreach (string unresolved in result.Unresolved) { log.Append($"\n  {unresolved}"); }
 
-            SymphonyDebugLogger.LogDirect(log.ToString(), result.Unresolved.Count > 0 ? LogKindEnum.Warning : LogKindEnum.Normal);
+            Logger.LogDirect(log.ToString(), result.Unresolved.Count > 0 ? LogKindEnum.Warning : LogKindEnum.Normal);
             return true;
         }
 

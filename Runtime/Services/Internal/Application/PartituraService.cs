@@ -17,7 +17,7 @@ namespace SymphonyFramework.Services
         /// <param name="host"> Unity上の所有処理を行う境界。 </param>
         internal PartituraService(
             PartituraRegistry registry,
-            IServiceHost host)
+            IHost host)
         {
             // 登録状態とUnity所有処理を同じServiceの生存期間へ固定する。
             _registry = registry
@@ -40,7 +40,7 @@ namespace SymphonyFramework.Services
         internal bool Register(
             Type serviceType,
             object instance,
-            ServiceLifetimeEnum lifetime,
+            LifetimeEnum lifetime,
             bool disposeOnFailure)
         {
             // nullの候補は所有も解放もできないため、登録処理へ渡さない。
@@ -61,7 +61,7 @@ namespace SymphonyFramework.Services
             // PersistentだけをHostの所有階層へ接続し、Sceneは元の階層を維持する。
             try
             {
-                if (lifetime == ServiceLifetimeEnum.Persistent) { _host.Attach(instance); }
+                if (lifetime == LifetimeEnum.Persistent) { _host.Attach(instance); }
             }
             catch
             {
@@ -86,7 +86,7 @@ namespace SymphonyFramework.Services
         internal bool Unregister(Type serviceType)
         {
             // 登録中のEntityが無い場合は、所有階層と状態を変更しない。
-            if (!_registry.TryGet(serviceType, out ServiceRegistrationEntity entity)) { return false; }
+            if (!_registry.TryGet(serviceType, out RegistrationEntity entity)) { return false; }
 
             // payloadを破棄せず所有階層から外し、登録状態だけを除去する。
             _host.Detach(entity.Instance);
@@ -103,7 +103,7 @@ namespace SymphonyFramework.Services
         internal bool Destroy(Type serviceType)
         {
             // 登録中のEntityが無い場合は、所有物と状態を変更しない。
-            if (!_registry.TryGet(serviceType, out ServiceRegistrationEntity entity)) { return false; }
+            if (!_registry.TryGet(serviceType, out RegistrationEntity entity)) { return false; }
 
             // 所有階層から外してpayloadを解放した後、Registryと表示状態を更新する。
             _host.Detach(entity.Instance);
@@ -155,7 +155,7 @@ namespace SymphonyFramework.Services
         internal void EnqueuePendingRegistration(
             Type serviceType,
             object instance,
-            ServiceLifetimeEnum lifetime)
+            LifetimeEnum lifetime)
         {
             _pendingRegistrations.Add((serviceType, instance, lifetime));
         }
@@ -170,7 +170,7 @@ namespace SymphonyFramework.Services
         {
             for (int i = _pendingRegistrations.Count - 1; i >= 0; i--)
             {
-                (Type type, object candidate, ServiceLifetimeEnum _) = _pendingRegistrations[i];
+                (Type type, object candidate, LifetimeEnum _) = _pendingRegistrations[i];
                 if (type != serviceType || !ReferenceEquals(candidate, instance)) { continue; }
 
                 _pendingRegistrations.RemoveAt(i);
@@ -184,17 +184,17 @@ namespace SymphonyFramework.Services
         ///     保留中の登録をすべて反映する。
         /// </summary>
         /// <remarks>
-        ///     <see cref="SymphonyFramework.Orchestrator.SymphonyOrchestrator"/>がOnEnableとStartの間の同期フェーズから呼ぶ。
+        ///     <see cref="SymphonyFramework.Orchestrator.Orchestrator"/>がOnEnableとStartの間の同期フェーズから呼ぶ。
         ///     反映中に追加された保留は同じ回では処理せず、次回のFlushへ回す。
         /// </remarks>
         internal void FlushPendingRegistrations()
         {
             if (_pendingRegistrations.Count == 0) { return; }
 
-            (Type type, object instance, ServiceLifetimeEnum lifetime)[] pending = _pendingRegistrations.ToArray();
+            (Type type, object instance, LifetimeEnum lifetime)[] pending = _pendingRegistrations.ToArray();
             _pendingRegistrations.Clear();
 
-            foreach ((Type type, object instance, ServiceLifetimeEnum lifetime) in pending)
+            foreach ((Type type, object instance, LifetimeEnum lifetime) in pending)
             {
                 // Flush前にUnityオブジェクトとして破棄済みになった候補は登録しない。
                 if (instance is UnityEngine.Object unityObject && unityObject == null) { continue; }
@@ -208,8 +208,8 @@ namespace SymphonyFramework.Services
         #region 内部処理
 
         private readonly PartituraRegistry _registry;
-        private readonly IServiceHost _host;
-        private readonly List<(Type type, object instance, ServiceLifetimeEnum lifetime)> _pendingRegistrations = new();
+        private readonly IHost _host;
+        private readonly List<(Type type, object instance, LifetimeEnum lifetime)> _pendingRegistrations = new();
 
         #endregion
     }

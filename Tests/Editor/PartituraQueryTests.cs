@@ -20,21 +20,21 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(ZebraService),
                 new ZebraService(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 out _);
             registry.TryRegister(
                 typeof(AlphaService),
                 new AlphaService(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 out _);
             registry.TryRegister(
                 typeof(MiddleService),
                 new MiddleService(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 out _);
             var query = new PartituraQuery(registry);
 
-            IReadOnlyList<ServiceRegistrationInfo> registrationInfos =
+            IReadOnlyList<RegistrationInfo> registrationInfos =
                 query.GetInfos();
 
             Assert.That(
@@ -61,23 +61,23 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(AlphaService),
                 instance,
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 out _);
             var query = new PartituraQuery(registry);
 
             bool found = query.TryGetInfo(
                 typeof(AlphaService),
-                out ServiceRegistrationInfo registrationInfo);
+                out RegistrationInfo registrationInfo);
             bool missing = query.TryGetInfo(
                 typeof(MiddleService),
-                out ServiceRegistrationInfo missingInfo);
+                out RegistrationInfo missingInfo);
 
             Assert.That(found, Is.True);
             Assert.That(registrationInfo.ServiceType, Is.EqualTo(typeof(AlphaService)));
             Assert.That(registrationInfo.Instance, Is.SameAs(instance));
-            Assert.That(registrationInfo.Lifetime, Is.EqualTo(ServiceLifetimeEnum.Persistent));
+            Assert.That(registrationInfo.Lifetime, Is.EqualTo(LifetimeEnum.Persistent));
             Assert.That(missing, Is.False);
-            Assert.That(missingInfo, Is.EqualTo(default(ServiceRegistrationInfo)));
+            Assert.That(missingInfo, Is.EqualTo(default(RegistrationInfo)));
         }
 
         /// <summary> payload取得と登録有無をRegistryから読み取る。 </summary>
@@ -89,7 +89,7 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(AlphaService),
                 instance,
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 out _);
             var query = new PartituraQuery(registry);
 
@@ -111,16 +111,16 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(AlphaService),
                 new AlphaService(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 out _);
             var query = new PartituraQuery(registry);
-            IReadOnlyList<ServiceRegistrationInfo> previousInfos = query.GetInfos();
+            IReadOnlyList<RegistrationInfo> previousInfos = query.GetInfos();
             IReadOnlyList<PartituraDto> previousDtos = query.GetDtos();
 
             registry.TryRegister(
                 typeof(MiddleService),
                 new MiddleService(),
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 out _);
 
             Assert.That(previousInfos, Has.Count.EqualTo(1));
@@ -137,7 +137,7 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(AlphaService),
                 new AlphaService(),
-                ServiceLifetimeEnum.Scene,
+                LifetimeEnum.Scene,
                 out _);
             var query = new PartituraQuery(registry);
 
@@ -145,7 +145,7 @@ namespace SymphonyFramework.Tests
 
             Assert.That(serviceDto.ServiceTypeName, Is.EqualTo(nameof(AlphaService)));
             Assert.That(serviceDto.InstanceName, Is.EqualTo(nameof(AlphaService)));
-            Assert.That(serviceDto.Lifetime, Is.EqualTo(ServiceLifetimeEnum.Scene));
+            Assert.That(serviceDto.Lifetime, Is.EqualTo(LifetimeEnum.Scene));
         }
 
         /// <summary> 破棄済みUnity ObjectをDtoでは安全な表示文字列へ変換する。 </summary>
@@ -158,7 +158,7 @@ namespace SymphonyFramework.Tests
             registry.TryRegister(
                 typeof(Transform),
                 instance,
-                ServiceLifetimeEnum.Persistent,
+                LifetimeEnum.Persistent,
                 out _);
             UnityEngine.Object.DestroyImmediate(gameObject);
             var query = new PartituraQuery(registry);

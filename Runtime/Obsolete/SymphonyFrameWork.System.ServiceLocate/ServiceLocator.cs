@@ -23,7 +23,7 @@ namespace SymphonyFrameWork.System.ServiceLocate
         public static bool RegisterInstance<T>(T instance, LocateTypeEnum type = LocateTypeEnum.Singleton) where T : class =>
             Partitura.Register(instance, ToLifetime(type));
 
-        /// <summary> 旧 <c>RegisterInstance</c>。<see cref="Partitura.Register(global::System.Type, object, ServiceLifetimeEnum)" /> へ転送する。 </summary>
+        /// <summary> 旧 <c>RegisterInstance</c>。<see cref="Partitura.Register(global::System.Type, object, LifetimeEnum)" /> へ転送する。 </summary>
         public static bool RegisterInstance(
             global::System.Type type,
             object instance,
@@ -78,12 +78,12 @@ namespace SymphonyFrameWork.System.ServiceLocate
         public static bool IsExistInstance(global::System.Type type) => Partitura.IsRegistered(type);
 
         /// <summary> <see cref="Partitura.GetRegistrationInfos" /> へ転送する。 </summary>
-        public static IReadOnlyList<ServiceRegistrationInfo> GetRegistrationInfos() => Partitura.GetRegistrationInfos();
+        public static IReadOnlyList<RegistrationInfo> GetRegistrationInfos() => Partitura.GetRegistrationInfos();
 
         /// <summary> <see cref="Partitura.TryGetRegistrationInfo" /> へ転送する。 </summary>
         public static bool TryGetRegistrationInfo(
             global::System.Type serviceType,
-            out ServiceRegistrationInfo registrationInfo) =>
+            out RegistrationInfo registrationInfo) =>
             Partitura.TryGetRegistrationInfo(serviceType, out registrationInfo);
 
         /// <summary> 旧 <c>GetInstance</c>。 </summary>
@@ -127,7 +127,7 @@ namespace SymphonyFrameWork.System.ServiceLocate
         /// <param name="type"> 6.x の登録方式。 </param>
         /// <returns> 対応する寿命。 </returns>
         /// <remarks> 値の順序（Singleton = Persistent、Locator = Scene）は同じにしてある。 </remarks>
-        internal static ServiceLifetimeEnum ToLifetime(LocateTypeEnum type) => (ServiceLifetimeEnum)(byte)type;
+        internal static LifetimeEnum ToLifetime(LocateTypeEnum type) => (LifetimeEnum)(byte)type;
 
         #endregion
     }

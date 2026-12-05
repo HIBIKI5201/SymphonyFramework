@@ -327,15 +327,15 @@ Assets/Scripts/SymphonyFramework/AudioGroupTypeEnum.cs</code></pre>
 <ul><li>Partitura: 登録、取得、解除が成立し、シーンを跨いだ不要な参照が残らない。</li><li>Attacca: 対象シーンをBuild Settingsへ追加し、ロード、Active Scene切り替え、アンロードが成功する。</li><li>Manuscript: 保存、再ロード、削除が成功し、検証後にデータを削除する。</li><li>Sonority: AudioMixerとグループを設定し、再生と音量変更を確認する。</li><li>Fermata: ポーズ中に対応待機が進まず、解除後に再開する。</li></ul>
 <p>利用プロジェクトでDomain Reloadを無効にしている場合は、Play Modeの開始・終了を2回繰り返し、static状態にゴースト参照が残らないことも確認します。</p>
 <h2 id="4-editorから内部状態を確認する">4. Editorから内部状態を確認する</h2>
-<p>uLoopMCPの<code>execute-dynamic-code</code>などEditorコードを実行できる環境では、<code>SymphonyMcpTools</code>から状態をJSONで取得できます。状態確認だけを目的とし、Runtimeコードへ組み込まないでください。</p>
+<p>uLoopMCPの<code>execute-dynamic-code</code>などEditorコードを実行できる環境では、<code>McpTools</code>から状態をJSONで取得できます。状態確認だけを目的とし、Runtimeコードへ組み込まないでください。</p>
 <pre><code class="language-csharp">using SymphonyFramework.Editor.Debugger;
 
-string serviceLocatorJson = SymphonyMcpTools.GetPartituraJson();
-string attaccaJson = SymphonyMcpTools.GetAttaccaJson();
-string manuscriptJson = SymphonyMcpTools.GetManuscriptJson();
-string pauseJson = SymphonyMcpTools.GetPauseJson();
-string logJson = SymphonyMcpTools.GetLogFileJson();</code></pre>
-<ul><li>未初期化時は例外ではなく<code>&quot;initialized&quot;: false</code>を含むJSONを返す。</li><li>読み取り失敗時は<code>&quot;error&quot;</code>を含むJSONを返す。</li><li>Save Dataの出力に<code>SaveDataContent</code>の内容は含まれない。</li><li><code>SymphonyMcpTools</code>はEditorアセンブリ専用であり、Playerビルドから参照できない。</li><li>Partituraの<code>effectiveLifetime</code>は、登録時の値ではなく現在の状態から導いた実効値。</li><li><code>GetLogFileJson()</code>は書き込み待ちのログをフラッシュし、既定で直近200行を返す。引数で1〜1000行を指定できる。</li></ul>
+string serviceLocatorJson = McpTools.GetPartituraJson();
+string attaccaJson = McpTools.GetAttaccaJson();
+string manuscriptJson = McpTools.GetManuscriptJson();
+string pauseJson = McpTools.GetPauseJson();
+string logJson = McpTools.GetLogFileJson();</code></pre>
+<ul><li>未初期化時は例外ではなく<code>&quot;initialized&quot;: false</code>を含むJSONを返す。</li><li>読み取り失敗時は<code>&quot;error&quot;</code>を含むJSONを返す。</li><li>Save Dataの出力に<code>Content</code>の内容は含まれない。</li><li><code>McpTools</code>はEditorアセンブリ専用であり、Playerビルドから参照できない。</li><li>Partituraの<code>effectiveLifetime</code>は、登録時の値ではなく現在の状態から導いた実効値。</li><li><code>GetLogFileJson()</code>は書き込み待ちのログをフラッシュし、既定で直近200行を返す。引数で1〜1000行を指定できる。</li></ul>
 <h2 id="5-ビルド">5. ビルド</h2>
 <ul><li>フレームワーク管理用のBootstrapシーンは不要。</li><li><code>Attacca</code>・<code>Suite</code>で遷移するシーンはBuild Settingsへ含める。</li><li><code>Scene &#x27;X&#x27; couldn&#x27;t be loaded</code>が出た場合は、最初にScene Listへの登録を確認する。</li><li>Runtime asmdefから<code>SymphonyFramework.Editor</code>を参照していないことを確認する。</li></ul>
 <h2 id="6-後始末">6. 後始末</h2>

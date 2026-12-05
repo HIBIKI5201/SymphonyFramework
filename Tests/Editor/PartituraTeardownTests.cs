@@ -75,7 +75,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetRegistrationInfos_NotInitialized_ReturnsEmpty()
         {
-            IReadOnlyList<ServiceRegistrationInfo> registrationInfos =
+            IReadOnlyList<RegistrationInfo> registrationInfos =
                 Partitura.GetRegistrationInfos();
 
             // Is.EmptyではなくHas.Countで確認するのは、初期化済みと同じ具象型
@@ -85,10 +85,10 @@ namespace SymphonyFramework.Tests
 
             bool found = Partitura.TryGetRegistrationInfo(
                 typeof(AlphaService),
-                out ServiceRegistrationInfo registrationInfo);
+                out RegistrationInfo registrationInfo);
 
             Assert.That(found, Is.False);
-            Assert.That(registrationInfo, Is.EqualTo(default(ServiceRegistrationInfo)));
+            Assert.That(registrationInfo, Is.EqualTo(default(RegistrationInfo)));
         }
 
         /// <summary> 状態を足す登録操作は未初期化を例外で拒否する。 </summary>
@@ -97,13 +97,13 @@ namespace SymphonyFramework.Tests
         {
             var instance = new AlphaService();
 
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.Register(instance));
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.Register(typeof(AlphaService), instance));
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.RegisterWithAutoDispose(instance));
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.RegisterWithAutoDispose(typeof(AlphaService), instance));
         }
 
@@ -111,15 +111,15 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Get_NotInitialized_Throws()
         {
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.Get<AlphaService>());
 
             // 待機系はAwaitableを返すが、未初期化判定は同期部分にあるため呼び出しだけで投げる。
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.GetAsync<AlphaService>());
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.TryGetAsync<AlphaService>());
-            Assert.Throws<SymphonyNotInitializedException>(() =>
+            Assert.Throws<NotInitializedException>(() =>
                 Partitura.WhenRegistered<AlphaService>(_ => { }));
         }
 

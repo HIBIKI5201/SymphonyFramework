@@ -5,7 +5,7 @@ namespace SymphonyFramework.Samples.ManuscriptSample
 {
     /// <summary> プレイヤー名、レベル、所持金を保存するサンプルデータ。 </summary>
     [Serializable]
-    public sealed class ManuscriptSample_PlayerDataA : SaveDataContent
+    public sealed class ManuscriptSample_PlayerDataA : Content
     {
         /// <summary> 編集可能なプレイヤー名。 </summary>
         public string PlayerName = "Symphony";

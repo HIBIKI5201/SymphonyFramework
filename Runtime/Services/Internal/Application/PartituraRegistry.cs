@@ -11,7 +11,7 @@ namespace SymphonyFramework.Services
         #region 外部向けAPI
 
         /// <summary> Queryが読み取る登録Entity一覧。 </summary>
-        internal IReadOnlyDictionary<Type, ServiceRegistrationEntity> Entities =>
+        internal IReadOnlyDictionary<Type, RegistrationEntity> Entities =>
             _entities;
 
         /// <summary>
@@ -25,8 +25,8 @@ namespace SymphonyFramework.Services
         internal bool TryRegister(
             Type serviceType,
             object instance,
-            ServiceLifetimeEnum lifetime,
-            out ServiceRegistrationEntity entity)
+            LifetimeEnum lifetime,
+            out RegistrationEntity entity)
         {
             // 同じ型の既存登録を上書きすると所有権が曖昧になるため、新しい候補を拒否する。
             if (_entities.ContainsKey(serviceType))
@@ -36,7 +36,7 @@ namespace SymphonyFramework.Services
             }
 
             // Entityの生成後に一覧へ追加し、成功時だけ呼び出し側へ同じEntityを返す。
-            entity = new ServiceRegistrationEntity(
+            entity = new RegistrationEntity(
                 serviceType,
                 instance,
                 lifetime);
@@ -52,7 +52,7 @@ namespace SymphonyFramework.Services
         /// <returns> 登録中のEntityを取得できた場合はtrue。 </returns>
         internal bool TryGet(
             Type serviceType,
-            out ServiceRegistrationEntity entity)
+            out RegistrationEntity entity)
         {
             // 一覧に残っていても解除済みのEntityは登録中として公開しない。
             return _entities.TryGetValue(serviceType, out entity)
@@ -75,7 +75,7 @@ namespace SymphonyFramework.Services
         /// <returns> 除去できた場合はtrue。 </returns>
         internal bool TryRemove(
             Type serviceType,
-            out ServiceRegistrationEntity entity)
+            out RegistrationEntity entity)
         {
             // 登録が無い型ではEntityの状態を変更せず、除去失敗を返す。
             if (!_entities.Remove(serviceType, out entity)) { return false; }
@@ -199,7 +199,7 @@ namespace SymphonyFramework.Services
         internal void Clear()
         {
             // 外部に残ったEntity参照からも解除済みと分かるよう、一覧を空にする前に状態を遷移させる。
-            foreach (ServiceRegistrationEntity entity in _entities.Values) { entity.Unregister(); }
+            foreach (RegistrationEntity entity in _entities.Values) { entity.Unregister(); }
 
             // ランタイム状態を次回初期化へ持ち越さないよう、登録と待機をまとめて消去する。
             _entities.Clear();
@@ -211,7 +211,7 @@ namespace SymphonyFramework.Services
 
         #region 内部処理
 
-        private readonly Dictionary<Type, ServiceRegistrationEntity> _entities = new();
+        private readonly Dictionary<Type, RegistrationEntity> _entities = new();
         private readonly Dictionary<Type, Action> _waitingActions = new();
         private readonly Dictionary<Type, Delegate> _waitingActionsWithInstance = new();
 
