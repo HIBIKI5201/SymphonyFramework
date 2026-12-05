@@ -6,7 +6,7 @@
 
 Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に書けるようにします。
 
-- **すること**: `Awaitable`の合成・待機・`Task`との橋渡し、時間指定の値の補間、リッチテキストの色タグ操作、Componentの取得と追加、UI ToolkitのVisualElementの基底class
+- **すること**: `Awaitable`の合成・待機・`Task`との橋渡し・バックグラウンド実行、時間指定の値補間（Tween）、リッチテキストタグ操作、Componentの取得と追加、UI ToolkitのVisualElementの基底class
 - **しないこと**: `Awaitable`の`WhenAny`（未完了側と例外を安全に片付ける一般的な決まりを定められないため）、ポーズへの追従（[Fermata](./Fermata.md)の待機APIを使う）
 
 ## 入口
@@ -18,21 +18,189 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 | メニューパス | なし |
 | 設定の保存先 | なし |
 
+## 仕組みの要点
+
+1. **`Awaitable` は1回消費が原則です。** `WhenAll` や `AsTask` は渡された `UnityEngine.Awaitable` の唯一のコンシューマーとして完了を回収するため、同じインスタンスを複数回 `await` してはいけません。
+2. **UI Toolkit や Unity標準APIと同名の型を含みます。** `SymphonyFramework.Utility` の `Awaitable` と `VisualElement` をインポートしたファイルで Unity 側の型を使うときは、`using` エイリアスまたは完全修飾名 `UnityEngine.Awaitable` / `UnityEngine.UIElements.VisualElement` で書き分けます。
+3. **`Tween` は通常版とポーズ連動版の両方を持ちます。** UIなどポーズ中も動かしたいアニメーションには `Tween.Tweening`、ゲームプレイ連動には `Tween.PausableTweening` を使います。
+
+## 使い分け
+
+| やりたいこと | 使う型・API | 別の選択肢との違い |
+| --- | --- | --- |
+| ポーズに関係ない非同期合成・タイムアウト | `Utility.Awaitable` (`WhenAll`, `WithTimeout`, `WaitUntil`) | ポーズ時間を除いて待つ場合は `Fermata.WaitForSecondsAsync` を使う |
+| `Task` ライブラリとの変換 | `Awaitable.AsTask` / `Awaitable.FromTask` | `FromTask` は待機終了後にメインスレッドへ戻す |
+| ポーズ中も動くUIアニメーション | `Tween.Tweening<T>` | ポーズ時に止める場合は `Tween.PausableTweening` を使う |
+| UXML不要でコード主導のVisualElement | `Utility.VisualElement` 継承 | 静的レイアウトやAddressablesのUXML自動読み込みに対応 |
+
 ## 機能一覧
 
 | ID | 型 | 機能 |
 | --- | --- | --- |
-| UTIL-01 | `Awaitable` | Unityの`Awaitable`へ、完了済みの値、合成（`WhenAll`）、条件待機、タイムアウト、`Task`との橋渡し（`AsTask`）、バックグラウンド実行を足す |
-| UTIL-02 | `Tween` | 指定した時間の間、`AnimationCurve`またはLerpで値を毎フレーム更新する |
-| UTIL-03 | `StringUtil` | リッチテキストのカラータグを挿入・削除する |
-| UTIL-04 | `ComponentUtil` | Componentの取得と追加、自身を除く子からの取得を行う |
-| UTIL-05 | `VisualElement` | UI ToolkitのVisualElementをC#から制御する基底class |
+| UTIL-01 | `Awaitable` | 完了済み生成（`Completed` / `FromResult`）、`WhenAll`、条件待機（`WaitUntil` / `WaitWhile`）、`WithTimeout`、`Task` 変換（`AsTask` / `FromTask`）、`OnComplete`、バックグラウンド実行 |
+| UTIL-02 | `Tween` | `Tweening` / `PausableTweening` により `int`, `float`, `Vector2`, `Vector3`, `Color`（線形補間は `Quaternion` も対応）を毎フレーム補間する |
+| UTIL-03 | `StringUtil` | リッチテキストの `<color>` / `<b>` / `<u>` タグの挿入・削除拡張メソッド |
+| UTIL-04 | `ComponentUtil` | `GetOrAddComponent`、`GetComponentInChildrenExcludeSelf`、`GetComponentInParents` 拡張メソッド |
+| UTIL-05 | `VisualElement` | UXMLテンプレートをパス指定で非同期読込・初期化するUI Toolkit基底class |
+
+## クイックスタート
+
+`using SymphonyFramework.Utility;` を書いたファイルで `UnityEngine` と型名が重なる場合は、先頭でエイリアスを定義しておくと安全です。
+
+```csharp
+using System;
+using System.Threading;
+using SymphonyFramework.Utility;
+using UnityEngine;
+using Awaitable = SymphonyFramework.Utility.Awaitable;
+
+public sealed class StartupSequence : MonoBehaviour
+{
+    private async UnityEngine.Awaitable Start()
+    {
+        // 条件成立とタイムアウトを組み合わせる
+        await Awaitable.WithTimeout(
+            ct => Awaitable.WaitUntil(() => Time.timeSinceLevelLoad > 0.5f, ct),
+            TimeSpan.FromSeconds(5),
+            destroyCancellationToken);
+
+        // 複数の非同期処理を並列完了まで待つ
+        await Awaitable.WhenAll(
+            Tween.Tweening(0f, v => Debug.Log(v), 1f, 0.3f, token: destroyCancellationToken),
+            UnityEngine.Awaitable.WaitForSecondsAsync(0.2f, destroyCancellationToken));
+    }
+}
+```
+
+## 実践レシピ
+
+### `WithTimeout` で協調的キャンセルを効かせる
+
+`Awaitable.WithTimeout` は渡されたファクトリへリンク済みの `CancellationToken` を渡します。処理内でその `ct` を下位の `Awaitable` へ引き渡すことで、タイムアウト時に `TimeoutException` へ変換され、呼び出し側の `token` が発火したときはキャンセルが優先されます。
+
+```csharp
+using System;
+using System.Threading;
+using SymphonyFramework.Utility;
+using Awaitable = SymphonyFramework.Utility.Awaitable;
+
+public sealed class TimeoutLoader
+{
+    public async UnityEngine.Awaitable<string> FetchWithLimitAsync(CancellationToken token)
+    {
+        try
+        {
+            return await Awaitable.WithTimeout(
+                async ct =>
+                {
+                    await UnityEngine.Awaitable.WaitForSecondsAsync(0.1f, ct);
+                    return "ok";
+                },
+                TimeSpan.FromSeconds(3),
+                token);
+        }
+        catch (TimeoutException)
+        {
+            return "timeout";
+        }
+    }
+}
+```
+
+### `VisualElement` サブクラスで UI Toolkit パネルを作る
+
+`SymphonyFramework.Utility.VisualElement` を継承し、`UXML` パスと `InitializeTypeEnum`・`LoadTypeEnum` を基底コンストラクタへ渡すと、レイアウト属性（絶対配置・全面展開・クリック透過など）の適用とUXML展開を一貫して行えます。
+
+```csharp
+using SymphonyFramework.Utility;
+using UnityEngine.UIElements;
+
+[UxmlElement]
+public sealed partial class PauseBannerElement : SymphonyFramework.Utility.VisualElement
+{
+    public PauseBannerElement() : base(
+        path: "UI/PauseBanner",
+        initializeType: InitializeTypeEnum.All,
+        loadType: LoadTypeEnum.Addressable)
+    {
+    }
+}
+```
+
+### Component検索とリッチテキスト整形
+
+```csharp
+using SymphonyFramework.Utility;
+using UnityEngine;
+
+public sealed class LabelHelper : MonoBehaviour
+{
+    private void Awake()
+    {
+        CanvasGroup group = gameObject.GetOrAddComponent<CanvasGroup>();
+        group.alpha = 1f;
+
+        // 自身に付いたコンポーネントを除外して子階層を検索
+        Collider[] childColliders = transform.GetComponentInChildrenExcludeSelf<Collider>();
+
+        string alert = "Warning".AddRichTextColor(Color.yellow).AddRichTextBold();
+        Debug.Log($"{alert} (colliders: {childColliders.Length})");
+    }
+}
+```
+
+## APIリファレンス
+
+### Awaitable (`SymphonyFramework.Utility.Awaitable`, `static class`)
+
+| メソッド | 引数 | 戻り値 | 主な例外・注意 |
+| --- | --- | --- | --- |
+| `Completed` / `FromResult<T>` | `(T result)` | `UnityEngine.Awaitable` / `<T>` | 呼び出しごとに新しい1回消費可能な完了インスタンスを生成 |
+| `WhenAll` / `WhenAll<T>` | `params UnityEngine.Awaitable[]` / `<T>[]` | `UnityEngine.Awaitable` / `<T[]>` | 配列や要素nullで `ArgumentNullException`。全要素を消費後に先頭の通常例外→キャンセルの順で送出 |
+| `WaitUntil` / `WaitWhile` | `Func<bool> predicate, CancellationToken token = default` | `UnityEngine.Awaitable` | `predicate` nullで `ArgumentNullException` |
+| `WithTimeout` / `WithTimeout<T>` | `Func<CancellationToken, UnityEngine.Awaitable>` / `<T>`, `TimeSpan timeout, CancellationToken token = default` | `UnityEngine.Awaitable` / `<T>` | タイムアウト超過で `TimeoutException`。負の不正値で `ArgumentOutOfRangeException` |
+| `AsTask` / `AsTask<T>` | `UnityEngine.Awaitable` / `<T>`, `CancellationToken token = default` | `Task` / `Task<T>` | nullで `ArgumentNullException`。`token` は返却 `Task` の待機だけを中止 |
+| `FromTask` / `FromTask<T>` | `Task` / `Task<T>`, `CancellationToken token = default` | `UnityEngine.Awaitable` / `<T>` | nullで `ArgumentNullException`。再開時はメインスレッドへ戻る |
+| `OnComplete` | `this UnityEngine.Awaitable, Action action, CancellationToken token = default` | `UnityEngine.Awaitable` | 完了後に `action` を実行（キャンセル時はスキップ） |
+| `BackGroundThreadAction` / `BackGroundThreadActionAsync` | `Action action` | `void` / `UnityEngine.Awaitable` | バックグラウンドスレッドで実行後にメインスレッドへ復帰（nullで `ArgumentNullException`） |
+
+### Tween (`SymphonyFramework.Utility.Tween`, `static class`)
+
+| メソッド | 型制約・引数 | 戻り値 | 説明 |
+| --- | --- | --- | --- |
+| `Tweening<T>` | `where T : struct` / `(T s, Action<T> action, T e, float d, AnimationCurve curve = null, CancellationToken token = default)` | `UnityEngine.Awaitable` | ポーズに依存せず `d` 秒かけて `s` から `e` へ補間（`curve` 指定時は `Quaternion` 非対応） |
+| `PausableTweening<T>` | 同上 | `UnityEngine.Awaitable` | いずれかのカテゴリーがポーズ中の時間を除外して補間 |
+| `PausableTweening<T, TCategory>` | `where T : struct where TCategory : IPausable` | `UnityEngine.Awaitable` | 指定カテゴリー `TCategory` がポーズ中の時間を除外して補間 |
+
+### StringUtil / ComponentUtil / VisualElement (`SymphonyFramework.Utility`)
+
+| 型 | メンバー | 説明 |
+| --- | --- | --- |
+| `StringUtil` | `AddRichTextColor(Color)` / `RemoveRichTextColor()` | `<color=#RRGGBB>` タグの付与・除去 |
+| `StringUtil` | `AddRichTextBold()` / `RemoveRichTextBold()` | `<b>` タグの付与・除去 |
+| `StringUtil` | `AddRichTextUnderline()` / `RemoveRichTextUnderline()` | `<u>` タグの付与・除去 |
+| `ComponentUtil` | `GetOrAddComponent<T>(this GameObject)` | 既存Componentを返すか無ければ `AddComponent<T>()` |
+| `ComponentUtil` | `GetComponentInChildrenExcludeSelf<T>(this Transform, bool includeInactive = false)` | 自身を除外して子階層から全件配列取得 |
+| `ComponentUtil` | `GetComponentInParents<T>(this Transform)` | 親方向すべてから全件配列取得 |
+| `VisualElement` | コンストラクタ `(string path, InitializeTypeEnum initializeType = InitializeTypeEnum.All, LoadTypeEnum loadType = LoadTypeEnum.Addressable)` | UXML非同期ロード（`InitializeTask`）と初期スタイル適用。`InitializeTypeEnum` (`None`, `Absolute`, `FullRangth`, `PickModeIgnore`, `All`) / `LoadTypeEnum` (`Resources`, `Addressable`, `AssetDataBase`) |
+
+## うまくいかないとき
+
+| 起きること | この機能の動き | 対処 |
+| --- | --- | --- |
+| `Awaitable` や `VisualElement` で曖昧参照エラーが出る | `UnityEngine.Awaitable` / `UnityEngine.UIElements.VisualElement` と同名 | ファイル先頭に `using Awaitable = SymphonyFramework.Utility.Awaitable;` などのエイリアスを書く |
+| `WhenAll` に同じ `Awaitable` を2回渡したら止まる | `UnityEngine.Awaitable` は1回しか `await` できない | 各処理を毎回新しい `Awaitable` として生成して渡す |
+| `Tween` で `Quaternion` と `AnimationCurve` を併用できない | `CurveValue` は `int` / `float` / `Vector2` / `Vector3` / `Color` のみ対応 | `Quaternion` には `curve: null` で線形補間を使うか `Vector3` のオイラー角で補間する |
 
 ## 守ること
 
 - **`Awaitable`は1回しか`await`できず、保存も共有もできない。** フィールドへ持たず、その場で待つ。複数の待機は`Awaitable.WhenAll`、`Task`と混ぜる場合は`Awaitable.AsTask`を使う。
 - 同期で終わる`Awaitable`を返す場合は`Awaitable.Completed()`と`Awaitable.FromResult(value)`を返し、`null`を返さない。
 - `ComponentUtil.GetComponentInChildrenExcludeSelf`は、既定では非アクティブな子を探さない。含める場合だけ`includeInactive: true`を指定する。
+
+## 確かめ方
+
+- Play Modeで `WithTimeout` や `Tween.Tweening` を動かし、キャンセルや破棄時に残存処理が動かないことを確認する。
 
 ## 関連
 

@@ -7,11 +7,11 @@
 | アセンブリ | 内容 | 利用側からの参照 |
 | --- | --- | --- |
 | `SymphonyFramework` | Runtime API、Component、設定型、Utility | 参照する |
-| `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Group、ポーズカテゴリーのenum・interface | 生成物を使う場合だけ参照する |
+| `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（`IPausable` 継承のため `SymphonyFramework` を片方向参照） | 生成物を使う場合だけ参照する |
 | `SymphonyFramework.Core` | RuntimeとEditorが共有する定数と基盤 | 通常は不要 |
 | `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない | Editor用asmdefから必要なときだけ |
 
-Runtimeのコードから`SymphonyFramework.Editor`を参照しないでください。
+Runtimeのコードから`SymphonyFramework.Editor`や`SymphonyFramework.Enum`を参照しないでください。
 
 ## パッケージのディレクトリ
 

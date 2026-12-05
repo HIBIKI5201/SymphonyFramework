@@ -22,7 +22,7 @@
 | アセンブリ、フォルダ、初期化順、公開の入口と拡張点を調べる | [Architecture.md](./Documentation~/Architecture.md) |
 | AutoEnumGeneratorを使う | [AutoEnumGenerator.md](./Documentation~/Modules/AutoEnumGenerator.md) |
 | Asset Store Tools Packagerを使う | [AssetStoreToolsPackager.md](./Documentation~/Modules/AssetStoreToolsPackager.md) |
-| FolderGenerator、AssemblyGenerator、SymphonyPackageLoaderを使う | [ProjectStructureTools.md](./Documentation~/Modules/ProjectStructureTools.md) |
+| FolderGenerator、AssemblyGenerator、PackageLoaderを使う | [ProjectStructureTools.md](./Documentation~/Modules/ProjectStructureTools.md) |
 | Symphony Administrator、アセット保護、Editorの初期化を調べる | [EditorTools.md](./Documentation~/EditorTools.md) |
 | 利用コードをコンパイル・Play Mode・ビルドで確認する | [AgentVerification.md](./Documentation~/AgentVerification.md) |
 | 6.x（`SymphonyFrameWork.*`）から 7.0.0 へ上げる | [Migration7.md](./Documentation~/Migration7.md) |

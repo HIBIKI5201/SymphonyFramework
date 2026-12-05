@@ -21,7 +21,7 @@ https://github.com/HIBIKI5201/SymphonyFramework.git
 
 ## リンク
 
-- [ドキュメント（GitHub Pages）](https://hibiki5201.github.io/SymphonyFramework/)
+- [ドキュメント（GitHub Pages）](https://hibiki5201.github.io/SymphonyFramework/)（`Ctrl+K` 検索・API仕様表・実践レシピ・解説動画導線つき）
 - [変更履歴](./CHANGELOG.md)
 - [開発用リポジトリ（SymphonyWorkspace）](https://github.com/HIBIKI5201/SymphonyWorkspace)
 

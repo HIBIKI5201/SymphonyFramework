@@ -15,7 +15,7 @@
 | --- | --- |
 | namespace | `SymphonyFramework.FermataModule` |
 | 主な公開型 | `Fermata` / `IPausable` / `Info` |
-| メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Pause` パネル |
+| メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Fermata` パネル |
 | 設定の保存先 | `Project Settings > SymphonyFramework > Pause Category`（カテゴリー名の登録） |
 
 ## 仕組みの要点
@@ -24,6 +24,15 @@
 2. **どれか1つでもポーズなら`Pause()`、すべて解除されたときだけ`Resume()`が呼ばれます。** 対象ごとに停止要因の数を持つため、2つ止めて片方だけ解除しても再開しません。
 3. **派生カテゴリーの対象は基底カテゴリーにも属します。** `IPausable`を直接実装した対象は既定カテゴリーに属し、`SetPauseAll`でも`SetPause<IPausable>`でも止まります。どのカテゴリーにも属さない対象は生まれません。
 4. **通知は値が変わったときだけ出ます。** 同じ値を2回設定しても`Pause()`は1回しか呼ばれません。
+
+## 使い分け
+
+| やりたいこと | 使うAPI / モジュール | 違い・補足 |
+| --- | --- | --- |
+| 特定の役割だけを止める | `Fermata.SetPause<TCategory>(true)` | そのカテゴリー（と派生先）の `IPausable` だけ停止 |
+| すべてのカテゴリーを一括停止 | `Fermata.SetPauseAll(true)` | 全体停止。どれか1つでも停止中かは `IsPausedAny()` で確認 |
+| ポーズ時間を除外して待つ | `Fermata.WaitForSecondsAsync<TCategory>` / `Fermata.WaitForSecondsAsync` | 停止中は経過時間を進めず、解除後に残り時間を再開 |
+| ポーズに関係なく絶対時間で待つ | `UnityEngine.Awaitable.WaitForSecondsAsync` / [Utility.Awaitable](./Utility.md) | タイムアウトやネットワーク待機などポーズに左右されたくない処理向け |
 
 ## 機能一覧
 
@@ -54,6 +63,9 @@ public interface IUiPausable : IPausable { }
 止めたい対象は、属したいカテゴリーを実装します。
 
 ```csharp
+using SymphonyFramework.FermataModule;
+using UnityEngine;
+
 public sealed class Enemy : MonoBehaviour, IGameplayPausable
 {
     private void OnEnable() => Fermata.Register(this);
@@ -67,6 +79,8 @@ public sealed class Enemy : MonoBehaviour, IGameplayPausable
 操作、購読、待機はカテゴリーを型引数で指定します。
 
 ```csharp
+using SymphonyFramework.FermataModule;
+
 Fermata.SetPause<IGameplayPausable>(true);
 bool paused = Fermata.IsPaused<IGameplayPausable>();
 
@@ -78,6 +92,76 @@ await Fermata.WaitForSecondsAsync<IGameplayPausable>(1.0f, destroyCancellationTo
 // 型引数を省くと、すべてのカテゴリーが対象になる（どれか1つでもポーズ中なら止まる）
 await Fermata.WaitForSecondsAsync(1.0f, destroyCancellationToken);
 ```
+
+## 実践レシピ
+
+### 階層カテゴリーと遅延破棄・ポーズ対応Tween
+
+基底カテゴリーと派生カテゴリーを分けておくと、「カットシーン時はUIも止めるが、ポーズメニュー時はゲームプレイだけ止める」といった制御が1つの登録で完結します。また、`Tween.PausableTweening` を組み合わせるとアニメーションもポーズに追従します。
+
+```csharp
+using SymphonyFramework.FermataModule;
+using SymphonyFramework.Utility;
+using UnityEngine;
+
+public interface IWorldPausable : IPausable { }
+public interface IEnemyPausable : IWorldPausable { }
+
+public sealed class Projectile : MonoBehaviour, IEnemyPausable
+{
+    private void OnEnable()
+    {
+        Fermata.Register(this);
+
+        // IEnemyPausable の停止時間を除外して 3 秒後に破棄する。
+        // IWorldPausable を止めた場合も派生先として停止する。
+        _ = Fermata.DestroyAsync<IEnemyPausable>(gameObject, 3.0f, destroyCancellationToken);
+
+        _ = Tween.PausableTweening<Vector3, IEnemyPausable>(
+            transform.position,
+            pos => transform.position = pos,
+            transform.position + transform.forward * 10f,
+            3.0f,
+            token: destroyCancellationToken);
+    }
+
+    private void OnDisable() => Fermata.Unregister(this);
+
+    public void Pause() => enabled = false;
+    public void Resume() => enabled = true;
+}
+```
+
+## APIリファレンス
+
+### Fermata (`SymphonyFramework.FermataModule.Fermata`, `static class`)
+
+| メソッド | 引数 | 戻り値 | 説明・主な例外 |
+| --- | --- | --- | --- |
+| `Register` | `IPausable pausable` | `void` | 実装する全カテゴリーへ登録（未初期化で `NotInitializedException`） |
+| `Unregister` | `IPausable pausable` | `void` | 全カテゴリーから登録解除（未初期化で `NotInitializedException`） |
+| `SetPause<TCategory>` | `bool isPaused` | `void` | カテゴリーをポーズ/解除（`TCategory` 非interfaceで `ArgumentException`） |
+| `IsPaused<TCategory>` | なし | `bool` | カテゴリーの現在状態を取得 |
+| `SetPauseAll` | `bool isPaused` | `void` | 登録済み全カテゴリーをポーズ/解除 |
+| `IsPausedAny` | なし | `bool` | 1つでもポーズ中なら `true` |
+| `AddPauseChangedHandler` / `RemovePauseChangedHandler` | `Action<bool> handler` | `void` | 全体状態の購読/解除（`handler` nullで `ArgumentNullException`） |
+| `AddPauseChangedHandler<TCategory>` / `RemovePauseChangedHandler<TCategory>` | `Action<bool> handler` | `void` | カテゴリー状態の購読/解除 |
+| `GetPauseInfo()` / `GetPauseInfo<TCategory>()` | なし | `Info` | 状態と購読件数のスナップショット取得 |
+| `NextFrameAsync` / `NextFrameAsync<TCategory>` | `CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ解除後に次フレームまで待機 |
+| `WaitForSeconds` / `WaitForSeconds<TCategory>` | `float seconds` | `IEnumerator` | Coroutine向けのポーズ考慮待機（負数で `ArgumentOutOfRangeException`） |
+| `WaitForSecondsAsync` / `WaitForSecondsAsync<TCategory>` | `float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | 非同期でポーズ時間を除外して秒数待機 |
+| `WaitUntilAsync` / `WaitUntilAsync<TCategory>` | `Func<bool> action, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ解除中かつ条件が `true` になるまで待機 |
+| `DestroyAsync` / `DestroyAsync<TCategory>` | `GameObject obj, float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ時間を除いて待機後に破棄 |
+| `InvokeAsync` / `InvokeAsync<TCategory>` | `Action action, float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ時間を除いて待機後に実行 |
+
+### IPausable / Info (`SymphonyFramework.FermataModule`)
+
+| 型 | メンバー | 内容 |
+| --- | --- | --- |
+| `IPausable` | `void Pause()`, `void Resume()` | ポーズ対象が実装する契約 |
+| `Info` (`readonly struct`) | `bool IsPaused` | 対象カテゴリー（または全体）のポーズ状態 |
+| `Info` (`readonly struct`) | `int PausableSubscriberCount` | 登録済み `IPausable` の件数 |
+| `Info` (`readonly struct`) | `Type Category` | カテゴリー型（全体照会では `null`） |
 
 ## うまくいかないとき
 
@@ -98,14 +182,14 @@ await Fermata.WaitForSecondsAsync(1.0f, destroyCancellationToken);
 
 ## Editor機能
 
-### Pause パネル
+### Fermata パネル
 
-**入口**: `Window > SymphonyFramework > Symphony Administrator`
+**入口**: `Window > SymphonyFramework > Symphony Administrator` の `Fermata` パネル
 
 | パネル | 内容 |
 | --- | --- |
-| Pause | 全体のポーズ状態の確認と切り替え、`IPausable`の購読件数 |
-| Pause > Categories | カテゴリーごとのポーズ状態と、属する対象の件数。表示名の昇順で並ぶ |
+| Fermata | 全体のポーズ状態の確認と切り替え、`IPausable`の購読件数 |
+| Fermata > Categories | カテゴリーごとのポーズ状態と、属する対象の件数。表示名の昇順で並ぶ |
 
 Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表示します。
 
@@ -125,7 +209,7 @@ Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表�
 
 ## 確かめ方
 
-- Play Modeで`Pause > Categories`を開き、止めたいカテゴリーの対象件数が想定どおりかを見る。
+- Play Modeで`Fermata > Categories`を開き、止めたいカテゴリーの対象件数が想定どおりかを見る。
 - パネルからポーズを切り替え、対象の`Pause()`／`Resume()`が呼ばれることを確かめる。
 - 解除し忘れは、シーンを切り替えた後に購読件数が減っているかで確かめる。
 

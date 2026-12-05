@@ -121,10 +121,10 @@
 | --- | --- |
 | `SymphonyDebugLogger.DirectLog` / `TextLog` | `LogDirect` / `LogText` |
 | `SymphonyDebugLogger.CheckComponentNull` / `IsComponentNotNull` | `LogAndCheckComponentNull`（`IsComponentNotNull` とは戻り値の意味が逆） |
-| `SymphonyTween.TweeningLerp` / `TweeningCurve` | `SymphonyTween.Tweening` |
+| `SymphonyTween.TweeningLerp` / `TweeningCurve` | `Tween.Tweening` |
 | `AssetStoreToolsPackager.PackageModeEnum` と `Export(string[], PackageModeEnum, bool, bool)` | `Export(string[], AssetStoreToolsPackagePipeline)` |
 | `AssetStoreToolsPackageContext` | `AssetStoreToolsPackageExportContext` |
-| `EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE` と `ignore.txt` | `PackagerConfig.json` |
+| `EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE` と `ignore.txt` | `PackagerConfig.json`（`EditorConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME`） |
 
 ## 挙動が変わったもの
 
@@ -133,9 +133,9 @@
 | 対象 | 6.x | 7.0.0 |
 | --- | --- | --- |
 | `Partitura.Destroy(instance)` / `IsRegistered(instance)` | 渡したインスタンスを見ず、型だけで処理 | 現在の登録と同じ参照のときだけ動く。**旧 `ServiceLocator.DestroyInstance(instance)` / `IsExistInstance(instance)` は 6.x と同じく型だけで処理する** |
-| `PartituraReference<T>.Get()` | （旧 `GetInstance`）登録が無ければ `null` | `ServiceNotRegisteredException`。旧 `SymphonyLocateObject<T>.GetInstance` は `null` のまま |
+| `PartituraReference<T>.Get()` | （旧 `GetInstance`）登録が無ければ `null` | `NotRegisteredException`。旧 `SymphonyLocateObject<T>.GetInstance` は `null` のまま |
 | `Attacca.UnloadAsync` | Suite が保持しているシーンも落とせた | 警告を出し、何もせず `false` を返す。Suite のシーンは `Suite.UnloadAsync` で片付ける。**旧 `SceneLoader` も同じ** |
-| `Manuscript.GetEntries()` | （旧 `SaveStore.GetEntries`）未初期化で空の一覧 | 未初期化で `SymphonyNotInitializedException`。**旧 `SaveStore.GetEntries` も同じ** |
+| `Manuscript.GetEntries()` | （旧 `SaveStore.GetEntries`）未初期化で空の一覧 | 未初期化で `NotInitializedException`。**旧 `SaveStore.GetEntries` も同じ** |
 | `Sonority.GetSource(name)` | （旧 `GetAudioSource`）Config に無い名前で `null` | `ArgumentException`。旧 `AudioManager.GetAudioSource` は `null` のまま |
 | ポーズカテゴリーの生成物 | 専用の `SymphonyFrameWork.PauseCategory` アセンブリ | `SymphonyFramework.Enum` アセンブリに入る。Editor の起動時に移行する |
 | `SceneLoadConfig` | — | 「初期化時にロードするSuite」を設定できる |
@@ -145,7 +145,7 @@
 | 対象 | 仕組み |
 | --- | --- |
 | `Assets/Resources/`、`Assets/Scripts/`、`Assets/Editor/`、`UserSettings/` 直下の `SymphonyFrameWork` フォルダ | Editor の起動時に `SymphonyFramework` へ移す。GUID を保つので、設定アセットとその値、生成 asmdef への参照は引き継がれる。両方の表記のフォルダがある場合はエラーで止まる |
-| 設定アセット、`ServiceComponent`、`SuiteAsset` などの MonoBehaviour / ScriptableObject | スクリプトの `.meta`（GUID）を保っている。`ServiceComponent` の登録方式は値の順序を変えていない。`SuiteAsset` は旧 `Block Name` の値を読み込む |
+| 設定アセット、`Component`（旧 `ServiceLocateComponent`）、`SuiteAsset` などの MonoBehaviour / ScriptableObject | スクリプトの `.meta`（GUID）を保っている。`Component` の登録方式は値の順序を変えていない。`SuiteAsset` は旧 `Block Name` の値を読み込む |
 | `SaveDataConfig` に保存したローダー、パイプラインアセットに保存した手順 | 6.x の名前を指す `[MovedFrom]` で解決する。2.x 以前の旧型名で保存されたものは対象外 |
 | セーブデータ | 保存キーは利用側のデータ型の名前なので、そのまま読める |
 | ポーズカテゴリーの生成物 | Editor の起動時に、生成物の `using` と継承を新しい名前へ書き換え、専用 asmdef を削除し、`SymphonyFramework.Enum` から `SymphonyFramework` への参照を付ける |

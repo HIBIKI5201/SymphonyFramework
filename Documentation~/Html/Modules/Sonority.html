@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,41 +446,312 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html" class="is-active" aria-current="page">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="../">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html" class="is-active" aria-current="page">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Sonority</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#audiogrouptypeenum-と-slider-ui-を連携させる">AudioGroupTypeEnum と Slider UI を連携させる</a></li><li class="toc-h3"><a href="#seの一発再生とbgmの切り替え">SEの一発再生とBGMの切り替え</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="sonority">Sonority</h1>
 <p>AudioMixerのグループごとにAudioSourceを用意し、グループ単位で音量を変えます。名前は音楽の「響き」。音全体の鳴り方をまとめて整えるように、出力先ごとの再生元と音量を扱います。</p>
-<h2 id="目的と範囲">目的と範囲</h2>
+<section class="video-guide" aria-label="解説動画ガイド"><div class="video-guide-header"><div class="video-guide-title"><span class="video-ep-badge">#5</span><span>動画で全体像を掴む（約2分）</span></div><span class="video-role-note">動画＝2〜3分の全体像 ／ このページ＝API仕様・実践レシピ・逆引き正本</span></div><div class="video-embed-frame"><div class="video-placeholder"><span class="video-placeholder-status">解説動画 埋め込み枠（YouTube 公開待ち）</span><div class="video-placeholder-heading">#5 Sonority — AudioMixerGroupごとの音源・音量管理</div><p class="video-placeholder-summary">AudioConfig設定とAudioGroupTypeEnumを組み合わせ、AudioSource取得と0〜1の音量比率制御をシンプルに扱う方法を紹介します。</p></div></div><div class="video-guide-actions"><span>AudioConfig設定とAudioGroupTypeEnumを組み合わせ、AudioSource取得と0〜1の音量比率制御をシンプルに扱う方法を紹介します。</span><span>YouTube 公開後に自動埋め込み</span></div></section>
+<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作口を1つずつ持てるようにします。</p>
 <ul><li><strong>すること</strong>: グループごとのAudioSourceの生成と保持（シーン遷移後も残る）、0〜1の比率による音量の変更</li><li><strong>しないこと</strong>: クリップの選択と再生（取得したAudioSourceで利用側が行う）、音量設定の保存、AudioMixerやグループの作成</li></ul>
-<h2 id="入口">入口</h2>
+<h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.SonorityModule</code></td></tr><tr><td>主な公開型</td><td><code>Sonority</code></td></tr><tr><td>メニューパス</td><td>なし</td></tr><tr><td>設定の保存先</td><td><code>Assets/Resources/SymphonyFramework/AudioConfig.asset</code></td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点</h2>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li><strong>グループは<code>AudioConfig.asset</code>に書いた名前で引きます。</strong> 名前はAudioMixer内のグループ名と一致させます。</li><li><strong>AudioSourceは、最初に<code>GetSource</code>、<code>TryGetSource</code>、<code>SetVolume</code>のどれかを呼んだ時点でまとめて作られます。</strong> AudioMixerが未設定ならAudioSourceも、それを持つGameObjectも作られません。</li><li><strong>音量はAudioMixerの公開パラメーターへdBで書き込みます。</strong> 利用側は0〜1の比率を渡し、dBへの変換はこのモジュールが行います。</li></ol>
-<h2 id="機能一覧">機能一覧</h2>
+<h2 id="使い分け">使い分け<a class="heading-anchor" href="#使い分け" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>状況</th><th>選ぶAPI</th><th>理由</th></tr></thead><tbody><tr><td>必須グループの再生（BGM・SEなど）</td><td><code>Sonority.GetSource(name)</code></td><td>設定漏れを <code>ArgumentException</code> で即座に検知できる</td></tr><tr><td>任意の入力や省略可能グループ</td><td><code>Sonority.TryGetSource(name, out source)</code></td><td>null・空文字列・未登録でも例外を投げず <code>false</code> を返す</td></tr><tr><td>オプション画面のスライダー反映</td><td><code>Sonority.SetVolume(name, value)</code></td><td>0〜1の比率をAudioMixerの公開パラメーターへdB変換して設定できる</td></tr></tbody></table></div>
+<h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>使うAPI</th><th>結果</th></tr></thead><tbody><tr><td>AUD-01</td><td>AudioSourceの取得</td><td><code>Sonority.GetSource(name)</code> / <code>Sonority.TryGetSource(name, out source)</code></td><td>指定グループへ出力するAudioSourceを返す。未登録のとき、<code>GetSource</code>は<code>ArgumentException</code>、<code>TryGetSource</code>は<code>false</code></td></tr><tr><td>AUD-02</td><td>音量の変更</td><td><code>Sonority.SetVolume(name, value)</code></td><td>グループの公開パラメーターへ、比率から変換したdBを設定する</td></tr></tbody></table></div>
 <p><code>AudioConfig.asset</code>の項目は次のとおりです。</p>
 <div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Audio Mixer</td><td>再生と音量制御に使うAudioMixer</td></tr><tr><td>Audio Group Setting List &gt; Audio Group Name</td><td>AudioMixer内のグループ名</td></tr><tr><td>Audio Group Setting List &gt; Exposed Parameter Name</td><td>音量変更に使う公開パラメーター名</td></tr><tr><td>Audio Group Setting List &gt; Is Loop</td><td>このグループのAudioSourceをループ再生にするか</td></tr></tbody></table></div>
-<h2 id="クイックスタート">クイックスタート</h2>
-<pre><code class="language-csharp">using SymphonyFramework.SonorityModule;
+<h2 id="クイックスタート">クイックスタート<a class="heading-anchor" href="#クイックスタート" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.SonorityModule;
 using UnityEngine;
 
 AudioSource bgm = Sonority.GetSource(&quot;BGM&quot;);
@@ -326,16 +764,87 @@ Sonority.SetVolume(&quot;BGM&quot;, 0.5f);
 if (Sonority.TryGetSource(&quot;Voice&quot;, out AudioSource voice))
 {
     voice.PlayOneShot(voiceClip);
-}</code></pre>
-<h2 id="うまくいかないとき">うまくいかないとき</h2>
+}</code></pre></div>
+<h2 id="実践レシピ">実践レシピ<a class="heading-anchor" href="#実践レシピ" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="audiogrouptypeenum-と-slider-ui-を連携させる">AudioGroupTypeEnum と Slider UI を連携させる<a class="heading-anchor" href="#audiogrouptypeenum-と-slider-ui-を連携させる" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p>グループ名を文字列で直接書くと綴り間違いが起きやすくなります。<a href="AutoEnumGenerator.html">AutoEnumGenerator</a> が <code>AudioConfig.asset</code> から生成する <code>AudioGroupTypeEnum</code> を使うと、再生とスライダー連動をコンパイル時に保護できます。音量値の永続化には <a href="Manuscript.html">Manuscript</a> を組み合わせます。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class VolumeSliderPresenter : MonoBehaviour
+{
+    [SerializeField] private Slider _slider;
+    [SerializeField] private AudioGroupTypeEnum _group;
+
+    private void OnEnable()
+    {
+        _slider.onValueChanged.AddListener(HandleValueChanged);
+    }
+
+    private void OnDisable()
+    {
+        _slider.onValueChanged.RemoveListener(HandleValueChanged);
+    }
+
+    private void HandleValueChanged(float normalizedVolume)
+    {
+        Sonority.SetVolume(_group.ToString(), Mathf.Clamp01(normalizedVolume));
+    }
+}</code></pre></div>
+<h3 id="seの一発再生とbgmの切り替え">SEの一発再生とBGMの切り替え<a class="heading-anchor" href="#seの一発再生とbgmの切り替え" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p>グループごとに1つの <code>AudioSource</code> を永続保持するため、BGMは <code>clip</code> を差し替えて <code>Play()</code>、SEは <code>PlayOneShot</code> を使うとシーン遷移で音が途切れません。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
+public sealed class SoundPlayer
+{
+    public void PlayBgm(AudioClip clip)
+    {
+        AudioSource bgm = Sonority.GetSource(nameof(AudioGroupTypeEnum.BGM));
+        if (bgm.clip == clip &amp;&amp; bgm.isPlaying) { return; }
+
+        bgm.clip = clip;
+        bgm.Play();
+    }
+
+    public void PlaySe(AudioClip clip, float volumeScale = 1.0f)
+    {
+        if (clip == null) { return; }
+
+        AudioSource se = Sonority.GetSource(nameof(AudioGroupTypeEnum.SE));
+        se.PlayOneShot(clip, volumeScale);
+    }
+}</code></pre></div>
+<h2 id="apiリファレンス">APIリファレンス<a class="heading-anchor" href="#apiリファレンス" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<p>公開クラス: <code>SymphonyFramework.SonorityModule.Sonority</code>（<code>static class</code>）</p>
+<div class="table-scroll"><table><thead><tr><th>メソッド</th><th>引数</th><th>戻り値</th><th>主な例外・動作</th></tr></thead><tbody><tr><td><code>GetSource</code></td><td><code>string name</code></td><td><code>AudioSource</code></td><td>未初期化で <code>NotInitializedException</code>。<code>name</code> がnull/空または未登録で <code>ArgumentException</code></td></tr><tr><td><code>TryGetSource</code></td><td><code>string name, out AudioSource source</code></td><td><code>bool</code></td><td>未初期化で <code>NotInitializedException</code>。取得できない場合は <code>source = null</code> で <code>false</code></td></tr><tr><td><code>SetVolume</code></td><td><code>string name, float value</code></td><td><code>void</code></td><td>未初期化で <code>NotInitializedException</code>。<code>name</code> がnull/空で <code>ArgumentException</code>。<code>value</code> が <code>0.0f〜1.0f</code> 外で <code>ArgumentOutOfRangeException</code>。未登録グループは何もしない</td></tr></tbody></table></div>
+<h2 id="うまくいかないとき">うまくいかないとき<a class="heading-anchor" href="#うまくいかないとき" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>起きること</th><th>この機能の動き</th><th>対処</th></tr></thead><tbody><tr><td>AudioMixerが未設定</td><td>警告「オーディオミキサーがアサインされていません」を1回だけ出す。<code>GetSource</code>は<code>ArgumentException</code>、<code>TryGetSource</code>は<code>false</code></td><td><code>AudioConfig.asset</code>のAudio Mixerを設定する</td></tr><tr><td>グループ名がAudioMixerに無い</td><td>そのグループのAudioSourceを作らない</td><td>Audio Group Nameを、AudioMixer内のグループ名と一致させる</td></tr><tr><td>未登録のグループ名を渡した</td><td><code>GetSource</code>は<code>ArgumentException</code>、<code>TryGetSource</code>は<code>false</code>、<code>SetVolume</code>は何もしない</td><td><code>AudioConfig.asset</code>へグループを足す</td></tr><tr><td>公開パラメーターが見つからない</td><td><code>SetVolume</code>が警告「&lt;グループ名&gt;のボリュームがありません」を出し、音量を変えない</td><td>AudioMixerで音量を公開し、その名前をExposed Parameter Nameへ書く</td></tr><tr><td>名前が空、または比率が0〜1の外</td><td><code>ArgumentException</code>、<code>ArgumentOutOfRangeException</code>を投げる（<code>TryGetSource</code>の空の名前は<code>false</code>）</td><td>呼び出し側の値を直す</td></tr><tr><td>初期化前に呼んだ</td><td><code>NotInitializedException</code>を投げる</td><td>呼び出しを初期化後へ移す</td></tr></tbody></table></div>
-<h2 id="守ること">守ること</h2>
+<h2 id="守ること">守ること<a class="heading-anchor" href="#守ること" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><code>SetVolume</code>へ渡す値はdBではなく0〜1の比率にする。</li><li>設定に必ずあるグループは<code>GetSource</code>、無いかもしれないグループ（入力欄の値など）は<code>TryGetSource</code>で取る。</li><li>グループ名の綴りの誤りを防ぐには、<a href="AutoEnumGenerator.html">AutoEnumGenerator</a>が生成する<code>AudioGroupTypeEnum</code>の<code>ToString()</code>を渡す。</li></ul>
-<h2 id="確かめ方">確かめ方</h2>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Modeで<code>GetSource</code>を呼び、例外にならないことと、<code>outputAudioMixerGroup</code>が目的のグループであることを確かめる。</li><li>Console（または<code>Library/SymphonyFramework/Cache/Log.txt</code>）に、グループごとの「正常に追加されました」が出ていることを見る。</li></ul>
-<h2 id="関連">関連</h2>
-<ul><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="../Architecture.html">Architecture.md</a></li><li><a href="../Deprecations.html">Deprecations.md</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
+<h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<ul><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="../Architecture.html">Architecture.md</a></li><li><a href="../Deprecations.html">Deprecations.md</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
+<nav class="doc-pager" aria-label="モジュール移動"><a class="doc-pager-link" href="Manuscript.html"><span class="doc-pager-dir">← 前のモジュール</span><span class="doc-pager-title">Manuscript</span></a><a class="doc-pager-link is-next" href="Fermata.html"><span class="doc-pager-dir">次のモジュール →</span><span class="doc-pager-title">Fermata</span></a></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Modules/Sonority.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#使い分け">使い分け</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#クイックスタート">クイックスタート</a></li><li><a href="#実践レシピ">実践レシピ</a></li><li class="toc-h3"><a href="#audiogrouptypeenum-と-slider-ui-を連携させる">AudioGroupTypeEnum と Slider UI を連携させる</a></li><li class="toc-h3"><a href="#seの一発再生とbgmの切り替え">SEの一発再生とBGMの切り替え</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#うまくいかないとき">うまくいかないとき</a></li><li><a href="#守ること">守ること</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/docs.js"></script>
 </body>
 </html>

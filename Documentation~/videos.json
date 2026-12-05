@@ -1,0 +1,63 @@
+{
+  "channelUrl": "",
+  "playlistUrl": "",
+  "docsBaseUrl": "https://hibiki5201.github.io/SymphonyFramework/",
+  "videos": {
+    "index": {
+      "episode": "#0",
+      "title": "Symphony Framework 全体像と導入",
+      "duration": "約2分",
+      "summary": "6つの主要モジュールの役割と、Bootstrap不要で使い始める導入フローを2分で掴みます。",
+      "youtubeId": ""
+    },
+    "Modules/Attacca": {
+      "episode": "#1",
+      "title": "Attacca — 切れ目なく次のシーンへ",
+      "duration": "約2分30秒",
+      "summary": "SceneManager単体との違い、Additiveロード、Active Scene優先度、IInitializeAsync完了待機の流れを解説します。",
+      "youtubeId": ""
+    },
+    "Modules/Suite": {
+      "episode": "#2",
+      "title": "Suite — 複数シーンの依存順一括ロード",
+      "duration": "約2分30秒",
+      "summary": "Depends Onグラフによる段階ロード、シーン保持カウント、Attacca単体アンロード保護の考え方を解説します。",
+      "youtubeId": ""
+    },
+    "Modules/Partitura": {
+      "episode": "#3",
+      "title": "Partitura — シーンを跨ぐサービス共有と依存注入",
+      "duration": "約2分30秒",
+      "summary": "ServiceLocatorを音楽用語Partituraへ統合した意図と、Register / Get / TryGet / IInjectableの使い分けを紹介します。",
+      "youtubeId": ""
+    },
+    "Modules/Manuscript": {
+      "episode": "#4",
+      "title": "Manuscript — 型単位のセーブキャッシュとローダー差し替え",
+      "duration": "約2分30秒",
+      "summary": "Content単位のキャッシュ設計、LoadAsync / Get / SaveAsyncの基本フローとLoaderStrategy拡張の全体像を解説します。",
+      "youtubeId": ""
+    },
+    "Modules/Sonority": {
+      "episode": "#5",
+      "title": "Sonority — AudioMixerGroupごとの音源・音量管理",
+      "duration": "約2分",
+      "summary": "AudioConfig設定とAudioGroupTypeEnumを組み合わせ、AudioSource取得と0〜1の音量比率制御をシンプルに扱う方法を紹介します。",
+      "youtubeId": ""
+    },
+    "Modules/Fermata": {
+      "episode": "#6",
+      "title": "Fermata — カテゴリー別ポーズと時間追従待機",
+      "duration": "約2分30秒",
+      "summary": "複数ポーズ要因の合算判定、IPausableカテゴリー、ポーズ時間を除いて進む待機APIの仕組みを解説します。",
+      "youtubeId": ""
+    },
+    "Modules/Debug": {
+      "episode": "#7",
+      "title": "Debug — HUD・Logger・StopWatch・McpTools",
+      "duration": "約2分",
+      "summary": "Development Build対応HUD、ログのファイル記録、処理時間計測、AI/外部ツール向けJSON読み取りの全体像を紹介します。",
+      "youtubeId": ""
+    }
+  }
+}

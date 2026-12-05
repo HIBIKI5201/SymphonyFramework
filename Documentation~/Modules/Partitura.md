@@ -1,13 +1,13 @@
 # Partitura
 
-共有したいインスタンスを型で登録し、必要な場所から型で取得します（Service Locator）。名前はイタリア語で「総譜」。全パートを1冊にまとめた楽譜のように、どのサービスでも型で引けます。
+シーンを跨いでサービスやComponentを共有し、コンストラクタ注入と`IInjectable`への依存注入を行います。名前は音楽の「総譜（スコア）」。すべてのパートを1枚で束ねるように、ゲーム全体で共有する依存をまとめて結びます。
 
 ## 目的と範囲
 
-シーンやクラスをまたいで使うインスタンスを、参照を手で受け渡さずに取り出せるようにします。
+`FindObjectOfType`や乱立するSingletonを使わずに、共有するインスタンスのライフサイクルと依存の解決を一か所で管理します。
 
-- **すること**: インスタンスの登録・解除・取得、登録の待機、コンストラクタ・`IInjectable`への依存の注入、登録状態の一覧
-- **しないこと**: 依存の再帰的な生成（登録済みのインスタンスだけを渡す）、`CreateInstance`で作ったインスタンスの自動登録、シーンのロード（[Attacca](./Attacca.md)）
+- **すること**: 型ごとのインスタンス登録と解除、同期・非同期の取得、コンストラクタ注入、`IInjectable<T...>`への依存注入、シーンローカルと永続のライフサイクル区別
+- **しないこと**: インターフェースや具象型の複数登録、登録解除時の自動`Dispose`（必要な場合は`Destroy`）、フレームワーク外オブジェクトの自動注入（実行時に`Instantiate`したものは`Partitura.Inject`を呼ぶ）
 
 ## 入口
 
@@ -21,9 +21,20 @@
 ## 仕組みの要点
 
 1. **1つの型につき1つのインスタンスを登録します。** 同じ型を2つ目に登録しようとすると`Register`は`false`を返し、候補は呼び出し側の持ち物のまま残ります。
-2. **登録方式は2つです。** `LifetimeEnum.Scene`は参照だけを登録し、`LifetimeEnum.Persistent`はComponentを永続管理オブジェクトの配下へ移します。
-3. **注入の経路は、生成を誰が握るかで選びます。** 自分で生成するピュアC#の型は`Partitura.CreateInstance<T>()`、Unityが生成する`MonoBehaviour`は`IInjectable<T...>`、実行時に`Instantiate`したものは`Partitura.Inject(...)`です。
+2. **登録方式は2つです。** `LifetimeEnum.Scene`は参照だけを登録し、`LifetimeEnum.Persistent`は`UnityEngine.Component`を永続管理オブジェクトの配下へ移します。
+3. **注入の経路は、生成を誰が握るかで選びます。** 自分で生成するピュアC#の型は`Partitura.CreateInstance<T>()`、Unityがシーン読込時に生成するものは`IInjectable<T...>`、実行時に`Instantiate`したものは`Partitura.Inject(...)`です。
 4. **登録状態はスナップショットで読みます。** `GetRegistrationInfos`と`TryGetRegistrationInfo`が返す`RegistrationInfo`は、取得した時点の値から変わりません。
+
+## 使い分け
+
+| したいこと | 使うAPI | 未登録・未初期化時の動き |
+| --- | --- | --- |
+| 必ず登録済みのはずの依存を取る | `Partitura.Get<T>()` | `NotRegisteredException` / `NotInitializedException` |
+| 無ければ代替処理へ進みたい | `Partitura.TryGet<T>(out T)` | `false`を返す（例外なし） |
+| 相手が登録されるまで非同期で待つ | `Partitura.GetAsync<T>(grace, token)` | 期限切れで`TimeoutException` |
+| 登録を待ちつつ失敗しても例外にしない | `Partitura.TryGetAsync<T>(grace, token)` | 期限切れで`(false, null)`を返す |
+| 登録された瞬間に1回だけコールバックを受ける | `Partitura.WhenRegistered<T>(Action<T>)` | 既に登録済みなら即座に呼ばれる |
+| フィールドにキャッシュし破棄済みなら取り直す | `PartituraReference<T>` | `Get`は例外、`TryGet`は`false` |
 
 ## 機能一覧
 
@@ -38,18 +49,6 @@
 | SL-07 | Inspectorからの登録 | `Component` | `Auto Register`を有効にしたComponentを、同じフレームの`Start`より前に登録する |
 | SL-08 | 取得結果のキャッシュ | `PartituraReference<T>` | 初回だけ`Partitura`から取得し、以降は保持した参照を返す。保持した参照が破棄済みなら取り直す |
 | SL-09 | 登録状態の一覧 | `GetRegistrationInfos` / `TryGetRegistrationInfo` / `IsRegistered` | 型、インスタンス、登録方式のスナップショットを返す。`IsRegistered(instance)`は同じ参照が登録されているかを返す |
-
-## どの入口を使うか
-
-| したいこと | 使うAPI |
-| --- | --- |
-| 必ずあるはずのサービスを取る | `Partitura.Get<T>()` |
-| 無いかもしれないサービスを取る | `Partitura.TryGet<T>(out T)` |
-| 登録されるまで待って取る | `Partitura.GetAsync<T>()` / `Partitura.TryGetAsync<T>()` |
-| 登録されたら処理する | `Partitura.WhenRegistered<T>(Action<T>)` |
-| フィールドに持って何度も取る | `PartituraReference<T>` |
-| ピュアC#の型を依存つきで作る | `Partitura.CreateInstance<T>()` |
-| `MonoBehaviour`へ依存を渡す | `IInjectable<T...>`（シーンのルートは自動）、`Partitura.Inject(...)` |
 
 ## クイックスタート
 
@@ -80,25 +79,92 @@ GameSession awaited = await Partitura.GetAsync<GameSession>(
     token: destroyCancellationToken);
 ```
 
-ピュアC#の型は`CreateInstance`で生成すると、コンストラクタの引数が登録済みのインスタンスから解決されます。
+## 実践レシピ
+
+### コンストラクタ注入と登録を組み合わせる
+
+ピュアC#のサービスは`CreateInstance<T>()`で生成し、必要に応じてそのまま`Register`へ渡して共有します。
 
 ```csharp
+using SymphonyFramework.PartituraModule;
+
 public sealed class BattleService
 {
-    private readonly SaveService _saveService;
-    private readonly AudioPlayer _audioPlayer;
+    private readonly ScoreBoard _scoreBoard;
+    private readonly int _retryCount;
 
-    // publicなコンストラクタのうち、引数が最も多いものが使われる。
-    // 既定値を持つ引数は、登録が無ければ既定値になる。
-    public BattleService(SaveService saveService, AudioPlayer audioPlayer, int retryCount = 3)
+    // publicコンストラクタのうち引数が最も多いものが選ばれる。
+    // 既定値を持つ引数は、未登録のとき既定値が使われる。
+    public BattleService(ScoreBoard scoreBoard, int retryCount = 3)
     {
-        _saveService = saveService;
-        _audioPlayer = audioPlayer;
+        _scoreBoard = scoreBoard;
+        _retryCount = retryCount;
     }
 }
 
 BattleService service = Partitura.CreateInstance<BattleService>();
+Partitura.Register(service, LifetimeEnum.Scene);
 ```
+
+### シーンのルートComponentへ自動注入する
+
+`IInjectable<T0...T3>`を実装した`MonoBehaviour`がシーンのルートにあると、`Attacca`または`Suite`でのシーンロード完了前に自動で`Inject`が呼ばれます。実行時に`Instantiate`した場合は自分で`Partitura.Inject(...)`を呼びます。
+
+```csharp
+using SymphonyFramework.PartituraModule;
+using UnityEngine;
+
+public sealed class PlayerHud : MonoBehaviour, IInjectable<GameSession>
+{
+    private GameSession _session;
+
+    public void Inject(GameSession session)
+    {
+        _session = session;
+    }
+}
+```
+
+### `UnityEngine`と同名の`Component`を併用する
+
+`SymphonyFramework.PartituraModule`にはInspector登録用の`Component`があります。`using UnityEngine;`と同じファイルで`Component`を参照する場合はエイリアスで区別してください。
+
+```csharp
+using SymphonyFramework.PartituraModule;
+using UnityEngine;
+using PartituraComponent = SymphonyFramework.PartituraModule.Component;
+```
+
+## APIリファレンス
+
+### `Partitura`（static）
+
+| メソッド | 戻り値 | 主な用途・備考 |
+| --- | --- | --- |
+| `Register<T>(T instance, LifetimeEnum type = DEFAULT_LIFETIME)` | `bool` | 型`T`へ登録。重複時は`false` |
+| `Register(Type type, object instance, LifetimeEnum lifetime = DEFAULT_LIFETIME)` | `bool` | 実行時の`Type`キーで登録 |
+| `RegisterWithAutoDispose<T>(T, LifetimeEnum)` / `(Type, object, LifetimeEnum)` | `bool` | 重複時に候補を自動`Dispose`／GameObject破棄 |
+| `Unregister<T>()` / `(Type)` / `<T>(T instance)` | `bool` | 登録解除。`instance`版は同一参照のときだけ解除 |
+| `Destroy<T>()` / `<T>(T instance)` | `bool` | 解除と同時に`IDisposable`／`UnityEngine.Component`を破棄 |
+| `Get<T>()` | `T` | 必須取得。未登録なら`NotRegisteredException` |
+| `TryGet<T>(out T result)` | `bool` | 任意取得 |
+| `GetAsync<T>(byte grace = 120, CancellationToken token = default)` | `Awaitable<T>` | 登録されるまで最大`grace`秒待つ。期限切れで`TimeoutException` |
+| `TryGetAsync<T>(byte grace = 120, CancellationToken token = default)` | `Awaitable<(bool success, T result)>` | 待機失敗時に例外を投げず`(false, null)`を返す |
+| `WhenRegistered<T>(Action<T> action)` | `void` | 登録済みなら即実行、未登録なら登録後に1回呼ぶ |
+| `Inject<T0>(IInjectable<T0>)`（`T0..T3`まで4種） | `void` | 登録済みサービスを解決して`Inject`を実行 |
+| `CreateInstance<T>()` / `CreateInstance(Type)` | `T` / `object` | コンストラクタ引数を自動解決してインスタンス生成 |
+| `IsRegistered<T>()` / `<T>(T)` / `(Type)` | `bool` | 登録有無を確認 |
+| `GetRegistrationInfos()` / `TryGetRegistrationInfo(Type, out RegistrationInfo)` |一覧 / `bool` | 登録状態のスナップショットを取得 |
+
+### 補助型・例外・Enum
+
+| 型 | 種別 | メンバー / 説明 |
+| --- | --- | --- |
+| `LifetimeEnum` | `enum : byte` | `Scene`（参照のみ登録） / `Persistent`（永続管理オブジェクトの子へ移動） |
+| `RegistrationInfo` | `readonly struct` | `Type ServiceType`, `object Instance`, `LifetimeEnum Lifetime` |
+| `PartituraReference<T>` | `sealed class` | `Get()`, `GetAsync(byte grace = 120, CancellationToken)`, `TryGet(out T)` |
+| `Component` | `MonoBehaviour` | GameObjectへ付けて`Auto Register`を有効にすると`Start`前に登録 |
+| `NotRegisteredException` | `Exception` | `Type ServiceType` プロパティで欠落したサービス型を参照可能 |
 
 ## うまくいかないとき
 
@@ -116,11 +182,11 @@ BattleService service = Partitura.CreateInstance<BattleService>();
 ## 守ること
 
 - 基本形は`OnEnable`で`Register`、`OnDisable`で`Unregister`。`Register`はその場で反映される。
-- `LifetimeEnum.Persistent`はComponentを管理オブジェクトの配下へ移すため、シーンローカルなオブジェクトには使わない。
+- `LifetimeEnum.Persistent`は`UnityEngine.Component`を管理オブジェクトの配下へ移すため、シーンローカルなオブジェクトには使わない。
 - 任意の依存は`TryGet<T>`、必須の依存は`Get<T>`を使う。`null`を返す取得は無い。
 - 実行時に`Instantiate`したオブジェクトには`Partitura.Inject(...)`を自分で呼ぶ。`Attacca`が自動で注入するのは、ロードしたシーンのルートにある`IInjectable<T...>`だけである。
 - `CreateInstance`の戻り値を共有したい場合は、自分で`Register`へ渡す。
-- 6.x の`ServiceLocator`・`ServiceInjector`からの移行方法（名前の対応表）は[CHANGELOG.md](../../CHANGELOG.md)の`### Breaking`にある。
+- 6.x の`ServiceLocator`・`ServiceInjector`からの移行方法は[Migration7.md](../Migration7.md)と[CHANGELOG.md](../../CHANGELOG.md)にある。
 
 ## Editor機能
 

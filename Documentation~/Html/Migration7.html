@@ -19,6 +19,7 @@
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
+  --ok: #3fb950;
 }
 * { box-sizing: border-box; }
 body {
@@ -39,7 +40,7 @@ body {
   border-bottom: 2px solid var(--accent);
 }
 .site-header-inner {
-  max-width: 68rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 0.7rem 1.5rem;
   display: flex;
@@ -115,9 +116,7 @@ body {
   background: var(--accent-soft);
   font-weight: 600;
 }
-.nav-dropdown {
-  position: relative;
-}
+.nav-dropdown { position: relative; }
 .nav-dropdown-menu {
   position: absolute;
   top: calc(100% + 0.4rem);
@@ -156,10 +155,111 @@ body {
   color: var(--accent);
   font-weight: 600;
 }
-.doc-main {
-  max-width: 58rem;
+.site-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.site-search-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.site-search-btn kbd {
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+.doc-layout {
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 5rem;
+  padding: 2rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 2.25rem;
+  align-items: start;
+}
+.doc-main {
+  min-width: 0;
+  max-width: 58rem;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.doc-toc-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-toc li { margin: 0.2rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc a {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.doc-toc a:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-toc a.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.doc-toc-mobile {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.doc-toc-mobile summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+.doc-toc-mobile ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
 }
 .doc-breadcrumb {
   display: flex;
@@ -199,6 +299,24 @@ h2 {
 }
 h3 { font-size: 1.18rem; }
 h4, h5, h6 { font-size: 1.05rem; }
+.heading-anchor {
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.heading-anchor:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 a {
   color: var(--link);
   text-decoration: none;
@@ -221,6 +339,55 @@ code {
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
   font-size: 0.88em;
+}
+.code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.code-lang {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.code-copy-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.code-copy-btn.is-copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
 }
 pre {
   margin: 1rem 0;
@@ -279,72 +446,354 @@ thead th {
   border-right-color: rgba(13, 17, 23, 0.18);
 }
 tbody tr:hover td { background: var(--surface-hover); }
+.video-guide {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.video-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.video-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.video-ep-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-role-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.video-embed-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090d12;
+}
+.video-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at top right, rgba(171, 125, 248, 0.16), transparent 60%), #0b0f15;
+}
+.video-placeholder-status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.video-placeholder-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.video-placeholder-summary {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.video-guide-actions {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.video-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.video-ext-link:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+.doc-pager {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-dir { font-size: 0.74rem; color: var(--muted); }
+.doc-pager-title { font-size: 0.95rem; font-weight: 700; color: var(--fg); }
+.doc-pager-spacer { min-height: 1px; }
+.search-modal[hidden] { display: none; }
+.search-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 1rem 2rem;
+}
+.search-dialog {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.98rem;
+  font-family: inherit;
+}
+.search-close-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.search-result-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+.search-result-item:hover,
+.search-result-item.is-selected {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  text-decoration: none;
+}
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.search-result-cat {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.search-result-snippet {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.search-results mark {
+  background: rgba(171, 125, 248, 0.35);
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 0 0.12rem;
+}
+.search-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.copy-toast.is-visible { opacity: 1; }
 .source-note {
-  margin-top: 3.5rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;
 }
+@media (max-width: 1120px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .doc-toc { display: none; }
+  .doc-toc-mobile { display: block; }
+}
 @media (max-width: 720px) {
   .site-header-inner { padding: 0.65rem 1rem; }
   .site-nav { width: 100%; }
-  .doc-main { padding: 1.5rem 1rem 4rem; }
+  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
   h2 { font-size: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link" href="Architecture.html">Architecture</a><a class="site-nav-link is-active" href="Migration7.html" aria-current="page">Migration</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<body data-root-prefix="./">
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link" href="Architecture.html">Architecture</a><a class="site-nav-link is-active" href="Migration7.html" aria-current="page">Migration</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="doc-layout">
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Top</a><span class="sep">/</span><span class="current">6.x から 7.0.0 への移行</span></nav>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#先に結論">先に結論</a></li><li><a href="#名前空間の対応">名前空間の対応</a></li><li><a href="#型とメンバーの対応">型とメンバーの対応</a></li><li class="toc-h3"><a href="#coredebugutilityeditor">Core・Debug・Utility・Editor</a></li><li class="toc-h3"><a href="#partitura旧-service-locator">Partitura（旧 Service Locator）</a></li><li class="toc-h3"><a href="#attacca-と-suite旧-scene-loader-と-scene-block">Attacca と Suite（旧 Scene Loader と Scene Block）</a></li><li class="toc-h3"><a href="#manuscript-と-sonority旧-save-store-と-audio-manager">Manuscript と Sonority（旧 Save Store と Audio Manager）</a></li><li class="toc-h3"><a href="#fermata旧-pause-manager">Fermata（旧 Pause Manager）</a></li><li class="toc-h3"><a href="#削除したapi">削除したAPI</a></li><li><a href="#挙動が変わったもの">挙動が変わったもの</a></li><li><a href="#自動で移行されるもの">自動で移行されるもの</a></li><li><a href="#自動では移らないもの">自動では移らないもの</a></li><li><a href="#旧名の書き換えツール">旧名の書き換えツール</a></li><li><a href="#転送用の旧名800-で削除">転送用の旧名（8.0.0 で削除）</a></li><li><a href="#確かめ方">確かめ方</a></li></ul></details>
 <h1 id="6x-から-700-への移行">6.x から 7.0.0 への移行</h1>
 <p>7.0.0 は、名前空間・アセンブリ・主要な型の名前をそろえ直したメジャー更新です（#227）。この文書は、<strong>6.x（main で配布した最後の版は 6.15.2）から 7.0.0 へ直接上げる</strong>手順と、名前の対応、挙動が変わった点をまとめます。6.16.0〜6.20.0 は開発途中の版で、単独では配布していません。</p>
-<h2 id="先に結論">先に結論</h2>
+<h2 id="先に結論">先に結論<a class="heading-anchor" href="#先に結論" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li>更新の前に、プロジェクトをコミットするかバックアップを取ります。</li><li>パッケージを 7.0.0 へ上げて Unity を開きます。<strong>多くの利用側コードは、そのまま警告（CS0618）付きでコンパイルできます。</strong> 6.x の名前の Facade（<code>ServiceLocator</code>、<code>SceneLoader</code>、<code>SaveStore</code>、<code>AudioManager</code>、<code>PauseManager</code> など）は、新しい Facade へ転送する <code>[Obsolete]</code> 型として残しています。</li><li>名前空間だけ移った型（属性、<code>SymphonyTween</code>、<code>SymphonyDebugLogger</code>、例外など）と、<code>SceneBlock*</code> から <code>Suite*</code> へ改名した型は、そのままではコンパイルエラーになります。<strong>メニュー <code>Tools &gt; SymphonyFramework &gt; Migrate 6.x Names</code> で、<code>using</code> と型名を 7.0.0 の名前へまとめて書き換えてください</strong>（<a href="#旧名の書き換えツール">旧名の書き換えツール</a>）。Editor の起動時に、対象のスクリプトがあれば Console の警告で知らせます。</li><li>設定アセット、セーブデータ、Suite アセット、ポーズカテゴリーの生成物は、Editor の起動時にそのまま引き継がれるか、自動で移行されます（<a href="#自動で移行されるもの">自動で移行されるもの</a>）。</li><li>警告を消すには、<a href="#名前空間の対応">名前空間の対応</a>と<a href="#型とメンバーの対応">型とメンバーの対応</a>に沿って書き換えます。<strong>転送用の旧名は 8.0.0 で削除します。</strong></li></ol>
-<h2 id="名前空間の対応">名前空間の対応</h2>
+<h2 id="名前空間の対応">名前空間の対応<a class="heading-anchor" href="#名前空間の対応" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>using</code> の行は、まず次の表のとおりに書き換えてください。表記は <code>SymphonyFrameWork</code>（W が大文字）から <code>SymphonyFramework</code> へ変わり、<code>System</code> の下にあった機能はそれぞれの名前空間へ移りました。</p>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th><th>主な型</th></tr></thead><tbody><tr><td><code>SymphonyFrameWork</code></td><td><code>SymphonyFramework</code> / <code>SymphonyFramework.Utility</code></td><td><code>IGameObject</code>（<code>SymphonyFramework</code>）、<code>ComponentUtil</code>、<code>StringUtil</code>（<code>Utility</code>）</td></tr><tr><td><code>SymphonyFrameWork.Attribute</code></td><td><code>SymphonyFramework.Attribute</code></td><td>Inspector 属性（Drawer は <code>SymphonyFramework.Editor</code>）</td></tr><tr><td><code>SymphonyFrameWork.Config</code></td><td><code>SymphonyFramework.Config</code></td><td>設定アセット</td></tr><tr><td><code>SymphonyFrameWork.Core</code></td><td><code>SymphonyFramework.Core</code></td><td><code>Constant</code>、<code>EditorConstant</code></td></tr><tr><td><code>SymphonyFrameWork.Debugger</code> / <code>.HUD</code> / <code>.Logger</code></td><td><code>SymphonyFramework.Debugger</code></td><td><code>Logger</code>、<code>HUD</code>、<code>StopWatch</code>、<code>LogKindEnum</code></td></tr><tr><td><code>SymphonyFrameWork.Editor</code> / <code>.SettingProvider</code></td><td><code>SymphonyFramework.Editor</code></td><td>Editor 拡張、SettingProvider、属性 Drawer</td></tr><tr><td><code>SymphonyFrameWork.Editor.Debugger</code> / <code>.Logger</code></td><td><code>SymphonyFramework.Editor.Debugger</code></td><td><code>McpTools</code></td></tr><tr><td><code>SymphonyFrameWork.Exceptions</code></td><td><code>SymphonyFramework.Exceptions</code></td><td><code>NotInitializedException</code></td></tr><tr><td><code>SymphonyFrameWork.Utility</code></td><td><code>SymphonyFramework.Utility</code></td><td><code>Awaitable</code>、<code>Tween</code>、<code>VisualElement</code>、<code>ComponentUtil</code>、<code>StringUtil</code></td></tr><tr><td><code>SymphonyFrameWork.System.ServiceLocate</code></td><td><code>SymphonyFramework.PartituraModule</code></td><td><code>Partitura</code>（旧 <code>ServiceLocator</code> / <code>ServiceInjector</code>）、<code>Component</code></td></tr><tr><td><code>SymphonyFrameWork.System.SceneLoad</code></td><td><code>SymphonyFramework.AttaccaModule</code></td><td><code>Attacca</code>（旧 <code>SceneLoader</code>）、<code>LoadInfo</code>、<code>LoadRequest</code></td></tr><tr><td><code>SymphonyFrameWork.System.SceneBlock</code></td><td><code>SymphonyFramework.SuiteModule</code></td><td><code>Suite</code>（旧 <code>SceneBlockLoader</code>）</td></tr><tr><td><code>SymphonyFrameWork.System.SaveSystem</code></td><td><code>SymphonyFramework.ManuscriptModule</code></td><td><code>Manuscript</code>（旧 <code>SaveStore</code>）、<code>Content</code>、<code>LoaderStrategy</code></td></tr><tr><td><code>SymphonyFrameWork.System</code>（Audio）</td><td><code>SymphonyFramework.SonorityModule</code></td><td><code>Sonority</code>（旧 <code>AudioManager</code>）</td></tr><tr><td><code>SymphonyFrameWork.System</code>（Pause）</td><td><code>SymphonyFramework.FermataModule</code></td><td><code>Fermata</code>（旧 <code>PauseManager</code>）、<code>IPausable</code>、<code>Info</code></td></tr></tbody></table></div>
 <p>アセンブリ名も <code>SymphonyFramework</code> / <code>SymphonyFramework.Core</code> / <code>SymphonyFramework.Editor</code> になりました。<strong>自前の asmdef から名前で参照している場合は書き換えてください。</strong> GUID で参照している場合はそのまま動きます。</p>
-<h2 id="型とメンバーの対応">型とメンバーの対応</h2>
-<h3 id="coredebugutilityeditor">Core・Debug・Utility・Editor</h3>
+<h2 id="型とメンバーの対応">型とメンバーの対応<a class="heading-anchor" href="#型とメンバーの対応" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<h3 id="coredebugutilityeditor">Core・Debug・Utility・Editor<a class="heading-anchor" href="#coredebugutilityeditor" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>SymphonyConstant</code> / <code>EditorSymphonyConstant</code></td><td><code>Constant</code> / <code>EditorConstant</code></td></tr><tr><td><code>SymphonyAwaitable</code> / <code>SymphonyTween</code> / <code>SymphonyVisualElement</code></td><td><code>Awaitable</code> / <code>Tween</code> / <code>VisualElement</code>（<code>SymphonyFramework.Utility</code>）</td></tr><tr><td><code>SymphonyComponentUtil</code> / <code>SymphonyStringUtil</code></td><td><code>ComponentUtil</code> / <code>StringUtil</code>（<code>SymphonyFramework.Utility</code>）</td></tr><tr><td><code>SymphonyDebugLogger</code> / <code>SymphonyDebugHUD</code> / <code>SymphonyStopWatch</code></td><td><code>Logger</code> / <code>HUD</code> / <code>StopWatch</code>（<code>SymphonyFramework.Debugger</code>）</td></tr><tr><td><code>SymphonyNotInitializedException</code></td><td><code>NotInitializedException</code></td></tr><tr><td><code>SymphonyConfigManager</code> / <code>SymphonyEditorConfigLocator</code> / <code>SymphonyUserSettingConfig</code></td><td><code>ConfigManager</code> / <code>EditorConfigProvider</code> / <code>UserSettingConfig</code></td></tr><tr><td><code>SymphonyAdministrator</code> / <code>SymphonyAssetProtector</code> / <code>SymphonyPackageLoader</code></td><td><code>Administrator</code> / <code>AssetProtector</code> / <code>PackageLoader</code></td></tr><tr><td><code>SymphonyDocumentation</code> / <code>SymphonyDocumentPageEnum</code> / <code>SymphonyMcpTools</code></td><td><code>Documentation</code> / <code>DocumentPageEnum</code> / <code>McpTools</code></td></tr><tr><td><code>SymphonySettingProvider</code> / <code>SaveDataSettingProvider</code></td><td><code>SettingProvider</code> / <code>ManuscriptSettingProvider</code></td></tr><tr><td><code>PauseWindow</code> / <code>SaveDataWindow</code> / <code>SaveDataDebugState</code></td><td><code>FermataWindow</code> / <code>ManuscriptWindow</code> / <code>ManuscriptDebugState</code></td></tr></tbody></table></div>
 <p><code>Awaitable</code>、<code>VisualElement</code>、<code>Logger</code>、<code>Component</code> は <code>UnityEngine</code> / <code>UnityEngine.UIElements</code> の型と同名です。両方の名前空間を <code>using</code> しているスクリプトでは <code>global::SymphonyFramework.&lt;Namespace&gt;.&lt;Type&gt;</code> または <code>using</code> エイリアスで区別してください。</p>
-<h3 id="partitura旧-service-locator">Partitura（旧 Service Locator）</h3>
+<h3 id="partitura旧-service-locator">Partitura（旧 Service Locator）<a class="heading-anchor" href="#partitura旧-service-locator" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>ServiceLocator.RegisterInstance</code> / <code>RegisterInstanceWithAutoDispose</code></td><td><code>Partitura.Register</code> / <code>RegisterWithAutoDispose</code></td></tr><tr><td><code>ServiceLocator.UnregisterInstance</code> / <code>DestroyInstance</code> / <code>IsExistInstance</code></td><td><code>Partitura.Unregister</code> / <code>Destroy</code> / <code>IsRegistered</code></td></tr><tr><td><code>ServiceLocator.GetRequiredInstance&lt;T&gt;()</code></td><td><code>Partitura.Get&lt;T&gt;()</code></td></tr><tr><td><code>ServiceLocator.GetInstance&lt;T&gt;()</code>（無ければ <code>null</code>）</td><td><code>Partitura.TryGet&lt;T&gt;(out T)</code></td></tr><tr><td><code>ServiceLocator.TryGetInstance</code> / <code>GetInstanceAsync</code> / <code>TryGetInstanceAsync</code></td><td><code>Partitura.TryGet</code> / <code>GetAsync</code> / <code>TryGetAsync</code></td></tr><tr><td><code>ServiceLocator.RegisterAfterLocate&lt;T&gt;(Action&lt;T&gt;)</code></td><td><code>Partitura.WhenRegistered&lt;T&gt;(Action&lt;T&gt;)</code></td></tr><tr><td><code>ServiceLocator.RegisterAfterLocate&lt;T&gt;(Action)</code></td><td><code>Partitura.WhenRegistered&lt;T&gt;(_ =&gt; …)</code></td></tr><tr><td><code>ServiceInjector.Inject</code> / <code>CreateInstance</code></td><td><code>Partitura.Inject</code> / <code>CreateInstance</code></td></tr><tr><td><code>ServiceLocateComponent</code></td><td><code>Component</code></td></tr><tr><td><code>SymphonyLocateObject&lt;T&gt;</code>（<code>GetInstance</code> / <code>GetInstanceAsync</code> / <code>TryGetInstance</code>）</td><td><code>PartituraReference&lt;T&gt;</code>（<code>Get</code> / <code>GetAsync</code> / <code>TryGet</code>）</td></tr><tr><td><code>LocateTypeEnum.Singleton</code> / <code>.Locator</code></td><td><code>LifetimeEnum.Persistent</code> / <code>.Scene</code></td></tr><tr><td><code>ServiceRegistrationInfo</code>（<code>LocateType</code>）</td><td><code>RegistrationInfo</code>（<code>Lifetime</code>）</td></tr><tr><td><code>ServiceNotRegisteredException</code></td><td><code>NotRegisteredException</code></td></tr><tr><td><code>SymphonyConfigLocator</code>（public）</td><td>削除（内部の <code>ConfigProvider</code> になった）</td></tr><tr><td><code>SymphonyEditorConfigLocator</code></td><td><code>EditorConfigProvider</code></td></tr></tbody></table></div>
-<h3 id="attacca-と-suite旧-scene-loader-と-scene-block">Attacca と Suite（旧 Scene Loader と Scene Block）</h3>
+<h3 id="attacca-と-suite旧-scene-loader-と-scene-block">Attacca と Suite（旧 Scene Loader と Scene Block）<a class="heading-anchor" href="#attacca-と-suite旧-scene-loader-と-scene-block" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>SceneLoader.LoadSceneAsync</code> / <code>LoadScenesAsync</code></td><td><code>Attacca.LoadAsync</code>（単体・配列の overload）</td></tr><tr><td><code>SceneLoader.UnloadSceneAsync</code> / <code>UnloadScenesAsync</code></td><td><code>Attacca.UnloadAsync</code>（単体・配列の overload）</td></tr><tr><td>進捗の <code>Action&lt;float&gt; loadingAction</code></td><td><code>IProgress&lt;float&gt; progress</code></td></tr><tr><td><code>SceneLoader.IsExist</code> / <code>GetExistScene</code></td><td><code>Attacca.IsLoaded</code> / <code>TryGetScene</code></td></tr><tr><td><code>SceneLoader.RegisterAfterSceneLoad</code> / <code>WaitForLoadSceneAsync</code></td><td><code>Attacca.WhenLoaded</code> / <code>WaitForLoadAsync</code></td></tr><tr><td><code>SceneLoadInfo</code> / <code>SceneLoadRequest</code> / <code>SceneLoadStateEnum</code> / <code>SceneInitializationException</code></td><td><code>LoadInfo</code> / <code>LoadRequest</code> / <code>LoadStateEnum</code> / <code>InitializationException</code></td></tr><tr><td><code>SceneBlockLoader.TryGetBlockInfo</code> / <code>GetBlockInfos</code></td><td><code>Suite.TryGetInfo</code> / <code>GetInfos</code></td></tr><tr><td><code>SceneBlockAsset</code> / <code>SceneBlockEntry</code> / <code>SceneBlockInfo</code> / <code>SceneBlockLoadStateEnum</code> / <code>SceneBlockPlanException</code></td><td><code>SuiteAsset</code> / <code>SuiteEntry</code> / <code>SuiteInfo</code> / <code>SuiteLoadStateEnum</code> / <code>SuitePlanException</code></td></tr><tr><td><code>SceneBlockAsset.BlockName</code> / <code>SceneBlockInfo.BlockName</code></td><td><code>SuiteAsset.SuiteName</code> / <code>SuiteInfo.SuiteName</code></td></tr></tbody></table></div>
-<h3 id="manuscript-と-sonority旧-save-store-と-audio-manager">Manuscript と Sonority（旧 Save Store と Audio Manager）</h3>
+<h3 id="manuscript-と-sonority旧-save-store-と-audio-manager">Manuscript と Sonority（旧 Save Store と Audio Manager）<a class="heading-anchor" href="#manuscript-と-sonority旧-save-store-と-audio-manager" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>SaveStore</code>（<code>Exists</code> / <code>Get</code> / <code>IsLoaded</code> / <code>LoadAsync</code> / <code>SaveAsync</code> / <code>DeleteAsync</code> / <code>GetEntries</code>）</td><td><code>Manuscript</code>（メソッド名は同じ）</td></tr><tr><td><code>SaveDataContent</code> / <code>SaveDataLoaderStrategy</code> / <code>PlayerPrefsSaveDataLoaderStrategy</code></td><td><code>Content</code> / <code>LoaderStrategy</code> / <code>PlayerPrefsLoaderStrategy</code></td></tr><tr><td><code>SaveDataEntryInfo</code> / <code>SaveDataOperationEnum</code> / <code>SaveDataOperationException</code></td><td><code>EntryInfo</code> / <code>OperationEnum</code> / <code>OperationException</code></td></tr><tr><td><code>AudioManager.VolumeSliderChanged(name, value)</code></td><td><code>Sonority.SetVolume(name, value)</code></td></tr><tr><td><code>AudioManager.GetAudioSource(name)</code>（未登録は <code>null</code>）</td><td><code>Sonority.TryGetSource(name, out source)</code> / <code>Sonority.GetSource(name)</code>（未登録は例外）</td></tr></tbody></table></div>
-<h3 id="fermata旧-pause-manager">Fermata（旧 Pause Manager）</h3>
+<h3 id="fermata旧-pause-manager">Fermata（旧 Pause Manager）<a class="heading-anchor" href="#fermata旧-pause-manager" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>PauseManager.IPausable</code>（入れ子）</td><td><code>IPausable</code>（トップレベル）</td></tr><tr><td><code>PauseInfo</code></td><td><code>Info</code></td></tr><tr><td><code>PauseManager.IPausable.RegisterPauseManager(x)</code> / <code>UnregisterPauseManager(x)</code></td><td><code>Fermata.Register(x)</code> / <code>Fermata.Unregister(x)</code></td></tr><tr><td><code>PauseManager.Pause</code>（プロパティ）</td><td><code>Fermata.SetPauseAll</code> / <code>Fermata.IsPausedAny</code></td></tr><tr><td><code>PauseManager.OnPauseChanged</code>（イベント）</td><td><code>Fermata.AddPauseChangedHandler(Action&lt;bool&gt;)</code> / <code>RemovePauseChangedHandler(Action&lt;bool&gt;)</code></td></tr><tr><td><code>PauseManager.PausableNextFrameAsync</code></td><td><code>Fermata.NextFrameAsync</code></td></tr><tr><td><code>PauseManager.PausableWaitForSecond</code> / <code>PausableWaitForSecondAsync</code></td><td><code>Fermata.WaitForSeconds</code> / <code>WaitForSecondsAsync</code></td></tr><tr><td><code>PauseManager.PausableWaitUntil</code></td><td><code>Fermata.WaitUntilAsync</code></td></tr><tr><td><code>PauseManager.PausableDestroy</code> / <code>PausableInvoke</code></td><td><code>Fermata.DestroyAsync</code> / <code>InvokeAsync</code></td></tr></tbody></table></div>
 <p>カテゴリーを指定しない待機・遅延・購読は、すべてのカテゴリーが対象です。どれか1つでもポーズ中なら止まります（6.12.0 以降と同じ動き）。</p>
-<h3 id="削除したapi">削除したAPI</h3>
+<h3 id="削除したapi">削除したAPI<a class="heading-anchor" href="#削除したapi" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p>6.x で <code>[Obsolete]</code> にしていた次のAPIは、7.0.0 に転送を残さず削除しました（<a href="Deprecations.html#削除済み">Deprecations.md</a>）。</p>
-<div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>SymphonyDebugLogger.DirectLog</code> / <code>TextLog</code></td><td><code>LogDirect</code> / <code>LogText</code></td></tr><tr><td><code>SymphonyDebugLogger.CheckComponentNull</code> / <code>IsComponentNotNull</code></td><td><code>LogAndCheckComponentNull</code>（<code>IsComponentNotNull</code> とは戻り値の意味が逆）</td></tr><tr><td><code>SymphonyTween.TweeningLerp</code> / <code>TweeningCurve</code></td><td><code>SymphonyTween.Tweening</code></td></tr><tr><td><code>AssetStoreToolsPackager.PackageModeEnum</code> と <code>Export(string[], PackageModeEnum, bool, bool)</code></td><td><code>Export(string[], AssetStoreToolsPackagePipeline)</code></td></tr><tr><td><code>AssetStoreToolsPackageContext</code></td><td><code>AssetStoreToolsPackageExportContext</code></td></tr><tr><td><code>EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE</code> と <code>ignore.txt</code></td><td><code>PackagerConfig.json</code></td></tr></tbody></table></div>
-<h2 id="挙動が変わったもの">挙動が変わったもの</h2>
+<div class="table-scroll"><table><thead><tr><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>SymphonyDebugLogger.DirectLog</code> / <code>TextLog</code></td><td><code>LogDirect</code> / <code>LogText</code></td></tr><tr><td><code>SymphonyDebugLogger.CheckComponentNull</code> / <code>IsComponentNotNull</code></td><td><code>LogAndCheckComponentNull</code>（<code>IsComponentNotNull</code> とは戻り値の意味が逆）</td></tr><tr><td><code>SymphonyTween.TweeningLerp</code> / <code>TweeningCurve</code></td><td><code>Tween.Tweening</code></td></tr><tr><td><code>AssetStoreToolsPackager.PackageModeEnum</code> と <code>Export(string[], PackageModeEnum, bool, bool)</code></td><td><code>Export(string[], AssetStoreToolsPackagePipeline)</code></td></tr><tr><td><code>AssetStoreToolsPackageContext</code></td><td><code>AssetStoreToolsPackageExportContext</code></td></tr><tr><td><code>EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE</code> と <code>ignore.txt</code></td><td><code>PackagerConfig.json</code>（<code>EditorConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME</code>）</td></tr></tbody></table></div>
+<h2 id="挙動が変わったもの">挙動が変わったもの<a class="heading-anchor" href="#挙動が変わったもの" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>転送用の旧名を通しても、次の点は 7.0.0 の動きになります。</p>
-<div class="table-scroll"><table><thead><tr><th>対象</th><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>Partitura.Destroy(instance)</code> / <code>IsRegistered(instance)</code></td><td>渡したインスタンスを見ず、型だけで処理</td><td>現在の登録と同じ参照のときだけ動く。<strong>旧 <code>ServiceLocator.DestroyInstance(instance)</code> / <code>IsExistInstance(instance)</code> は 6.x と同じく型だけで処理する</strong></td></tr><tr><td><code>PartituraReference&lt;T&gt;.Get()</code></td><td>（旧 <code>GetInstance</code>）登録が無ければ <code>null</code></td><td><code>ServiceNotRegisteredException</code>。旧 <code>SymphonyLocateObject&lt;T&gt;.GetInstance</code> は <code>null</code> のまま</td></tr><tr><td><code>Attacca.UnloadAsync</code></td><td>Suite が保持しているシーンも落とせた</td><td>警告を出し、何もせず <code>false</code> を返す。Suite のシーンは <code>Suite.UnloadAsync</code> で片付ける。<strong>旧 <code>SceneLoader</code> も同じ</strong></td></tr><tr><td><code>Manuscript.GetEntries()</code></td><td>（旧 <code>SaveStore.GetEntries</code>）未初期化で空の一覧</td><td>未初期化で <code>SymphonyNotInitializedException</code>。<strong>旧 <code>SaveStore.GetEntries</code> も同じ</strong></td></tr><tr><td><code>Sonority.GetSource(name)</code></td><td>（旧 <code>GetAudioSource</code>）Config に無い名前で <code>null</code></td><td><code>ArgumentException</code>。旧 <code>AudioManager.GetAudioSource</code> は <code>null</code> のまま</td></tr><tr><td>ポーズカテゴリーの生成物</td><td>専用の <code>SymphonyFrameWork.PauseCategory</code> アセンブリ</td><td><code>SymphonyFramework.Enum</code> アセンブリに入る。Editor の起動時に移行する</td></tr><tr><td><code>SceneLoadConfig</code></td><td>—</td><td>「初期化時にロードするSuite」を設定できる</td></tr></tbody></table></div>
-<h2 id="自動で移行されるもの">自動で移行されるもの</h2>
-<div class="table-scroll"><table><thead><tr><th>対象</th><th>仕組み</th></tr></thead><tbody><tr><td><code>Assets/Resources/</code>、<code>Assets/Scripts/</code>、<code>Assets/Editor/</code>、<code>UserSettings/</code> 直下の <code>SymphonyFrameWork</code> フォルダ</td><td>Editor の起動時に <code>SymphonyFramework</code> へ移す。GUID を保つので、設定アセットとその値、生成 asmdef への参照は引き継がれる。両方の表記のフォルダがある場合はエラーで止まる</td></tr><tr><td>設定アセット、<code>ServiceComponent</code>、<code>SuiteAsset</code> などの MonoBehaviour / ScriptableObject</td><td>スクリプトの <code>.meta</code>（GUID）を保っている。<code>ServiceComponent</code> の登録方式は値の順序を変えていない。<code>SuiteAsset</code> は旧 <code>Block Name</code> の値を読み込む</td></tr><tr><td><code>SaveDataConfig</code> に保存したローダー、パイプラインアセットに保存した手順</td><td>6.x の名前を指す <code>[MovedFrom]</code> で解決する。2.x 以前の旧型名で保存されたものは対象外</td></tr><tr><td>セーブデータ</td><td>保存キーは利用側のデータ型の名前なので、そのまま読める</td></tr><tr><td>ポーズカテゴリーの生成物</td><td>Editor の起動時に、生成物の <code>using</code> と継承を新しい名前へ書き換え、専用 asmdef を削除し、<code>SymphonyFramework.Enum</code> から <code>SymphonyFramework</code> への参照を付ける</td></tr><tr><td>名前空間だけ移った型、<code>SceneBlock*</code> から <code>Suite*</code> へ改名した型、<code>ServiceLocateComponent</code> を使う利用側スクリプト</td><td>メニューから書き換える（<a href="#旧名の書き換えツール">旧名の書き換えツール</a>）。Unity の API Updater は、パッケージが Assets 内にある構成では書き換えなかった（Unity 6000.3.10f1 で確認）ため、頼らない</td></tr></tbody></table></div>
-<h2 id="自動では移らないもの">自動では移らないもの</h2>
+<div class="table-scroll"><table><thead><tr><th>対象</th><th>6.x</th><th>7.0.0</th></tr></thead><tbody><tr><td><code>Partitura.Destroy(instance)</code> / <code>IsRegistered(instance)</code></td><td>渡したインスタンスを見ず、型だけで処理</td><td>現在の登録と同じ参照のときだけ動く。<strong>旧 <code>ServiceLocator.DestroyInstance(instance)</code> / <code>IsExistInstance(instance)</code> は 6.x と同じく型だけで処理する</strong></td></tr><tr><td><code>PartituraReference&lt;T&gt;.Get()</code></td><td>（旧 <code>GetInstance</code>）登録が無ければ <code>null</code></td><td><code>NotRegisteredException</code>。旧 <code>SymphonyLocateObject&lt;T&gt;.GetInstance</code> は <code>null</code> のまま</td></tr><tr><td><code>Attacca.UnloadAsync</code></td><td>Suite が保持しているシーンも落とせた</td><td>警告を出し、何もせず <code>false</code> を返す。Suite のシーンは <code>Suite.UnloadAsync</code> で片付ける。<strong>旧 <code>SceneLoader</code> も同じ</strong></td></tr><tr><td><code>Manuscript.GetEntries()</code></td><td>（旧 <code>SaveStore.GetEntries</code>）未初期化で空の一覧</td><td>未初期化で <code>NotInitializedException</code>。<strong>旧 <code>SaveStore.GetEntries</code> も同じ</strong></td></tr><tr><td><code>Sonority.GetSource(name)</code></td><td>（旧 <code>GetAudioSource</code>）Config に無い名前で <code>null</code></td><td><code>ArgumentException</code>。旧 <code>AudioManager.GetAudioSource</code> は <code>null</code> のまま</td></tr><tr><td>ポーズカテゴリーの生成物</td><td>専用の <code>SymphonyFrameWork.PauseCategory</code> アセンブリ</td><td><code>SymphonyFramework.Enum</code> アセンブリに入る。Editor の起動時に移行する</td></tr><tr><td><code>SceneLoadConfig</code></td><td>—</td><td>「初期化時にロードするSuite」を設定できる</td></tr></tbody></table></div>
+<h2 id="自動で移行されるもの">自動で移行されるもの<a class="heading-anchor" href="#自動で移行されるもの" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<div class="table-scroll"><table><thead><tr><th>対象</th><th>仕組み</th></tr></thead><tbody><tr><td><code>Assets/Resources/</code>、<code>Assets/Scripts/</code>、<code>Assets/Editor/</code>、<code>UserSettings/</code> 直下の <code>SymphonyFrameWork</code> フォルダ</td><td>Editor の起動時に <code>SymphonyFramework</code> へ移す。GUID を保つので、設定アセットとその値、生成 asmdef への参照は引き継がれる。両方の表記のフォルダがある場合はエラーで止まる</td></tr><tr><td>設定アセット、<code>Component</code>（旧 <code>ServiceLocateComponent</code>）、<code>SuiteAsset</code> などの MonoBehaviour / ScriptableObject</td><td>スクリプトの <code>.meta</code>（GUID）を保っている。<code>Component</code> の登録方式は値の順序を変えていない。<code>SuiteAsset</code> は旧 <code>Block Name</code> の値を読み込む</td></tr><tr><td><code>SaveDataConfig</code> に保存したローダー、パイプラインアセットに保存した手順</td><td>6.x の名前を指す <code>[MovedFrom]</code> で解決する。2.x 以前の旧型名で保存されたものは対象外</td></tr><tr><td>セーブデータ</td><td>保存キーは利用側のデータ型の名前なので、そのまま読める</td></tr><tr><td>ポーズカテゴリーの生成物</td><td>Editor の起動時に、生成物の <code>using</code> と継承を新しい名前へ書き換え、専用 asmdef を削除し、<code>SymphonyFramework.Enum</code> から <code>SymphonyFramework</code> への参照を付ける</td></tr><tr><td>名前空間だけ移った型、<code>SceneBlock*</code> から <code>Suite*</code> へ改名した型、<code>ServiceLocateComponent</code> を使う利用側スクリプト</td><td>メニューから書き換える（<a href="#旧名の書き換えツール">旧名の書き換えツール</a>）。Unity の API Updater は、パッケージが Assets 内にある構成では書き換えなかった（Unity 6000.3.10f1 で確認）ため、頼らない</td></tr></tbody></table></div>
+<h2 id="自動では移らないもの">自動では移らないもの<a class="heading-anchor" href="#自動では移らないもの" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>次の書き方は、転送用の旧名でも書き換えツールでも直りません。コンパイルエラーになった箇所を、上の表に沿って書き換えてください。</p>
 <ul><li><strong>自前の asmdef から、フレームワークや生成物を名前で参照している。</strong> <code>SymphonyFrameWork*</code> は <code>SymphonyFramework*</code> に、<code>SymphonyFrameWork.PauseCategory</code> は <code>SymphonyFramework.Enum</code> に書き換えます。</li><li><strong><code>IInjectable&lt;T&gt;</code> の <code>Inject</code> を明示的に実装している</strong>（<code>void IInjectable&lt;Foo&gt;.Inject(Foo foo)</code>）。旧 <code>IInjectable&lt;T&gt;</code> は新しい型を継承しているだけなので、宣言元が合いません。<code>using SymphonyFramework.PartituraModule;</code> へ書き換えてください。暗黙の実装（<code>public void Inject(Foo foo)</code>）はそのまま動きます。</li><li><strong>旧 <code>SaveDataLoaderStrategy</code> / <code>PlayerPrefsSaveDataLoaderStrategy</code> を継承したローダーへ、新しい <code>Content</code> だけを継承したデータを渡す。</strong> 旧ローダーは旧 <code>SaveDataContent</code> を受け取る形のまま動くよう橋渡ししているため、新しい型だけのデータでは <code>InvalidOperationException</code> になります。ローダーとデータの <code>using</code> を同時に書き換えてください。</li><li><strong>旧 <code>SaveStore.Get(Type)</code> の戻り値を、旧 <code>SaveDataContent</code> 型の変数で受けている。</strong> 戻り値は新しい <code>Content</code> です。</li><li><strong>旧 <code>SceneBlockLoader</code> の戻り値を <code>SceneBlockInfo</code> と明示的に書いている。</strong> 戻り値は <code>SuiteInfo</code> です（書き換えツールが型名を書き換えた後は通ります）。</li><li>改名したメンバー（<code>RegistrationInfo.Lifetime</code>、<code>SuiteAsset.SuiteName</code> など）、<code>DocumentPageEnum</code> と <code>McpTools</code> の改名、削除したAPI、<code>SymphonyConfigLocator</code>。</li><li>サンプル。旧サンプルを消して、Package Manager から新しい名前のサンプルを入れ直してください。サンプルで保存した値は、データ型の名前が変わったため読み込まれません。</li></ul>
-<h2 id="旧名の書き換えツール">旧名の書き換えツール</h2>
+<h2 id="旧名の書き換えツール">旧名の書き換えツール<a class="heading-anchor" href="#旧名の書き換えツール" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>メニュー <code>Tools &gt; SymphonyFramework &gt; Migrate 6.x Names</code> は、<code>Assets/</code> 以下のスクリプト（パッケージ自身を除く）から 6.x の名前を探し、確認のダイアログを出してから書き換えます。<strong>書き換える前に、バージョン管理へコミットしておいてください。</strong> 対応表はパッケージの <code>[MovedFrom]</code> から作るため、上の表と食い違いません。</p>
 <div class="table-scroll"><table><thead><tr><th>書き換えるもの</th><th>書き換え方</th></tr></thead><tbody><tr><td><code>using SymphonyFrameWork.X;</code> で取り込んだ旧名前空間の型</td><td>型名を新しい名前にし（<code>SceneBlockAsset</code> → <code>SuiteAsset</code>、<code>SymphonyTween</code> → <code>Tween</code> など）、新しい名前空間の <code>using</code> を足す。属性の短縮名（<code>[SubclassSelector]</code>）も対象</td></tr><tr><td>完全修飾の旧名（<code>SymphonyFrameWork.X.Old</code>）</td><td>新しい完全修飾名にする</td></tr><tr><td><code>UnityEngine</code> 等と名前が重なる型（<code>Awaitable</code> / <code>VisualElement</code> / <code>Logger</code> / <code>Component</code>）</td><td>該当の <code>using</code> があるファイルでは <code>global::SymphonyFramework.&lt;Ns&gt;.&lt;Type&gt;</code> の完全修飾へ書き換え、CS0104 を防ぐ</td></tr><tr><td>旧名前空間から移った拡張メソッド（<code>LogAndCheckComponentNull</code> など）</td><td>呼んでいれば、新しい名前空間の <code>using</code> を足す</td></tr><tr><td>使わなくなった <code>using SymphonyFrameWork.X;</code></td><td>消す</td></tr></tbody></table></div>
 <p>次のものは書き換えません。</p>
 <ul><li><p><strong>転送用の旧名（<code>ServiceLocator</code>、<code>SaveStore</code> など）。</strong> 名前もメンバーも変わるため、機械的に置き換えると別の API を呼ぶことになります。警告のまま残り、旧 <code>using</code> も残します。下の表に沿って手で書き換えてください。</p>
 <ul><li>転送と同じ名前の型（<code>IPausable</code> など）を持つ新しい名前空間は、<code>using</code> すると名前が曖昧（CS0104）になります。その名前空間の型は <code>global::SymphonyFramework.ManuscriptModule.EntryInfo</code> のように完全修飾で書きます</li></ul></li><li>メンバー名の変更（<code>SuiteAsset.BlockName</code> → <code>SuiteName</code> など）と、削除した API。</li><li>コメントと文字列の中の旧名、自前の asmdef の参照、利用側の名前空間（<code>namespace SymphonyFrameWork.Samples</code> など）。</li></ul>
 <p>結果は Console に、ファイルごとの置き換え件数、足した・消した <code>using</code>、残した旧名として出ます。</p>
-<h2 id="転送用の旧名800-で削除">転送用の旧名（8.0.0 で削除）</h2>
+<h2 id="転送用の旧名800-で削除">転送用の旧名（8.0.0 で削除）<a class="heading-anchor" href="#転送用の旧名800-で削除" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>旧名（<code>SymphonyFrameWork.*</code>）</th><th>転送先</th></tr></thead><tbody><tr><td><code>System.ServiceLocate.ServiceLocator</code> / <code>ServiceInjector</code></td><td><code>Partitura</code></td></tr><tr><td><code>System.ServiceLocate.SymphonyLocateObject&lt;T&gt;</code></td><td><code>PartituraReference&lt;T&gt;</code></td></tr><tr><td><code>System.ServiceLocate.IInjectable</code> / <code>IInjectable&lt;T0…T3&gt;</code></td><td>同名の新しい型を継承</td></tr><tr><td><code>System.ServiceLocate.LocateTypeEnum</code></td><td><code>LifetimeEnum</code> へ変換</td></tr><tr><td><code>System.SceneLoad.SceneLoader</code></td><td><code>Attacca</code></td></tr><tr><td><code>System.SceneBlock.SceneBlockLoader</code></td><td><code>Suite</code></td></tr><tr><td><code>System.SaveSystem.SaveStore</code></td><td><code>Manuscript</code></td></tr><tr><td><code>System.SaveSystem.SaveDataContent</code> / <code>SaveDataLoaderStrategy</code> / <code>PlayerPrefsSaveDataLoaderStrategy</code></td><td><code>Content</code> / <code>LoaderStrategy</code> / <code>PlayerPrefsLoaderStrategy</code> を継承</td></tr><tr><td><code>System.AudioManager</code></td><td><code>Sonority</code></td></tr><tr><td><code>System.PauseManager</code>（入れ子の <code>IPausable</code> を含む）</td><td><code>Fermata</code>、<code>IPausable</code></td></tr></tbody></table></div>
 <p>旧 <code>PauseManager.IPausable</code> をカテゴリーに指定した場合と、旧 <code>PauseManager.IPausable</code> だけを実装した対象は、6.x と同じく既定カテゴリー（新しい <code>IPausable</code>）として扱います。</p>
 <p>一覧と削除予定の正本は <a href="Deprecations.html">Deprecations.md</a> です。</p>
-<h2 id="確かめ方">確かめ方</h2>
+<h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ol><li>Console に <code>CS0618</code>（<code>[Obsolete]</code>）以外のエラーが無いこと。</li><li>Play を開始し、サービスの取得、シーンのロード、セーブの読み込み、ポーズが 6.x と同じように動くこと。</li><li>Console の <code>CS0618</code> の警告が、書き換えるたびに減っていくこと。0 になれば、8.0.0 へ上げても影響を受けません。</li></ol>
 <p class="source-note">この文書は <code>Assets/SymphonyFrameWork/Documentation~/Migration7.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#先に結論">先に結論</a></li><li><a href="#名前空間の対応">名前空間の対応</a></li><li><a href="#型とメンバーの対応">型とメンバーの対応</a></li><li class="toc-h3"><a href="#coredebugutilityeditor">Core・Debug・Utility・Editor</a></li><li class="toc-h3"><a href="#partitura旧-service-locator">Partitura（旧 Service Locator）</a></li><li class="toc-h3"><a href="#attacca-と-suite旧-scene-loader-と-scene-block">Attacca と Suite（旧 Scene Loader と Scene Block）</a></li><li class="toc-h3"><a href="#manuscript-と-sonority旧-save-store-と-audio-manager">Manuscript と Sonority（旧 Save Store と Audio Manager）</a></li><li class="toc-h3"><a href="#fermata旧-pause-manager">Fermata（旧 Pause Manager）</a></li><li class="toc-h3"><a href="#削除したapi">削除したAPI</a></li><li><a href="#挙動が変わったもの">挙動が変わったもの</a></li><li><a href="#自動で移行されるもの">自動で移行されるもの</a></li><li><a href="#自動では移らないもの">自動では移らないもの</a></li><li><a href="#旧名の書き換えツール">旧名の書き換えツール</a></li><li><a href="#転送用の旧名800-で削除">転送用の旧名（8.0.0 で削除）</a></li><li><a href="#確かめ方">確かめ方</a></li></ul></aside>
+</div>
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
+<div class="search-dialog">
+<div class="search-input-row">
+<input type="search" id="search-input" class="search-input" placeholder="API名・型名・例外名・機能ID・キーワードで検索..." autocomplete="off" />
+<button type="button" id="search-close-btn" class="search-close-btn">Esc</button>
+</div>
+<div class="search-results" id="search-results"></div>
+</div>
+</div>
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<script src="./assets/search-index.js"></script>
+<script src="./assets/docs.js"></script>
 </body>
 </html>

@@ -105,6 +105,17 @@ Assets/
 
 asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。
 
+## 解説動画とドキュメントの使い分け
+
+Symphony Framework では、**解説動画** と **このドキュメント** で役割を分けています。
+
+| 媒体 | 向いている用途 | 主に扱う内容 |
+| --- | --- | --- |
+| **解説動画**（2〜3分/本） | 全体の流れや概念を短時間で掴む | 課題の背景、音楽用語のコンセプト、図解による動作イメージ |
+| **ドキュメント**（このサイト） | 実装中に必要な仕様を10秒で引いて解決する | 使い分け判断表、全公開API・例外仕様、実践レシピ、逆引きトラブルシュート |
+
+ヘッダー右上の **検索（`Ctrl+K`）** から、型名・メソッド名・機能ID・例外名・日本語キーワードで全ページをオフライン検索できます。
+
 ## 機能ごとの使い方
 
 | モジュール | 内容 |
@@ -114,12 +125,12 @@ asmdefを使うゲーム側コードは`SymphonyFramework`を参照してくだ�
 | [Suite](./Modules/Suite.md) | 複数シーンの依存定義、依存順ロード、単体ロードとの共存 |
 | [Manuscript](./Modules/Manuscript.md) | 保存、ローダー、Manuscript設定、Manuscript パネル |
 | [Sonority](./Modules/Sonority.md) | AudioSource取得、音量制御、AudioConfig |
-| [Fermata](./Modules/Fermata.md) | ポーズ、通知、ポーズ対応待機、Pause パネル |
+| [Fermata](./Modules/Fermata.md) | ポーズ、通知、ポーズ対応待機、Fermata パネル |
 | [Debug](./Modules/Debug.md) | `HUD`、`Logger`、`StopWatch`、ログのファイル出力 |
 | [Utility](./Modules/Utility.md) | `Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` |
 | [Inspector属性](./Modules/InspectorAttributes.md) | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` |
 
-各モジュールの文書に、目的と範囲、機能一覧、クイックスタート、うまくいかないとき、守ること、対応するEditor機能、確かめ方がまとまっています。利用者が使うための情報だけを載せ、フレームワーク内部のクラス構成は載せません。
+各モジュールの文書に、目的と範囲、使い分け、機能一覧、実践レシピ、APIリファレンス、うまくいかないとき、守ること、対応するEditor機能、確かめ方がまとまっています。利用者が使うための情報だけを載せ、フレームワーク内部のクラス構成は載せません。
 
 ## Editor・デバッグ支援
 
@@ -128,7 +139,7 @@ asmdefを使うゲーム側コードは`SymphonyFramework`を参照してくだ�
 | 機能 | 内容 |
 | --- | --- |
 | [Main Toolbar](./EditorTools.md#メインツールバー拡張) | 音符アイコン付き`Symphony Framework > Scene Init`から次回再生時の初期シーン処理を切り替える（Unity 6000.3以降） |
-| [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca、Suite、Save Data、Pauseの状態確認 |
+| [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca、Suite、Manuscript、Fermata、Debug HUD、Auto Enum Generatorの状態確認 |
 | [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) | Scene、Tag、Layer、Audio Groupのenum生成 |
 | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) | Asset Store Toolsの出力、差分インポート、出力パイプライン |
 | [Project Structure Tools](./Modules/ProjectStructureTools.md) | FolderGenerator、AssemblyGenerator、PackageLoader |
@@ -140,7 +151,7 @@ Runtimeモジュールに紐づくEditor機能（Manuscript設定、Partituraの
 
 Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプルを利用プロジェクトへインポートできます。**インポートするまでプロジェクトには入りません。**
 
-- `PartituraSample`: 登録、同期取得、非同期取得、Singleton
+- `PartituraSample`: 登録、同期取得、非同期取得、Persistent登録
 - `ManuscriptSample`: 複数データ型の編集、保存、再ロード、削除
 - `AttaccaSample`: 追加ロード、Active Scene切り替え、アンロード
 - `SuiteSample`: 依存順ロード、ブロック切り替え時の共有シーンの保持、単体ロードとの共存

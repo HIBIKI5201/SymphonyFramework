@@ -59,13 +59,13 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 
 | 対象 | 移行先 | 非推奨にした版 | 備考 |
 | --- | --- | --- | --- |
-| `SymphonyDebugLogger.DirectLog(string, LogKindEnum)` | `SymphonyDebugLogger.LogDirect` | 記録なし | |
-| `SymphonyDebugLogger.TextLog(LogKindEnum, bool)` | `SymphonyDebugLogger.LogText` | 記録なし | |
-| `SymphonyDebugLogger.CheckComponentNull<T>(T)` | `SymphonyDebugLogger.LogAndCheckComponentNull` | 記録なし | 拡張メソッド |
-| `SymphonyDebugLogger.IsComponentNotNull<T>(T)` | `SymphonyDebugLogger.LogAndCheckComponentNull` | 記録なし | 拡張メソッド。戻り値の意味が逆（nullならtrue）になる点に注意 |
-| `SymphonyTween.TweeningLerp<T>(...)` | `SymphonyTween.Tweening` | 記録なし | 移行先は `Awaitable` を返す |
-| `SymphonyTween.TweeningCurve<T>(...)` | `SymphonyTween.Tweening`（`curve` 引数） | 記録なし | 同上 |
-| `EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE` | `EditorSymphonyConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME` | 3.1.0 | `ignore.txt` から `PackagerConfig.json` への移行処理も削除した |
+| `SymphonyDebugLogger.DirectLog(string, LogKindEnum)` | `Logger.LogDirect` | 記録なし | |
+| `SymphonyDebugLogger.TextLog(LogKindEnum, bool)` | `Logger.LogText` | 記録なし | |
+| `SymphonyDebugLogger.CheckComponentNull<T>(T)` | `Logger.LogAndCheckComponentNull` | 記録なし | 拡張メソッド |
+| `SymphonyDebugLogger.IsComponentNotNull<T>(T)` | `Logger.LogAndCheckComponentNull` | 記録なし | 拡張メソッド。戻り値の意味が逆（nullならtrue）になる点に注意 |
+| `SymphonyTween.TweeningLerp<T>(...)` | `Tween.Tweening` | 記録なし | 移行先は `Awaitable` を返す |
+| `SymphonyTween.TweeningCurve<T>(...)` | `Tween.Tweening`（`curve` 引数） | 記録なし | 同上 |
+| `EditorSymphonyConstant.ASSET_STORE_TOOLS_IGNORE_FILE` | `EditorConstant.ASSET_STORE_TOOLS_CONFIG_FILE_NAME` | 3.1.0 | `ignore.txt` から `PackagerConfig.json` への移行処理も削除した |
 | `AssetStoreToolsPackager.PackageModeEnum`（`Combine` を含む） | `AssetStoreToolsPackagePipeline` | 3.4.0 / 3.7.0 | 統合パッケージ出力は `AssetStoreToolsCombinePackageStrategy` として残している |
 | `AssetStoreToolsPackager.Export(string[], PackageModeEnum, bool, bool)` | `Export(string[], AssetStoreToolsPackagePipeline)` | 3.7.0 | |
 | `AssetStoreToolsPackageContext` | `AssetStoreToolsPackageExportContext` | 3.6.0 | |
