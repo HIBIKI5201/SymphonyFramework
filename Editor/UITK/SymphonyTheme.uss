@@ -442,3 +442,107 @@
     margin-top: 8px;
     margin-bottom: 2px;
 }
+
+/* ---- タブ ---- */
+
+.symphony-tabs {
+    flex-direction: row;
+    align-self: stretch;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(61, 68, 77);
+}
+
+.symphony-tab {
+    height: 26px;
+    margin-left: 0;
+    margin-right: 4px;
+    margin-bottom: -1px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(145, 152, 161);
+}
+
+.symphony-tab:hover {
+    color: rgb(230, 237, 243);
+}
+
+.symphony-tab--selected {
+    border-bottom-color: rgb(171, 125, 248);
+    color: rgb(230, 237, 243);
+    -unity-font-style: bold;
+}
+
+/* ---- 選択リスト ---- */
+
+.symphony-list {
+    align-self: stretch;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    padding-top: 4px;
+    padding-right: 6px;
+    padding-bottom: 4px;
+    padding-left: 6px;
+    border-width: 1px;
+    border-color: rgb(61, 68, 77);
+    border-radius: 4px;
+    background-color: rgb(13, 17, 23);
+}
+
+.symphony-list__item {
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+
+/* ---- 狭い・低いウィンドウでの崩れ防止 ---- */
+
+/* 縦方向に詰められたとき、見出し・カード・ボタン行を潰さない。伸縮はスクロール領域だけが受け持つ。 */
+.symphony-header,
+.symphony-card,
+.symphony-button-row {
+    flex-shrink: 0;
+}
+
+/* 幅が狭いとき、版表記を残してタイトル側を折り返す。 */
+.symphony-header__title {
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.symphony-header__version {
+    flex-shrink: 0;
+}
+
+/* 長い項目名は切らずに折り返す。 */
+.symphony-list__item .unity-toggle__text {
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+/* ---- 要約の行 ---- */
+
+.symphony-summary-row {
+    flex-direction: row;
+    align-self: stretch;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.symphony-summary-row__label {
+    width: 110px;
+    flex-shrink: 0;
+    color: rgb(145, 152, 161);
+}
+
+.symphony-summary-row__value {
+    flex-shrink: 1;
+    flex-grow: 1;
+    white-space: normal;
+    color: rgb(230, 237, 243);
+}

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace SymphonyFramework.Editor
 {
@@ -27,64 +28,126 @@ namespace SymphonyFramework.Editor
             AssetStoreToolsPackageConfirmWindow window = CreateInstance<AssetStoreToolsPackageConfirmWindow>();
             window.titleContent = new GUIContent("Export Confirmation");
             window.minSize = new Vector2(420f, 320f);
-            window._plan = plan;
-            window._onConfirmed = onConfirmed;
-            window._roots = BuildRoots(plan);
+            window.Initialize(plan, onConfirmed);
             window.ShowUtility();
+        }
+
+        /// <summary>
+        ///     提示する計画と承認時の処理を設定する。
+        /// </summary>
+        /// <remarks> 表示せずにUIを構築できるよう、Openから分けてテストから呼べるようにしている。 </remarks>
+        /// <param name="plan"> 提示する出力計画。 </param>
+        /// <param name="onConfirmed"> 出力が承認されたときに呼ぶ処理。 </param>
+        internal void Initialize(AssetStoreToolsPackagePlan plan, Action onConfirmed)
+        {
+            _plan = plan ?? throw new ArgumentNullException(nameof(plan));
+            _onConfirmed = onConfirmed;
+            _roots = BuildRoots(plan);
         }
 
         #endregion
 
         #region 内部処理
 
+        /// <summary> 出力ボタンの要素名。テストから参照する。 </summary>
+        internal const string EXPORT_BUTTON_NAME = "confirm-export";
+
+        /// <summary> アセットツリーの要素名。テストから参照する。 </summary>
+        internal const string TREE_NAME = "confirm-tree";
+
+        /// <summary> ツリーが縮んでも確保する高さ。 </summary>
+        private const float TREE_MIN_HEIGHT = 80f;
+
         private AssetStoreToolsPackagePlan _plan;
         private Action _onConfirmed;
         private List<AssetPathTreeNode> _roots;
-        private Vector2 _scrollPosition;
         private bool _isConfirmed;
-        private bool _shouldClose;
 
         /// <summary>
-        ///     出力内容の要約、階層ツリー、確定操作を描画する。
+        ///     ウィンドウのUIを構築する。
         /// </summary>
-        private void OnGUI()
+        private void CreateGUI()
         {
             // ドメインリロードで計画を失った場合は提示できないため閉じる。
             if (_plan == null || _roots == null)
             {
-                Close();
+                // CreateGUIの途中で閉じるとUIの構築が崩れるため、次のフレームで閉じる。
+                EditorApplication.delayCall += CloseWithoutPlan;
                 return;
             }
 
-            GUILayout.Label("以下のアセットを出力します", EditorStyles.boldLabel);
+            BuildGUI();
+        }
 
-            EditorGUILayout.LabelField("Pipeline", _plan.PipelineName);
-            EditorGUILayout.LabelField("Steps", BuildStepsLabel(_plan));
-            EditorGUILayout.LabelField("Total Assets", _plan.TotalAssetCount.ToString());
+        /// <summary>
+        ///     計画を失ったウィンドウを閉じる。
+        /// </summary>
+        private void CloseWithoutPlan()
+        {
+            EditorApplication.delayCall -= CloseWithoutPlan;
+            if (this != null) { Close(); }
+        }
 
-            EditorGUILayout.Space();
+        /// <summary>
+        ///     出力内容の要約、階層ツリー、確定操作を構築する。
+        /// </summary>
+        /// <remarks> 表示前のインスタンスでも構築できるよう、CreateGUIから分けてテストから呼べるようにしている。 </remarks>
+        internal void BuildGUI()
+        {
+            VisualElement root = rootVisualElement;
+            root.Clear();
+            SymphonyTheme.Apply(root);
 
-            // 計画のディレクトリ順を維持したまま、各ツリーを描画する。
-            _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition, EditorStyles.helpBox);
-            foreach (AssetPathTreeNode root in _roots) { DrawNode(root, 0); }
-            EditorGUI.indentLevel = 0;
-            EditorGUILayout.EndScrollView();
+            root.Add(SymphonyTheme.CreateHeader("以下のアセットを出力します", string.Empty));
 
-            EditorGUILayout.Space();
+            VisualElement summary = SymphonyTheme.CreateCard("Summary");
+            summary.Add(CreateReadOnlyField("Pipeline", _plan.PipelineName));
+            summary.Add(CreateReadOnlyField("Steps", BuildStepsLabel(_plan)));
+            summary.Add(CreateReadOnlyField("Total Assets", _plan.TotalAssetCount.ToString()));
+            root.Add(summary);
+
+            // 計画のディレクトリ順を維持したまま、各ツリーを並べる。
+            ScrollView tree = new(ScrollViewMode.Vertical)
+            {
+                name = TREE_NAME,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+            };
+            tree.AddToClassList("symphony-list");
+            tree.style.flexGrow = 1;
+            tree.style.flexShrink = 1;
+            tree.style.minHeight = TREE_MIN_HEIGHT;
+            foreach (AssetPathTreeNode node in _roots) { tree.Add(CreateNode(node)); }
+
+            root.Add(tree);
 
             // Exportは承認状態を残して閉じ、Cancelは出力せず閉じる。
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("Export", GUILayout.Height(28)))
+            Button exportButton = SymphonyTheme.CreateButton("Export", () =>
             {
                 _isConfirmed = true;
-                _shouldClose = true;
-            }
+                Close();
+            }, true);
+            exportButton.name = EXPORT_BUTTON_NAME;
+            Button cancelButton = SymphonyTheme.CreateButton("Cancel", Close);
+            root.Add(SettingsPageUtility.CreateButtonRow(exportButton, cancelButton));
+        }
 
-            if (GUILayout.Button("Cancel", GUILayout.Height(28))) { _shouldClose = true; }
-            EditorGUILayout.EndHorizontal();
+        /// <summary>
+        ///     要約の1行を作る。長い値は欄の幅で折り返す。
+        /// </summary>
+        private static VisualElement CreateReadOnlyField(string label, string value)
+        {
+            VisualElement row = new();
+            row.AddToClassList("symphony-summary-row");
 
-            // レイアウトグループを閉じてから破棄する。OnGUIの途中で閉じると描画が崩れる。
-            if (_shouldClose) { Close(); }
+            Label key = new(label);
+            key.AddToClassList("symphony-summary-row__label");
+            row.Add(key);
+
+            // 手順の並びは長くなりやすいため、入力欄ではなく折り返すラベルで見せる。
+            Label text = new(value);
+            text.AddToClassList("symphony-summary-row__value");
+            row.Add(text);
+            return row;
         }
 
         /// <summary>
@@ -141,13 +204,11 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
-        ///     ノードとその子孫を折りたたみ付きで描画する。
+        ///     ノードとその子孫を折りたたみ付きで作る。
         /// </summary>
-        private static void DrawNode(AssetPathTreeNode node, int indentLevel)
+        private static VisualElement CreateNode(AssetPathTreeNode node)
         {
-            EditorGUI.indentLevel = indentLevel;
-
-            // 子を持たないノードは折りたたみを表示せず、アセット名として描画する。
+            // 子を持たないノードは折りたたみを出さず、アセット名として表示する。
             if (node.IsLeaf)
             {
                 // アセットが1件も無いディレクトリは、出力時に警告になることを示す。
@@ -155,20 +216,21 @@ namespace SymphonyFramework.Editor
                     ? $"{node.Name}（対象アセットなし）"
                     : node.Name;
 
-                EditorGUILayout.LabelField(label);
-                return;
+                Label leaf = new(label);
+                leaf.AddToClassList("symphony-tree__label");
+                return leaf;
             }
 
-            node.IsExpanded = EditorGUILayout.Foldout(
-                node.IsExpanded,
-                $"{node.Name} ({node.AssetCount})",
-                true);
+            // 展開状態はノードが保持する。
+            Foldout foldout = new() { text = $"{node.Name} ({node.AssetCount})", value = node.IsExpanded };
+            foldout.RegisterValueChangedCallback(evt =>
+            {
+                if (evt.target == foldout) { node.IsExpanded = evt.newValue; }
+            });
 
-            // 折りたたまれた枝では、子孫の描画を省く。
-            if (!node.IsExpanded) { return; }
+            foreach (AssetPathTreeNode child in node.Children) { foldout.Add(CreateNode(child)); }
 
-            // 親から1段深いインデントで、展開中の子孫を再帰描画する。
-            foreach (AssetPathTreeNode child in node.Children) { DrawNode(child, indentLevel + 1); }
+            return foldout;
         }
 
         #endregion

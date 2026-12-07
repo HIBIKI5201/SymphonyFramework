@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [7.1.2] - 2026-12-08
+Asset Store Tools Packager のウィンドウを UI Toolkit で作り直し、他の Editor 画面と同じテーマへそろえました。
+
+### Change
+
+- **`Asset Store Tools Packager` ウィンドウと出力確認ウィンドウを UI Toolkit で作り直しました。** 操作と出力・取り込みの挙動は変わりません。Export / Import はタブで切り替え、出力対象と取り込み候補はチェックを左に置いた一覧で選びます。
+
 ## [7.1.1] - 2026-12-07
 Project Settings の各画面を UI Toolkit で作り直し、セットアップウィンドウと同じテーマへそろえました。
 
