@@ -38,6 +38,9 @@ namespace SymphonyFramework.Editor
 
             // PackageInitializerの起動時処理に加え、SaveData設定画面で不足を検出した場合もこの生成処理へ到達する。
             // Runtime設定はResources配下、共有Editor設定はProjectSettings/Packages配下へ保存する。
+            // 機能設定は旧来のRuntime設定の有無で新規導入かを判定するため、それらを生成する前に整える。
+            hasAssetChanges |= FeatureSetupInitializer.EnsureConfig();
+
             hasAssetChanges |= FileCheck<SceneLoadConfig>();
             hasAssetChanges |= FileCheck<AudioConfig>();
             hasAssetChanges |= FileCheck<SaveDataConfig>();

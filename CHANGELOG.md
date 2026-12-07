@@ -1,5 +1,21 @@
 ﻿# Changelog
 
+## [7.1.0] - 2026-12-07
+新しく導入したプロジェクトでは全ての機能を無効で始め、セットアップウィンドウで使う機能を選べるようにしました。あわせて、Editor画面が共有するテーマを切り出しました。
+
+### Add
+
+- **セットアップウィンドウ `Window > SymphonyFramework > Setup` を加えました。** Runtime モジュール（Manuscript / Fermata / Partitura / Attacca / Suite / Sonority / Debug HUD）と Editor 機能（Auto Enum Generator / Build Validation）のON／OFFを選べます。新規導入時はEditorの初期化後に自動で開きます。Suite をONにすると Attacca もONになります。
+- 選択は `Assets/Resources/SymphonyFramework/FeatureConfig.asset` に保存し、Play開始時にONのモジュールだけを初期化します。
+- `Project Settings > SymphonyFramework` に、有効なモジュールの一覧と `セットアップを開く` ボタンを加えました。
+- Editor画面が共有するテーマ `Editor/UITK/SymphonyTheme.uss` を加えました。Symphony Administrator もこのテーマを読み込みます（見た目は変わりません）。
+
+### Change
+
+- **新しく導入したプロジェクトでは、全ての機能が無効の状態で始まります。** 自動生成enumも、セットアップで Auto Enum Generator をONにするまで作りません。
+- **7.0.0以前から使っているプロジェクトでは挙動は変わりません。** 既存の設定アセット（`SceneLoadConfig` など）があれば、全ての機能を有効にした `FeatureConfig.asset` を作り、ウィンドウは開きません。
+- `NotInitializedException` のメッセージへ、セットアップで機能が無効になっていないか確かめるよう案内を加えました。
+
 ## [7.0.0] - 2026-11-21
 名前空間・アセンブリ・主要な型の名前をそろえ直したメジャー更新です（#227）。6.16.0〜6.20.0 の変更をまとめて配布し、**6.x の名前から移るための転送を加えました。** 6.x（6.15.2）から上げる手順は [Migration7.md](./Documentation~/Migration7.md) にまとめています。
 

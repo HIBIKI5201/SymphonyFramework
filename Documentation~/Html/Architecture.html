@@ -769,7 +769,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p><code>SceneLoadConfig</code>、<code>AudioConfig</code>、<code>SaveDataConfig</code>は<code>internal</code>です。InspectorかProject Settingsから設定し、型として参照しないでください。</p>
 <h2 id="起動と終了">起動と終了<a class="heading-anchor" href="#起動と終了" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>Orchestrator</code>が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。</p>
-<ol><li>最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。</li><li>Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。</li><li>最初のシーンのロード後に、<code>SceneLoadConfig</code>の設定でシーンの管理を始める。</li><li>Play Modeを終えると、初期化と逆の順に解放する。</li></ol>
+<ol><li>最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。</li><li>Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。<strong>セットアップでOFFにしたモジュールは飛ばす</strong>（<code>FeatureConfig</code>。詳しくは <a href="EditorTools.html#セットアップ">EditorTools.md の「セットアップ」</a>）。</li><li>最初のシーンのロード後に、<code>SceneLoadConfig</code>の設定でシーンの管理を始める。Attaccaが無効ならこの手順は行わない。</li><li>Play Modeを終えると、初期化と逆の順に解放する。</li></ol>
 <p>Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越されません。初期化前や解放後に呼んだときの動きは、各モジュール文書の「うまくいかないとき」にあります。</p>
 <h2 id="シーンロード時の連携">シーンロード時の連携<a class="heading-anchor" href="#シーンロード時の連携" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>Attacca</code>（と<code>Suite</code>）でロードしたシーンは、次の順で準備されます。</p>

@@ -63,8 +63,8 @@ SymphonyFramework/
 `Orchestrator`が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。
 
 1. 最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。
-2. Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。
-3. 最初のシーンのロード後に、`SceneLoadConfig`の設定でシーンの管理を始める。
+2. Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。**セットアップでOFFにしたモジュールは飛ばす**（`FeatureConfig`。詳しくは [EditorTools.md の「セットアップ」](./EditorTools.md#セットアップ)）。
+3. 最初のシーンのロード後に、`SceneLoadConfig`の設定でシーンの管理を始める。Attaccaが無効ならこの手順は行わない。
 4. Play Modeを終えると、初期化と逆の順に解放する。
 
 Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越されません。初期化前や解放後に呼んだときの動きは、各モジュール文書の「うまくいかないとき」にあります。
