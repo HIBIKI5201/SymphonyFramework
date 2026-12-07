@@ -8,7 +8,9 @@ using SymphonyFramework.Core;
 using SymphonyFramework.Debugger;
 
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static SymphonyFramework.Editor.AssetStoreToolsPackager;
 using UnityEngine.Scripting.APIUpdating;
 
@@ -49,27 +51,39 @@ namespace SymphonyFramework.Editor
                 return;
             }
             // 同じ種類のウィンドウを再利用し、複数画面から設定状態が分岐することを防ぐ。
-            GetWindow<AssetStoreToolsPackageWindow>(false, "Asset Store Tools Packager", true);
+            GetWindow<AssetStoreToolsPackageWindow>(false, WINDOW_TITLE, true);
         }
 
         #endregion
 
         #region 内部処理
 
-        private static readonly string[] TAB_LABELS = { "Export", "Import" };
+        /// <summary> タブのボタンへ付ける要素名の接頭辞。テストから参照する。 </summary>
+        internal const string TAB_BUTTON_PREFIX = "packager-tab-";
 
-        private List<DirectoryItem> _directoryItems = new();
-        private Vector2 _scrollPosition;
+        /// <summary> 出力対象ディレクトリの一覧の要素名。テストから参照する。 </summary>
+        internal const string DIRECTORY_LIST_NAME = "packager-directories";
 
-        private List<AssetStoreToolsPackagePipeline> _pipelines = new();
-        private string[] _pipelineLabels = Array.Empty<string>();
+        /// <summary> 出力ボタンの要素名。テストから参照する。 </summary>
+        internal const string EXPORT_BUTTON_NAME = "packager-export";
+
+        /// <summary> インポート候補の一覧の要素名。テストから参照する。 </summary>
+        internal const string IMPORT_LIST_NAME = "packager-import-candidates";
+
+        private const string WINDOW_TITLE = "Asset Store Tools Packager";
+        private const string TAB_SELECTED_CLASS = "symphony-tab--selected";
+
+        private readonly List<DirectoryItem> _directoryItems = new();
+        private readonly List<AssetStoreToolsPackagePipeline> _pipelines = new();
         private int _selectedPipelineIndex;
 
         private PackagerTabEnum _tab = PackagerTabEnum.Export;
         private string _importDirectoryPath = string.Empty;
-        private List<AssetStoreToolsImportCandidate> _importCandidates = new();
-        private Vector2 _importScrollPosition;
+        private readonly List<AssetStoreToolsImportCandidate> _importCandidates = new();
         private bool _hasManifest;
+
+        private VisualElement _content;
+        private readonly Dictionary<PackagerTabEnum, Button> _tabButtons = new();
 
         /// <summary>
         ///     ウィンドウ有効化時に出力対象ディレクトリとパイプラインを読み込む。
@@ -104,264 +118,351 @@ namespace SymphonyFramework.Editor
         /// <param name="packageName"> 取り込みが完了したパッケージ名。 </param>
         private void OnImportPackageCompleted(string packageName)
         {
-            // Export表示中はインポート候補を描画しないため、不要な再読込を避ける。
+            // Export表示中はインポート候補を表示しないため、不要な再読込を避ける。
             if (_tab != PackagerTabEnum.Import) { return; }
 
             RefreshImportCandidates();
-            Repaint();
+            RebuildContent();
         }
 
         /// <summary>
-        ///     タブを描画し、選択中のタブの内容へ委譲する。
+        ///     ウィンドウのUIを構築する。
         /// </summary>
-        private void OnGUI()
+        private void CreateGUI()
         {
-            GUILayout.Label("Asset Store Tools Packager", EditorStyles.boldLabel);
-            EditorGUILayout.Space();
+            BuildGUI();
+        }
 
-            PackagerTabEnum previousTab = _tab;
-            _tab = (PackagerTabEnum)GUILayout.Toolbar((int)_tab, TAB_LABELS);
+        /// <summary>
+        ///     rootVisualElementへ見出し、タブ、選択中のタブの内容を構築する。
+        /// </summary>
+        /// <remarks> 表示前のインスタンスでも構築できるよう、CreateGUIから分けてテストから呼べるようにしている。 </remarks>
+        internal void BuildGUI()
+        {
+            VisualElement root = rootVisualElement;
+            root.Clear();
+            _tabButtons.Clear();
+            SymphonyTheme.Apply(root);
 
-            // タブへ入った時点で最新の状態を読み込む。
-            // Importは別プロジェクトで出力した直後に開くことがあり、
-            // ExportはProject Settingsのパイプライン配列がウィンドウを開いたまま変わり得るため。
-            if (_tab != previousTab)
+            ScrollView scrollView = new(ScrollViewMode.Vertical)
             {
-                switch (_tab)
-                {
-                    case PackagerTabEnum.Export:
-                        RefreshPipelines();
-                        break;
-                    case PackagerTabEnum.Import:
-                        RefreshImportCandidates();
-                        break;
-                }
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+            };
+            scrollView.style.flexGrow = 1;
+            root.Add(scrollView);
+
+            scrollView.Add(SymphonyTheme.CreateHeader(WINDOW_TITLE));
+
+            VisualElement tabs = new();
+            tabs.AddToClassList("symphony-tabs");
+            foreach (PackagerTabEnum tab in (PackagerTabEnum[])Enum.GetValues(typeof(PackagerTabEnum)))
+            {
+                Button tabButton = new(() => SelectTab(tab)) { text = tab.ToString(), name = TAB_BUTTON_PREFIX + tab };
+                tabButton.AddToClassList("symphony-tab");
+                _tabButtons[tab] = tabButton;
+                tabs.Add(tabButton);
             }
 
-            EditorGUILayout.Space();
+            scrollView.Add(tabs);
 
+            _content = new VisualElement();
+            scrollView.Add(_content);
+            RebuildContent();
+        }
+
+        /// <summary>
+        ///     タブを切り替え、入った時点で最新の状態を読み込む。
+        /// </summary>
+        /// <remarks>
+        ///     Importは別プロジェクトで出力した直後に開くことがあり、
+        ///     ExportはProject Settingsのパイプライン配列がウィンドウを開いたまま変わり得るため。
+        /// </remarks>
+        /// <param name="tab"> 表示するタブ。 </param>
+        private void SelectTab(PackagerTabEnum tab)
+        {
+            if (_tab == tab) { return; }
+
+            _tab = tab;
             switch (_tab)
             {
                 case PackagerTabEnum.Export:
-                    DrawExportTab();
+                    RefreshPipelines();
                     break;
                 case PackagerTabEnum.Import:
-                    DrawImportTab();
+                    RefreshImportCandidates();
+                    break;
+            }
+
+            RebuildContent();
+        }
+
+        /// <summary>
+        ///     選択中のタブの内容を作り直す。
+        /// </summary>
+        private void RebuildContent()
+        {
+            // 構築前に購読から呼ばれた場合は、次のCreateGUIで反映する。
+            if (_content == null) { return; }
+
+            foreach (KeyValuePair<PackagerTabEnum, Button> pair in _tabButtons)
+            {
+                pair.Value.EnableInClassList(TAB_SELECTED_CLASS, pair.Key == _tab);
+            }
+
+            _content.Clear();
+            switch (_tab)
+            {
+                case PackagerTabEnum.Export:
+                    BuildExportTab(_content);
+                    break;
+                case PackagerTabEnum.Import:
+                    BuildImportTab(_content);
                     break;
             }
         }
 
         /// <summary>
-        ///     ディレクトリ選択、出力形式、エクスポート操作を描画する。
+        ///     ディレクトリ選択、出力形式、エクスポート操作を作る。
         /// </summary>
-        private void DrawExportTab()
+        /// <param name="parent"> 追加先。 </param>
+        private void BuildExportTab(VisualElement parent)
         {
+            VisualElement directoryCard = SymphonyTheme.CreateCard("Directories");
+            parent.Add(directoryCard);
+
+            Button exportButton = SymphonyTheme.CreateButton("Export Selected Directories", OnExportClicked, true);
+            exportButton.name = EXPORT_BUTTON_NAME;
+
+            // 出力対象が1件も選ばれていない間は、空の計画を作らせない。
+            void RefreshExportButton() => exportButton.SetEnabled(_directoryItems.Any(d => d.IsSelected));
+
             // 明示的な更新操作では、対象ディレクトリとパイプラインを同時に読み直す。
-            if (GUILayout.Button("Refresh", GUILayout.Width(100)))
+            Button refreshButton = SymphonyTheme.CreateButton("Refresh", () =>
             {
                 RefreshDirectories();
                 RefreshPipelines();
-            }
-
-            EditorGUILayout.Space();
+                RebuildContent();
+            });
 
             // 除外対象を再選択しない範囲で、一括操作を提供する。
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("Select All", GUILayout.Width(100)))
+            Button selectAllButton = SymphonyTheme.CreateButton("Select All", () =>
             {
                 _directoryItems.Where(d => !d.IsIgnored).ToList().ForEach(d => d.IsSelected = true);
-            }
-            if (GUILayout.Button("Deselect All", GUILayout.Width(100)))
+                RebuildContent();
+            });
+            Button deselectAllButton = SymphonyTheme.CreateButton("Deselect All", () =>
             {
                 _directoryItems.ForEach(d => d.IsSelected = false);
-            }
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.Space();
+                RebuildContent();
+            });
+            directoryCard.Add(SettingsPageUtility.CreateButtonRow(refreshButton, selectAllButton, deselectAllButton));
 
             // 除外対象は設定を示したまま、個別選択だけを無効化する。
-            _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition, EditorStyles.helpBox);
+            VisualElement list = new() { name = DIRECTORY_LIST_NAME };
+            list.AddToClassList("symphony-list");
             foreach (DirectoryItem item in _directoryItems)
             {
-                using (new EditorGUI.DisabledGroupScope(item.IsIgnored))
+                // チェックを左に置くため、ラベルではなく text へ名前を入れる。
+                Toggle toggle = new()
                 {
-                    item.IsSelected = EditorGUILayout.ToggleLeft(
-                        item.IsIgnored ? $"{item.Name} (Ignored)" : item.Name,
-                        item.IsSelected);
-                }
+                    text = item.IsIgnored ? $"{item.Name} (Ignored)" : item.Name,
+                    value = item.IsSelected,
+                };
+                toggle.AddToClassList("symphony-list__item");
+                toggle.SetEnabled(!item.IsIgnored);
+                toggle.RegisterValueChangedCallback(evt =>
+                {
+                    item.IsSelected = evt.newValue;
+                    RefreshExportButton();
+                });
+                list.Add(toggle);
             }
-            EditorGUILayout.EndScrollView();
 
-            EditorGUILayout.Space();
-
-            // 実行可能なパイプラインが無ければ、出力操作を描画しない。
-            if (!DrawPipelineSelection()) { return; }
-
-            // 出力対象が1件も選ばれていない間は、空の計画を作らせない。
-            using (new EditorGUI.DisabledGroupScope(_directoryItems.All(d => !d.IsSelected)))
+            if (_directoryItems.Count == 0)
             {
-                if (GUILayout.Button("Export Selected Directories", GUILayout.Height(30)))
-                {
-                    string[] selectedDirs = _directoryItems
-                        .Where(d => d.IsSelected)
-                        .Select(d => d.Path)
-                        .ToArray();
-
-                    // 出力内容を確定してから提示し、確認ウィンドウの承認を受けて実行する。
-                    AssetStoreToolsPackagePlan plan = CreatePlan(
-                        selectedDirs,
-                        _pipelines[_selectedPipelineIndex]);
-
-                    // 有効な計画だけを確認画面へ渡し、承認された同一インスタンスを出力する。
-                    if (plan != null) { AssetStoreToolsPackageConfirmWindow.Open(plan, () => Export(plan)); }
-                }
+                list.Add(SymphonyTheme.CreateHelp("出力対象のディレクトリが見つかりません。"));
             }
-        }
 
-        /// <summary>
-        ///     出力パイプラインの選択を描画する。
-        /// </summary>
-        /// <remarks>
-        ///     選択肢の表示名はアセット名。手順の内容は確認ウィンドウで提示する。
-        /// </remarks>
-        /// <returns> 選択できるパイプラインがあり、出力へ進める場合はtrue。 </returns>
-        private bool DrawPipelineSelection()
-        {
-            // 利用可能なパイプラインが無ければ、設定案内を表示して出力を停止する。
+            directoryCard.Add(list);
+
+            VisualElement exportCard = SymphonyTheme.CreateCard("Export");
+            parent.Add(exportCard);
+
+            // 実行可能なパイプラインが無ければ、設定案内を表示して出力を停止する。
             if (_pipelines.Count == 0)
             {
-                EditorGUILayout.HelpBox(
+                exportCard.Add(SymphonyTheme.CreateHelp(
                     "出力パイプラインがアサインされていません。\n"
                     + "Project Settings > SymphonyFramework > Asset Store Tools Packager で"
-                    + "アサインしてください。",
-                    MessageType.Info);
+                    + "アサインしてください。"));
 
                 // 設定不足をその場で解消できるよう、該当するProject Settingsへ案内する。
-                if (GUILayout.Button("Open Project Settings", GUILayout.Width(180)))
-                {
-                    SettingsService.OpenProjectSettings(AssetStoreToolsPackagerProvider.SELF_PATH);
-                }
-
-                return false;
-            }
-
-            _selectedPipelineIndex = EditorGUILayout.Popup(
-                "Export Pipeline", _selectedPipelineIndex, _pipelineLabels);
-
-            return true;
-        }
-
-        /// <summary>
-        ///     出力済みフォルダの選択と、差分インポートの操作を描画する。
-        /// </summary>
-        private void DrawImportTab()
-        {
-            // 出力先設定の外にある受け取り済みフォルダも、OSの選択画面から直接指定できるようにする。
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.PrefixLabel("Import Directory");
-            using (new EditorGUI.DisabledGroupScope(true))
-            {
-                EditorGUILayout.TextField(_importDirectoryPath);
-            }
-            if (GUILayout.Button("Select Folder", GUILayout.Width(100)))
-            {
-                string initialDirectory = Directory.Exists(_importDirectoryPath)
-                    ? _importDirectoryPath
-                    : AssetStoreToolsPackageImporter.GetExportRootPath();
-                string selectedDirectory = EditorUtility.OpenFolderPanel(
-                    "Select Exported Package Directory", initialDirectory, string.Empty);
-
-                // キャンセル時は現在の選択と候補を維持する。
-                if (!string.IsNullOrEmpty(selectedDirectory))
-                {
-                    _importDirectoryPath = selectedDirectory.Replace('\\', '/');
-                    RefreshImportCandidates();
-                }
-            }
-            EditorGUILayout.EndHorizontal();
-
-            // 選択中のディレクトリから、マニフェストと現在のリビジョンを読み直す。
-            using (new EditorGUI.DisabledGroupScope(string.IsNullOrEmpty(_importDirectoryPath)))
-            {
-                if (GUILayout.Button("Refresh", GUILayout.Width(100))) { RefreshImportCandidates(); }
-            }
-
-            EditorGUILayout.Space();
-
-            // 取り込み元が未指定なら、候補一覧を描画せず選択方法を案内する。
-            if (string.IsNullOrEmpty(_importDirectoryPath))
-            {
-                EditorGUILayout.HelpBox(
-                    "取り込み元のディレクトリが選択されていません。\n"
-                    + "Select Folder から PackageManifest.json を含む出力済みディレクトリを選択してください。",
-                    MessageType.Info);
+                exportCard.Add(SettingsPageUtility.CreateButtonRow(SymphonyTheme.CreateButton(
+                    "Open Project Settings",
+                    () => SettingsService.OpenProjectSettings(AssetStoreToolsPackagerProvider.SELF_PATH))));
                 return;
             }
 
-            EditorGUILayout.Space();
+            // 選択肢の表示名はアセット名。手順の内容は確認ウィンドウで提示する。
+            List<string> labels = _pipelines.Select(pipeline => pipeline.name).ToList();
+            PopupField<string> pipelineField = new("Export Pipeline", labels, _selectedPipelineIndex);
+            pipelineField.AddToClassList("symphony-field");
+            pipelineField.RegisterValueChangedCallback(_ => _selectedPipelineIndex = pipelineField.index);
+            exportCard.Add(pipelineField);
+
+            exportCard.Add(SettingsPageUtility.CreateButtonRow(exportButton));
+            RefreshExportButton();
+        }
+
+        /// <summary>
+        ///     選択中のディレクトリから出力計画を作り、確認ウィンドウを開く。
+        /// </summary>
+        private void OnExportClicked()
+        {
+            string[] selectedDirs = _directoryItems
+                .Where(d => d.IsSelected)
+                .Select(d => d.Path)
+                .ToArray();
+
+            // 出力対象が無い場合とパイプラインが外れた場合は、空の計画を作らない。
+            if (selectedDirs.Length == 0 || _selectedPipelineIndex >= _pipelines.Count) { return; }
+
+            // 出力内容を確定してから提示し、確認ウィンドウの承認を受けて実行する。
+            AssetStoreToolsPackagePlan plan = CreatePlan(selectedDirs, _pipelines[_selectedPipelineIndex]);
+
+            // 有効な計画だけを確認画面へ渡し、承認された同一インスタンスを出力する。
+            if (plan != null) { AssetStoreToolsPackageConfirmWindow.Open(plan, () => Export(plan)); }
+        }
+
+        /// <summary>
+        ///     出力済みフォルダの選択と、差分インポートの操作を作る。
+        /// </summary>
+        /// <param name="parent"> 追加先。 </param>
+        private void BuildImportTab(VisualElement parent)
+        {
+            VisualElement sourceCard = SymphonyTheme.CreateCard("Import Source");
+            parent.Add(sourceCard);
+
+            TextField pathField = new("Import Directory") { value = _importDirectoryPath, isReadOnly = true };
+            pathField.AddToClassList("symphony-field");
+            sourceCard.Add(pathField);
+
+            // 出力先設定の外にある受け取り済みフォルダも、OSの選択画面から直接指定できるようにする。
+            Button selectButton = SymphonyTheme.CreateButton("Select Folder", SelectImportDirectory);
+
+            // 選択中のディレクトリから、マニフェストと現在のリビジョンを読み直す。
+            Button refreshButton = SymphonyTheme.CreateButton("Refresh", () =>
+            {
+                RefreshImportCandidates();
+                RebuildContent();
+            });
+            refreshButton.SetEnabled(!string.IsNullOrEmpty(_importDirectoryPath));
+            sourceCard.Add(SettingsPageUtility.CreateButtonRow(selectButton, refreshButton));
+
+            // 取り込み元が未指定なら、候補一覧を作らず選択方法を案内する。
+            if (string.IsNullOrEmpty(_importDirectoryPath))
+            {
+                sourceCard.Add(SymphonyTheme.CreateHelp(
+                    "取り込み元のディレクトリが選択されていません。\n"
+                    + "Select Folder から PackageManifest.json を含む出力済みディレクトリを選択してください。"));
+                return;
+            }
 
             // 統合パッケージだけの出力は差分単位を持たないため、インポート操作を表示しない。
             if (!_hasManifest)
             {
-                EditorGUILayout.HelpBox(
+                sourceCard.Add(SymphonyTheme.CreateHelp(
                     $"{EditorConstant.ASSET_STORE_TOOLS_MANIFEST_FILE_NAME} がありません。\n"
                     + "統合パッケージだけで出力した場合、差分インポートの対象になりません。",
-                    MessageType.Warning);
+                    true));
                 return;
             }
 
-            DrawImportCandidates();
+            parent.Add(CreateImportCandidatesCard());
         }
 
         /// <summary>
-        ///     インポート候補の一覧と、一括選択・実行の操作を描画する。
+        ///     OSのフォルダ選択画面から取り込み元を選ぶ。
         /// </summary>
-        private void DrawImportCandidates()
+        private void SelectImportDirectory()
         {
-            // 更新が必要な項目だけの再選択と、全解除を一括操作として提供する。
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("Select Updated", GUILayout.Width(120)))
-            {
-                _importCandidates.ForEach(candidate =>
-                    candidate.IsSelected =
-                        AssetStoreToolsImportPlanner.IsSelectedByDefault(candidate.State));
-            }
-            if (GUILayout.Button("Deselect All", GUILayout.Width(100)))
-            {
-                _importCandidates.ForEach(candidate => candidate.IsSelected = false);
-            }
-            EditorGUILayout.EndHorizontal();
+            string initialDirectory = Directory.Exists(_importDirectoryPath)
+                ? _importDirectoryPath
+                : AssetStoreToolsPackageImporter.GetExportRootPath();
+            string selectedDirectory = EditorUtility.OpenFolderPanel(
+                "Select Exported Package Directory", initialDirectory, string.Empty);
 
-            EditorGUILayout.Space();
+            // キャンセル時は現在の選択と候補を維持する。
+            if (string.IsNullOrEmpty(selectedDirectory)) { return; }
 
-            _importScrollPosition = EditorGUILayout.BeginScrollView(
-                _importScrollPosition, EditorStyles.helpBox);
-            // マニフェストの順序を維持して、候補ごとの選択状態を描画する。
-            foreach (AssetStoreToolsImportCandidate candidate in _importCandidates)
-            {
-                candidate.IsSelected = EditorGUILayout.ToggleLeft(
-                    BuildCandidateLabel(candidate), candidate.IsSelected);
-            }
-            EditorGUILayout.EndScrollView();
+            _importDirectoryPath = selectedDirectory.Replace('\\', '/');
+            RefreshImportCandidates();
+            RebuildContent();
+        }
 
-            EditorGUILayout.Space();
+        /// <summary>
+        ///     インポート候補の一覧と、一括選択・実行の操作を作る。
+        /// </summary>
+        private VisualElement CreateImportCandidatesCard()
+        {
+            VisualElement card = SymphonyTheme.CreateCard("Packages");
+
+            Button importButton = SymphonyTheme.CreateButton(string.Empty, OnImportClicked, true);
 
             // 選択が空の間は、件数0のインポート要求を発生させない。
-            int selectedCount = _importCandidates.Count(candidate => candidate.IsSelected);
-            using (new EditorGUI.DisabledGroupScope(selectedCount == 0))
+            void RefreshImportButton()
             {
-                if (GUILayout.Button(
-                        $"Import Selected Packages ({selectedCount})", GUILayout.Height(30)))
-                {
-                    AssetStoreToolsPackageImporter.Import(
-                        _importDirectoryPath, _importCandidates);
-
-
-                    // ここでは選択状態を戻すだけ。リビジョンの反映は非同期なので、
-                    // 最終的な状態は importPackageCompleted の購読側で読み直す。
-                    RefreshImportCandidates();
-                }
+                int selectedCount = _importCandidates.Count(candidate => candidate.IsSelected);
+                importButton.text = $"Import Selected Packages ({selectedCount})";
+                importButton.SetEnabled(selectedCount > 0);
             }
+
+            // 更新が必要な項目だけの再選択と、全解除を一括操作として提供する。
+            Button selectUpdatedButton = SymphonyTheme.CreateButton("Select Updated", () =>
+            {
+                _importCandidates.ForEach(candidate =>
+                    candidate.IsSelected = AssetStoreToolsImportPlanner.IsSelectedByDefault(candidate.State));
+                RebuildContent();
+            });
+            Button deselectAllButton = SymphonyTheme.CreateButton("Deselect All", () =>
+            {
+                _importCandidates.ForEach(candidate => candidate.IsSelected = false);
+                RebuildContent();
+            });
+            card.Add(SettingsPageUtility.CreateButtonRow(selectUpdatedButton, deselectAllButton));
+
+            // マニフェストの順序を維持して、候補ごとの選択状態を並べる。
+            VisualElement list = new() { name = IMPORT_LIST_NAME };
+            list.AddToClassList("symphony-list");
+            foreach (AssetStoreToolsImportCandidate candidate in _importCandidates)
+            {
+                Toggle toggle = new() { text = BuildCandidateLabel(candidate), value = candidate.IsSelected };
+                toggle.AddToClassList("symphony-list__item");
+                toggle.RegisterValueChangedCallback(evt =>
+                {
+                    candidate.IsSelected = evt.newValue;
+                    RefreshImportButton();
+                });
+                list.Add(toggle);
+            }
+
+            card.Add(list);
+            card.Add(SettingsPageUtility.CreateButtonRow(importButton));
+            RefreshImportButton();
+            return card;
+        }
+
+        /// <summary>
+        ///     選択中の候補を取り込む。
+        /// </summary>
+        private void OnImportClicked()
+        {
+            AssetStoreToolsPackageImporter.Import(_importDirectoryPath, _importCandidates);
+
+            // ここでは選択状態を戻すだけ。リビジョンの反映は非同期なので、
+            // 最終的な状態は importPackageCompleted の購読側で読み直す。
+            RefreshImportCandidates();
+            RebuildContent();
         }
 
         /// <summary>
@@ -406,10 +507,6 @@ namespace SymphonyFramework.Editor
             _pipelines.Clear();
             _pipelines.AddRange(
                 AssetStoreToolsPackagerData.Pipelines.Where(pipeline => pipeline != null));
-
-            _pipelineLabels = _pipelines
-                .Select(pipeline => pipeline.name)
-                .ToArray();
 
             // 削除されたパイプラインを指す選択位置は、利用可能な先頭へ戻す。
             if (_selectedPipelineIndex >= _pipelines.Count) { _selectedPipelineIndex = 0; }
