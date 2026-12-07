@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.1.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.1.1**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -188,7 +188,7 @@ Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプル
 
 ### ブラウザ版と正本について
 
-- 同じ内容をブラウザで読めるHTMLが`Documentation~/Html/`にあります。**Unityから`Window > SymphonyFramework > Documentation`を選ぶとこのページのHTMLがブラウザで開きます。** Project Settingsの各画面にある`ドキュメントを開く`からは、その画面に対応するモジュール文書が開きます。
+- 同じ内容をブラウザで読めるHTMLが`Documentation~/Html/`にあります。**Unityから`Window > SymphonyFramework > Documentation`を選ぶとこのページのHTMLがブラウザで開きます。** Project Settingsの各画面にある`ドキュメント`からは、その画面に対応するモジュール文書が開きます。
 - **正本はMarkdownで、HTMLは生成物です。** 内容の修正は`Assets/SymphonyFramework/Documentation~/`のMarkdownへ行い、`python scripts/build_module_docs.py`で再生成してください。
 - 関連資料: [Symphony Framework Document（Notion）](https://lying-foxglove-81a.notion.site/Symphony-Framework-Document-19b7c2c6cc02806b9b97cb8a97c9f11a?pvs=74) / [開発用リポジトリ（SymphonyWorkspace）](https://github.com/HIBIKI5201/SymphonyWorkspace)
 

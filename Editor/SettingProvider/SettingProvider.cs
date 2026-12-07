@@ -5,8 +5,10 @@ using SymphonyFramework.Core;
 using SymphonyFramework.Debugger;
 
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+using UnityEngine.UIElements;
 
 
 using Logger = SymphonyFramework.Debugger.Logger;
@@ -41,11 +43,11 @@ namespace SymphonyFramework.Editor
         [SettingsProvider]
         public static SettingsProvider CreateCustomSettingsProvider()
         {
-            // Project単位の入口へ、個人設定とRuntime設定を編集するIMGUI画面を登録する。
+            // Project単位の入口へ、個人設定とRuntime設定を編集するUI Toolkitの画面を登録する。
             SettingsProvider provider = new(SELF_PATH, SettingsScope.Project)
             {
                 label = LABEL,
-                guiHandler = IMGUI,
+                activateHandler = (_, root) => BuildPage(root),
                 deactivateHandler = ReleaseDebugHUDSerializedObject,
                 keywords = new HashSet<string>(new[]
                 {
@@ -71,63 +73,29 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
+        /// <summary> 機能一覧の要素名。テストから参照する。 </summary>
+        internal const string FEATURE_SUMMARY_NAME = "feature-summary";
+
         private static DebugHUDConfig _serializedDebugHUDConfig;
         private static SerializedObject _debugHUDSerializedObject;
 
         /// <summary>
-        ///     Frameworkのアセット保護、ログ、Debug HUD Shortcut設定を描画する。
+        ///     Frameworkの機能選択、アセット保護、ログ、Debug HUD Shortcut設定のページを構築する。
         /// </summary>
-        private static void IMGUI(string searchContext)
+        /// <param name="root"> SettingsProviderから渡されるルート要素。 </param>
+        internal static void BuildPage(VisualElement root)
         {
-            DocumentationGUI.DrawOpenButton(DocumentPageEnum.EditorTools);
-
-            DrawFeatureSelection();
-
-            UserSettingConfig config =
-                EditorConfigProvider.GetConfig<UserSettingConfig>();
-
-            // 個人ごとの保護設定をUserSettings/SymphonyFramework配下のアセットへ即時保存する。
-            EditorGUILayout.LabelField("Asset Protection", EditorStyles.boldLabel);
-            AssetProtectionModeEnum protectionMode =
-                (AssetProtectionModeEnum)EditorGUILayout.EnumPopup(
-                    "Protection Mode",
-                    config.AssetProtectionMode);
-            if (protectionMode != config.AssetProtectionMode) { config.AssetProtectionMode = protectionMode; }
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Partitura Logs", EditorStyles.boldLabel);
-
-            bool isSetInstanceLogEnabled = EditorGUILayout.Toggle(
-                "Register",
-                config.IsPartituraRegisterLogEnabled);
-            bool isGetInstanceLogEnabled = EditorGUILayout.Toggle(
-                "Get",
-                config.IsPartituraGetLogEnabled);
-            bool isDestroyInstanceLogEnabled = EditorGUILayout.Toggle(
-                "Unregister / Destroy",
-                config.IsPartituraUnregisterLogEnabled);
-
-            bool hasLogOptionChanged =
-                isSetInstanceLogEnabled != config.IsPartituraRegisterLogEnabled ||
-                isGetInstanceLogEnabled != config.IsPartituraGetLogEnabled ||
-                isDestroyInstanceLogEnabled != config.IsPartituraUnregisterLogEnabled;
-            if (hasLogOptionChanged)
-            {
-                // 個人設定を保存した後、現在のEditorセッションで使うログオプションへ反映する。
-                config.IsPartituraRegisterLogEnabled = isSetInstanceLogEnabled;
-                config.IsPartituraGetLogEnabled = isGetInstanceLogEnabled;
-                config.IsPartituraUnregisterLogEnabled = isDestroyInstanceLogEnabled;
-                PackageInitializer.ApplyPartituraLogOptions();
-            }
-
-            EditorGUILayout.Space();
-            DrawDebugHUDShortcut();
+            VisualElement page = SettingsPageUtility.CreatePage(root, LABEL, DocumentPageEnum.EditorTools);
+            page.Add(CreateFeatureSection());
+            page.Add(CreateAssetProtectionSection());
+            page.Add(CreatePartituraLogSection());
+            page.Add(CreateDebugHUDShortcutSection());
         }
 
-        /// <summary> 有効なモジュールの一覧と、セットアップウィンドウを開くボタンを描画する。 </summary>
-        private static void DrawFeatureSelection()
+        /// <summary> 有効なモジュールの一覧と、セットアップウィンドウを開くボタンを作る。 </summary>
+        private static VisualElement CreateFeatureSection()
         {
-            EditorGUILayout.LabelField("Features", EditorStyles.boldLabel);
+            VisualElement card = SymphonyTheme.CreateCard("Features");
 
             FeatureSelection selection =
                 FeatureSelection.FromConfig(FeatureSetupInitializer.LoadConfig());
@@ -141,50 +109,122 @@ namespace SymphonyFramework.Editor
             string summary = 0 < enabledNames.Count
                 ? "有効なモジュール: " + string.Join(", ", enabledNames)
                 : "有効なモジュールはありません。";
-            EditorGUILayout.HelpBox(summary, MessageType.None);
+            Label summaryLabel = SymphonyTheme.CreateHelp(summary);
+            summaryLabel.name = FEATURE_SUMMARY_NAME;
+            card.Add(summaryLabel);
 
-            if (GUILayout.Button("セットアップを開く")) { SetupWindow.ShowWindow(); }
-
-            EditorGUILayout.Space();
+            card.Add(SettingsPageUtility.CreateButtonRow(
+                SymphonyTheme.CreateButton("セットアップを開く", SetupWindow.ShowWindow, true)));
+            return card;
         }
 
-        /// <summary> Debug HUDの表示切り替えInput Actionを描画する。 </summary>
-        private static void DrawDebugHUDShortcut()
+        /// <summary> 開発者ごとのアセット保護設定を作る。 </summary>
+        private static VisualElement CreateAssetProtectionSection()
         {
-            EditorGUILayout.LabelField("Debug HUD Shortcut", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(
+            VisualElement card = SymphonyTheme.CreateCard("Asset Protection");
+            UserSettingConfig config = EditorConfigProvider.GetConfig<UserSettingConfig>();
+
+            // 個人ごとの保護設定をUserSettings/SymphonyFramework配下のアセットへ即時保存する。
+            EnumField protectionField = new("Protection Mode", config.AssetProtectionMode);
+            protectionField.AddToClassList("symphony-field");
+            protectionField.RegisterValueChangedCallback(evt =>
+            {
+                AssetProtectionModeEnum mode = (AssetProtectionModeEnum)evt.newValue;
+                if (mode != config.AssetProtectionMode) { config.AssetProtectionMode = mode; }
+            });
+            card.Add(protectionField);
+            card.Add(SymphonyTheme.CreateHelp("開発者ごとの設定です（UserSettings/ に保存され、版管理には含めません）。"));
+            return card;
+        }
+
+        /// <summary> Partituraの開発者ごとのログ設定を作る。 </summary>
+        private static VisualElement CreatePartituraLogSection()
+        {
+            VisualElement card = SymphonyTheme.CreateCard("Partitura Logs");
+            UserSettingConfig config = EditorConfigProvider.GetConfig<UserSettingConfig>();
+
+            card.Add(CreateLogToggle("Register", config.IsPartituraRegisterLogEnabled,
+                value => config.IsPartituraRegisterLogEnabled = value));
+            card.Add(CreateLogToggle("Get", config.IsPartituraGetLogEnabled,
+                value => config.IsPartituraGetLogEnabled = value));
+            card.Add(CreateLogToggle("Unregister / Destroy", config.IsPartituraUnregisterLogEnabled,
+                value => config.IsPartituraUnregisterLogEnabled = value));
+            return card;
+        }
+
+        /// <summary>
+        ///     ログ設定のトグルを作る。変更は個人設定へ保存し、現在のEditorセッションへ反映する。
+        /// </summary>
+        private static Toggle CreateLogToggle(string label, bool value, global::System.Action<bool> apply)
+        {
+            Toggle toggle = new(label) { value = value };
+            toggle.AddToClassList("symphony-field");
+            toggle.AddToClassList("symphony-toggle");
+            toggle.RegisterValueChangedCallback(evt =>
+            {
+                apply(evt.newValue);
+                PackageInitializer.ApplyPartituraLogOptions();
+            });
+            return toggle;
+        }
+
+        /// <summary> Debug HUDの表示切り替えInput Actionの設定を作る。 </summary>
+        private static VisualElement CreateDebugHUDShortcutSection()
+        {
+            VisualElement card = SymphonyTheme.CreateCard("Debug HUD Shortcut");
+            card.Add(SymphonyTheme.CreateHelp(
                 "EditorとDevelopment BuildでDebug HUDの表示を切り替えるInput Actionです。"
-                + " 複数プラットフォーム向けのBindingを追加できます。",
-                MessageType.Info);
+                + " 複数プラットフォーム向けのBindingを追加できます。"));
 
             // 画面を開いただけでRuntime Configの生成を開始せず、取得できたものだけを描画する。
             DebugHUDConfig config = ConfigProvider.GetConfig<DebugHUDConfig>();
             if (config == null)
             {
-                DrawMissingDebugHUDConfig();
-                return;
+                card.Add(CreateMissingDebugHUDConfig());
+                return card;
             }
 
             SerializedObject serializedObject = GetDebugHUDSerializedObject(config);
-            SerializedProperty toggleActionProperty = serializedObject.FindProperty("_toggleAction");
+            PropertyField actionField = new(serializedObject.FindProperty("_toggleAction"), "Toggle Action");
+            actionField.AddToClassList("symphony-field");
+            actionField.Bind(serializedObject);
+            card.Add(actionField);
 
-            serializedObject.UpdateIfRequiredOrScript();
-            string serializedBeforeEdit = EditorJsonUtility.ToJson(config);
-            EditorGUILayout.PropertyField(
-                toggleActionProperty,
-                new GUIContent("Toggle Action"),
-                true);
+            // Input SystemのPropertyDrawerは一部の操作を内部でApplyするため、シリアライズ結果の変化で保存を判断する。
+            // 展開や選択だけでは保存せず、Actionの内容が変わった場合だけ再構築する。
+            global::System.Action resetSnapshot = null;
+            resetSnapshot = SettingsPageUtility.WatchSerializedChanges(card, config, () =>
+            {
+                config.RebuildToggleActionSerializationState();
+                EditorUtility.SetDirty(config);
+                AssetDatabase.SaveAssets();
+                serializedObject.UpdateIfRequiredOrScript();
+                resetSnapshot?.Invoke();
+            });
+            return card;
+        }
 
-            // Input SystemのPropertyDrawerは一部の操作を内部でApplyするため、未適用分だけを反映する。
-            if (serializedObject.hasModifiedProperties) { serializedObject.ApplyModifiedProperties(); }
+        /// <summary> DebugHUDConfigが未生成の場合に、生成を要求する導線を作る。 </summary>
+        private static VisualElement CreateMissingDebugHUDConfig()
+        {
+            VisualElement container = new();
+            container.Add(SymphonyTheme.CreateHelp(
+                "DebugHUDConfig がまだ生成されていません。通常はEditor起動時に生成されます。",
+                true));
+            container.Add(SettingsPageUtility.CreateButtonRow(
+                SymphonyTheme.CreateButton("設定アセットを生成", RequestConfigGeneration)));
+            return container;
+        }
 
-            // 展開や選択だけでは保存せず、Actionのシリアライズ内容が変わった場合だけ再構築する。
-            if (serializedBeforeEdit == EditorJsonUtility.ToJson(config)) { return; }
-
-            config.RebuildToggleActionSerializationState();
-            EditorUtility.SetDirty(config);
-            AssetDatabase.SaveAssets();
-            serializedObject.UpdateIfRequiredOrScript();
+        /// <summary> 設定アセットの生成をOrchestratorへ要求する。 </summary>
+        private static void RequestConfigGeneration()
+        {
+            if (!EditorOrchestrator.RequestPackageSetup())
+            {
+                Logger.LogDirect(
+                    "Symphony Frameworkの初期化中のため、DebugHUDConfigの生成を要求できませんでした。",
+                    LogKindEnum.Warning);
+            }
         }
 
         /// <summary> 指定Configを対象とするDebug HUD設定用SerializedObjectを取得する。 </summary>
@@ -211,23 +251,6 @@ namespace SymphonyFramework.Editor
             _debugHUDSerializedObject?.Dispose();
             _debugHUDSerializedObject = null;
             _serializedDebugHUDConfig = null;
-        }
-
-        /// <summary> DebugHUDConfigが未生成の場合に、生成を要求する導線を描画する。 </summary>
-        private static void DrawMissingDebugHUDConfig()
-        {
-            EditorGUILayout.HelpBox(
-                "DebugHUDConfig がまだ生成されていません。通常はEditor起動時に生成されます。",
-                MessageType.Warning);
-
-            if (!GUILayout.Button("設定アセットを生成")) { return; }
-
-            if (!EditorOrchestrator.RequestPackageSetup())
-            {
-                Logger.LogDirect(
-                    "Symphony Frameworkの初期化中のため、DebugHUDConfigの生成を要求できませんでした。",
-                    LogKindEnum.Warning);
-            }
         }
 
         #endregion
