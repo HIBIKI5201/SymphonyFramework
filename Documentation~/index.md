@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.0.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.2.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -78,11 +78,16 @@ Editor拡張のパス判定とアセット保護がこの配置を前提とす�
 
 ## 初期設定
 
-導入後のコンパイルで、次の設定アセットとコードが利用プロジェクト側へ生成されます。
+**新しく導入したプロジェクトでは、全ての機能が無効の状態で始まります。** 導入後のコンパイルが終わると `Symphony Framework Setup` ウィンドウが開くので、使う機能をONにして `適用して閉じる` を押してください。選ばなかった機能は初期化されず、呼び出すと `NotInitializedException` になります。後から `Window > SymphonyFramework > Setup` でいつでも変更できます。
+
+7.0.0以前から使っているプロジェクトを更新した場合は、全ての機能が有効のまま移行し、ウィンドウは開きません。
+
+導入後のコンパイルで、次の設定アセットとコードが利用プロジェクト側へ生成されます。`Scripts/SymphonyFramework/` の自動生成enumは、セットアップで Auto Enum Generator をONにしたときに作られます。
 
 ```text
 Assets/
 ├─ Resources/SymphonyFramework/
+│  ├─ FeatureConfig.asset
 │  ├─ SceneLoadConfig.asset
 │  ├─ AudioConfig.asset
 │  ├─ SaveDataConfig.asset
@@ -97,6 +102,7 @@ Assets/
 
 主な設定場所:
 
+- `Window > SymphonyFramework > Setup`: 使う機能の選択
 - `Window > SymphonyFramework > Symphony Administrator`: 各機能の状態確認とenum生成
 - `Project Settings > SymphonyFramework`: Debug HUD Shortcut、アセット保護、Partituraのログ設定
 - `Project Settings > SymphonyFramework > Manuscript`: セーブデータローダーの選択と、Manuscriptパネルで管理する型の選択
@@ -182,7 +188,7 @@ Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプル
 
 ### ブラウザ版と正本について
 
-- 同じ内容をブラウザで読めるHTMLが`Documentation~/Html/`にあります。**Unityから`Window > SymphonyFramework > Documentation`を選ぶとこのページのHTMLがブラウザで開きます。** Project Settingsの各画面にある`ドキュメントを開く`からは、その画面に対応するモジュール文書が開きます。
+- 同じ内容をブラウザで読めるHTMLが`Documentation~/Html/`にあります。**Unityから`Window > SymphonyFramework > Documentation`を選ぶとこのページのHTMLがブラウザで開きます。** Project Settingsの各画面にある`ドキュメント`からは、その画面に対応するモジュール文書が開きます。
 - **正本はMarkdownで、HTMLは生成物です。** 内容の修正は`Assets/SymphonyFramework/Documentation~/`のMarkdownへ行い、`python scripts/build_module_docs.py`で再生成してください。
 - 関連資料: [Symphony Framework Document（Notion）](https://lying-foxglove-81a.notion.site/Symphony-Framework-Document-19b7c2c6cc02806b9b97cb8a97c9f11a?pvs=74) / [開発用リポジトリ（SymphonyWorkspace）](https://github.com/HIBIKI5201/SymphonyWorkspace)
 

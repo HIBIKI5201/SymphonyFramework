@@ -4,8 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEngine;
+using UnityEditor.UIElements;
 using UnityEngine.Scripting.APIUpdating;
+using UnityEngine.UIElements;
 
 using Logger = SymphonyFramework.Debugger.Logger;
 
@@ -35,14 +36,13 @@ namespace SymphonyFramework.Editor
         [SettingsProvider]
         public static SettingsProvider CreateCustomSettingsProvider()
         {
-            // Project単位の入口へ、設定画面の描画処理と検索語を登録する。
+            // Project単位の入口へ、ページの構築処理と検索語を登録する。
             SettingsProvider provider = new(SELF_PATH, SettingsScope.Project)
             {
                 label = LABEL,
-                guiHandler = IMGUI,
 
                 // 画面を開くたびにディスク上の設定を読み、別の操作で行われた変更を反映する。
-                activateHandler = (_, _) => Reload(),
+                activateHandler = (_, root) => BuildPage(root),
                 keywords = new HashSet<string>(new[]
                 {
                     "asset", "store", "tools", "packager", "ignore", "extension", "pipeline"
@@ -56,127 +56,144 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        /// <summary> 編集中の設定。 </summary>
-        /// <remarks> 設定ファイルを読み込めない場合はnullを保持する。 </remarks>
-        private static AssetStoreToolsPackagerConfig _config;
+        /// <summary> パイプライン一覧を置く要素名。テストから参照する。 </summary>
+        internal const string PIPELINE_LIST_NAME = "packager-pipelines";
 
-        /// <summary> 設定ファイルへ保存していない変更があるかを示す。 </summary>
-        private static bool _isDirty;
+        /// <summary> パッケージ化設定を置く要素名。テストから参照する。 </summary>
+        internal const string CONFIG_SECTION_NAME = "packager-config";
 
-        /// <summary> 現在の編集内容を読み込んだ設定ファイルのパス。 </summary>
-        private static string _loadedConfigPath;
+        /// <summary> 保存ボタンの要素名。テストから参照する。 </summary>
+        internal const string SAVE_BUTTON_NAME = "packager-config-save";
 
         /// <summary>
-        ///     Packagerが使用する入出力パスとパッケージ化設定を描画する。
+        ///     ページを構築する。画面を開くたびに設定ファイルを読み直す。
         /// </summary>
-        private static void IMGUI(string searchContext)
+        /// <param name="root"> SettingsProviderから渡されるルート要素。 </param>
+        internal static void BuildPage(VisualElement root)
         {
-            DocumentationGUI.DrawOpenButton(DocumentPageEnum.AssetStoreToolsPackager);
+            VisualElement page = SettingsPageUtility.CreatePage(
+                root, LABEL, DocumentPageEnum.AssetStoreToolsPackager);
+
+            ConfigSection configSection = new();
 
             // 入力途中のパスごとに設定ファイルを生成しないよう、パスだけを保存してReloadは明示操作に任せる。
-            string assetStoreToolsPath = AssetStoreToolsPackagerData.AssetStoreToolsPath;
-            assetStoreToolsPath = EditorGUILayout.TextField("Asset Store Tools Path", assetStoreToolsPath);
-            if (assetStoreToolsPath != AssetStoreToolsPackagerData.AssetStoreToolsPath)
+            VisualElement paths = SettingsPageUtility.AddSection(page, "Paths");
+            TextField assetStoreToolsField = new("Asset Store Tools Path")
             {
-                AssetStoreToolsPackagerData.SetAssetStoreToolsPath(assetStoreToolsPath);
-            }
-
-            // 出力先は設定値が変わった場合だけ永続化する。
-            string exportedPackagesPath = AssetStoreToolsPackagerData.ExportedPackagesPath;
-            exportedPackagesPath = EditorGUILayout.TextField("Exported Packages Path", exportedPackagesPath);
-            if (exportedPackagesPath != AssetStoreToolsPackagerData.ExportedPackagesPath)
+                value = AssetStoreToolsPackagerData.AssetStoreToolsPath,
+            };
+            assetStoreToolsField.AddToClassList("symphony-field");
+            assetStoreToolsField.RegisterValueChangedCallback(evt =>
             {
-                AssetStoreToolsPackagerData.SetExportedPackagesPath(exportedPackagesPath);
-            }
+                AssetStoreToolsPackagerData.SetAssetStoreToolsPath(evt.newValue);
+                // 設定ファイルの場所が変わるため、誤保存を防ぐ表示を更新する。
+                configSection.RefreshStatus();
+            });
+            paths.Add(assetStoreToolsField);
 
-            // 実行順に合わせ、出力パイプラインの次に対象ファイルの設定を描画する。
-            EditorGUILayout.Space();
-            DrawPipelines();
+            TextField exportedPackagesField = new("Exported Packages Path")
+            {
+                value = AssetStoreToolsPackagerData.ExportedPackagesPath,
+            };
+            exportedPackagesField.AddToClassList("symphony-field");
+            exportedPackagesField.RegisterValueChangedCallback(evt =>
+                AssetStoreToolsPackagerData.SetExportedPackagesPath(evt.newValue));
+            paths.Add(exportedPackagesField);
 
-            EditorGUILayout.Space();
-            DrawConfig();
+            // 実行順に合わせ、出力パイプラインの次に対象ファイルの設定を並べる。
+            page.Add(CreatePipelineSection());
+            page.Add(configSection.Root);
         }
 
         /// <summary>
-        ///     Packagerウィンドウで選べる出力パイプラインの一覧を描画する。
+        ///     Packagerウィンドウで選べる出力パイプラインの一覧を作る。
         /// </summary>
         /// <remarks>
         ///     ProjectSettingsへ保存する設定のため、パスの項目と同じく変更した時点で保存する。
         ///     PackagerConfig.jsonのようなSave／Reloadは設けない。
         /// </remarks>
-        private static void DrawPipelines()
+        private static VisualElement CreatePipelineSection()
         {
-            EditorGUILayout.LabelField("Export Pipelines", EditorStyles.boldLabel);
+            VisualElement card = SymphonyTheme.CreateCard("Export Pipelines");
+            VisualElement list = new() { name = PIPELINE_LIST_NAME };
+            card.Add(list);
+            RebuildPipelines(list);
+            return card;
+        }
 
-            List<AssetStoreToolsPackagePipeline> pipelines =
-                new(AssetStoreToolsPackagerData.Pipelines);
+        /// <summary>
+        ///     保存済みのパイプライン一覧から行を作り直す。
+        /// </summary>
+        /// <param name="list"> 行の表示先。 </param>
+        private static void RebuildPipelines(VisualElement list)
+        {
+            list.Clear();
+            List<AssetStoreToolsPackagePipeline> pipelines = new(AssetStoreToolsPackagerData.Pipelines);
 
-            bool isChanged = false;
-            int removeIndex = -1;
-
-            using (new EditorGUI.IndentLevelScope())
+            // 変更された一覧だけをProjectSettingsへ保存し、次のフレームで表示を作り直す。
+            void Save()
             {
-                // 登録済みパイプラインを順に描画し、各要素の差し替えまたは削除指定を受け付ける。
-                for (int i = 0; i < pipelines.Count; i++)
-                {
-                    EditorGUILayout.BeginHorizontal();
-
-                    // 参照が変わった要素だけを差し替え、描画ループの後で一覧を一括保存する。
-                    AssetStoreToolsPackagePipeline edited = (AssetStoreToolsPackagePipeline)EditorGUILayout.ObjectField(
-                        pipelines[i], typeof(AssetStoreToolsPackagePipeline), false);
-                    if (edited != pipelines[i])
-                    {
-                        pipelines[i] = edited;
-                        isChanged = true;
-                    }
-
-                    // 反復中に一覧を変更すると添字がずれるため、削除対象だけを記録する。
-                    if (GUILayout.Button("-", GUILayout.Width(24))) { removeIndex = i; }
-
-                    EditorGUILayout.EndHorizontal();
-                }
-
-                // 描画が終わってから記録済みの1件を削除し、反復中のコレクション変更を避ける。
-                if (removeIndex >= 0)
-                {
-                    pipelines.RemoveAt(removeIndex);
-                    isChanged = true;
-                }
-
-                EditorGUILayout.BeginHorizontal();
-                // 未設定のスロットを追加し、次の描画からObjectFieldで選べるようにする。
-                if (GUILayout.Button("Add", GUILayout.Width(100)))
-                {
-                    pipelines.Add(null);
-                    isChanged = true;
-                }
-
-                // 明示操作された場合だけテンプレートアセットを生成し、利用側へ意図しないアセットを増やさない。
-                if (GUILayout.Button("Create Default Pipeline", GUILayout.Width(180)))
-                {
-                    AssetStoreToolsPackagePipeline created = CreateDefaultPipelineAsset();
-                    // 生成に成功した場合だけ一覧へ追加し、失敗時のnull参照を保存しない。
-                    if (created != null)
-                    {
-                        pipelines.Add(created);
-                        isChanged = true;
-                    }
-                }
-                EditorGUILayout.EndHorizontal();
+                AssetStoreToolsPackagerData.SetPipelines(pipelines);
+                list.schedule.Execute(() => RebuildPipelines(list));
             }
 
-            // 変更された一覧だけをProjectSettingsへ保存する。
-            if (isChanged) { AssetStoreToolsPackagerData.SetPipelines(pipelines); }
+            for (int i = 0; i < pipelines.Count; i++)
+            {
+                int index = i;
+                VisualElement row = new();
+                row.AddToClassList("symphony-string-list__row");
+
+                ObjectField field = new()
+                {
+                    objectType = typeof(AssetStoreToolsPackagePipeline),
+                    allowSceneObjects = false,
+                    value = pipelines[index],
+                };
+                field.AddToClassList("symphony-string-list__field");
+                field.RegisterValueChangedCallback(evt =>
+                {
+                    pipelines[index] = evt.newValue as AssetStoreToolsPackagePipeline;
+                    Save();
+                });
+                row.Add(field);
+
+                Button removeButton = SymphonyTheme.CreateButton("－", () =>
+                {
+                    pipelines.RemoveAt(index);
+                    Save();
+                });
+                removeButton.AddToClassList("symphony-string-list__remove");
+                row.Add(removeButton);
+                list.Add(row);
+            }
 
             // 実行可能なパイプラインが無い場合は、既定テンプレートの生成方法を案内する。
             if (pipelines.Count == 0)
             {
-                EditorGUILayout.HelpBox(
+                list.Add(SymphonyTheme.CreateHelp(
                     "出力パイプラインがアサインされていません。"
                     + "Create Default Pipeline を押すと、Singles → Used Dependencies → Create ZIP の"
-                    + "テンプレートを生成してアサインします。",
-                    MessageType.Info);
+                    + "テンプレートを生成してアサインします。"));
             }
+
+            // 未設定のスロットを追加し、ObjectFieldで選べるようにする。
+            Button addButton = SymphonyTheme.CreateButton("＋ 追加", () =>
+            {
+                pipelines.Add(null);
+                Save();
+            });
+
+            // 明示操作された場合だけテンプレートアセットを生成し、利用側へ意図しないアセットを増やさない。
+            Button createButton = SymphonyTheme.CreateButton("Create Default Pipeline", () =>
+            {
+                AssetStoreToolsPackagePipeline created = CreateDefaultPipelineAsset();
+                // 生成に成功した場合だけ一覧へ追加し、失敗時のnull参照を保存しない。
+                if (created == null) { return; }
+
+                pipelines.Add(created);
+                Save();
+            });
+            list.Add(SettingsPageUtility.CreateButtonRow(addButton, createButton));
         }
 
         /// <summary>
@@ -196,7 +213,7 @@ namespace SymphonyFramework.Editor
             {
                 Directory.CreateDirectory(directory);
             }
-            // IMGUIの描画中に例外を投げるとProject Settings画面が壊れるため、
+            // UIイベント中に例外を投げるとProject Settings画面が壊れるため、
             // CreateDirectoryが投げうるものをまとめて捕まえる。
             catch (Exception exception) when (
                 exception is IOException
@@ -231,126 +248,136 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
-        ///     パッケージ化設定ファイルの内容を描画する。
+        ///     パッケージ化設定ファイルの編集欄。読み込んだ内容と保存可否の状態を持つ。
         /// </summary>
-        private static void DrawConfig()
+        private sealed class ConfigSection
         {
-            EditorGUILayout.LabelField("Packager Config", EditorStyles.boldLabel);
-
-            string configPath = AssetStoreToolsPackagerConfigStore.GetConfigFilePath();
-            using (new EditorGUI.DisabledGroupScope(true)) { EditorGUILayout.TextField("Config File", configPath); }
-
-            // 読み込みに失敗した場合は編集を止め、再読み込みだけを許可する。
-            if (_config == null)
+            /// <summary>
+            ///     カードを作り、設定ファイルを読み込む。
+            /// </summary>
+            internal ConfigSection()
             {
-                EditorGUILayout.HelpBox(
-                    "設定ファイルを読み込めませんでした。Consoleのエラーを確認してください。",
-                    MessageType.Error);
-
-                if (GUILayout.Button("Reload", GUILayout.Width(100))) { Reload(); }
-
-                return;
+                Root = SymphonyTheme.CreateCard("Packager Config");
+                Root.name = CONFIG_SECTION_NAME;
+                Reload();
             }
 
-            // 編集中に対象パスが変わった場合は、別ファイルへの誤保存を防ぐためSaveを無効化する。
-            bool isPathChanged = configPath != _loadedConfigPath;
-            if (isPathChanged)
+            /// <summary> このセクションのカード。 </summary>
+            internal VisualElement Root { get; }
+
+            /// <summary>
+            ///     対象パスと未保存状態に合わせて、注意表示と保存ボタンを更新する。
+            /// </summary>
+            internal void RefreshStatus()
             {
-                EditorGUILayout.HelpBox(
-                    $"対象フォルダのパスが変更されています。Reloadを押すとこのパスの設定を読み込みます。\n読み込み中: {_loadedConfigPath}",
-                    MessageType.Warning);
+                if (_status == null) { return; }
+
+                string configPath = AssetStoreToolsPackagerConfigStore.GetConfigFilePath();
+                _pathField.value = configPath;
+                _status.Clear();
+
+                // 編集中に対象パスが変わった場合は、別ファイルへの誤保存を防ぐためSaveを無効化する。
+                bool isPathChanged = configPath != _loadedConfigPath;
+                if (isPathChanged)
+                {
+                    _status.Add(SymphonyTheme.CreateHelp(
+                        "対象フォルダのパスが変更されています。Reloadを押すとこのパスの設定を読み込みます。\n"
+                        + $"読み込み中: {_loadedConfigPath}",
+                        true));
+                }
+
+                if (_isDirty) { _status.Add(SymphonyTheme.CreateHelp("保存していない変更があります。")); }
+
+                // 読み込み元と現在のパスが一致し、未保存変更がある場合だけSaveを許可する。
+                _saveButton.SetEnabled(_isDirty && !isPathChanged);
             }
 
-            EditorGUILayout.Space();
-            bool isChanged = DrawStringList("Ignored Directories", _config.IgnoredDirectories);
+            /// <summary> 編集中の設定。読み込めない場合はnull。 </summary>
+            private AssetStoreToolsPackagerConfig _config;
 
-            EditorGUILayout.Space();
-            isChanged |= DrawStringList("Force Include Extensions", _config.ForceIncludeExtensions);
+            /// <summary> 設定ファイルへ保存していない変更があるかを示す。 </summary>
+            private bool _isDirty;
 
-            // いずれかの一覧が変わった場合だけ未保存状態へ移行する。
-            if (isChanged) { _isDirty = true; }
+            /// <summary> 現在の編集内容を読み込んだ設定ファイルのパス。 </summary>
+            private string _loadedConfigPath;
 
-            EditorGUILayout.Space();
+            private TextField _pathField;
+            private VisualElement _status;
+            private Button _saveButton;
 
-            if (_isDirty) { EditorGUILayout.HelpBox("保存していない変更があります。", MessageType.Info); }
-
-            // 読み込み元と現在のパスが一致し、未保存変更がある場合だけSaveを許可する。
-            EditorGUILayout.BeginHorizontal();
-            using (new EditorGUI.DisabledGroupScope(!_isDirty || isPathChanged))
+            /// <summary>
+            ///     設定ファイルを読み直し、未保存の変更を破棄して表示を作り直す。
+            /// </summary>
+            private void Reload()
             {
-                if (GUILayout.Button("Save", GUILayout.Width(100)))
+                // 読み込んだパスと設定を同時に更新し、以後のSave可否判定を同じスナップショットへ揃える。
+                _loadedConfigPath = AssetStoreToolsPackagerConfigStore.GetConfigFilePath();
+                _config = AssetStoreToolsPackagerConfigStore.Load();
+                _isDirty = false;
+                Rebuild();
+            }
+
+            /// <summary>
+            ///     読み込んだ設定から編集欄を作り直す。
+            /// </summary>
+            private void Rebuild()
+            {
+                // カードの見出しは残し、本文だけを作り直す。
+                while (Root.childCount > 1) { Root.RemoveAt(Root.childCount - 1); }
+
+                _pathField = new TextField("Config File") { isReadOnly = true };
+                _pathField.AddToClassList("symphony-field");
+                _pathField.SetEnabled(false);
+                Root.Add(_pathField);
+
+                Button reloadButton = SymphonyTheme.CreateButton("Reload", Reload);
+
+                // 読み込みに失敗した場合は編集を止め、再読み込みだけを許可する。
+                if (_config == null)
+                {
+                    _pathField.value = AssetStoreToolsPackagerConfigStore.GetConfigFilePath();
+                    _status = null;
+                    Root.Add(SymphonyTheme.CreateHelp(
+                        "設定ファイルを読み込めませんでした。Consoleのエラーを確認してください。", true));
+                    Root.Add(SettingsPageUtility.CreateButtonRow(reloadButton));
+                    return;
+                }
+
+                AddStringList("Ignored Directories", _config.IgnoredDirectories);
+                AddStringList("Force Include Extensions", _config.ForceIncludeExtensions);
+
+                _status = new VisualElement();
+                Root.Add(_status);
+
+                _saveButton = SymphonyTheme.CreateButton("Save", () =>
                 {
                     AssetStoreToolsPackagerConfigStore.Save(_config);
-
                     Reload();
-                }
+                }, true);
+                _saveButton.name = SAVE_BUTTON_NAME;
+                Root.Add(SettingsPageUtility.CreateButtonRow(_saveButton, reloadButton));
+                RefreshStatus();
             }
 
-            if (GUILayout.Button("Reload", GUILayout.Width(100))) { Reload(); }
-            EditorGUILayout.EndHorizontal();
-        }
-
-        /// <summary>
-        ///     文字列の一覧を要素ごとのテキストフィールドと追加・削除ボタンで描画する。
-        /// </summary>
-        /// <param name="label"> 一覧の見出し。 </param>
-        /// <param name="values"> 描画と編集の対象となる一覧。 </param>
-        /// <returns> 一覧の内容が変更された場合はtrue。 </returns>
-        private static bool DrawStringList(string label, List<string> values)
-        {
-            EditorGUILayout.LabelField(label);
-
-            bool isChanged = false;
-            int removeIndex = -1;
-
-            using (new EditorGUI.IndentLevelScope())
+            /// <summary>
+            ///     文字列の一覧を見出し付きで追加する。変更すると未保存状態になる。
+            /// </summary>
+            /// <param name="label"> 一覧の見出し。 </param>
+            /// <param name="values"> 編集の対象となる一覧。 </param>
+            private void AddStringList(string label, List<string> values)
             {
-                // 既存値を順に描画し、各要素の編集または削除指定を受け付ける。
-                for (int i = 0; i < values.Count; i++)
+                Label title = new(label);
+                title.AddToClassList("symphony-card__subtitle");
+                Root.Add(title);
+
+                StringListElement list = new(values, "＋ 追加");
+                list.OnChanged += () =>
                 {
-                    EditorGUILayout.BeginHorizontal();
-
-                    // 編集された要素だけを差し替え、描画後に呼び出し側へ変更有無を返す。
-                    string edited = EditorGUILayout.TextField(values[i]);
-                    if (edited != values[i])
-                    {
-                        values[i] = edited;
-                        isChanged = true;
-                    }
-
-                    // 反復中に一覧を変更すると添字がずれるため、削除対象だけを記録する。
-                    if (GUILayout.Button("-", GUILayout.Width(24))) { removeIndex = i; }
-
-                    EditorGUILayout.EndHorizontal();
-                }
-
-                // 描画が終わってから記録済みの1件を削除する。
-                if (removeIndex >= 0)
-                {
-                    values.RemoveAt(removeIndex);
-                    isChanged = true;
-                }
-
-                // 空文字列の要素を末尾へ追加し、次の描画から編集可能にする。
-                if (GUILayout.Button("Add", GUILayout.Width(100)))
-                {
-                    values.Add(string.Empty);
-                    isChanged = true;
-                }
+                    _isDirty = true;
+                    RefreshStatus();
+                };
+                Root.Add(list);
             }
-
-            return isChanged;
-        }
-
-        /// <summary>
-        ///     設定ファイルを読み直し、未保存の変更を破棄する。
-        /// </summary>
-        private static void Reload()
-        {
-            // 読み込んだパスと設定を同時に更新し、以後のSave可否判定を同じスナップショットへ揃える。
-            _loadedConfigPath = AssetStoreToolsPackagerConfigStore.GetConfigFilePath();
-            _config = AssetStoreToolsPackagerConfigStore.Load();
-            _isDirty = false;
         }
 
         #endregion

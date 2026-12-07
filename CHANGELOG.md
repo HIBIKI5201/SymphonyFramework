@@ -1,5 +1,51 @@
 ﻿# Changelog
 
+## [7.2.0] - 2026-12-08
+Symphony Administrator をカテゴリーに分け、ほぼすべてのモジュールとEditor機能を確認できるようにしました。
+
+### Add
+
+- **Symphony Administrator の上部に「ランタイム」「エディタ」のタブを加えました。** 選んだカテゴリーのパネルだけが並びます。
+- パネルを6つ加えました。Sonority（オーディオグループと音量）、Features（有効な機能の一覧）、Build Validation（有効状態と手動検証）、Asset Protection（保護モード）、Asset Store Tools Packager（設定済みパスとウィンドウを開くボタン）、Log（ログファイルの場所）です。
+- 設定を持つパネルに `設定を開く` ボタンを加えました。Project Settings の該当画面、または設定アセットへ移ります。
+- `Project Settings > SymphonyFramework` に `Administrator` 節を加えました。パネルごとの表示・非表示と、カテゴリーごとの一括切り替えができます。設定は開発者ごとに `UserSettings/` へ保存します。
+
+### Change
+
+- セットアップで無効にしたモジュールのパネルは、「無効（Setup で有効化）」の1行だけを表示します。
+
+## [7.1.2] - 2026-12-08
+Asset Store Tools Packager のウィンドウを UI Toolkit で作り直し、他の Editor 画面と同じテーマへそろえました。
+
+### Change
+
+- **`Asset Store Tools Packager` ウィンドウと出力確認ウィンドウを UI Toolkit で作り直しました。** 操作と出力・取り込みの挙動は変わりません。Export / Import はタブで切り替え、出力対象と取り込み候補はチェックを左に置いた一覧で選びます。
+
+## [7.1.1] - 2026-12-07
+Project Settings の各画面を UI Toolkit で作り直し、セットアップウィンドウと同じテーマへそろえました。
+
+### Change
+
+- **`Project Settings > SymphonyFramework` 配下の画面（ルート / Manuscript / Build Validation / Asset Store Tools Packager）を UI Toolkit で作り直しました。** 見出し・カード・補足の見た目が Symphony Administrator とセットアップウィンドウにそろいます。設定項目と保存のタイミングは変わりません。
+- **`Project Settings > SymphonyFramework > Pause Category` を `Fermata` ページへ移しました。** ポーズカテゴリーの登録と interface の生成はこのページで行います。セットアップで Fermata を無効にしている間は、その旨をページの先頭に表示します。
+- 各画面のドキュメントボタンの表記を、管理パネルと同じ `ドキュメント` にしました。
+
+## [7.1.0] - 2026-12-07
+新しく導入したプロジェクトでは全ての機能を無効で始め、セットアップウィンドウで使う機能を選べるようにしました。あわせて、Editor画面が共有するテーマを切り出しました。
+
+### Add
+
+- **セットアップウィンドウ `Window > SymphonyFramework > Setup` を加えました。** Runtime モジュール（Manuscript / Fermata / Partitura / Attacca / Suite / Sonority / Debug HUD）と Editor 機能（Auto Enum Generator / Build Validation）のON／OFFを選べます。新規導入時はEditorの初期化後に自動で開きます。Suite をONにすると Attacca もONになります。
+- 選択は `Assets/Resources/SymphonyFramework/FeatureConfig.asset` に保存し、Play開始時にONのモジュールだけを初期化します。
+- `Project Settings > SymphonyFramework` に、有効なモジュールの一覧と `セットアップを開く` ボタンを加えました。
+- Editor画面が共有するテーマ `Editor/UITK/SymphonyTheme.uss` を加えました。Symphony Administrator もこのテーマを読み込みます（見た目は変わりません）。
+
+### Change
+
+- **新しく導入したプロジェクトでは、全ての機能が無効の状態で始まります。** 自動生成enumも、セットアップで Auto Enum Generator をONにするまで作りません。
+- **7.0.0以前から使っているプロジェクトでは挙動は変わりません。** 既存の設定アセット（`SceneLoadConfig` など）があれば、全ての機能を有効にした `FeatureConfig.asset` を作り、ウィンドウは開きません。
+- `NotInitializedException` のメッセージへ、セットアップで機能が無効になっていないか確かめるよう案内を加えました。
+
 ## [7.0.0] - 2026-11-21
 名前空間・アセンブリ・主要な型の名前をそろえ直したメジャー更新です（#227）。6.16.0〜6.20.0 の変更をまとめて配布し、**6.x の名前から移るための転送を加えました。** 6.x（6.15.2）から上げる手順は [Migration7.md](./Documentation~/Migration7.md) にまとめています。
 

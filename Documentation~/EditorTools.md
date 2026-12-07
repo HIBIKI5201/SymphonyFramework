@@ -1,4 +1,4 @@
-# Editor機能
+﻿# Editor機能
 
 Symphony Frameworkが提供するEditor拡張の索引です。モジュールごとの詳細は[Modules/](./Modules/)を参照してください。
 
@@ -13,8 +13,9 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | 機能 | 入口 |
 | --- | --- |
 | [メインツールバー拡張](#メインツールバー拡張) | Main Toolbar の音符アイコン付き`Symphony Framework`プルダウン |
+| [セットアップ](#セットアップ) | `Window > SymphonyFramework > Setup`。新規導入時は自動で開く |
 | [Symphony Administrator](#symphony-administrator) | `Window > SymphonyFramework > Symphony Administrator` |
-| [ドキュメント表示](#ドキュメント表示) | `Window > SymphonyFramework > Documentation`、各Project Settings画面の `ドキュメントを開く` |
+| [ドキュメント表示](#ドキュメント表示) | `Window > SymphonyFramework > Documentation`、各Project Settings画面の `ドキュメント` |
 | [Framework設定](#framework設定) | `Project Settings > SymphonyFramework` |
 | [Manuscript設定](./Modules/Manuscript.md#editor機能) | `Project Settings > SymphonyFramework > Manuscript` |
 | [Asset Store Tools Packager設定](./Modules/AssetStoreToolsPackager.md#asset-store-tools-packager設定) | `Project Settings > SymphonyFramework > Asset Store Tools Packager` |
@@ -28,7 +29,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | [ログのファイル出力](./Modules/Debug.md#editor機能) | 自動実行 |
 | [McpTools](./Modules/Debug.md#機能一覧) | メニューなし。外部ツールから呼ぶ |
 | [アセット保護](#アセット保護) | 自動実行。強さは`Project Settings > SymphonyFramework` |
-| [ポーズカテゴリーの生成](./Modules/Fermata.md#ポーズカテゴリーの生成) | `Project Settings > SymphonyFramework > Pause Category`。設定した名前から `IPausable` を継承した空のinterfaceを生成する |
+| [ポーズカテゴリーの生成](./Modules/Fermata.md#ポーズカテゴリーの生成) | `Project Settings > SymphonyFramework > Fermata`。設定した名前から `IPausable` を継承した空のinterfaceを生成する |
 | [Build Validation](./Modules/BuildValidation.md) | `Project Settings > SymphonyFramework > Build Validation`、`Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` / `Validate Fonts` |
 | [Suiteの依存検証](./Modules/Suite.md#editor機能) | `SuiteAsset` のInspector。依存グラフの検証結果と実行層を表示する |
 | [Inspector属性](./Modules/InspectorAttributes.md#editor機能) | 利用側のフィールドへ属性を付ける |
@@ -43,6 +44,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset` | enum自動生成の有効・無効 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset` | ビルド前検証の有効・無効、UXMLの起点、フォントの検証条件 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset` | Packagerの入出力パス | 含める（プロジェクト共有） |
+| `Assets/Resources/SymphonyFramework/FeatureConfig.asset` | 初期化するRuntimeモジュールの選択と、セットアップ完了の印 | 含める（プロジェクト共有） |
 | `UserSettings/SymphonyFramework/UserSettingConfig.asset` | アセット保護の強さ、Partituraのログ設定、ManuscriptのPlay Mode持ち越し | **含めない（開発者ごと）** |
 | `Assets/Resources/SymphonyFramework/*.asset` | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | 含める |
 | `<Asset Store Tools Path>/PackagerConfig.json` | Packagerの除外フォルダと強制包含拡張子 | 含める |
@@ -64,31 +66,72 @@ Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操�
 
 ---
 
+## セットアップ
+
+使う機能を選ぶウィンドウです。新しく導入したプロジェクトは全ての機能が無効の状態で始まり、このウィンドウでONにした機能だけが動きます。
+
+**入口**: `Window > SymphonyFramework > Setup`、`Project Settings > SymphonyFramework` の `セットアップを開く`。**新規導入時はEditorの初期化後に自動で開きます。**
+
+**項目**:
+
+| 区分 | 機能 | OFFのとき |
+| --- | --- | --- |
+| Runtime モジュール | Manuscript / Fermata / Partitura / Attacca / Suite / Sonority / Debug HUD | Play開始時に初期化しない。公開APIは `NotInitializedException`（Try形式は失敗を返す）。Attaccaが無効なら初期シーン処理も行わない |
+| Editor 機能 | Auto Enum Generator | 自動生成enumの初回生成と自動更新を行わない |
+| Editor 機能 | Build Validation | ビルド前の検証を行わない |
+
+**操作**:
+
+- `すべてON` / `すべてOFF` で一括で切り替えられます。
+- `適用して閉じる` を押すまで保存しません。押さずに閉じた場合、次にEditorを起動したときにもう一度開きます。
+- **Suite は Attacca を必要とします。** Suite をONにすると Attacca もONになり、Attacca をOFFにすると Suite もOFFになります。
+- 各行の `ドキュメント` で、その機能の文書が開きます。
+
+**注意点**:
+
+- **7.0.0以前から使っているプロジェクトを更新した場合は、全ての機能を有効にした `FeatureConfig.asset` を作り、ウィンドウは開きません。** 既存の設定アセット（`SceneLoadConfig` など）が1つでもあれば既存プロジェクトとみなします。
+- `FeatureConfig.asset` が見つからないビルドでは、全ての機能を有効として扱います。
+- **`Tween.PausableTweening` は Fermata のポーズ状態を読みます。** Fermata をOFFにした状態で呼ぶと `NotInitializedException` になります。ポーズに追従しない `Tween.Tweening` は Fermata が無くても使えます。
+- Editor 機能のON／OFFは、それぞれの既存の設定（`AutoEnumGeneratorConfig`、`BuildValidationConfig`）へ保存します。細かな設定は Project Settings の各画面で行ってください。Auto Enum Generator をONにするとシーン一覧の自動更新が有効になり、OFFにするとシーン一覧・タグ・レイヤーの自動更新がすべて無効になります。
+- バッチモード（CI）ではウィンドウを開きません。
+
+---
+
 ## Symphony Administrator
 
 Frameworkの各サブシステムの状態を1つのウィンドウで確認する管理パネルです。UI Toolkitで構成されています。
 
 **入口**: `Window > SymphonyFramework > Symphony Administrator`
 
-**パネル**:
+**カテゴリー**: ウィンドウ上部のタブで「ランタイム」と「エディタ」を切り替えます。選んだカテゴリーのパネルだけが並びます。
 
-| パネル | 内容 |
-| --- | --- |
-| Fermata | ポーズ状態の確認と切り替え |
-| Partitura | 登録済みインスタンスの一覧と登録状態 |
-| Attacca | ロード済みシーンと進行中のロード |
-| Suite | 追跡中のSuiteの状態、進捗、保持しているシーン |
-| Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し |
-| Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide |
-| Auto Enum Generator | enumの手動生成ボタンと自動生成の有効・無効 |
+| カテゴリー | パネル | 内容 | `設定を開く` の移動先 |
+| --- | --- | --- | --- |
+| ランタイム | Fermata | ポーズ状態の確認と切り替え | `Project Settings > SymphonyFramework > Fermata` |
+| ランタイム | Partitura | 登録済みインスタンスの一覧と登録状態 | `Project Settings > SymphonyFramework`（ログ設定） |
+| ランタイム | Attacca | ロード済みシーンと進行中のロード | `SceneLoadConfig` アセット |
+| ランタイム | Suite | 追跡中のSuiteの状態、進捗、保持しているシーン | `SceneLoadConfig` アセット |
+| ランタイム | Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し | `Project Settings > SymphonyFramework > Manuscript` |
+| ランタイム | Sonority | 登録済みのオーディオグループと現在の音量（dB） | `AudioConfig` アセット |
+| ランタイム | Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide | `Project Settings > SymphonyFramework`（Shortcut） |
+| エディタ | Features | セットアップで選んだモジュールとEditor機能の有効状態、`セットアップを開く` | `Project Settings > SymphonyFramework` |
+| エディタ | Auto Enum Generator | enumの手動生成ボタンと自動生成の有効・無効 | なし（パネル内で設定） |
+| エディタ | Build Validation | ビルド時の検証の有効状態と、UXML・フォントの手動検証 | `Project Settings > SymphonyFramework > Build Validation` |
+| エディタ | Asset Protection | 現在の保護モード | `Project Settings > SymphonyFramework` |
+| エディタ | Asset Store Tools Packager | 設定済みのパスとパイプライン数、ウィンドウを開くボタン | `Project Settings > SymphonyFramework > Asset Store Tools Packager` |
+| エディタ | Log | ログファイルの出力状態と場所、`開く` / `フォルダを表示` | なし |
 
-各パネルの詳細は、対応する[モジュール文書](./Modules/)にあります。**各パネルの右上にある `ドキュメント` を押すと、そのモジュールの文書がブラウザで開きます。**
+各パネルの詳細は、対応する[モジュール文書](./Modules/)にあります。**各パネルの右上にある `ドキュメント` を押すと、そのモジュールの文書がブラウザで開きます。** 隣の `設定を開く` は、そのパネルの設定を編集する画面へ移ります。
+
+**表示の切り替え**: `Project Settings > SymphonyFramework` の `Administrator` 節で、パネルごとに表示・非表示を選べます。カテゴリーごとの `すべて表示` / `すべて隠す` もあります。開発者ごとの設定で、`UserSettings/` に保存します。Administrator を開いたままでも切り替えは反映されます。
 
 **注意点**:
 
-- 7つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。
+- **セットアップで無効にしたモジュールのパネルは、表示設定にかかわらず「無効（Setup で有効化）」の1行だけになります。**
+- 環境設定に当たる値（Input Action、保護モード、Packager のパスなど）は Administrator では編集しません。`設定を開く` から各設定画面で編集してください。
+- 既存の7つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。7.2.0 で追加したパネルはコードで構築します。
 - Runtimeの状態を表示するパネルは、Play Mode中にRegistryへ接続します。ManuscriptはEdit ModeでもWindow専用インスタンスを編集・保存できます。
-- 表示はViewModelの変更通知で更新されます。ウィンドウを開いている間のポーリングは行いません。
+- 既存のパネルはViewModelの変更通知で更新されます。7.2.0 で追加したパネルとセットアップの有効状態は、ウィンドウを開いている間0.5秒ごとに確認します。
 
 ---
 
@@ -102,10 +145,11 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 | --- | --- |
 | `Window > SymphonyFramework > Documentation` | 索引（`Documentation~/Html/index.html`） |
 | Symphony Administrator の各パネル右上の `ドキュメント` | そのパネルに対応するモジュール文書 |
-| `Project Settings > SymphonyFramework` の `ドキュメントを開く` | この文書（Editor機能） |
-| `Project Settings > SymphonyFramework > Manuscript` の `ドキュメントを開く` | [Manuscript](./Modules/Manuscript.md) |
-| `Project Settings > SymphonyFramework > Asset Store Tools Packager` の `ドキュメントを開く` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
-| `Project Settings > SymphonyFramework > Build Validation` の `ドキュメントを開く` | [Build Validation](./Modules/BuildValidation.md) |
+| `Project Settings > SymphonyFramework` の `ドキュメント` | この文書（Editor機能） |
+| `Project Settings > SymphonyFramework > Manuscript` の `ドキュメント` | [Manuscript](./Modules/Manuscript.md) |
+| `Project Settings > SymphonyFramework > Asset Store Tools Packager` の `ドキュメント` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
+| `Project Settings > SymphonyFramework > Build Validation` の `ドキュメント` | [Build Validation](./Modules/BuildValidation.md) |
+| `Project Settings > SymphonyFramework > Fermata` の `ドキュメント` | [Fermata](./Modules/Fermata.md) |
 
 **コードから開く**: `SymphonyFramework.Editor.Documentation.Open(DocumentPageEnum)`。Editor専用の公開APIです。
 
@@ -131,6 +175,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 | 項目 | 内容 |
 | --- | --- |
+| Features | 有効なRuntimeモジュールの一覧と、セットアップを開くボタン |
 | Asset Protection Mode | Framework配下のアセット移動に対する保護の強さ。`Enabled` / `Warning` / `Disabled` |
 | Partitura Logs | 登録、取得、破棄のEditorログを開発者ごとに切り替える |
 | Debug HUD Shortcut | EditorとDevelopment BuildでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
@@ -178,7 +223,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 | 種別 | アセット | 置き場 |
 | --- | --- | --- |
-| Runtime（`ScriptableObject`） | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` | `Assets/Resources/SymphonyFramework/` |
+| Runtime（`ScriptableObject`） | `FeatureConfig` / `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` | `Assets/Resources/SymphonyFramework/` |
 | Editor（`ScriptableSingleton`） | `AutoEnumGeneratorConfig` | `ProjectSettings/Packages/symphonyframework/` |
 | Editor（`ScriptableSingleton`） | `UserSettingConfig` | `UserSettings/SymphonyFramework/` |
 

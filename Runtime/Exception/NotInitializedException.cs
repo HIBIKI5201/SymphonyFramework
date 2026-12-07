@@ -27,7 +27,8 @@ namespace SymphonyFramework.Exceptions
         ///     未初期化だった機能の型を含むメッセージで例外を生成する。
         /// </summary>
         /// <param name="type"> 未初期化だった機能の型。 </param>
-        public NotInitializedException(Type type) : base($"[{type.Name}] SymphonyFrameworkが未初期化です。")
+        public NotInitializedException(Type type) : base($"[{type.Name}] SymphonyFrameworkが未初期化です。"
+            + " Window > SymphonyFramework > Setup でこの機能が無効になっていないか確認してください。")
         {
         }
 

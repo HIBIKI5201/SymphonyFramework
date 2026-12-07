@@ -1,12 +1,9 @@
-﻿using UnityEditor;
-
-using UnityEngine;
-using UnityEngine.UIElements;
+﻿using UnityEngine.UIElements;
 
 namespace SymphonyFramework.Editor
 {
     /// <summary>
-    ///     Project Settings画面と管理パネルへ、対応するドキュメントを開くボタンを配置する。
+    ///     管理パネルへ、対応するドキュメントを開くボタンを配置する。
     /// </summary>
     internal static class DocumentationGUI
     {
@@ -34,33 +31,6 @@ namespace SymphonyFramework.Editor
             // ボタンはパネルと寿命を共にするため、匿名ラムダの購読解除は不要とする。
             button.clicked += () => Documentation.Open(page);
         }
-
-        /// <summary>
-        ///     ドキュメントを開くボタンを右寄せで描画する。
-        /// </summary>
-        /// <param name="page"> ボタンから開くドキュメントページ。 </param>
-        /// <remarks>
-        ///     設定画面の描画は途中で早期returnすることがあるため、呼び出しは各画面の先頭へ置く。
-        /// </remarks>
-        internal static void DrawOpenButton(DocumentPageEnum page)
-        {
-            // 各設定画面の内容量に左右されず、ドキュメントへの導線を右端へ揃える。
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.FlexibleSpace();
-
-                if (GUILayout.Button(BUTTON_LABEL, GUILayout.Width(BUTTON_WIDTH))) { Documentation.Open(page); }
-            }
-
-            EditorGUILayout.Space();
-        }
-
-        #endregion
-
-        #region 内部処理
-
-        private const string BUTTON_LABEL = "ドキュメントを開く";
-        private const float BUTTON_WIDTH = 160f;
 
         #endregion
     }

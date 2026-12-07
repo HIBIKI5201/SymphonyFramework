@@ -202,6 +202,13 @@ namespace SymphonyFramework.Editor
                     nameof(DebugLogFileWriter),
                     DebugLogFileWriter.Shutdown);
 
+                // セットアップ未完了なら、初期化の完了後にセットアップウィンドウを開く予約をする。
+                initializingModuleName = nameof(FeatureSetupInitializer);
+                FeatureSetupInitializer.Initialize();
+                RecordInitializedModule(
+                    nameof(FeatureSetupInitializer),
+                    FeatureSetupInitializer.Shutdown);
+
                 // 全モジュールが揃ってからReadyへ遷移し、初期化中に積まれた変更をまとめて処理する。
                 _state = EditorOrchestratorStateEnum.Ready;
                 initializingModuleName = nameof(TagsAndLayersPostProcessor);
