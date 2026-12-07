@@ -34,7 +34,11 @@ namespace SymphonyFramework.Editor
             SymphonyTheme.Apply(root);
             root.style.flexGrow = 1;
 
-            ScrollView scrollView = new();
+            // 横方向は画面幅へ収め、横スクロールバーを出さない。
+            ScrollView scrollView = new(ScrollViewMode.Vertical)
+            {
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+            };
             scrollView.style.flexGrow = 1;
             root.Add(scrollView);
 

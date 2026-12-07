@@ -194,6 +194,8 @@
 }
 
 .symphony-header__version {
+    flex-grow: 1;
+    margin-left: 8px;
     font-size: 11px;
     color: rgb(171, 125, 248);
     -unity-text-align: lower-right;
@@ -426,6 +428,11 @@
 .symphony-tree__row {
     flex-direction: row;
     align-items: center;
+}
+
+.symphony-tree__label {
+    margin-left: 2px;
+    color: rgb(230, 237, 243);
 }
 
 .symphony-card__subtitle {

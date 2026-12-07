@@ -226,14 +226,22 @@ namespace SymphonyFramework.Editor
             // 葉は型ごとのチェックとして作り、操作された値だけを明示的に保存する。
             if (node.IsLeaf)
             {
-                Toggle leaf = new(node.Name) { value = visibilityMap.IsManaged(node.TypeFullName) };
-                leaf.AddToClassList("symphony-tree__row");
+                // 名前空間の行と同じく、チェックを左、名前を右に並べる。
+                VisualElement leafRow = new();
+                leafRow.AddToClassList("symphony-tree__row");
+
+                Toggle leaf = new() { value = visibilityMap.IsManaged(node.TypeFullName) };
                 leaf.RegisterValueChangedCallback(evt =>
                 {
                     TrySetManaged(config, node.TypeFullName, evt.newValue);
                     changed();
                 });
-                return leaf;
+                leafRow.Add(leaf);
+
+                Label leafLabel = new(node.Name);
+                leafLabel.AddToClassList("symphony-tree__label");
+                leafRow.Add(leafLabel);
+                return leafRow;
             }
 
             List<string> descendantTypeNames = node.EnumerateTypeFullNames().ToList();
