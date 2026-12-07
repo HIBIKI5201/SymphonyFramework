@@ -524,3 +524,25 @@
     flex-shrink: 1;
     white-space: normal;
 }
+
+/* ---- 要約の行 ---- */
+
+.symphony-summary-row {
+    flex-direction: row;
+    align-self: stretch;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.symphony-summary-row__label {
+    width: 110px;
+    flex-shrink: 0;
+    color: rgb(145, 152, 161);
+}
+
+.symphony-summary-row__value {
+    flex-shrink: 1;
+    flex-grow: 1;
+    white-space: normal;
+    color: rgb(230, 237, 243);
+}

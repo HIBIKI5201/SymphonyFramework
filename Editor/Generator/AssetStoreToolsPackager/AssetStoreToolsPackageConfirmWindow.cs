@@ -132,13 +132,22 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
-        ///     読み取り専用の1行を作る。
+        ///     要約の1行を作る。長い値は欄の幅で折り返す。
         /// </summary>
-        private static TextField CreateReadOnlyField(string label, string value)
+        private static VisualElement CreateReadOnlyField(string label, string value)
         {
-            TextField field = new(label) { value = value, isReadOnly = true };
-            field.AddToClassList("symphony-field");
-            return field;
+            VisualElement row = new();
+            row.AddToClassList("symphony-summary-row");
+
+            Label key = new(label);
+            key.AddToClassList("symphony-summary-row__label");
+            row.Add(key);
+
+            // 手順の並びは長くなりやすいため、入力欄ではなく折り返すラベルで見せる。
+            Label text = new(value);
+            text.AddToClassList("symphony-summary-row__value");
+            row.Add(text);
+            return row;
         }
 
         /// <summary>
