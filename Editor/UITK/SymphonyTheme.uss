@@ -546,3 +546,20 @@
     white-space: normal;
     color: rgb(230, 237, 243);
 }
+
+/* ---- Administrator ---- */
+
+.symphony-panel-actions {
+    flex-direction: row;
+    align-self: flex-end;
+}
+
+.symphony-panel-actions .document-button {
+    margin-left: 4px;
+}
+
+.symphony-panel-note {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}

@@ -90,6 +90,70 @@ namespace SymphonyFramework.Editor
             page.Add(CreateAssetProtectionSection());
             page.Add(CreatePartituraLogSection());
             page.Add(CreateDebugHUDShortcutSection());
+            page.Add(CreateAdministratorSection());
+        }
+
+        /// <summary> Administratorのパネル表示トグルの名前の接頭辞。テストから参照する。 </summary>
+        internal const string ADMINISTRATOR_TOGGLE_PREFIX = "administrator-panel-toggle-";
+
+        /// <summary>
+        ///     Symphony Administratorに出すパネルを選ぶ節を作る。
+        /// </summary>
+        /// <remarks>
+        ///     見え方は開発者の好みのため、UserSettings/ の個人設定へ保存する。
+        ///     開いているAdministratorは保存の通知を受けて表示を切り替える。
+        /// </remarks>
+        private static VisualElement CreateAdministratorSection()
+        {
+            VisualElement card = SymphonyTheme.CreateCard("Administrator");
+            card.Add(SymphonyTheme.CreateHelp(
+                "Window > SymphonyFramework > Symphony Administrator に表示するパネルを選びます。"
+                + "開発者ごとの設定です（UserSettings/ に保存され、版管理には含めません）。"));
+
+            UserSettingConfig config = UserSettingConfig.instance;
+            Dictionary<AdministratorPanelKindEnum, Toggle> toggles = new();
+
+            foreach (AdministratorCategoryEnum category in AdministratorPanelCatalog.AllCategories)
+            {
+                IReadOnlyList<AdministratorPanelKindEnum> panels = AdministratorPanelCatalog.GetPanels(category);
+
+                Label title = new(AdministratorPanelCatalog.GetDisplayName(category));
+                title.AddToClassList("symphony-card__subtitle");
+                card.Add(title);
+
+                VisualElement list = new();
+                list.AddToClassList("symphony-list");
+                foreach (AdministratorPanelKindEnum kind in panels)
+                {
+                    Toggle toggle = new()
+                    {
+                        text = AdministratorPanelCatalog.GetDisplayName(kind),
+                        value = config.IsAdministratorPanelVisible(kind),
+                        name = ADMINISTRATOR_TOGGLE_PREFIX + kind,
+                    };
+                    toggle.AddToClassList("symphony-list__item");
+                    toggle.RegisterValueChangedCallback(evt => config.SetAdministratorPanelVisible(kind, evt.newValue));
+                    toggles[kind] = toggle;
+                    list.Add(toggle);
+                }
+
+                card.Add(list);
+
+                // カテゴリー単位の一括切り替え。トグルの表示だけを合わせ、保存は1回にまとめる。
+                void SetAll(bool isVisible)
+                {
+                    config.SetAdministratorPanelsVisible(panels, isVisible);
+                    foreach (AdministratorPanelKindEnum kind in panels) { toggles[kind].SetValueWithoutNotify(isVisible); }
+                }
+
+                card.Add(SettingsPageUtility.CreateButtonRow(
+                    SymphonyTheme.CreateButton("すべて表示", () => SetAll(true)),
+                    SymphonyTheme.CreateButton("すべて隠す", () => SetAll(false))));
+            }
+
+            card.Add(SettingsPageUtility.CreateButtonRow(
+                SymphonyTheme.CreateButton("Administrator を開く", Administrator.ShowWindow, true)));
+            return card;
         }
 
         /// <summary> 有効なモジュールの一覧と、セットアップウィンドウを開くボタンを作る。 </summary>
