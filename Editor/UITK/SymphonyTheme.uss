@@ -499,3 +499,28 @@
     margin-top: 1px;
     margin-bottom: 1px;
 }
+
+/* ---- 狭い・低いウィンドウでの崩れ防止 ---- */
+
+/* 縦方向に詰められたとき、見出し・カード・ボタン行を潰さない。伸縮はスクロール領域だけが受け持つ。 */
+.symphony-header,
+.symphony-card,
+.symphony-button-row {
+    flex-shrink: 0;
+}
+
+/* 幅が狭いとき、版表記を残してタイトル側を折り返す。 */
+.symphony-header__title {
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.symphony-header__version {
+    flex-shrink: 0;
+}
+
+/* 長い項目名は切らずに折り返す。 */
+.symphony-list__item .unity-toggle__text {
+    flex-shrink: 1;
+    white-space: normal;
+}

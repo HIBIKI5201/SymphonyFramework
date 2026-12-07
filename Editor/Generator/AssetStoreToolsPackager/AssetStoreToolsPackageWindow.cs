@@ -51,7 +51,8 @@ namespace SymphonyFramework.Editor
                 return;
             }
             // 同じ種類のウィンドウを再利用し、複数画面から設定状態が分岐することを防ぐ。
-            GetWindow<AssetStoreToolsPackageWindow>(false, WINDOW_TITLE, true);
+            AssetStoreToolsPackageWindow window = GetWindow<AssetStoreToolsPackageWindow>(false, WINDOW_TITLE, true);
+            window.minSize = new Vector2(MIN_WIDTH, MIN_HEIGHT);
         }
 
         #endregion
@@ -71,6 +72,8 @@ namespace SymphonyFramework.Editor
         internal const string IMPORT_LIST_NAME = "packager-import-candidates";
 
         private const string WINDOW_TITLE = "Asset Store Tools Packager";
+        private const float MIN_WIDTH = 420f;
+        private const float MIN_HEIGHT = 360f;
         private const string TAB_SELECTED_CLASS = "symphony-tab--selected";
 
         private readonly List<DirectoryItem> _directoryItems = new();

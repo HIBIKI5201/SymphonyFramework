@@ -55,6 +55,9 @@ namespace SymphonyFramework.Editor
         /// <summary> アセットツリーの要素名。テストから参照する。 </summary>
         internal const string TREE_NAME = "confirm-tree";
 
+        /// <summary> ツリーが縮んでも確保する高さ。 </summary>
+        private const float TREE_MIN_HEIGHT = 80f;
+
         private AssetStoreToolsPackagePlan _plan;
         private Action _onConfirmed;
         private List<AssetPathTreeNode> _roots;
@@ -111,6 +114,8 @@ namespace SymphonyFramework.Editor
             };
             tree.AddToClassList("symphony-list");
             tree.style.flexGrow = 1;
+            tree.style.flexShrink = 1;
+            tree.style.minHeight = TREE_MIN_HEIGHT;
             foreach (AssetPathTreeNode node in _roots) { tree.Add(CreateNode(node)); }
 
             root.Add(tree);
