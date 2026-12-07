@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Symphony Framework のEditor画面が共有するテーマ。
  * Symphony Administrator、Setup、Project Settings、各ウィンドウはこのUSSを読み込み、
  * ルート要素へ .symphony-root を付けて同じ配色と部品を使う。
@@ -290,15 +290,14 @@
     border-top-color: rgb(61, 68, 77);
     border-bottom-color: rgb(61, 68, 77);
     background-color: rgb(13, 17, 23);
+    -unity-background-image-tint-color: rgb(171, 125, 248);
 }
 
 .symphony-toggle:checked #unity-checkmark {
-    background-color: rgb(171, 125, 248);
     border-left-color: rgb(171, 125, 248);
     border-right-color: rgb(171, 125, 248);
     border-top-color: rgb(171, 125, 248);
     border-bottom-color: rgb(171, 125, 248);
-    -unity-background-image-tint-color: rgb(13, 17, 23);
 }
 
 /* ---- 補足ボックス ---- */
