@@ -23,9 +23,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal BuildValidationPanel()
         {
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.BuildValidation),
-                DocumentPageEnum.BuildValidation);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.BuildValidation, DocumentPageEnum.BuildValidation);
             Add(card);
 
             card.Add(AdministratorPanelUtility.CreateRow("ビルド時のUXML検証", out _uxmlLabel));

@@ -25,9 +25,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal SonorityPanel()
         {
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.Sonority),
-                DocumentPageEnum.Sonority);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.Sonority, DocumentPageEnum.Sonority);
             Add(card);
 
             card.Add(AdministratorPanelUtility.CreateRow("状態", out _stateLabel));

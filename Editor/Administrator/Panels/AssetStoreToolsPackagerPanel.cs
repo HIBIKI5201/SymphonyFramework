@@ -16,9 +16,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal AssetStoreToolsPackagerPanel()
         {
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.AssetStoreToolsPackager),
-                DocumentPageEnum.AssetStoreToolsPackager);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.AssetStoreToolsPackager, DocumentPageEnum.AssetStoreToolsPackager);
             Add(card);
 
             card.Add(AdministratorPanelUtility.CreateRow("Asset Store Tools Path", out _toolsPathLabel));

@@ -14,9 +14,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal AssetProtectionPanel()
         {
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.AssetProtection),
-                DocumentPageEnum.EditorTools);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.AssetProtection, DocumentPageEnum.EditorTools);
             Add(card);
 
             card.Add(AdministratorPanelUtility.CreateRow("モード", out _modeLabel));

@@ -535,8 +535,10 @@
 }
 
 .symphony-summary-row__label {
-    width: 110px;
+    width: 170px;
     flex-shrink: 0;
+    margin-right: 8px;
+    white-space: normal;
     color: rgb(145, 152, 161);
 }
 

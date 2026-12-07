@@ -22,9 +22,7 @@ namespace SymphonyFramework.Editor
         {
             _logFilePath = EditorConstant.ResolveDebugLogFileAbsolutePath(Application.dataPath);
 
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.Log),
-                DocumentPageEnum.Debug);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.Log, DocumentPageEnum.Debug);
             Add(card);
 
             card.Add(AdministratorPanelUtility.CreateRow("ファイル出力", out _stateLabel));

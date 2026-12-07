@@ -13,6 +13,23 @@ namespace SymphonyFramework.Editor
         internal const long REFRESH_INTERVAL_MS = 500;
 
         /// <summary>
+        ///     既存のUXMLパネルと同じ見出しを持つカードを作る。
+        /// </summary>
+        /// <param name="kind"> 対象のパネル。 </param>
+        /// <param name="page"> ドキュメントボタンから開くページ。 </param>
+        /// <returns> 作ったカード。 </returns>
+        internal static VisualElement CreatePanelCard(AdministratorPanelKindEnum kind, DocumentPageEnum page)
+        {
+            VisualElement card = SymphonyTheme.CreateCard(AdministratorPanelCatalog.GetDisplayName(kind), page);
+
+            // 1つのウィンドウで見出しの形が混ざらないよう、UXMLパネルの見出しのclassへ揃える。
+            Label title = card.Q<Label>(className: "symphony-section-title");
+            title?.RemoveFromClassList("symphony-section-title");
+            title?.AddToClassList("title");
+            return card;
+        }
+
+        /// <summary>
         ///     ラベルと値を横に並べた1行を作る。
         /// </summary>
         /// <param name="label"> 項目名。 </param>

@@ -19,9 +19,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         internal FeaturesPanel()
         {
-            VisualElement card = SymphonyTheme.CreateCard(
-                AdministratorPanelCatalog.GetDisplayName(AdministratorPanelKindEnum.Features),
-                DocumentPageEnum.EditorTools);
+            VisualElement card = AdministratorPanelUtility.CreatePanelCard(AdministratorPanelKindEnum.Features, DocumentPageEnum.EditorTools);
             Add(card);
 
             card.Add(SymphonyTheme.CreateHelp("Play開始時に初期化するモジュールと、Editor機能の有効状態です。"));
