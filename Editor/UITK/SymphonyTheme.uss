@@ -535,8 +535,10 @@
 }
 
 .symphony-summary-row__label {
-    width: 110px;
+    width: 170px;
     flex-shrink: 0;
+    margin-right: 8px;
+    white-space: normal;
     color: rgb(145, 152, 161);
 }
 
@@ -545,4 +547,21 @@
     flex-grow: 1;
     white-space: normal;
     color: rgb(230, 237, 243);
+}
+
+/* ---- Administrator ---- */
+
+.symphony-panel-actions {
+    flex-direction: row;
+    align-self: flex-end;
+}
+
+.symphony-panel-actions .document-button {
+    margin-left: 4px;
+}
+
+.symphony-panel-note {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }

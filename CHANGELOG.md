@@ -1,5 +1,19 @@
 ﻿# Changelog
 
+## [7.2.0] - 2026-12-08
+Symphony Administrator をカテゴリーに分け、ほぼすべてのモジュールとEditor機能を確認できるようにしました。
+
+### Add
+
+- **Symphony Administrator の上部に「ランタイム」「エディタ」のタブを加えました。** 選んだカテゴリーのパネルだけが並びます。
+- パネルを6つ加えました。Sonority（オーディオグループと音量）、Features（有効な機能の一覧）、Build Validation（有効状態と手動検証）、Asset Protection（保護モード）、Asset Store Tools Packager（設定済みパスとウィンドウを開くボタン）、Log（ログファイルの場所）です。
+- 設定を持つパネルに `設定を開く` ボタンを加えました。Project Settings の該当画面、または設定アセットへ移ります。
+- `Project Settings > SymphonyFramework` に `Administrator` 節を加えました。パネルごとの表示・非表示と、カテゴリーごとの一括切り替えができます。設定は開発者ごとに `UserSettings/` へ保存します。
+
+### Change
+
+- セットアップで無効にしたモジュールのパネルは、「無効（Setup で有効化）」の1行だけを表示します。
+
 ## [7.1.2] - 2026-12-08
 Asset Store Tools Packager のウィンドウを UI Toolkit で作り直し、他の Editor 画面と同じテーマへそろえました。
 

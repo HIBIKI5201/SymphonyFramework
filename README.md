@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.1.2**（6.x から上げる場合は [移行ガイド](./Documentation~/Migration7.md)）
+- 現在のバージョン: **7.2.0**（6.x から上げる場合は [移行ガイド](./Documentation~/Migration7.md)）
 - ドキュメント: **[Symphony Framework Documentation](https://hibiki5201.github.io/SymphonyFramework/)**（ローカル正本: [Documentation~/index.md](./Documentation~/index.md)）
 - ライセンス: **MIT**
 

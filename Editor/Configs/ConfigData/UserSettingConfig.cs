@@ -1,4 +1,7 @@
-﻿using SymphonyFramework.Core;
+﻿using System;
+using System.Collections.Generic;
+
+using SymphonyFramework.Core;
 
 using UnityEditor;
 using UnityEngine;
@@ -77,6 +80,60 @@ namespace SymphonyFramework.Editor
             }
         }
 
+        /// <summary> Administratorのパネル表示が変わったときに通知する。 </summary>
+        internal static event Action OnAdministratorPanelVisibilityChanged;
+
+        /// <summary>
+        ///     Administratorでパネルを表示するかを返す。既定は表示。
+        /// </summary>
+        /// <param name="kind"> 対象のパネル。 </param>
+        /// <returns> 表示する場合はtrue。 </returns>
+        internal bool IsAdministratorPanelVisible(AdministratorPanelKindEnum kind) =>
+            !_hiddenAdministratorPanels.Contains(kind.ToString());
+
+        /// <summary>
+        ///     Administratorでパネルを表示するかを保存する。
+        /// </summary>
+        /// <param name="kind"> 対象のパネル。 </param>
+        /// <param name="isVisible"> 表示する場合はtrue。 </param>
+        internal void SetAdministratorPanelVisible(AdministratorPanelKindEnum kind, bool isVisible)
+        {
+            SetAdministratorPanelsVisible(new[] { kind }, isVisible);
+        }
+
+        /// <summary>
+        ///     複数パネルの表示をまとめて保存し、通知を1回にする。
+        /// </summary>
+        /// <param name="kinds"> 対象のパネル。 </param>
+        /// <param name="isVisible"> 表示する場合はtrue。 </param>
+        internal void SetAdministratorPanelsVisible(IEnumerable<AdministratorPanelKindEnum> kinds, bool isVisible)
+        {
+            if (kinds == null) { throw new ArgumentNullException(nameof(kinds)); }
+
+            bool isChanged = false;
+            foreach (AdministratorPanelKindEnum kind in kinds)
+            {
+                // 名前で保存するため、enumへ値を足しても既存の保存内容がずれない。
+                string key = kind.ToString();
+                bool isHidden = _hiddenAdministratorPanels.Contains(key);
+                if (isVisible && isHidden)
+                {
+                    _hiddenAdministratorPanels.Remove(key);
+                    isChanged = true;
+                }
+                else if (!isVisible && !isHidden)
+                {
+                    _hiddenAdministratorPanels.Add(key);
+                    isChanged = true;
+                }
+            }
+
+            if (!isChanged) { return; }
+
+            Save();
+            OnAdministratorPanelVisibilityChanged?.Invoke();
+        }
+
         #endregion
 
         #region 内部処理
@@ -96,6 +153,10 @@ namespace SymphonyFramework.Editor
 
         [SerializeField, Tooltip("非接続で編集したセーブデータをPlay Modeへ持ち越すか。")]
         private bool _isSaveDataPlayModeCarryOverEnabled;
+
+        // 既定は全パネル表示のため、隠したパネルだけを名前で持つ。
+        [SerializeField, Tooltip("Symphony Administratorで非表示にしているパネル。")]
+        private List<string> _hiddenAdministratorPanels = new();
 
         /// <summary>
         ///     現在の設定値をUserSettingsへ保存する。

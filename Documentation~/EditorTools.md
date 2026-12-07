@@ -1,4 +1,4 @@
-# Editor機能
+﻿# Editor機能
 
 Symphony Frameworkが提供するEditor拡張の索引です。モジュールごとの詳細は[Modules/](./Modules/)を参照してください。
 
@@ -103,25 +103,35 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 
 **入口**: `Window > SymphonyFramework > Symphony Administrator`
 
-**パネル**:
+**カテゴリー**: ウィンドウ上部のタブで「ランタイム」と「エディタ」を切り替えます。選んだカテゴリーのパネルだけが並びます。
 
-| パネル | 内容 |
-| --- | --- |
-| Fermata | ポーズ状態の確認と切り替え |
-| Partitura | 登録済みインスタンスの一覧と登録状態 |
-| Attacca | ロード済みシーンと進行中のロード |
-| Suite | 追跡中のSuiteの状態、進捗、保持しているシーン |
-| Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し |
-| Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide |
-| Auto Enum Generator | enumの手動生成ボタンと自動生成の有効・無効 |
+| カテゴリー | パネル | 内容 | `設定を開く` の移動先 |
+| --- | --- | --- | --- |
+| ランタイム | Fermata | ポーズ状態の確認と切り替え | `Project Settings > SymphonyFramework > Fermata` |
+| ランタイム | Partitura | 登録済みインスタンスの一覧と登録状態 | `Project Settings > SymphonyFramework`（ログ設定） |
+| ランタイム | Attacca | ロード済みシーンと進行中のロード | `SceneLoadConfig` アセット |
+| ランタイム | Suite | 追跡中のSuiteの状態、進捗、保持しているシーン | `SceneLoadConfig` アセット |
+| ランタイム | Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し | `Project Settings > SymphonyFramework > Manuscript` |
+| ランタイム | Sonority | 登録済みのオーディオグループと現在の音量（dB） | `AudioConfig` アセット |
+| ランタイム | Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide | `Project Settings > SymphonyFramework`（Shortcut） |
+| エディタ | Features | セットアップで選んだモジュールとEditor機能の有効状態、`セットアップを開く` | `Project Settings > SymphonyFramework` |
+| エディタ | Auto Enum Generator | enumの手動生成ボタンと自動生成の有効・無効 | なし（パネル内で設定） |
+| エディタ | Build Validation | ビルド時の検証の有効状態と、UXML・フォントの手動検証 | `Project Settings > SymphonyFramework > Build Validation` |
+| エディタ | Asset Protection | 現在の保護モード | `Project Settings > SymphonyFramework` |
+| エディタ | Asset Store Tools Packager | 設定済みのパスとパイプライン数、ウィンドウを開くボタン | `Project Settings > SymphonyFramework > Asset Store Tools Packager` |
+| エディタ | Log | ログファイルの出力状態と場所、`開く` / `フォルダを表示` | なし |
 
-各パネルの詳細は、対応する[モジュール文書](./Modules/)にあります。**各パネルの右上にある `ドキュメント` を押すと、そのモジュールの文書がブラウザで開きます。**
+各パネルの詳細は、対応する[モジュール文書](./Modules/)にあります。**各パネルの右上にある `ドキュメント` を押すと、そのモジュールの文書がブラウザで開きます。** 隣の `設定を開く` は、そのパネルの設定を編集する画面へ移ります。
+
+**表示の切り替え**: `Project Settings > SymphonyFramework` の `Administrator` 節で、パネルごとに表示・非表示を選べます。カテゴリーごとの `すべて表示` / `すべて隠す` もあります。開発者ごとの設定で、`UserSettings/` に保存します。Administrator を開いたままでも切り替えは反映されます。
 
 **注意点**:
 
-- 7つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。
+- **セットアップで無効にしたモジュールのパネルは、表示設定にかかわらず「無効（Setup で有効化）」の1行だけになります。**
+- 環境設定に当たる値（Input Action、保護モード、Packager のパスなど）は Administrator では編集しません。`設定を開く` から各設定画面で編集してください。
+- 既存の7つのパネルは `SymphonyFramework.Editor` 名前空間の登録済みUXMLカスタム要素として構築されます。7.2.0 で追加したパネルはコードで構築します。
 - Runtimeの状態を表示するパネルは、Play Mode中にRegistryへ接続します。ManuscriptはEdit ModeでもWindow専用インスタンスを編集・保存できます。
-- 表示はViewModelの変更通知で更新されます。ウィンドウを開いている間のポーリングは行いません。
+- 既存のパネルはViewModelの変更通知で更新されます。7.2.0 で追加したパネルとセットアップの有効状態は、ウィンドウを開いている間0.5秒ごとに確認します。
 
 ---
 
