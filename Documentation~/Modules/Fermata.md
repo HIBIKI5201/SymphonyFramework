@@ -16,7 +16,7 @@
 | namespace | `SymphonyFramework.FermataModule` |
 | 主な公開型 | `Fermata` / `IPausable` / `Info` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Fermata` パネル |
-| 設定の保存先 | `Project Settings > SymphonyFramework > Pause Category`（カテゴリー名の登録） |
+| 設定の保存先 | `Project Settings > SymphonyFramework > Fermata`（カテゴリー名の登録） |
 
 ## 仕組みの要点
 
@@ -45,7 +45,7 @@
 | PAUSE-05 | ポーズに追従する待機 | `WaitForSecondsAsync` / `WaitForSeconds` / `NextFrameAsync` / `WaitUntilAsync` | ポーズ中の時間を数えずに待つ。`WaitUntilAsync`はポーズ中なら条件が成立しても再開しない |
 | PAUSE-06 | ポーズに追従する遅延処理 | `DestroyAsync` / `InvokeAsync` | ポーズ中を除いた時間の後に破棄・呼び出しする |
 | PAUSE-07 | 状態の照会 | `GetPauseInfo<TCategory>()` / `GetPauseInfo()` | 状態と件数のスナップショット。全体の場合`Info.Category`は`null` |
-| PAUSE-08 | カテゴリーの生成 | `Project Settings > SymphonyFramework > Pause Category` | 登録した名前から空のinterfaceを生成する |
+| PAUSE-08 | カテゴリーの生成 | `Project Settings > SymphonyFramework > Fermata` | 登録した名前から空のinterfaceを生成する |
 
 待機、遅延処理、変化の購読には、カテゴリーを指定する版（`<TCategory>`）と指定しない版があります。**指定しない版はすべてのカテゴリーを対象にし、どれか1つでもポーズ中なら止まります。**
 
@@ -195,7 +195,7 @@ Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表�
 
 ### ポーズカテゴリーの生成
 
-**入口**: `Project Settings > SymphonyFramework > Pause Category`
+**入口**: `Project Settings > SymphonyFramework > Fermata`
 
 カテゴリー名を登録して「設定を保存してinterfaceを生成」を押すと、`IPausable`を継承した空のinterfaceを生成します。**名前は`I`と`Pausable`で挟まれます**（`Gameplay` → `IGameplayPausable`）。生成される名前は入力欄の隣に表示されます。
 

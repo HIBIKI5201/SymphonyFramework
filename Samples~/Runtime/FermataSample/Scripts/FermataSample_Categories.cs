@@ -8,7 +8,7 @@ namespace SymphonyFramework.Samples.FermataSample
     /// <remarks>
     ///     カテゴリーは<see cref="IPausable"/>を継承した空のinterfaceである。
     ///     このサンプルでは手で書いているが、
-    ///     <c>Project Settings > SymphonyFramework > Pause Category</c> から生成もできる。
+    ///     <c>Project Settings > SymphonyFramework > Fermata</c> から生成もできる。
     /// </remarks>
     public interface IFermataSample_GameplayPausable : IPausable { }
 

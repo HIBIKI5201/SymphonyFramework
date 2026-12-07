@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## [7.1.1] - 2026-12-07
+Project Settings の各画面を UI Toolkit で作り直し、セットアップウィンドウと同じテーマへそろえました。
+
+### Change
+
+- **`Project Settings > SymphonyFramework` 配下の画面（ルート / Manuscript / Build Validation / Asset Store Tools Packager）を UI Toolkit で作り直しました。** 見出し・カード・補足の見た目が Symphony Administrator とセットアップウィンドウにそろいます。設定項目と保存のタイミングは変わりません。
+- **`Project Settings > SymphonyFramework > Pause Category` を `Fermata` ページへ移しました。** ポーズカテゴリーの登録と interface の生成はこのページで行います。セットアップで Fermata を無効にしている間は、その旨をページの先頭に表示します。
+- 各画面のドキュメントボタンの表記を、管理パネルと同じ `ドキュメント` にしました。
+
 ## [7.1.0] - 2026-12-07
 新しく導入したプロジェクトでは全ての機能を無効で始め、セットアップウィンドウで使う機能を選べるようにしました。あわせて、Editor画面が共有するテーマを切り出しました。
 

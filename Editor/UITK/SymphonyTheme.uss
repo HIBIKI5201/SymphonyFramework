@@ -362,3 +362,76 @@
     background-color: rgb(190, 152, 252);
     color: rgb(13, 17, 23);
 }
+
+/* ---- 設定画面の部品 ---- */
+
+.symphony-button-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-self: stretch;
+    margin-top: 4px;
+}
+
+.symphony-button-row .button {
+    width: auto;
+    height: 24px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.symphony-field {
+    align-self: stretch;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.symphony-string-list {
+    align-self: stretch;
+}
+
+.symphony-string-list__row {
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+}
+
+.symphony-string-list__field {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.symphony-string-list__description {
+    min-width: 140px;
+    margin-left: 6px;
+}
+
+.symphony-string-list__remove {
+    width: 26px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.symphony-string-list__add {
+    align-self: flex-start;
+    width: auto;
+    height: 24px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.symphony-tree__children {
+    margin-left: 16px;
+}
+
+.symphony-tree__row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.symphony-card__subtitle {
+    -unity-font-style: bold;
+    color: rgb(145, 152, 161);
+    font-size: 12px;
+    margin-top: 8px;
+    margin-bottom: 2px;
+}

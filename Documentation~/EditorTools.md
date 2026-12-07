@@ -15,7 +15,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | [メインツールバー拡張](#メインツールバー拡張) | Main Toolbar の音符アイコン付き`Symphony Framework`プルダウン |
 | [セットアップ](#セットアップ) | `Window > SymphonyFramework > Setup`。新規導入時は自動で開く |
 | [Symphony Administrator](#symphony-administrator) | `Window > SymphonyFramework > Symphony Administrator` |
-| [ドキュメント表示](#ドキュメント表示) | `Window > SymphonyFramework > Documentation`、各Project Settings画面の `ドキュメントを開く` |
+| [ドキュメント表示](#ドキュメント表示) | `Window > SymphonyFramework > Documentation`、各Project Settings画面の `ドキュメント` |
 | [Framework設定](#framework設定) | `Project Settings > SymphonyFramework` |
 | [Manuscript設定](./Modules/Manuscript.md#editor機能) | `Project Settings > SymphonyFramework > Manuscript` |
 | [Asset Store Tools Packager設定](./Modules/AssetStoreToolsPackager.md#asset-store-tools-packager設定) | `Project Settings > SymphonyFramework > Asset Store Tools Packager` |
@@ -29,7 +29,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | [ログのファイル出力](./Modules/Debug.md#editor機能) | 自動実行 |
 | [McpTools](./Modules/Debug.md#機能一覧) | メニューなし。外部ツールから呼ぶ |
 | [アセット保護](#アセット保護) | 自動実行。強さは`Project Settings > SymphonyFramework` |
-| [ポーズカテゴリーの生成](./Modules/Fermata.md#ポーズカテゴリーの生成) | `Project Settings > SymphonyFramework > Pause Category`。設定した名前から `IPausable` を継承した空のinterfaceを生成する |
+| [ポーズカテゴリーの生成](./Modules/Fermata.md#ポーズカテゴリーの生成) | `Project Settings > SymphonyFramework > Fermata`。設定した名前から `IPausable` を継承した空のinterfaceを生成する |
 | [Build Validation](./Modules/BuildValidation.md) | `Project Settings > SymphonyFramework > Build Validation`、`Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` / `Validate Fonts` |
 | [Suiteの依存検証](./Modules/Suite.md#editor機能) | `SuiteAsset` のInspector。依存グラフの検証結果と実行層を表示する |
 | [Inspector属性](./Modules/InspectorAttributes.md#editor機能) | 利用側のフィールドへ属性を付ける |
@@ -135,10 +135,11 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 | --- | --- |
 | `Window > SymphonyFramework > Documentation` | 索引（`Documentation~/Html/index.html`） |
 | Symphony Administrator の各パネル右上の `ドキュメント` | そのパネルに対応するモジュール文書 |
-| `Project Settings > SymphonyFramework` の `ドキュメントを開く` | この文書（Editor機能） |
-| `Project Settings > SymphonyFramework > Manuscript` の `ドキュメントを開く` | [Manuscript](./Modules/Manuscript.md) |
-| `Project Settings > SymphonyFramework > Asset Store Tools Packager` の `ドキュメントを開く` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
-| `Project Settings > SymphonyFramework > Build Validation` の `ドキュメントを開く` | [Build Validation](./Modules/BuildValidation.md) |
+| `Project Settings > SymphonyFramework` の `ドキュメント` | この文書（Editor機能） |
+| `Project Settings > SymphonyFramework > Manuscript` の `ドキュメント` | [Manuscript](./Modules/Manuscript.md) |
+| `Project Settings > SymphonyFramework > Asset Store Tools Packager` の `ドキュメント` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
+| `Project Settings > SymphonyFramework > Build Validation` の `ドキュメント` | [Build Validation](./Modules/BuildValidation.md) |
+| `Project Settings > SymphonyFramework > Fermata` の `ドキュメント` | [Fermata](./Modules/Fermata.md) |
 
 **コードから開く**: `SymphonyFramework.Editor.Documentation.Open(DocumentPageEnum)`。Editor専用の公開APIです。
 
