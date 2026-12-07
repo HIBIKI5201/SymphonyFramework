@@ -59,6 +59,8 @@ namespace SymphonyFramework.Editor
                     "hud",
                     "shortcut",
                     "input action",
+                    "setup",
+                    "feature",
                 }),
             };
 
@@ -78,6 +80,8 @@ namespace SymphonyFramework.Editor
         private static void IMGUI(string searchContext)
         {
             DocumentationGUI.DrawOpenButton(DocumentPageEnum.EditorTools);
+
+            DrawFeatureSelection();
 
             UserSettingConfig config =
                 EditorConfigProvider.GetConfig<UserSettingConfig>();
@@ -118,6 +122,30 @@ namespace SymphonyFramework.Editor
 
             EditorGUILayout.Space();
             DrawDebugHUDShortcut();
+        }
+
+        /// <summary> 有効なモジュールの一覧と、セットアップウィンドウを開くボタンを描画する。 </summary>
+        private static void DrawFeatureSelection()
+        {
+            EditorGUILayout.LabelField("Features", EditorStyles.boldLabel);
+
+            FeatureSelection selection =
+                FeatureSelection.FromConfig(FeatureSetupInitializer.LoadConfig());
+            List<string> enabledNames = new();
+            for (int i = 0; i < FeatureSelection.AllKinds.Count; i++)
+            {
+                FeatureKindEnum kind = FeatureSelection.AllKinds[i];
+                if (selection.IsEnabled(kind)) { enabledNames.Add(kind.ToString()); }
+            }
+
+            string summary = 0 < enabledNames.Count
+                ? "有効なモジュール: " + string.Join(", ", enabledNames)
+                : "有効なモジュールはありません。";
+            EditorGUILayout.HelpBox(summary, MessageType.None);
+
+            if (GUILayout.Button("セットアップを開く")) { SetupWindow.ShowWindow(); }
+
+            EditorGUILayout.Space();
         }
 
         /// <summary> Debug HUDの表示切り替えInput Actionを描画する。 </summary>

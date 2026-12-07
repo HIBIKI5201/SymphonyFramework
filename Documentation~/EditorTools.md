@@ -13,6 +13,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | 機能 | 入口 |
 | --- | --- |
 | [メインツールバー拡張](#メインツールバー拡張) | Main Toolbar の音符アイコン付き`Symphony Framework`プルダウン |
+| [セットアップ](#セットアップ) | `Window > SymphonyFramework > Setup`。新規導入時は自動で開く |
 | [Symphony Administrator](#symphony-administrator) | `Window > SymphonyFramework > Symphony Administrator` |
 | [ドキュメント表示](#ドキュメント表示) | `Window > SymphonyFramework > Documentation`、各Project Settings画面の `ドキュメントを開く` |
 | [Framework設定](#framework設定) | `Project Settings > SymphonyFramework` |
@@ -43,6 +44,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset` | enum自動生成の有効・無効 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset` | ビルド前検証の有効・無効、UXMLの起点、フォントの検証条件 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset` | Packagerの入出力パス | 含める（プロジェクト共有） |
+| `Assets/Resources/SymphonyFramework/FeatureConfig.asset` | 初期化するRuntimeモジュールの選択と、セットアップ完了の印 | 含める（プロジェクト共有） |
 | `UserSettings/SymphonyFramework/UserSettingConfig.asset` | アセット保護の強さ、Partituraのログ設定、ManuscriptのPlay Mode持ち越し | **含めない（開発者ごと）** |
 | `Assets/Resources/SymphonyFramework/*.asset` | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | 含める |
 | `<Asset Store Tools Path>/PackagerConfig.json` | Packagerの除外フォルダと強制包含拡張子 | 含める |
@@ -61,6 +63,37 @@ Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操�
 | `Scene Init` | 次回のPlay Mode開始時に初期シーン処理を実行するか切り替える |
 
 `Scene Init`は選択のたびにチェック状態を反転します。`Assets/Resources/SymphonyFramework/SceneLoadConfig.asset`の設定を変更するため、プロジェクト共有の差分になります。プルダウンを非表示にした場合は、メインツールバーのコンテキストメニューにある`Symphony Framework`グループから再表示できます。
+
+---
+
+## セットアップ
+
+使う機能を選ぶウィンドウです。新しく導入したプロジェクトは全ての機能が無効の状態で始まり、このウィンドウでONにした機能だけが動きます。
+
+**入口**: `Window > SymphonyFramework > Setup`、`Project Settings > SymphonyFramework` の `セットアップを開く`。**新規導入時はEditorの初期化後に自動で開きます。**
+
+**項目**:
+
+| 区分 | 機能 | OFFのとき |
+| --- | --- | --- |
+| Runtime モジュール | Manuscript / Fermata / Partitura / Attacca / Suite / Sonority / Debug HUD | Play開始時に初期化しない。公開APIは `NotInitializedException`（Try形式は失敗を返す）。Attaccaが無効なら初期シーン処理も行わない |
+| Editor 機能 | Auto Enum Generator | 自動生成enumの初回生成と自動更新を行わない |
+| Editor 機能 | Build Validation | ビルド前の検証を行わない |
+
+**操作**:
+
+- `すべてON` / `すべてOFF` で一括で切り替えられます。
+- `適用して閉じる` を押すまで保存しません。押さずに閉じた場合、次にEditorを起動したときにもう一度開きます。
+- **Suite は Attacca を必要とします。** Suite をONにすると Attacca もONになり、Attacca をOFFにすると Suite もOFFになります。
+- 各行の `ドキュメント` で、その機能の文書が開きます。
+
+**注意点**:
+
+- **7.0.0以前から使っているプロジェクトを更新した場合は、全ての機能を有効にした `FeatureConfig.asset` を作り、ウィンドウは開きません。** 既存の設定アセット（`SceneLoadConfig` など）が1つでもあれば既存プロジェクトとみなします。
+- `FeatureConfig.asset` が見つからないビルドでは、全ての機能を有効として扱います。
+- **`Tween.PausableTweening` は Fermata のポーズ状態を読みます。** Fermata をOFFにした状態で呼ぶと `NotInitializedException` になります。ポーズに追従しない `Tween.Tweening` は Fermata が無くても使えます。
+- Editor 機能のON／OFFは、それぞれの既存の設定（`AutoEnumGeneratorConfig`、`BuildValidationConfig`）へ保存します。細かな設定は Project Settings の各画面で行ってください。Auto Enum Generator をONにするとシーン一覧の自動更新が有効になり、OFFにするとシーン一覧・タグ・レイヤーの自動更新がすべて無効になります。
+- バッチモード（CI）ではウィンドウを開きません。
 
 ---
 
@@ -131,6 +164,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 | 項目 | 内容 |
 | --- | --- |
+| Features | 有効なRuntimeモジュールの一覧と、セットアップを開くボタン |
 | Asset Protection Mode | Framework配下のアセット移動に対する保護の強さ。`Enabled` / `Warning` / `Disabled` |
 | Partitura Logs | 登録、取得、破棄のEditorログを開発者ごとに切り替える |
 | Debug HUD Shortcut | EditorとDevelopment BuildでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
@@ -178,7 +212,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 | 種別 | アセット | 置き場 |
 | --- | --- | --- |
-| Runtime（`ScriptableObject`） | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` | `Assets/Resources/SymphonyFramework/` |
+| Runtime（`ScriptableObject`） | `FeatureConfig` / `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` | `Assets/Resources/SymphonyFramework/` |
 | Editor（`ScriptableSingleton`） | `AutoEnumGeneratorConfig` | `ProjectSettings/Packages/symphonyframework/` |
 | Editor（`ScriptableSingleton`） | `UserSettingConfig` | `UserSettings/SymphonyFramework/` |
 

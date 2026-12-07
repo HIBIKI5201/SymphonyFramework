@@ -61,43 +61,69 @@ namespace SymphonyFramework.Composition
                 // ここへ登録した処理は、その回のUpdate.ScriptRunBehaviourUpdate（Start呼び出しを含む）より必ず先に走る。
                 LifecycleLoop.Install(RunFrameworkLifecycleTick);
 
+                // セットアップで選択したモジュールだけを初期化する。設定が無い場合は全モジュールを有効として扱う。
+                FeatureSelection features =
+                    FeatureSelection.FromConfig(ConfigProvider.GetConfig<FeatureConfig>());
+
                 // Save → Pause → Service → Scene → Audio → HUDの起動契約を保ち、途中失敗時も成功済み処理を逆順で戻せるようにする。
-                ManuscriptInitializer.Initialize(ResolveSaveDataLoader);
-                RecordInitializedSubsystem(Manuscript.ResetRuntimeState);
+                if (features.IsEnabled(FeatureKindEnum.Manuscript))
+                {
+                    ManuscriptInitializer.Initialize(ResolveSaveDataLoader);
+                    RecordInitializedSubsystem(Manuscript.ResetRuntimeState);
+                }
 
-                Fermata.Initialize();
-                RecordInitializedSubsystem(Fermata.ResetRuntimeState);
+                if (features.IsEnabled(FeatureKindEnum.Fermata))
+                {
+                    Fermata.Initialize();
+                    RecordInitializedSubsystem(Fermata.ResetRuntimeState);
+                }
 
-                HostComponent serviceHost =
-                    systemObjectFactory.CreateComponent<HostComponent>(
-                        nameof(HostComponent));
-                Partitura.Initialize(serviceHost);
-                RecordInitializedSubsystem(Partitura.ResetRuntimeState);
-                RecordFrameworkTick(Partitura.FlushPendingRegistrations);
+                if (features.IsEnabled(FeatureKindEnum.Partitura))
+                {
+                    HostComponent serviceHost =
+                        systemObjectFactory.CreateComponent<HostComponent>(
+                            nameof(HostComponent));
+                    Partitura.Initialize(serviceHost);
+                    RecordInitializedSubsystem(Partitura.ResetRuntimeState);
+                    RecordFrameworkTick(Partitura.FlushPendingRegistrations);
+                }
 
-                Attacca.Initialize();
-                RecordInitializedSubsystem(Attacca.ResetRuntimeState);
+                if (features.IsEnabled(FeatureKindEnum.Attacca))
+                {
+                    Attacca.Initialize();
+                    RecordInitializedSubsystem(Attacca.ResetRuntimeState);
+                }
 
                 // SuiteはScene Loadの操作を土台にするため、必ずその後段で初期化する。
-                Suite.Initialize(Attacca.CurrentService);
-                RecordInitializedSubsystem(Suite.ResetRuntimeState);
+                // FeatureSelectionはAttaccaが無効ならSuiteも無効へ正規化している。
+                if (features.IsEnabled(FeatureKindEnum.Suite))
+                {
+                    Suite.Initialize(Attacca.CurrentService);
+                    RecordInitializedSubsystem(Suite.ResetRuntimeState);
 
-                // Suiteが保持中のシーンをAttaccaの単体アンロードから守る。
-                Attacca.SetSuiteHoldQuery(Suite.IsSceneHeld);
+                    // Suiteが保持中のシーンをAttaccaの単体アンロードから守る。
+                    Attacca.SetSuiteHoldQuery(Suite.IsSceneHeld);
+                }
 
-                Sonority.Initialize(
-                    ConfigProvider.GetConfig<AudioConfig>(),
-                    systemObjectFactory);
-                RecordInitializedSubsystem(Sonority.ResetRuntimeState);
+                if (features.IsEnabled(FeatureKindEnum.Sonority))
+                {
+                    Sonority.Initialize(
+                        ConfigProvider.GetConfig<AudioConfig>(),
+                        systemObjectFactory);
+                    RecordInitializedSubsystem(Sonority.ResetRuntimeState);
+                }
 
-                DebugHUDConfig debugHUDConfig =
-                    ConfigProvider.GetConfig<DebugHUDConfig>();
-                HUD.Initialize(
-                    systemObjectFactory,
-                    debugHUDConfig?.ToggleAction,
-                    Debug.isDebugBuild,
-                    new HUDViewModel());
-                RecordInitializedSubsystem(HUD.ResetRuntimeState);
+                if (features.IsEnabled(FeatureKindEnum.DebugHUD))
+                {
+                    DebugHUDConfig debugHUDConfig =
+                        ConfigProvider.GetConfig<DebugHUDConfig>();
+                    HUD.Initialize(
+                        systemObjectFactory,
+                        debugHUDConfig?.ToggleAction,
+                        Debug.isDebugBuild,
+                        new HUDViewModel());
+                    RecordInitializedSubsystem(HUD.ResetRuntimeState);
+                }
 
                 // package-wideな終了通知をOrchestratorだけが購読し、全サブシステムを一括して逆順に終了する。
                 _destroyRegistration =
@@ -124,6 +150,9 @@ namespace SymphonyFramework.Composition
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void GameAfterSceneLoaded()
         {
+            // セットアップでAttaccaを無効にした場合は、初期シーン処理を行わない。
+            if (!Attacca.IsInitialized) { return; }
+
             // InspectorとProject Settingsで構成された内部設定を、初期シーンの準備完了後に適用する。
             SceneLoadConfig config =
                 ConfigProvider.GetConfig<SceneLoadConfig>();
@@ -132,7 +161,7 @@ namespace SymphonyFramework.Composition
             SuiteAsset[] initializeSuites = config?.InitializeSuiteList;
             IReadOnlyCollection<string> suiteSceneNames = null;
             Func<Task<bool>> loadSuitesAsync = null;
-            if (initializeSuites != null && 0 < initializeSuites.Length)
+            if (Suite.IsInitialized && initializeSuites != null && 0 < initializeSuites.Length)
             {
                 suiteSceneNames = Suite.CollectSceneNames(initializeSuites);
                 loadSuitesAsync = () => Suite.LoadInitialAsync(initializeSuites);

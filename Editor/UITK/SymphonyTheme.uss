@@ -1,0 +1,365 @@
+/*
+ * Symphony Framework のEditor画面が共有するテーマ。
+ * Symphony Administrator、Setup、Project Settings、各ウィンドウはこのUSSを読み込み、
+ * ルート要素へ .symphony-root を付けて同じ配色と部品を使う。
+ *
+ * 配色:
+ *   背景        rgb(13, 17, 23)    カード      rgb(22, 27, 34)
+ *   枠線        rgb(61, 68, 77)    アクセント  rgb(171, 125, 248)
+ *   文字        rgb(230, 237, 243) 補足文字    rgb(145, 152, 161)
+ *   成功        rgb(63, 185, 80)   注意        rgb(240, 136, 62)   エラー  rgb(248, 81, 73)
+ */
+
+.symphony-root {
+    background-color: rgb(13, 17, 23);
+    padding-top: 8px;
+    padding-right: 8px;
+    padding-bottom: 8px;
+    padding-left: 8px;
+}
+
+.title {
+    -unity-font-style: bold;
+    color: rgb(230, 237, 243);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+    width: 100%;
+    white-space: pre-wrap;
+    margin-top: 4px;
+    margin-right: 0;
+    margin-bottom: 8px;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 4px;
+    padding-left: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(171, 125, 248, 0.45);
+}
+
+.base {
+    border-top-width: 2px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    background-color: rgb(22, 27, 34);
+    border-top-color: rgb(171, 125, 248);
+    border-left-color: rgb(61, 68, 77);
+    border-right-color: rgb(61, 68, 77);
+    border-bottom-color: rgb(61, 68, 77);
+    padding-top: 10px;
+    padding-right: 10px;
+    padding-bottom: 10px;
+    padding-left: 10px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    align-content: center;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.base ListView {
+    background-color: rgb(13, 17, 23);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.text {
+    color: rgb(230, 237, 243);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+.button {
+    background-color: rgb(28, 33, 40);
+    color: rgb(230, 237, 243);
+    margin-top: 3px;
+    margin-right: 3px;
+    margin-bottom: 3px;
+    margin-left: 3px;
+    padding-top: 2px;
+    padding-right: 6px;
+    padding-bottom: 2px;
+    padding-left: 6px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-left-color: rgb(61, 68, 77);
+    border-right-color: rgb(61, 68, 77);
+    border-top-color: rgb(61, 68, 77);
+    border-bottom-color: rgb(61, 68, 77);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out-sine;
+    font-size: 13px;
+}
+
+.button:hover {
+    scale: 1.03 1.03;
+    background-color: rgba(171, 125, 248, 0.16);
+    border-left-color: rgb(171, 125, 248);
+    border-right-color: rgb(171, 125, 248);
+    border-top-color: rgb(171, 125, 248);
+    border-bottom-color: rgb(171, 125, 248);
+    color: rgb(255, 255, 255);
+    transition-duration: 0.1s;
+    transition-timing-function: ease-in-sine;
+}
+
+.button:active {
+    scale: 0.97 0.97;
+    background-color: rgba(171, 125, 248, 0.28);
+    border-left-color: rgb(171, 125, 248);
+    border-right-color: rgb(171, 125, 248);
+    border-top-color: rgb(171, 125, 248);
+    border-bottom-color: rgb(171, 125, 248);
+    transition-duration: 0.05s;
+    transition-timing-function: ease-in-circ;
+}
+
+.document-button {
+    align-self: flex-end;
+    width: auto;
+    height: auto;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 2px;
+    margin-left: 0;
+    padding-top: 2px;
+    padding-right: 8px;
+    padding-bottom: 2px;
+    padding-left: 8px;
+    background-color: rgba(171, 125, 248, 0.14);
+    color: rgb(171, 125, 248);
+    font-size: 11px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-left-color: rgba(171, 125, 248, 0.45);
+    border-right-color: rgba(171, 125, 248, 0.45);
+    border-top-color: rgba(171, 125, 248, 0.45);
+    border-bottom-color: rgba(171, 125, 248, 0.45);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.document-button:hover {
+    color: rgb(230, 237, 243);
+    background-color: rgba(171, 125, 248, 0.26);
+    border-left-color: rgb(171, 125, 248);
+    border-right-color: rgb(171, 125, 248);
+    border-top-color: rgb(171, 125, 248);
+    border-bottom-color: rgb(171, 125, 248);
+}
+
+/* ---- 見出し ---- */
+
+.symphony-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 6px;
+    padding-right: 4px;
+    padding-bottom: 8px;
+    padding-left: 4px;
+    margin-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(171, 125, 248, 0.45);
+}
+
+.symphony-header__title {
+    -unity-font-style: bold;
+    font-size: 20px;
+    color: rgb(230, 237, 243);
+}
+
+.symphony-header__version {
+    font-size: 11px;
+    color: rgb(171, 125, 248);
+    -unity-text-align: lower-right;
+}
+
+.symphony-subtitle {
+    color: rgb(145, 152, 161);
+    font-size: 12px;
+    white-space: normal;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+.symphony-section-title {
+    -unity-font-style: bold;
+    color: rgb(230, 237, 243);
+    font-size: 13px;
+    align-self: stretch;
+    margin-top: 6px;
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(61, 68, 77);
+}
+
+/* ---- カード（.base を左詰めで使う版） ---- */
+
+.symphony-card {
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+/* ---- 行 ---- */
+
+.symphony-row {
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    min-height: 32px;
+    padding-top: 4px;
+    padding-right: 6px;
+    padding-bottom: 4px;
+    padding-left: 6px;
+    margin-top: 1px;
+    margin-bottom: 1px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.symphony-row:hover {
+    background-color: rgba(171, 125, 248, 0.08);
+}
+
+.symphony-row__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.symphony-row__label {
+    color: rgb(230, 237, 243);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.symphony-row__description {
+    color: rgb(145, 152, 161);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.symphony-row__note {
+    color: rgb(171, 125, 248);
+    font-size: 11px;
+}
+
+/* ---- トグル ---- */
+
+.symphony-toggle {
+    margin-left: 8px;
+    margin-right: 4px;
+}
+
+.symphony-toggle #unity-checkmark {
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-left-color: rgb(61, 68, 77);
+    border-right-color: rgb(61, 68, 77);
+    border-top-color: rgb(61, 68, 77);
+    border-bottom-color: rgb(61, 68, 77);
+    background-color: rgb(13, 17, 23);
+}
+
+.symphony-toggle:checked #unity-checkmark {
+    background-color: rgb(171, 125, 248);
+    border-left-color: rgb(171, 125, 248);
+    border-right-color: rgb(171, 125, 248);
+    border-top-color: rgb(171, 125, 248);
+    border-bottom-color: rgb(171, 125, 248);
+    -unity-background-image-tint-color: rgb(13, 17, 23);
+}
+
+/* ---- 補足ボックス ---- */
+
+.symphony-help {
+    align-self: stretch;
+    white-space: normal;
+    color: rgb(230, 237, 243);
+    font-size: 12px;
+    padding-top: 6px;
+    padding-right: 8px;
+    padding-bottom: 6px;
+    padding-left: 8px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    border-left-width: 3px;
+    border-left-color: rgb(171, 125, 248);
+    background-color: rgba(171, 125, 248, 0.08);
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.symphony-help--warning {
+    border-left-color: rgb(240, 136, 62);
+    background-color: rgba(240, 136, 62, 0.10);
+}
+
+/* ---- 下部の操作列 ---- */
+
+.symphony-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top-width: 1px;
+    border-top-color: rgb(61, 68, 77);
+}
+
+.symphony-footer .button {
+    width: auto;
+    height: 28px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.symphony-footer__spacer {
+    flex-grow: 1;
+}
+
+.button--primary {
+    background-color: rgb(171, 125, 248);
+    color: rgb(13, 17, 23);
+    -unity-font-style: bold;
+    border-left-color: rgb(171, 125, 248);
+    border-right-color: rgb(171, 125, 248);
+    border-top-color: rgb(171, 125, 248);
+    border-bottom-color: rgb(171, 125, 248);
+}
+
+.button--primary:hover {
+    background-color: rgb(190, 152, 252);
+    color: rgb(13, 17, 23);
+}

@@ -86,7 +86,8 @@ namespace SymphonyFramework.Editor
             bool hasAssetChanges = false;
 
             // 利用側プロジェクトにenum出力先が無ければ、初回分をまとめて生成する。
-            if (!Directory.Exists(EditorConstant.ENUM_PATH))
+            // 新規導入ではセットアップでenum自動生成を有効にするまで生成物を作らない。
+            if (!Directory.Exists(EditorConstant.ENUM_PATH) && IsInitialEnumGenerationAllowed())
             {
                 AutoEnumGenerator.SceneListEnumGenerate(false);
                 AutoEnumGenerator.TagsEnumGenerate(false);
@@ -120,6 +121,16 @@ namespace SymphonyFramework.Editor
             hasAssetChanges |= PauseCategoryGenerator.MigrateLegacyAssembly();
 
             return hasAssetChanges;
+        }
+
+        /// <summary>
+        ///     自動生成enumの初回生成を行ってよいかを返す。
+        /// </summary>
+        /// <returns> セットアップが完了しており、enum自動生成が有効な場合はtrue。 </returns>
+        private static bool IsInitialEnumGenerationAllowed()
+        {
+            return FeatureSetupInitializer.IsSetupCompleted()
+                && EditorFeatureUtility.IsEnabled(EditorFeatureKindEnum.AutoEnumGenerator);
         }
 
         /// <summary>
