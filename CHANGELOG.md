@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## [7.3.0] - 2026-12-14
+Unity 6.7 で Suite がコンパイルできない問題を直し、オブジェクトの識別子を取る共通ユーティリティを加えました。
+
+### Add
+
+- **`SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(Object)` を加えました。** Unity オブジェクトの識別子を `ulong` で返します。Unity 6.4 以降は `EntityId`、それより前は `GetInstanceID()` を使い、バージョンの違いを利用側から隠します。null なら 0 を返します。
+
+### Fix
+
+- **Unity 6.7 で `Object.GetInstanceID()` がコンパイルエラー（CS0619）になる問題を直しました。** Suite は同名ブロックが同じアセット由来かの判定に `GetInstanceID()` を使っていましたが、`ObjectIdUtil` に置き換えました。PartituraSample も同様です。
+
 ## [7.2.0] - 2026-12-08
 Symphony Administrator をカテゴリーに分け、ほぼすべてのモジュールとEditor機能を確認できるようにしました。
 

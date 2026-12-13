@@ -33,7 +33,7 @@ namespace SymphonyFramework.SuiteModule
         ///     ブロックの全シーンを依存順にロードする。
         /// </summary>
         /// <param name="suiteName"> ブロック名。 </param>
-        /// <param name="assetInstanceId"> 由来するアセットのインスタンスID。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
         /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
         /// <param name="progress"> ブロック全体の進捗の通知先。 </param>
         /// <param name="token"> 処理を中断するトークン。 </param>
@@ -42,7 +42,7 @@ namespace SymphonyFramework.SuiteModule
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、またはアンロード中の場合。 </exception>
         internal async Task<bool> LoadBlock(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IReadOnlyList<SuiteEntry> entries,
             IProgress<float> progress,
             CancellationToken token)
@@ -100,14 +100,14 @@ namespace SymphonyFramework.SuiteModule
         ///     ブロックの保持を解き、保持が残らないシーンだけをアンロードする。
         /// </summary>
         /// <param name="suiteName"> ブロック名。 </param>
-        /// <param name="assetInstanceId"> 由来するアセットのインスタンスID。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
         /// <param name="progress"> ブロック全体の進捗の通知先。 </param>
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> アンロードが必要なシーンをすべて処理できた場合はtrue。 </returns>
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、またはロード中の場合。 </exception>
         internal async Task<bool> UnloadBlock(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IProgress<float> progress,
             CancellationToken token)
         {
@@ -393,7 +393,7 @@ namespace SymphonyFramework.SuiteModule
         private static void EnsureSameAsset(
             SuiteLoadEntity entity,
             string suiteName,
-            int assetInstanceId)
+            ulong assetInstanceId)
         {
             // 名前が衝突したまま進めると、片方のアセットの保持がもう片方の操作で解かれる。
             if (entity.AssetInstanceId == assetInstanceId) { return; }
