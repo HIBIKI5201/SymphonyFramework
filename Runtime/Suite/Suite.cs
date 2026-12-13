@@ -50,7 +50,7 @@ namespace SymphonyFramework.SuiteModule
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadBlock(
                     block.SuiteName,
-                    block.GetInstanceID(),
+                    SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(block),
                     block.Entries,
                     progress,
                     token));
@@ -79,7 +79,7 @@ namespace SymphonyFramework.SuiteModule
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.UnloadBlock(
                     block.SuiteName,
-                    block.GetInstanceID(),
+                    SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(block),
                     progress,
                     token));
         }
@@ -129,6 +129,7 @@ namespace SymphonyFramework.SuiteModule
         private static SuiteService _service;
         private static SuiteQuery _query;
         private static SuiteViewModel _viewModel;
+
 
         /// <summary> Suiteが初期化済みかどうか。 </summary>
         internal static bool IsInitialized =>
@@ -232,7 +233,7 @@ namespace SymphonyFramework.SuiteModule
 
                     bool isLoaded = await _service.LoadBlock(
                         suite.SuiteName,
-                        suite.GetInstanceID(),
+                        SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(suite),
                         suite.Entries,
                         null,
                         CancellationToken.None);

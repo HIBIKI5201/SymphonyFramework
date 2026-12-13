@@ -493,7 +493,7 @@ namespace SymphonyFramework.Tests
         /// <returns> ロードに成功した場合はtrue。 </returns>
         private bool Load(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IReadOnlyList<SuiteEntry> entries,
             IProgress<float> progress = null)
         {
@@ -510,7 +510,7 @@ namespace SymphonyFramework.Tests
         /// <param name="suiteName"> ブロック名。 </param>
         /// <param name="assetInstanceId"> アセットのインスタンスID。 </param>
         /// <returns> アンロードに成功した場合はtrue。 </returns>
-        private bool Unload(string suiteName, int assetInstanceId)
+        private bool Unload(string suiteName, ulong assetInstanceId)
         {
             return _service
                 .UnloadBlock(suiteName, assetInstanceId, null, CancellationToken.None)
