@@ -33,7 +33,7 @@ namespace SymphonyFramework.SuiteModule
         ///     ブロックの全シーンを依存順にロードする。
         /// </summary>
         /// <param name="suiteName"> ブロック名。 </param>
-        /// <param name="assetInstanceId"> 由来するアセットのインスタンスID。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
         /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
         /// <param name="progress"> ブロック全体の進捗の通知先。 </param>
         /// <param name="token"> 処理を中断するトークン。 </param>
@@ -100,7 +100,7 @@ namespace SymphonyFramework.SuiteModule
         ///     ブロックの保持を解き、保持が残らないシーンだけをアンロードする。
         /// </summary>
         /// <param name="suiteName"> ブロック名。 </param>
-        /// <param name="assetInstanceId"> 由来するアセットのインスタンスID。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
         /// <param name="progress"> ブロック全体の進捗の通知先。 </param>
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> アンロードが必要なシーンをすべて処理できた場合はtrue。 </returns>
