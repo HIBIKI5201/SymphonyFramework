@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -51,7 +50,7 @@ namespace SymphonyFramework.SuiteModule
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadBlock(
                     block.SuiteName,
-                    GetAssetId(block),
+                    SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(block),
                     block.Entries,
                     progress,
                     token));
@@ -80,7 +79,7 @@ namespace SymphonyFramework.SuiteModule
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.UnloadBlock(
                     block.SuiteName,
-                    GetAssetId(block),
+                    SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(block),
                     progress,
                     token));
         }
@@ -131,21 +130,6 @@ namespace SymphonyFramework.SuiteModule
         private static SuiteQuery _query;
         private static SuiteViewModel _viewModel;
 
-        /// <summary> アセットごとに振った識別番号。アセットが破棄されると対応も消える。 </summary>
-        private static readonly ConditionalWeakTable<SuiteAsset, object> _assetIds = new();
-        private static int _nextAssetId;
-
-        /// <summary>
-        ///     同名ブロックが同じアセット由来か判定するための識別番号を返す。
-        /// </summary>
-        /// <remarks>
-        ///     Unity 6.4 以降で GetInstanceID が廃止されたため、アセットごとに番号を振って代わりに使う。
-        ///     EntityId を int へ縮めるとバージョン情報が欠けるため使わない。
-        /// </remarks>
-        private static int GetAssetId(SuiteAsset asset)
-        {
-            return (int)_assetIds.GetValue(asset, _ => Interlocked.Increment(ref _nextAssetId));
-        }
 
         /// <summary> Suiteが初期化済みかどうか。 </summary>
         internal static bool IsInitialized =>
@@ -249,7 +233,7 @@ namespace SymphonyFramework.SuiteModule
 
                     bool isLoaded = await _service.LoadBlock(
                         suite.SuiteName,
-                        GetAssetId(suite),
+                        SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(suite),
                         suite.Entries,
                         null,
                         CancellationToken.None);

@@ -42,7 +42,7 @@ namespace SymphonyFramework.SuiteModule
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、またはアンロード中の場合。 </exception>
         internal async Task<bool> LoadBlock(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IReadOnlyList<SuiteEntry> entries,
             IProgress<float> progress,
             CancellationToken token)
@@ -107,7 +107,7 @@ namespace SymphonyFramework.SuiteModule
         /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、またはロード中の場合。 </exception>
         internal async Task<bool> UnloadBlock(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IProgress<float> progress,
             CancellationToken token)
         {
@@ -393,7 +393,7 @@ namespace SymphonyFramework.SuiteModule
         private static void EnsureSameAsset(
             SuiteLoadEntity entity,
             string suiteName,
-            int assetInstanceId)
+            ulong assetInstanceId)
         {
             // 名前が衝突したまま進めると、片方のアセットの保持がもう片方の操作で解かれる。
             if (entity.AssetInstanceId == assetInstanceId) { return; }

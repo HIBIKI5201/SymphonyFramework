@@ -7,7 +7,7 @@ namespace SymphonyFramework.SuiteModule
     ///     追跡中Suite 1件の実行計画と進行状態を保持する。
     /// </summary>
     /// <remarks>
-    ///     アセットの同一性は <see cref="AssetInstanceId" /> として整数で保持し、
+    ///     アセットの同一性は <see cref="AssetInstanceId" /> として Unity に依存しない数値で保持し、
     ///     Unityオブジェクトへの参照はDomainへ持ち込まない。
     /// </remarks>
     internal sealed class SuiteLoadEntity
@@ -25,7 +25,7 @@ namespace SymphonyFramework.SuiteModule
         /// <exception cref="ArgumentNullException"> layers、priorities、persistentSceneNamesのいずれかがnullの場合。 </exception>
         internal SuiteLoadEntity(
             string suiteName,
-            int assetInstanceId,
+            ulong assetInstanceId,
             IReadOnlyList<IReadOnlyList<string>> layers,
             IReadOnlyDictionary<string, int> priorities,
             IReadOnlyCollection<string> persistentSceneNames)
@@ -54,7 +54,7 @@ namespace SymphonyFramework.SuiteModule
         internal string SuiteName { get; }
 
         /// <summary> 由来するアセットのインスタンスID。 </summary>
-        internal int AssetInstanceId { get; }
+        internal ulong AssetInstanceId { get; }
 
         /// <summary> 依存順に並んだ実行層。 </summary>
         internal IReadOnlyList<IReadOnlyList<string>> Layers { get; }

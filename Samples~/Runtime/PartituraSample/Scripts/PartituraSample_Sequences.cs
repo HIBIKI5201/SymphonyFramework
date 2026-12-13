@@ -25,8 +25,8 @@ namespace SymphonyFramework.Samples.PartituraSample
             Camera camera = Partitura.Get<Camera>();
             PartituraSample_1 partituraSample_1 = Partitura.Get<PartituraSample_1>();
 
-            logBuilder.AppendLine($"Camera instance retrieved from Partitura | name: {camera.name}, id: {camera.GetInstanceID()}");
-            logBuilder.AppendLine($"PartituraSample_1 instance retrieved from Partitura | name: {partituraSample_1.name}, id: {partituraSample_1.GetInstanceID()}");
+            logBuilder.AppendLine($"Camera instance retrieved from Partitura | name: {camera.name}, id: {SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(camera)}");
+            logBuilder.AppendLine($"PartituraSample_1 instance retrieved from Partitura | name: {partituraSample_1.name}, id: {SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(partituraSample_1)}");
             Debug.Log(logBuilder.ToString());
             logBuilder.Clear();
 
@@ -39,14 +39,14 @@ namespace SymphonyFramework.Samples.PartituraSample
 
             camera = Partitura.Get<Camera>();
 
-            logBuilder.AppendLine($"Camera instance retrieved from Partitura | name: {camera.name}, id: {camera.GetInstanceID()}");
-            logBuilder.AppendLine($"PartituraSample_1 still exists because it is a singleton. | name: {partituraSample_1.name}, id: {partituraSample_1.GetInstanceID()}");
+            logBuilder.AppendLine($"Camera instance retrieved from Partitura | name: {camera.name}, id: {SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(camera)}");
+            logBuilder.AppendLine($"PartituraSample_1 still exists because it is a singleton. | name: {partituraSample_1.name}, id: {SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(partituraSample_1)}");
             Debug.Log(logBuilder.ToString());
             logBuilder.Clear();
 
             Debug.Log($"wait for register PartituraSample_2");
             PartituraSample_2 partituraSample_2 = await Partitura.GetAsync<PartituraSample_2>(10, destroyCancellationToken);
-            Debug.Log($"PartituraSample_2 was registered | {partituraSample_2.name}, id: {partituraSample_2.GetInstanceID()}");
+            Debug.Log($"PartituraSample_2 was registered | {partituraSample_2.name}, id: {SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(partituraSample_2)}");
 
             // コンストラクタ注入では、依存を渡す側のコードを型ごとに書かなくてよい。
             PartituraSample_Consumer consumer = Partitura.CreateInstance<PartituraSample_Consumer>();
