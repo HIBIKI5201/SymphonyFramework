@@ -29,13 +29,27 @@ namespace SymphonyFramework.Config
             InputAction action = new("Toggle Debug HUD", InputActionType.Button);
             action.AddBinding(new InputBinding
             {
+                id = new global::System.Guid(DEFAULT_COMPOSITE_BINDING_ID),
                 name = "ButtonWithTwoModifiers",
                 path = "ButtonWithTwoModifiers",
                 isComposite = true,
             });
-            AddCompositePart(action, "Modifier1", "<Keyboard>/shift");
-            AddCompositePart(action, "Modifier2", "<Keyboard>/d");
-            AddCompositePart(action, "Button", "<Keyboard>/p");
+            AddCompositePart(action, DEFAULT_MODIFIER1_BINDING_ID, "Modifier1", "<Keyboard>/shift");
+            AddCompositePart(action, DEFAULT_MODIFIER2_BINDING_ID, "Modifier2", "<Keyboard>/d");
+            AddCompositePart(action, DEFAULT_BUTTON_BINDING_ID, "Button", "<Keyboard>/p");
+
+            // Action本体のIDも固定化し、再生成時の不要なYAML差分・コンフリクトを防ぐ。
+            string serialized = JsonUtility.ToJson(action);
+            string fixedIdJson = serialized.Replace(
+                $"\"m_Id\":\"{action.id}\"",
+                $"\"m_Id\":\"{DEFAULT_ACTION_ID}\"");
+            InputAction deterministicAction = JsonUtility.FromJson<InputAction>(fixedIdJson);
+            if (deterministicAction != null)
+            {
+                action.Dispose();
+                return deterministicAction;
+            }
+
             return action;
         }
 
@@ -66,16 +80,24 @@ namespace SymphonyFramework.Config
 
         #region 内部処理
 
+        private const string DEFAULT_ACTION_ID = "8a1c3f4e-7b2d-4c9a-9e1f-0d6b2a4c8e10";
+        private const string DEFAULT_COMPOSITE_BINDING_ID = "8a1c3f4e-7b2d-4c9a-9e1f-0d6b2a4c8e11";
+        private const string DEFAULT_MODIFIER1_BINDING_ID = "8a1c3f4e-7b2d-4c9a-9e1f-0d6b2a4c8e12";
+        private const string DEFAULT_MODIFIER2_BINDING_ID = "8a1c3f4e-7b2d-4c9a-9e1f-0d6b2a4c8e13";
+        private const string DEFAULT_BUTTON_BINDING_ID = "8a1c3f4e-7b2d-4c9a-9e1f-0d6b2a4c8e14";
+
         /// <summary>
         ///     Input System の初期化状態に依存せず、Composite の part Binding を追加する。
         /// </summary>
         /// <param name="action"> part を追加する Input Action。 </param>
+        /// <param name="bindingId"> 固定する Binding ID。 </param>
         /// <param name="partName"> Composite の part 名。 </param>
         /// <param name="path"> part が参照する Control path。 </param>
-        private static void AddCompositePart(InputAction action, string partName, string path)
+        private static void AddCompositePart(InputAction action, string bindingId, string partName, string path)
         {
             action.AddBinding(new InputBinding
             {
+                id = new global::System.Guid(bindingId),
                 name = partName,
                 path = path,
                 isPartOfComposite = true,

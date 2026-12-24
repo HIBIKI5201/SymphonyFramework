@@ -59,7 +59,6 @@ namespace SymphonyFramework.Tests
             "AutoEnumGeneratorConfig",
             "AutoEnumGeneratorWindow",
             "DisplayTextAttribute",
-            "DisplayTextDecoratorDrawer",
             "EditorConstant",
             "EnumGenerator",
             "FolderGenerator",

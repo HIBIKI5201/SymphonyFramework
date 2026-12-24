@@ -31,7 +31,8 @@ namespace SymphonyFramework.Editor
         internal static bool EnsureConfig()
         {
             string path = ConfigProvider.GetFullPath<FeatureConfig>();
-            bool hasFeatureConfig = AssetDatabase.LoadAssetAtPath<FeatureConfig>(path) != null;
+            // 初回クローン直後など未インポート時は LoadAssetAtPath が null を返すため、File.Exists も併用する。
+            bool hasFeatureConfig = AssetDatabase.LoadAssetAtPath<FeatureConfig>(path) != null || File.Exists(path);
             FeatureSetupDecisionEnum decision =
                 FeatureSetupPolicy.Decide(hasFeatureConfig, HasAnyLegacyConfig());
 
@@ -172,8 +173,12 @@ namespace SymphonyFramework.Editor
                 || Exists<SaveDataConfig>()
                 || Exists<DebugHUDConfig>();
 
-            static bool Exists<T>() where T : ScriptableObject =>
-                AssetDatabase.LoadAssetAtPath<T>(ConfigProvider.GetFullPath<T>()) != null;
+            static bool Exists<T>() where T : ScriptableObject
+            {
+                string configPath = ConfigProvider.GetFullPath<T>();
+                return configPath != null
+                    && (AssetDatabase.LoadAssetAtPath<T>(configPath) != null || File.Exists(configPath));
+            }
         }
 
         #endregion

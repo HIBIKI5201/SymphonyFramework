@@ -75,7 +75,9 @@ namespace SymphonyFramework.Editor
             }
 
             // 既存アセットがある場合はシリアライズ済みの設定値を維持する。
-            if (AssetDatabase.LoadAssetAtPath<T>(path) != null) { return false; }
+            // 初回クローン直後（Library未構築時）は未インポートのため LoadAssetAtPath が null を返すことがあるため、
+            // ディスク上の存在確認も併用し、既存ファイルの上書きを防ぐ。
+            if (AssetDatabase.LoadAssetAtPath<T>(path) != null || File.Exists(path)) { return false; }
 
             string directory = Constant.RESOURCES_RUNTIME_PATH;
 
