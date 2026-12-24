@@ -11,7 +11,8 @@ namespace SymphonyFramework.Utility
     /// </summary>
     /// <remarks>
     ///     中断せずに終わったメソッドは割り当てを行わず、中断したメソッドの状態は回収後に再利用する。
-    ///     2回目のawaitは<see cref="InvalidOperationException" />になる。何度も待つ場合は<see cref="Preserve" />を使う。
+    ///     中断したメソッドを2回awaitすると<see cref="InvalidOperationException" />になる。
+    ///     完了済みの値では例外にならないが、区別できないため頼らず、何度も待つ場合は<see cref="Preserve" />を使う。
     /// </remarks>
     [AsyncMethodBuilder(typeof(SymphonyTaskMethodBuilder))]
     public readonly partial struct SymphonyTask
@@ -134,7 +135,8 @@ namespace SymphonyFramework.Utility
     /// </summary>
     /// <remarks>
     ///     中断せずに終わったメソッドは割り当てを行わず、中断したメソッドの状態は回収後に再利用する。
-    ///     2回目のawaitは<see cref="InvalidOperationException" />になる。何度も待つ場合は<see cref="Preserve" />を使う。
+    ///     中断したメソッドを2回awaitすると<see cref="InvalidOperationException" />になる。
+    ///     完了済みの値では例外にならないが、区別できないため頼らず、何度も待つ場合は<see cref="Preserve" />を使う。
     /// </remarks>
     /// <typeparam name="T"> 結果の型。 </typeparam>
     [AsyncMethodBuilder(typeof(SymphonyTaskMethodBuilder<>))]
