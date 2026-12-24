@@ -135,7 +135,7 @@ namespace SymphonyFramework.Tests
             SuiteEntry[] entries = { new("Base") };
 
             _service
-                .LoadBlock(suiteName, suiteName.GetHashCode(), entries, null, CancellationToken.None)
+                .LoadBlock(suiteName, unchecked((ulong)suiteName.GetHashCode()), entries, null, CancellationToken.None)
                 .GetAwaiter()
                 .GetResult();
         }
