@@ -193,6 +193,8 @@ public sealed class NotifyStrategy : AssetStoreToolsPackageStepStrategy
 | `AssetStoreToolsPackager` | `ExportAssetStoreToolsFolder()` | Packagerウィンドウを開く |
 | `AssetStoreToolsPackager` | `GetPackageDirectories() -> IReadOnlyList<PackageDirectoryInfo>` | 設定配下の対象フォルダ情報一覧を取得する |
 | `AssetStoreToolsPackager` | `Export(string[] directories, AssetStoreToolsPackagePipeline pipeline)` | 指定フォルダとパイプラインでコードから出力を実行する |
+| `AssetStoreToolsPackageExportContext` | `ReportFailure(string message)` / `Failures` | 自作手順の失敗を記録する。後続の手順は止めず、コマンドラインからの出力は失敗として終わる |
+| `CommandLine` | `ExportPackages()` / `ImportPackages()` | 画面なしで出力・取り込みを行う（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)） |
 | `AssetStoreToolsPackageStepStrategy` | `Plan(plan)` / `Execute(context)` / `DisplayName` | 自作パイプライン手順を実装するための基底クラス |
 
 #### 出力全般の注意点

@@ -116,7 +116,9 @@ namespace SymphonyFramework.Editor
                 catch (Exception e)
                 {
                     // 失敗した手順だけを記録し、残りの手順で確認可能な計画を組み立てる。
-                    Logger.LogDirect($"{LOG_PREFIX}\n手順の計画に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
+                    string message = $"{LOG_PREFIX}\n手順の計画に失敗しました: {step.DisplayName}\n{e}";
+                    plan.AddFailure(message);
+                    Logger.LogDirect(message, LogKindEnum.Error);
                 }
             }
         }
@@ -140,7 +142,7 @@ namespace SymphonyFramework.Editor
                 catch (Exception e)
                 {
                     // 1手順の失敗で、独立して出力できる後続手順を巻き添えにしない。
-                    Logger.LogDirect($"{LOG_PREFIX}\n手順の実行に失敗しました: {step.DisplayName}\n{e}", LogKindEnum.Error);
+                    context.ReportFailure($"{LOG_PREFIX}\n手順の実行に失敗しました: {step.DisplayName}\n{e}");
                 }
             }
         }
@@ -172,13 +174,14 @@ namespace SymphonyFramework.Editor
         ///     確定済みの計画に従ってパイプラインを実行する。
         /// </summary>
         /// <param name="plan"> 出力する計画。 </param>
-        internal static void Export(AssetStoreToolsPackagePlan plan)
+        /// <returns> 出力先と失敗の記録。出力する対象が無い場合はnull。 </returns>
+        internal static AssetStoreToolsPackageExportContext Export(AssetStoreToolsPackagePlan plan)
         {
             // 確認後に対象が無くなった場合も、空の出力フォルダは作らない。
             if (plan == null || plan.Entries.Count == 0)
             {
                 Logger.LogDirect("パッケージ化するフォルダが存在しませんでした。", LogKindEnum.Warning);
-                return;
+                return null;
             }
 
             AssetStoreToolsPackageExportContext context = new(
@@ -207,6 +210,7 @@ namespace SymphonyFramework.Editor
             Logger.LogDirect(BuildExportCompletionMessage(
                 context.ExportFullPath,
                 context.ExportLocalPath));
+            return context;
         }
 
         /// <summary>

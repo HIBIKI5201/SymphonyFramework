@@ -1,7 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+
+using SymphonyFramework.Debugger;
+
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.Editor
 {
@@ -59,6 +65,28 @@ namespace SymphonyFramework.Editor
 
         /// <summary> パッケージ処理を開始した日時。 </summary>
         public DateTime DateTime { get; }
+
+        /// <summary> 今回の出力で起きた失敗。 </summary>
+        public IReadOnlyList<string> Failures => _failures.AsReadOnly();
+
+        /// <summary>
+        ///     手順の失敗をエラーログへ出し、今回の出力の失敗として記録する。
+        /// </summary>
+        /// <remarks>
+        ///     後続の手順は止めない。コマンドラインからの出力は、記録が1件でもあれば失敗として終わる。
+        /// </remarks>
+        /// <param name="message"> 失敗の内容。 </param>
+        public void ReportFailure(string message)
+        {
+            _failures.Add(message);
+            Logger.LogDirect(message, LogKindEnum.Error);
+        }
+
+        #endregion
+
+        #region 内部処理
+
+        private readonly List<string> _failures = new();
 
         #endregion
     }

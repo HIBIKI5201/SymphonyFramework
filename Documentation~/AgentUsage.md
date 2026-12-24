@@ -39,8 +39,9 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | Administrator・文書・設定 | `SymphonyFramework.Editor` | `Administrator`、`Documentation`、`DocumentPageEnum`、`EditorConfigProvider`、`AssetProtector` | [Editor機能](./EditorTools.md) |
 | 自動enum生成 | `SymphonyFramework.Editor` | `AutoEnumGenerator`、`EnumGenerator`、`AutoEnumGeneratorConfig` | [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) |
 | Asset Store Tools Packager | `SymphonyFramework.Editor` | `AssetStoreToolsPackager`、`AssetStoreToolsPackagePipeline`、`AssetStoreToolsPackageStepStrategy` | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) |
+| コマンドラインからのツール実行 | `SymphonyFramework.Editor` | `CommandLine` | [Editor機能](./EditorTools.md#コマンドラインからの実行) |
 | 構成生成・パッケージ導入 | `SymphonyFramework.Editor` | `FolderGenerator`、`AssemblyGenerator`、`PackageLoader` | [Project Structure Tools](./Modules/ProjectStructureTools.md) |
-| ビルド検証 | `SymphonyFramework.Editor` | `Project Settings > SymphonyFramework > Build Validation`（公開APIなし） | [Build Validation](./Modules/BuildValidation.md) |
+| ビルド検証 | `SymphonyFramework.Editor` | `Project Settings > SymphonyFramework > Build Validation`、`CommandLine.ValidateBuild` | [Build Validation](./Modules/BuildValidation.md) |
 
 ## UnityEngineとの同名型に関する注意
 

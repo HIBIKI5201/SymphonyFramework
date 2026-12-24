@@ -7,7 +7,7 @@ UXML/USSの依存切れとフォント設定の不備を、手動実行または
 Editorでは見えているのに、クリーンな環境でビルドすると画面が欠けたり文字が消えたりする種類の不備を、ビルド前に見つけます。
 
 - **すること**: UXML/USSの参照の検査、TextMesh ProとUI Toolkitのフォント設定の検査、不備の一覧表示、ビルド前検証で不備があればビルドを止める
-- **しないこと**: 不備の自動修正、Packages内の設定の検査、常時の監視（実行するのは手動検証とビルド前だけ）。利用側から呼ぶ公開APIはありません
+- **しないこと**: 不備の自動修正、Packages内の設定の検査、常時の監視（実行するのは手動検証、コマンドライン、ビルド前だけ）
 
 ## 入口
 
@@ -16,6 +16,7 @@ Editorでは見えているのに、クリーンな環境でビルドすると�
 | 設定 | `Project Settings > SymphonyFramework > Build Validation` |
 | UXMLの手動検証 | `Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` |
 | フォントの手動検証 | `Tools > SymphonyFramework > Build Validation > Validate Fonts` |
+| CIからの検証 | `SymphonyFramework.Editor.CommandLine.ValidateBuild`（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)） |
 
 ## 仕組みの要点
 
@@ -30,6 +31,7 @@ Editorでは見えているのに、クリーンな環境でビルドすると�
 | BV-01 | UXML/USSの手動検証 | `Tools > SymphonyFramework > Build Validation > Validate UXML Dependencies` | 結果をConsoleとダイアログへ出す |
 | BV-02 | フォントの手動検証 | `Tools > SymphonyFramework > Build Validation > Validate Fonts` | 同上 |
 | BV-03 | ビルド前の検証 | 設定の `Validate On Build` | 不備があればビルドを止める |
+| BV-04 | コマンドラインからの検証 | `CommandLine.ValidateBuild` | 不備をログへ出し、終了コード1で終わる |
 
 ## Editor機能
 

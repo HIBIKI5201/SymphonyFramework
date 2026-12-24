@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 using SymphonyFramework.Core;
 using SymphonyFramework.Debugger;
@@ -12,7 +13,6 @@ using UnityEditor;
 using UnityEngine;
 
 using FileMode = System.IO.FileMode;
-using Task = System.Threading.Tasks.Task;
 using UnityEngine.Scripting.APIUpdating;
 
 using Logger = SymphonyFramework.Debugger.Logger;
@@ -76,6 +76,9 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private const string RESERVED_ENUM_MEMBER_NAME = "value__";
 
+        /// <summary> 出力先が使用中のときに再試行するまでの時間。 </summary>
+        private const int RETRY_INTERVAL_MILLISECONDS = 500;
+
         /// <summary>
         ///     AssetDatabase更新の所有者を指定してenumソースを生成する。
         /// </summary>
@@ -83,7 +86,12 @@ namespace SymphonyFramework.Editor
         /// <param name="fileName"> 生成するenumの型名。 </param>
         /// <param name="flag"> Flags形式で生成する場合はtrue。 </param>
         /// <param name="refreshAssetDatabase"> 生成後にAssetDatabaseを更新する場合はtrue。 </param>
-        internal static async void EnumGenerate(
+        /// <remarks>
+        ///     書き終えてから戻る。非同期にすると、コマンドラインから実行したときに書き込みの途中でEditorが終了し、
+        ///     失敗の例外も呼び出し側へ届かない。
+        /// </remarks>
+        /// <exception cref="IOException"> 再試行してもファイルへ書き込めなかった場合。 </exception>
+        internal static void EnumGenerate(
             string[] strings,
             string fileName,
             bool flag,
@@ -113,8 +121,7 @@ namespace SymphonyFramework.Editor
                     {
                         foreach (string line in content)
                         {
-                            await writer.WriteLineAsync(line);
-
+                            writer.WriteLine(line);
                         }
                     }
 
@@ -137,7 +144,7 @@ namespace SymphonyFramework.Editor
 
                     // Unityや外部エディタがファイルを解放する猶予を置いてから再試行する。
                     Logger.LogDirect($"ファイルが使用中のため再試行します（{attempt}/{maxRetries}）...", LogKindEnum.Warning);
-                    await Task.Delay(500);
+                    Thread.Sleep(RETRY_INTERVAL_MILLISECONDS);
                 }
             }
         }

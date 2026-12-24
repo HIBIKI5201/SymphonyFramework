@@ -95,7 +95,7 @@ namespace SymphonyFramework.Editor
             catch (Exception e)
             {
                 // 統合パッケージの失敗を記録し、ランナーが後続手順を続行できるよう例外を閉じ込める。
-                Logger.LogDirect($"統合パッケージの出力に失敗\n{e}", LogKindEnum.Error);
+                context.ReportFailure($"統合パッケージの出力に失敗\n{e}");
             }
         }
 

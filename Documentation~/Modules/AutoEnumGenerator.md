@@ -69,6 +69,7 @@ public sealed class TitleEntry : MonoBehaviour
 | `AutoEnumGenerator` | `SceneListEnumGenerate()` / `TagsEnumGenerate()` / `LayersEnumGenerate()` / `AudioEnumGenerate()` | Build Settings / TagManager / AudioConfig から各enumを手動再生成する |
 | `EnumGenerator` | `EnumGenerate(string[] strings, string fileName, bool flag = false)` | 任意の文字列配列から `Assets/Scripts/SymphonyFramework/` にenumを生成する |
 | `EnumGenerator` | `GetEnumFilePath(string fileName)` | 指定したenumファイルの出力先パスを返す |
+| `CommandLine` | `GenerateEnums()` | 画面なしでenumを生成する（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)） |
 | `AutoEnumGeneratorConfig` | `AutoSceneListUpdate`, `AutoTagsUpdate`, `AutoLayerUpdate` | シーン・タグ・レイヤーの自動更新有効フラグ（`ScriptableObject`） |
 
 ## Editor機能

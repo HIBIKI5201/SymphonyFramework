@@ -202,6 +202,23 @@ namespace SymphonyFramework.Tests
             AssetStoreToolsPackagePipelineRunner.RunPlanSteps(plan);
 
             Assert.That(following.IsPlanned, Is.True);
+            Assert.That(plan.Failures, Has.Count.EqualTo(1));
+        }
+
+        /// <summary> Execute段階の手順が例外を投げると、出力の失敗として記録される。 </summary>
+        /// <remarks> コマンドラインからの出力は、この記録で終了コードを決める。 </remarks>
+        [Test]
+        public void RunExecuteSteps_StepThrows_RecordsFailure()
+        {
+            AssetStoreToolsPackagePlan plan = CreatePlan(
+                new AssetStoreToolsPackageStepStrategy[] { new ThrowingExecuteStepStub() },
+                CreateEntry("Assets/AssetStoreTools/A/A.cs"));
+            var context = new AssetStoreToolsPackageExportContext(plan, "Test", "ExportedPackages");
+            LogAssert.Expect(LogType.Error, new Regex("手順の実行に失敗しました"));
+
+            AssetStoreToolsPackagePipelineRunner.RunExecuteSteps(context);
+
+            Assert.That(context.Failures, Has.Count.EqualTo(1));
         }
 
         /// <summary>
@@ -288,6 +305,14 @@ namespace SymphonyFramework.Tests
         {
             /// <inheritdoc />
             protected internal override void Plan(AssetStoreToolsPackagePlan plan)
+                => throw new InvalidOperationException("テスト用の失敗");
+        }
+
+        /// <summary> Execute段階で必ず例外を投げるテスト用の手順。 </summary>
+        private sealed class ThrowingExecuteStepStub : PlanStepStubBase
+        {
+            /// <inheritdoc />
+            protected internal override void Execute(AssetStoreToolsPackageExportContext context)
                 => throw new InvalidOperationException("テスト用の失敗");
         }
 

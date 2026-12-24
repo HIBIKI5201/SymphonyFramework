@@ -110,10 +110,11 @@ namespace SymphonyFramework.Editor
         ///     確定済みの計画に従ってパイプラインを実行する。
         /// </summary>
         /// <param name="plan"> 出力する計画。 </param>
-        internal static void Export(AssetStoreToolsPackagePlan plan)
+        /// <returns> 出力先と失敗の記録。出力する対象が無い場合はnull。 </returns>
+        internal static AssetStoreToolsPackageExportContext Export(AssetStoreToolsPackagePlan plan)
         {
             // 計画作成時に確定した手順と対象を変更せずランナーへ渡す。
-            AssetStoreToolsPackagePipelineRunner.Export(plan);
+            return AssetStoreToolsPackagePipelineRunner.Export(plan);
         }
 
         /// <summary>

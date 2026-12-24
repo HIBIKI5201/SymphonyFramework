@@ -209,6 +209,13 @@ namespace SymphonyFramework.Editor
                     nameof(FeatureSetupInitializer),
                     FeatureSetupInitializer.Shutdown);
 
+                // コマンドラインから始めたインポートがassembly reloadをまたいでいれば、完了待ちを再開する。
+                initializingModuleName = nameof(CommandLineImportSession);
+                CommandLineImportSession.Initialize();
+                RecordInitializedModule(
+                    nameof(CommandLineImportSession),
+                    CommandLineImportSession.Shutdown);
+
                 // 全モジュールが揃ってからReadyへ遷移し、初期化中に積まれた変更をまとめて処理する。
                 _state = EditorOrchestratorStateEnum.Ready;
                 initializingModuleName = nameof(TagsAndLayersPostProcessor);

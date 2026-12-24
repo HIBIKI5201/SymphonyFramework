@@ -7,7 +7,7 @@
 新しいプロジェクトを始めるときの雛形づくりを、手作業なしで済ませられるようにします。
 
 - **すること**: 定義ファイルに従ったフォルダの生成、asmdefの生成とGUID参照の追加、推奨パッケージの不足の確認と導入
-- **しないこと**: 既存のフォルダやasmdefの上書き、利用者の確認を経ないパッケージの導入
+- **しないこと**: 既存のフォルダやasmdefの上書き、利用者が求めていないパッケージの導入
 
 ## 入口
 
@@ -60,7 +60,7 @@ Frameworkが推奨するUnity公式パッケージの導入状況を確認し、
 **注意点**:
 
 - Package Managerの初期化が終わっていない場合は何もしません。
-- 導入は利用者の確認を経てから実行されます。無断でインストールしません。
+- メニューからの導入は、利用者の確認を経てから実行されます。確認なしで導入するのは、`CommandLine.InstallPackages` を明示的に実行したときだけです。
 
 ## 実践レシピ
 
@@ -106,6 +106,8 @@ public static class FeatureModuleSetup
 | `AssemblyGenerator` | `RemoveAssemblyReference(string mainAsmdefPath, string targetAsmdefPath)` | 指定したアセンブリ参照を削除する |
 | `AssemblyDefinitionData` | `name`, `rootNamespace`, `references`, `includePlatforms`, `excludePlatforms`, `allowUnsafeCode`, `overrideReferences`, `precompiledReferences`, `autoReferenced`, `defineConstraints`, `versionDefines`, `noEngineReferences`, `platforms` | `.asmdef` 生成用の設定データ |
 | `PackageLoader` | `Tools > SymphonyFramework > PackageLoader` | `PackageList.txt` に記載された推奨パッケージを確認・導入する |
+
+CIなどから画面なしで実行する場合は、`CommandLine.GenerateFolders` と `CommandLine.InstallPackages` を使います（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)）。
 
 ## 確かめ方
 
