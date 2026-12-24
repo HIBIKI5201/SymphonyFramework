@@ -13,7 +13,7 @@
 
 ### Add
 
-- **`SymphonyTask` / `SymphonyTask<T>` を追加しました。** asyncメソッドの戻り値に使えます。中断せずに終わったメソッドは割り当てを行わず、中断したメソッドの状態は回収後に再利用します。2回目の `await` は、別の処理の結果を返さずに `InvalidOperationException` になります。
+- **`SymphonyTask` / `SymphonyTask<T>` を追加しました。** asyncメソッドの戻り値に使えます。中断せずに終わったメソッドは割り当てを行わず、中断したメソッドの状態は回収後に再利用します。中断したメソッドへの2回目の `await` は、別の処理の結果を返さずに `InvalidOperationException` になります。
 - 最初に終わった1件を待つ `WhenAny`、複数箇所から待つための `Preserve`、待たずに実行して失敗だけをConsoleへ出す `Forget` を使えます。どれも `UnityEngine.Awaitable` には無い機能です。
 - `Task` と `UnityEngine.Awaitable` は、`SymphonyTask.From`、`AsTask`、`AsAwaitable` で相互に変換できます。既存APIの戻り値は変えていません。
 - コールバックの完了を渡す `SymphonyTaskCompletionSource` を追加しました。
