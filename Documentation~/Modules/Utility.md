@@ -6,15 +6,15 @@
 
 Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に書けるようにします。
 
-- **すること**: `Awaitable`の合成・待機・`Task`との橋渡し・バックグラウンド実行、時間指定の値補間（Tween）、リッチテキストタグ操作、Componentの取得と追加、UI ToolkitのVisualElementの基底class
-- **しないこと**: `Awaitable`の`WhenAny`（未完了側と例外を安全に片付ける一般的な決まりを定められないため）、ポーズへの追従（[Fermata](./Fermata.md)の待機APIを使う）
+- **すること**: 割り当てを抑えた非同期の戻り値`SymphonyTask`、`Awaitable`の合成・待機・`Task`との橋渡し・バックグラウンド実行、時間指定の値補間（Tween）、リッチテキストタグ操作、Componentの取得と追加、UI ToolkitのVisualElementの基底class
+- **しないこと**: `Awaitable`の`WhenAny`（最初の1件を待つ場合は`SymphonyTask.WhenAny`を使う）、フレーム待ちや時間待ちの独自実装（`SymphonyTask`の中でもUnityの`Awaitable`を待つ）、ポーズへの追従（[Fermata](./Fermata.md)の待機APIを使う）
 
 ## 入口
 
 | 項目 | 内容 |
 | --- | --- |
 | namespace | `SymphonyFramework.Utility` |
-| 主な公開型 | `Awaitable` / `Tween` / `StringUtil` / `ComponentUtil` / `VisualElement` |
+| 主な公開型 | `SymphonyTask` / `SymphonyTaskCompletionSource` / `Awaitable` / `Tween` / `StringUtil` / `ComponentUtil` / `VisualElement` |
 | メニューパス | なし |
 | 設定の保存先 | なし |
 
@@ -23,12 +23,18 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 1. **`Awaitable` は1回消費が原則です。** `WhenAll` や `AsTask` は渡された `UnityEngine.Awaitable` の唯一のコンシューマーとして完了を回収するため、同じインスタンスを複数回 `await` してはいけません。
 2. **UI Toolkit や Unity標準APIと同名の型を含みます。** `SymphonyFramework.Utility` の `Awaitable` と `VisualElement` をインポートしたファイルで Unity 側の型を使うときは、`using` エイリアスまたは完全修飾名 `UnityEngine.Awaitable` / `UnityEngine.UIElements.VisualElement` で書き分けます。
 3. **`Tween` は通常版とポーズ連動版の両方を持ちます。** UIなどポーズ中も動かしたいアニメーションには `Tween.Tweening`、ゲームプレイ連動には `Tween.PausableTweening` を使います。
+4. **`SymphonyTask` は値型で、状態を使い回します。** 中断せずに終わったasyncメソッドはメモリを割り当てず、中断したメソッドの状態は結果の回収後に次の呼び出しで再利用します。回収済みのタスクをもう一度 `await` すると、別の処理の結果を返さずに `InvalidOperationException` になります。
 
 ## 使い分け
 
 | やりたいこと | 使う型・API | 別の選択肢との違い |
 | --- | --- | --- |
 | ポーズに関係ない非同期合成・タイムアウト | `Utility.Awaitable` (`WhenAll`, `WithTimeout`, `WaitUntil`) | ポーズ時間を除いて待つ場合は `Fermata.WaitForSecondsAsync` を使う |
+| 毎フレーム呼ぶなど、割り当てを抑えたい非同期メソッド | 戻り値を `SymphonyTask` / `SymphonyTask<T>` にする | 1回待つだけの処理なら `UnityEngine.Awaitable` のままでよい |
+| 1つの処理を複数箇所から待つ、結果を保存する | `SymphonyTask.Preserve()` | `UnityEngine.Awaitable` は1回しか待てない |
+| 最初に終わった処理だけを待つ | `SymphonyTask.WhenAny` | `Utility.Awaitable` には無い |
+| コールバックやイベントを待つ | `SymphonyTaskCompletionSource` | `AwaitableCompletionSource` と違い、複数箇所から待てる |
+| 待たずに実行し、失敗だけは見落とさない | `SymphonyTask.Forget()` | `async void` と違い、キャンセルをエラーとして出さない |
 | `Task` ライブラリとの変換 | `Awaitable.AsTask` / `Awaitable.FromTask` | `FromTask` は待機終了後にメインスレッドへ戻す |
 | ポーズ中も動くUIアニメーション | `Tween.Tweening<T>` | ポーズ時に止める場合は `Tween.PausableTweening` を使う |
 | UXML不要でコード主導のVisualElement | `Utility.VisualElement` 継承 | 静的レイアウトやAddressablesのUXML自動読み込みに対応 |
@@ -42,6 +48,7 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 | UTIL-03 | `StringUtil` | リッチテキストの `<color>` / `<b>` / `<u>` タグの挿入・削除拡張メソッド |
 | UTIL-04 | `ComponentUtil` | `GetOrAddComponent`、`GetComponentInChildrenExcludeSelf`、`GetComponentInParents` 拡張メソッド |
 | UTIL-05 | `VisualElement` | UXMLテンプレートをパス指定で非同期読込・初期化するUI Toolkit基底class |
+| UTIL-06 | `SymphonyTask` | asyncメソッドの戻り値、`WhenAll` / `WhenAny`、共有（`Preserve`）、待たない実行（`Forget`）、`Task` と `UnityEngine.Awaitable` との相互変換、手動の完了（`SymphonyTaskCompletionSource`） |
 
 ## クイックスタート
 
@@ -107,6 +114,34 @@ public sealed class TimeoutLoader
 }
 ```
 
+### `SymphonyTask` で先に終わった方を待つ
+
+入力か時間切れの、先に起きた方で続けます。残った側は自動では止まらないため、共通のトークンをキャンセルして片付けます。
+
+```csharp
+using System.Threading;
+using SymphonyFramework.Utility;
+
+public sealed class ConfirmDialog
+{
+    private readonly SymphonyTaskCompletionSource _submitted = new();
+
+    public void OnSubmit() => _submitted.TrySetResult();
+
+    public async SymphonyTask<bool> WaitForSubmitAsync(float seconds, CancellationToken token)
+    {
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        int winner = await SymphonyTask.WhenAny(_submitted.Task, DelayAsync(seconds, linked.Token));
+        linked.Cancel();
+        return winner == 0;
+    }
+
+    private static async SymphonyTask DelayAsync(float seconds, CancellationToken token) =>
+        await UnityEngine.Awaitable.WaitForSecondsAsync(seconds, token);
+}
+```
+
 ### `VisualElement` サブクラスで UI Toolkit パネルを作る
 
 `SymphonyFramework.Utility.VisualElement` を継承し、`UXML` パスと `InitializeTypeEnum`・`LoadTypeEnum` を基底コンストラクタへ渡すと、レイアウト属性（絶対配置・全面展開・クリック透過など）の適用とUXML展開を一貫して行えます。
@@ -150,6 +185,22 @@ public sealed class LabelHelper : MonoBehaviour
 ```
 
 ## APIリファレンス
+
+### SymphonyTask (`SymphonyFramework.Utility`, `readonly struct`)
+
+| API | 引数・型引数 | 戻り値 | 例外と注意 |
+| --- | --- | --- | --- |
+| `Completed` / `FromResult<T>` | `(T result)` | `SymphonyTask` / `<T>` | 割り当て無し。何度でも待てる |
+| `FromException` / `FromCanceled` | `Exception` / `CancellationToken token = default` | `SymphonyTask` / `<T>` | 待った側へ例外で通知する |
+| `From` | `Task` / `Task<T>` / `UnityEngine.Awaitable` / `<T>` | `SymphonyTask` / `<T>` | nullで `ArgumentNullException` |
+| `WhenAll` / `WhenAll<T>` | `params SymphonyTask[]` / `<T>[]` | `SymphonyTask` / `<T[]>` | 全件の終了後に先頭の通常例外→キャンセルの順で送出 |
+| `WhenAny` / `WhenAny<T>` | `params SymphonyTask[]` / `<T>[]` | `SymphonyTask<int>` / `<(int Index, T Result)>` | 空配列で `ArgumentException`。残りは止まらず、残りの失敗はConsoleへ出る |
+| `IsCompleted` | なし | `bool` | 回収済みのタスクでは `InvalidOperationException` |
+| `Preserve` | なし | 同じ型 | 何度でも、何箇所からでも待てるタスクを返す |
+| `Forget` | なし | `void` | 失敗をConsoleへ出し、キャンセルは無視する |
+| `AsTask` / `AsAwaitable` | なし | `Task` / `UnityEngine.Awaitable`（結果付きも可） | 元のタスクを消費する |
+| `SymphonyTask<T>.WithoutResult` | なし | `SymphonyTask` | 結果を捨てる。型の違うタスクをまとめて待つときに使う |
+| `SymphonyTaskCompletionSource` の `TrySetResult` / `TrySetException` / `TrySetCanceled` | 結果 / `Exception` / `CancellationToken token = default` | `bool` | 最初の1回だけtrue |
 
 ### Awaitable (`SymphonyFramework.Utility.Awaitable`, `static class`)
 
@@ -195,6 +246,8 @@ public sealed class LabelHelper : MonoBehaviour
 ## 守ること
 
 - **`Awaitable`は1回しか`await`できず、保存も共有もできない。** フィールドへ持たず、その場で待つ。複数の待機は`Awaitable.WhenAll`、`Task`と混ぜる場合は`Awaitable.AsTask`を使う。
+- **`SymphonyTask`も1回だけ`await`する。** フィールドへ持つ、または複数箇所から待つ場合は`Preserve()`の戻り値を使う。
+- `SymphonyTaskCompletionSource`を待つ処理は、完了させたスレッドでそのまま続く。別スレッドから完了させる場合は、Unity APIへ触れる前に`await UnityEngine.Awaitable.MainThreadAsync()`を挟む。
 - 同期で終わる`Awaitable`を返す場合は`Awaitable.Completed()`と`Awaitable.FromResult(value)`を返し、`null`を返さない。
 - `ComponentUtil.GetComponentInChildrenExcludeSelf`は、既定では非アクティブな子を探さない。含める場合だけ`includeInactive: true`を指定する。
 
