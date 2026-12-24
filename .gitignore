@@ -30,3 +30,8 @@ obj/
 *.unityproj
 *.pidb
 *.booproj
+
+# Roslyn Source GeneratorはUnityの外でビルドして配布するため、生成元のプロジェクトだけを共有する。
+!Generators/Source~/**/*.csproj
+Generators/Source~/**/bin/
+Generators/Source~/**/obj/

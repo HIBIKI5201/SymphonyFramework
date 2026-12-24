@@ -117,6 +117,9 @@ namespace SymphonyFramework.PartituraModule
         /// </remarks>
         public static object CreateInstance(Type type)
         {
+            // コンパイル時に生成した処理があれば、リフレクションを使わずに済ませる。
+            if (type != null && InjectionRegistry.TryGetFactory(type, out Func<object> factory)) { return factory(); }
+
             // 生成できない型は、依存の解決を始める前に拒否する。
             ConstructionPlanner.ValidateCreatableType(type, nameof(type));
 
@@ -182,6 +185,13 @@ namespace SymphonyFramework.PartituraModule
         {
             // 注入対象が無い場合は、対応interfaceの探索を行わない。
             if (target == null) { return false; }
+
+            // コンパイル時に生成した処理があれば、リフレクションを使わずに済ませる。
+            if (InjectionRegistry.TryGetInjector(target.GetType(), out Action<IInjectable> injector))
+            {
+                injector(target);
+                return true;
+            }
 
             // 対象が実装するinterfaceから、対応する最初のInjectオーバーロードを探す。
             foreach (Type interfaceType in target.GetType().GetInterfaces())
