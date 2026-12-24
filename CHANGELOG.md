@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## [7.9.0] - 2026-12-25
+全てのRuntimeモジュールを組み合わせた、2Dアクションゲームのサンプルを追加しました。
+
+### Add
+
+- **`Action Game Sample` を追加しました。** タイトル、2つのステージ、記録の保存までを1本にまとめ、Partitura、Attacca、Suite、Manuscript、Sonority、Fermata、Debug、`SymphonyTask` の組み合わせ方を示します。
+- 画像と音はこのサンプルのために作ったもので、CC0として自由に使えます。
+
 ## [7.8.0] - 2026-12-25
 割り当てを抑えた非同期メソッドの戻り値 `SymphonyTask` を追加しました（#115）。
 
