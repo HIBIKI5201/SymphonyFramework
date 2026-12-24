@@ -24,6 +24,7 @@
 2. **登録方式は2つです。** `LifetimeEnum.Scene`は参照だけを登録し、`LifetimeEnum.Persistent`は`UnityEngine.Component`を永続管理オブジェクトの配下へ移します。
 3. **注入の経路は、生成を誰が握るかで選びます。** 自分で生成するピュアC#の型は`Partitura.CreateInstance<T>()`、Unityがシーン読込時に生成するものは`IInjectable<T...>`、実行時に`Instantiate`したものは`Partitura.Inject(...)`です。
 4. **登録状態はスナップショットで読みます。** `GetRegistrationInfos`と`TryGetRegistrationInfo`が返す`RegistrationInfo`は、取得した時点の値から変わりません。
+4. **注入の処理はコンパイル時に生成します。** `IInjectable<T...>`を実装した型と、`CreateInstance`へ渡した型の処理を、パッケージ同梱のSource Generatorが利用側のアセンブリへ生成します。設定や属性は要りません。生成できない型（`private`の入れ子の型、`IInjectable<T...>`を2種類以上実装した型など）は実行時のリフレクションで処理し、結果は同じです。
 
 ## 使い分け
 

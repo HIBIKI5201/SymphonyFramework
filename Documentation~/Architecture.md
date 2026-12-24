@@ -34,6 +34,7 @@ SymphonyFramework/
 │  ├─ Suite/               Suite（シーンブロック）
 │  └─ Utility/             Awaitable、Tween、文字列等の補助
 ├─ Editor/                  Editor専用UI、Drawer、Generator
+├─ Generators/              注入コードを生成するSource Generator（コンパイル時だけ使う）
 ├─ Samples~/Runtime/        Package Managerから導入する利用例
 ├─ Tests/                   EditMode／PlayModeテスト
 └─ Documentation~/         利用者向けの文書（Modules/にモジュール別文書）
