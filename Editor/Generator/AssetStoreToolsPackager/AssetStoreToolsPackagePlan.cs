@@ -72,6 +72,21 @@ namespace SymphonyFramework.Editor
         /// </remarks>
         public bool IsFiltered => Entries.Any(entry => entry.IsFiltered);
 
+        /// <summary> Plan段階で起きた手順の失敗。 </summary>
+        internal IReadOnlyList<string> Failures => _failures;
+
+        /// <summary>
+        ///     Plan段階の手順の失敗を記録する。
+        /// </summary>
+        /// <param name="message"> 失敗の内容。 </param>
+        internal void AddFailure(string message) => _failures.Add(message);
+
+        #endregion
+
+        #region 内部処理
+
+        private readonly List<string> _failures = new();
+
         #endregion
     }
 

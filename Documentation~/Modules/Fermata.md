@@ -195,6 +195,8 @@ Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表�
 
 ### ポーズカテゴリーの生成
 
+画面なしで生成する場合は `CommandLine.GeneratePauseCategories` を使います（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)）。
+
 **入口**: `Project Settings > SymphonyFramework > Fermata`
 
 カテゴリー名を登録して「設定を保存してinterfaceを生成」を押すと、`IPausable`を継承した空のinterfaceを生成します。**名前は`I`と`Pausable`で挟まれます**（`Gameplay` → `IGameplayPausable`）。生成される名前は入力欄の隣に表示されます。

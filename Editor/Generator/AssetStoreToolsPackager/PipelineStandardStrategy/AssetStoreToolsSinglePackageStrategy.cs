@@ -99,7 +99,7 @@ namespace SymphonyFramework.Editor
             catch (Exception e)
             {
                 // 失敗した単位をマニフェストから除けるよう、例外を成否へ変換する。
-                Logger.LogDirect($"パッケージの出力に失敗しました: {entry.DirectoryPath}\n{e}", LogKindEnum.Error);
+                context.ReportFailure($"パッケージの出力に失敗しました: {entry.DirectoryPath}\n{e}");
                 return false;
             }
         }
@@ -139,7 +139,11 @@ namespace SymphonyFramework.Editor
                     .ToList(),
             };
 
-            AssetStoreToolsVersionLogStore.TryWriteManifest(context.ExportFullPath, manifest);
+            // マニフェストが無い出力は差分インポートできないため、出力の失敗として残す。
+            if (!AssetStoreToolsVersionLogStore.TryWriteManifest(context.ExportFullPath, manifest))
+            {
+                context.ReportFailure($"マニフェストを書き出せませんでした: {context.ExportFullPath}");
+            }
         }
 
         #endregion

@@ -89,10 +89,18 @@ namespace SymphonyFramework.Editor
             // 新規導入ではセットアップでenum自動生成を有効にするまで生成物を作らない。
             if (!Directory.Exists(EditorConstant.ENUM_PATH) && IsInitialEnumGenerationAllowed())
             {
-                AutoEnumGenerator.SceneListEnumGenerate(false);
-                AutoEnumGenerator.TagsEnumGenerate(false);
-                AutoEnumGenerator.LayersEnumGenerate(false);
-                AutoEnumGenerator.AudioEnumGenerate(false);
+                try
+                {
+                    AutoEnumGenerator.SceneListEnumGenerate(false);
+                    AutoEnumGenerator.TagsEnumGenerate(false);
+                    AutoEnumGenerator.LayersEnumGenerate(false);
+                    AutoEnumGenerator.AudioEnumGenerate(false);
+                }
+                catch (IOException)
+                {
+                    // 生成側がエラーログを残している。enumが書けないだけでEditorの初期化全体を止めない。
+                }
+
                 hasAssetChanges = true;
             }
 

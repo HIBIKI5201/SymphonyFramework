@@ -48,7 +48,7 @@ namespace SymphonyFramework.Editor
                 // 前段の出力手順がフォルダを用意できなかった場合は、空のZIPを作らない。
                 if (!Directory.Exists(context.ExportFullPath))
                 {
-                    Logger.LogDirect($"ZIP対象フォルダが存在しません: {context.ExportFullPath}", LogKindEnum.Error);
+                    context.ReportFailure($"ZIP対象フォルダが存在しません: {context.ExportFullPath}");
                     return;
                 }
 
@@ -68,7 +68,7 @@ namespace SymphonyFramework.Editor
             catch (Exception e)
             {
                 // ZIP化だけの失敗として記録し、先に作成したパッケージは残す。
-                Logger.LogDirect($"ZIP作成失敗\n{e}", LogKindEnum.Error);
+                context.ReportFailure($"ZIP作成失敗\n{e}");
             }
         }
 

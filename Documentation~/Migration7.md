@@ -175,6 +175,8 @@
 | 旧名前空間から移った拡張メソッド（`LogAndCheckComponentNull` など） | 呼んでいれば、新しい名前空間の `using` を足す |
 | 使わなくなった `using SymphonyFrameWork.X;` | 消す |
 
+CIなど画面のない環境では `CommandLine.MigrateLegacyNames` を使います（[コマンドラインからの実行](./EditorTools.md#コマンドラインからの実行)）。確認のダイアログは出ません。
+
 次のものは書き換えません。
 
 - **転送用の旧名（`ServiceLocator`、`SaveStore` など）。** 名前もメンバーも変わるため、機械的に置き換えると別の API を呼ぶことになります。警告のまま残り、旧 `using` も残します。下の表に沿って手で書き換えてください。

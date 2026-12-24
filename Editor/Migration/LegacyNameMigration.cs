@@ -18,12 +18,12 @@ using Logger = SymphonyFramework.Debugger.Logger;
 namespace SymphonyFramework.Editor
 {
     /// <summary>
-    ///     利用側スクリプトの 6.x の名前を、メニューから 7.0.0 の名前へ書き換える。
+    ///     利用側スクリプトの 6.x の名前を、メニューかコマンドラインから 7.0.0 の名前へ書き換える。
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         書き換えの規則は <see cref="LegacyNameRewriter" /> にあり、ここはファイルの走査、確認のダイアログ、書き込みだけを持つ。
-    ///         **ファイルを書き換えるのは、メニューから実行して確認したときだけにする。** 起動時は知らせるだけにとどめる。
+    ///         **ファイルを書き換えるのは、メニューで確認したときと <see cref="CommandLine.MigrateLegacyNames" /> を実行したときだけにする。** 起動時は知らせるだけにとどめる。
     ///     </para>
     ///     <para>
     ///         対象は <c>Assets/</c> 以下の <c>.cs</c> で、パッケージ自身のフォルダは除く。
@@ -64,6 +64,19 @@ namespace SymphonyFramework.Editor
                     + $" type: '{exception.GetType().FullName}', reason: '{exception.Message}'",
                     LogKindEnum.Warning);
             }
+        }
+
+        /// <summary>
+        ///     確認のダイアログなしで書き換える。
+        /// </summary>
+        /// <param name="isCheckOnly"> 書き換えずに対象だけを調べる場合はtrue。 </param>
+        /// <returns> 6.x の名前が残っているスクリプトのパス。 </returns>
+        internal static IReadOnlyList<string> Migrate(bool isCheckOnly)
+        {
+            List<Candidate> candidates = FindCandidates(LegacyNameMap.CreateFromLoadedAssemblies());
+            if (isCheckOnly || candidates.Count == 0) { return candidates.Select(candidate => candidate.Path).ToArray(); }
+
+            return Write(candidates).Select(candidate => candidate.Path).ToArray();
         }
 
         #endregion
@@ -144,16 +157,23 @@ namespace SymphonyFramework.Editor
 
             if (!EditorUtility.DisplayDialog(MENU_NAME, message.ToString(), "書き換える", "キャンセル")) { return; }
 
-            int writtenCount = 0;
-            foreach (Candidate candidate in candidates)
-            {
-                if (TryWrite(candidate)) { writtenCount++; }
-            }
+            Write(candidates);
+        }
+
+        /// <summary>
+        ///     候補をすべて書き戻し、AssetDatabaseへ反映する。
+        /// </summary>
+        /// <param name="candidates"> 書き換える候補。 </param>
+        /// <returns> 書き込めなかった候補。 </returns>
+        private static IReadOnlyList<Candidate> Write(IReadOnlyList<Candidate> candidates)
+        {
+            Candidate[] failed = candidates.Where(candidate => !TryWrite(candidate)).ToArray();
 
             AssetDatabase.Refresh();
             Logger.LogDirect(
-                $"[{nameof(LegacyNameMigration)}] {writtenCount} / {candidates.Count} ファイルを書き換えました。"
+                $"[{nameof(LegacyNameMigration)}] {candidates.Count - failed.Length} / {candidates.Count} ファイルを書き換えました。"
                 + " 残るエラーは移行ガイド Migration7.md のメンバー名の対応を見て直してください。");
+            return failed;
         }
 
         /// <summary>

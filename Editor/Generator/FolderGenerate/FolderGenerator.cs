@@ -26,8 +26,19 @@ namespace SymphonyFramework.Editor
         [MenuItem(Constant.TOOL_MENU_PATH + nameof(FolderGenerator), priority = 100)]
         public static void GenerateFolder()
         {
+            CreateMissingFolders();
+            EditorUtility.DisplayDialog("フォルダを生成", "フォルダを生成しました", "OK");
+        }
+
+        /// <summary>
+        ///     規定のディレクトリ構成のうち、存在しないフォルダをダイアログなしで生成する。
+        /// </summary>
+        /// <returns> 定義に沿って生成したフォルダの数。 </returns>
+        internal static int CreateMissingFolders()
+        {
             Logger.NewText($"[{nameof(GenerateFolder)}]");
 
+            int createdCount = 0;
             string[] assetsFolders = LoadFolderPaths(STRUCTURE_PATH);
 
             // FolderStructure.mdの記述順に、存在しないフォルダだけをAssets配下へ生成する。
@@ -38,6 +49,7 @@ namespace SymphonyFramework.Editor
                 if (!AssetDatabase.IsValidFolder(path))
                 {
                     FolderCreate(path);
+                    createdCount++;
                     Logger.AddText($"フォルダ作成: {path}");
                 }
             }
@@ -46,7 +58,7 @@ namespace SymphonyFramework.Editor
             AssetDatabase.Refresh();
 
             Logger.LogText();
-            EditorUtility.DisplayDialog("フォルダを生成", "フォルダを生成しました", "OK");
+            return createdCount;
         }
 
         /// <summary>

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEditor.PackageManager;
@@ -39,12 +40,70 @@ namespace SymphonyFramework.Editor
             CheckAndInstallPackagesAsync(false);
         }
 
+        /// <summary>
+        ///     不足しているパッケージを確認なしで導入し、終わるまで待つ。
+        /// </summary>
+        /// <remarks>
+        ///     コマンドラインからの実行用。Editorの画面を止めるため、GUIの操作からは呼ばない。
+        /// </remarks>
+        /// <returns> 導入を要求したパッケージ名。不足が無ければ空。 </returns>
+        /// <exception cref="InvalidOperationException"> Package Managerが失敗を返した場合。 </exception>
+        /// <exception cref="TimeoutException"> Package Managerの応答が無い場合。 </exception>
+        internal static string[] InstallMissingPackages()
+        {
+            ListRequest listRequest = Client.List();
+            WaitForCompletion(listRequest);
+
+            string[] missingPackages = GetMissingPackages(LoadRequiredPackages(), listRequest.Result);
+            if (missingPackages.Length == 0) { return missingPackages; }
+
+            // 1件ずつ追加すると、その都度依存関係の解決が走るため、まとめて1回で要求する。
+            WaitForCompletion(Client.AddAndRemove(missingPackages));
+            return missingPackages;
+        }
+
         #endregion
 
         #region 内部処理
 
         private static readonly string REQUIRE_PACKAGE_LIST_PATH =
             EditorConstant.FRAMEWORK_PATH + "/Editor/PackageLoader/PackageList.txt";
+
+        private const int REQUEST_POLLING_MILLISECONDS = 50;
+        private const int REQUEST_TIMEOUT_SECONDS = 600;
+
+        /// <summary>
+        ///     同梱リストから、必須パッケージの短縮名を読む。
+        /// </summary>
+        /// <returns> 空行を除いた短縮名の一覧。 </returns>
+        private static string[] LoadRequiredPackages()
+        {
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(REQUIRE_PACKAGE_LIST_PATH)
+                ?.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => line.Trim())
+                .ToArray()
+                ?? Array.Empty<string>();
+        }
+
+        /// <summary>
+        ///     Package Managerの要求が終わるまで、呼び出し元を止めて待つ。
+        /// </summary>
+        /// <param name="request"> 待つ要求。 </param>
+        private static void WaitForCompletion(Request request)
+        {
+            DateTime deadline = DateTime.UtcNow.AddSeconds(REQUEST_TIMEOUT_SECONDS);
+            while (!request.IsCompleted)
+            {
+                if (DateTime.UtcNow >= deadline) { throw new TimeoutException("Package Managerの応答がありませんでした。"); }
+
+                Thread.Sleep(REQUEST_POLLING_MILLISECONDS);
+            }
+
+            if (request.Status == StatusCode.Failure)
+            {
+                throw new InvalidOperationException($"Package Managerが失敗を返しました: {request.Error?.message}");
+            }
+        }
 
         /// <summary>
         ///     必須パッケージ一覧とインストール済み一覧を比較し、不足分の導入を確認する。
@@ -61,14 +120,7 @@ namespace SymphonyFramework.Editor
             // 一覧の取得に失敗した場合は、不正確な不足判定と追加要求を行わない。
             if (installedPackages == null) { return; }
 
-            // 同梱リストの空行を除き、Package Managerへ渡せるパッケージ名へ正規化する。
-            string[] requirePackageList = AssetDatabase.LoadAssetAtPath<TextAsset>(REQUIRE_PACKAGE_LIST_PATH)
-                ?.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                ?.Select(line => line.Trim())
-                ?.ToArray()
-                ?? new string[0];
-
-            string[] missingPackages = GetMissingPackages(requirePackageList, installedPackages);
+            string[] missingPackages = GetMissingPackages(LoadRequiredPackages(), installedPackages);
 
             // 不足が無ければ手動実行時だけ完了を示し、不足があれば利用者の同意後に導入する。
             if (missingPackages.Length < 1)

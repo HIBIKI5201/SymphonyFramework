@@ -4,7 +4,7 @@ Symphony Frameworkが提供するEditor拡張の索引です。モジュール�
 
 Runtime APIの使い方は[Modules/](./Modules/)の各モジュール文書にあります。アセンブリ構成と初期化順は[Architecture.md](./Architecture.md)を参照してください。
 
-Editor機能はGUI操作を入口とするため、この文書にコード例は載せません。
+ほとんどのEditor機能はGUI操作を入口とします。CIなどから画面なしで実行する方法は[コマンドラインからの実行](#コマンドラインからの実行)にあります。
 
 ## 一覧
 
@@ -34,6 +34,7 @@ Editor機能はGUI操作を入口とするため、この文書にコード例�
 | [Suiteの依存検証](./Modules/Suite.md#editor機能) | `SuiteAsset` のInspector。依存グラフの検証結果と実行層を表示する |
 | [Inspector属性](./Modules/InspectorAttributes.md#editor機能) | 利用側のフィールドへ属性を付ける |
 | [6.x 旧名の書き換え](./Migration7.md#旧名の書き換えツール) | `Tools > SymphonyFramework > Migrate 6.x Names`。6.x の型名・`using` を一括更新する |
+| [コマンドラインからの実行](#コマンドラインからの実行) | Unityの起動引数 `-executeMethod SymphonyFramework.Editor.CommandLine.<メソッド名>` |
 | [設定アセットの自動生成](#設定アセットの自動生成) | 自動実行 |
 | [Editorの初期化](#editorの初期化) | 自動実行 |
 
@@ -210,6 +211,38 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 - 意図してFramework配下のファイルを動かす場合は、`Asset Protection Mode` を `Warning` または `Disabled` にしてから操作してください。
 - 保護の対象はFrameworkルート（`Packages/symphonyframework` または `Assets/SymphonyFramework`）とその配下です。
+
+---
+
+## コマンドラインからの実行
+
+ツールを、CIやスクリプトから画面の操作なしで実行します。入口は `SymphonyFramework.Editor.CommandLine` の静的メソッドです。
+
+```bash
+Unity -batchmode -projectPath . -quit -logFile - \
+  -executeMethod SymphonyFramework.Editor.CommandLine.GenerateEnums \
+  -symphonyEnums scene,tags
+```
+
+| メソッド | すること | 引数（すべて省略可。例外は表に記載） |
+| --- | --- | --- |
+| `ExportPackages` | Asset Store Tools のディレクトリを `.unitypackage` に出力する | `-symphonyPipeline <名前かアセットパス>`（省略時は設定の先頭）、`-symphonyDirectories A,B`（省略時は除外設定以外のすべて） |
+| `ImportPackages` | 出力済みフォルダから新規と更新のパッケージを取り込む。**`-quit` を付けない** | `-symphonyImportPath <フォルダ>`（**必須**）、`-symphonyDirectories A,B`、`-symphonyTimeout <秒>`（省略時は600） |
+| `GenerateEnums` | enumを生成する。自動更新の設定にはよらない | `-symphonyEnums scene,tags,layers,audio` |
+| `GeneratePauseCategories` | ポーズカテゴリーのinterfaceを生成する | なし |
+| `GenerateFolders` | `FolderStructure.md` のうち、無いフォルダを作る | なし |
+| `InstallPackages` | 推奨パッケージの不足分を**確認なしで**導入する | なし |
+| `ValidateBuild` | UXML/USSの依存とフォント設定を検証する | `-symphonyValidations uxml,fonts` |
+| `MigrateLegacyNames` | 6.x の名前を書き換える | `-symphonyCheckOnly`（書き換えず、残っていれば失敗させる） |
+
+**終了コード**: 成功なら0、失敗なら1です。失敗の内容はログの例外に出ます。知らない `-symphony` 引数と、存在しない名前の指定も失敗にします。
+
+**注意点**:
+
+- `ImportPackages` 以外は `-quit` を付けて実行します。`ImportPackages` は、取り込みとコンパイルが終わってから自分でEditorを閉じます。Unityの取り込みはメソッドから戻った後に進むため、`-quit` を付けると何も取り込まれません（付いていれば失敗させます）。
+- スクリプトにコンパイルエラーがあると、Unityは `-executeMethod` を実行する前に終了します。`MigrateLegacyNames` のようにエラーを直すためのツールは、Unityの引数 `-ignorecompilererrors` を併用してください。
+- 名前で指定したディレクトリは、Packagerの除外設定より優先します。取り込みでは、ローカルの方が新しいパッケージも名前で指定すれば取り込みます。
+- 開いているEditorのメニューやスクリプトから呼んだ場合、Editorは閉じません。
 
 ---
 

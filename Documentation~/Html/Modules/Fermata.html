@@ -828,6 +828,7 @@ public sealed class Projectile : MonoBehaviour, IEnemyPausable
 <div class="table-scroll"><table><thead><tr><th>パネル</th><th>内容</th></tr></thead><tbody><tr><td>Fermata</td><td>全体のポーズ状態の確認と切り替え、<code>IPausable</code>の購読件数</td></tr><tr><td>Fermata &gt; Categories</td><td>カテゴリーごとのポーズ状態と、属する対象の件数。表示名の昇順で並ぶ</td></tr></tbody></table></div>
 <p>Play Mode中のみ内容を持ちます。Edit Modeでは未接続状態を表示します。</p>
 <h3 id="ポーズカテゴリーの生成">ポーズカテゴリーの生成<a class="heading-anchor" href="#ポーズカテゴリーの生成" aria-label="このセクションへのリンクをコピー">#</a></h3>
+<p>画面なしで生成する場合は <code>CommandLine.GeneratePauseCategories</code> を使います（<a href="../EditorTools.html#コマンドラインからの実行">コマンドラインからの実行</a>）。</p>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Fermata</code></p>
 <p>カテゴリー名を登録して「設定を保存してinterfaceを生成」を押すと、<code>IPausable</code>を継承した空のinterfaceを生成します。<strong>名前は<code>I</code>と<code>Pausable</code>で挟まれます</strong>（<code>Gameplay</code> → <code>IGameplayPausable</code>）。生成される名前は入力欄の隣に表示されます。</p>
 <div class="table-scroll"><table><thead><tr><th>規則</th><th>内容</th></tr></thead><tbody><tr><td>生成先</td><td><code>Assets/Scripts/SymphonyFramework/PauseCategory/</code>。自動生成enumのフォルダの下にあり、<code>SymphonyFramework.Enum</code>アセンブリに含まれる</td></tr><tr><td>名前</td><td>C#の識別子にできない名前は警告して除外する。同じinterface名になる候補は1件だけ残す</td></tr><tr><td>削除</td><td><strong>設定から消してもファイルは削除しない。</strong> 実装しているコードのコンパイルを壊さないためで、残っているものは警告で知らせる</td></tr></tbody></table></div>
