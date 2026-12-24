@@ -3,6 +3,7 @@ using System.Linq;
 
 using NUnit.Framework;
 
+using SymphonyFramework.Core;
 using SymphonyFramework.Editor;
 using SymphonyFramework.PartituraModule;
 
