@@ -40,13 +40,22 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private readonly GUIStyle Style = new(EditorStyles.label)
+        /// <summary>
+        ///     表示用のGUIStyle。初回の描画時に生成する。
+        /// </summary>
+        /// <remarks>
+        ///     コンストラクタでEditorStylesを参照すると、GUIスキンが読み込まれていない環境
+        ///     （検索インデックスを作るワーカーなど、Drawerを生成するだけで描画しない処理）で例外になる。
+        /// </remarks>
+        private GUIStyle Style => _style ??= new GUIStyle(EditorStyles.label)
         {
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = Color.white },
             fontStyle = FontStyle.Normal,
             fontSize = 12
         };
+
+        private GUIStyle _style;
 
         private DisplayTextAttribute DisplayTextAttribute => (DisplayTextAttribute)attribute;
 

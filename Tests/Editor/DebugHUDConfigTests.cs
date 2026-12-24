@@ -37,6 +37,29 @@ namespace SymphonyFramework.Tests
             }
         }
 
+        /// <summary> 新規Configを作り直しても、既定のActionとBindingのIDが変わらない。 </summary>
+        [Test]
+        public void DefaultToggleAction_CreatedTwice_KeepsSameIds()
+        {
+            DebugHUDConfig first = ScriptableObject.CreateInstance<DebugHUDConfig>();
+            DebugHUDConfig second = ScriptableObject.CreateInstance<DebugHUDConfig>();
+
+            try
+            {
+                Assert.That(second.ToggleAction.id, Is.EqualTo(first.ToggleAction.id));
+                Assert.That(
+                    second.ToggleAction.bindings.Select(binding => binding.id).ToArray(),
+                    Is.EqualTo(first.ToggleAction.bindings.Select(binding => binding.id).ToArray()));
+            }
+            finally
+            {
+                first.ToggleAction?.Dispose();
+                second.ToggleAction?.Dispose();
+                UnityEngine.Object.DestroyImmediate(first);
+                UnityEngine.Object.DestroyImmediate(second);
+            }
+        }
+
         /// <summary> Runtime読取後のSerializedProperty変更を再構築してBindingとIDを維持する。 </summary>
         [Test]
         public void RebuildToggleAction_AfterSerializedBindingChange_PreservesBindingsAndId()
