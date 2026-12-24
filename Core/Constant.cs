@@ -35,7 +35,7 @@ namespace SymphonyFramework.Core
         ///     更新は <c>scripts/release_round.py bump</c> が行い、
         ///     <c>preflight</c> が <c>package.json</c> との一致を検査する。手で書き換えないこと。
         /// </remarks>
-        public const string VERSION = "7.5.0";
+        public const string VERSION = "7.6.0";
 
 #if UNITY_EDITOR
         /// <summary>
@@ -57,7 +57,10 @@ namespace SymphonyFramework.Core
         }
 #endif
 
-        /// <summary> Runtime設定アセットを配置するResourcesディレクトリ。 </summary>
+        /// <summary> Runtime設定アセットを新しく作るディレクトリ。ビルドへはPreloaded Assetsとして同梱する。 </summary>
+        public const string SETTINGS_RUNTIME_PATH = "Assets/Settings/" + SYMPHONY_FRAMEWORK;
+
+        /// <summary> 7.5以前にRuntime設定アセットを配置していたResourcesディレクトリ。既にある設定は今もここから読む。 </summary>
         public const string RESOURCES_RUNTIME_PATH = "Assets/Resources/" + SYMPHONY_FRAMEWORK;
 
         /// <summary> FrameworkのToolsメニュー基準パス。 </summary>

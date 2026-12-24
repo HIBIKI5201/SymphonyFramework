@@ -16,7 +16,7 @@ BGM・SEなどの出力先ごとに、再生用のAudioSourceと音量の操作�
 | namespace | `SymphonyFramework.SonorityModule` |
 | 主な公開型 | `Sonority` |
 | メニューパス | なし |
-| 設定の保存先 | `Assets/Resources/SymphonyFramework/AudioConfig.asset` |
+| 設定の保存先 | `Assets/Settings/SymphonyFramework/AudioConfig.asset`（7.5以前から使うプロジェクトでは `Assets/Resources/SymphonyFramework/`） |
 
 ## 仕組みの要点
 

@@ -209,6 +209,10 @@ namespace SymphonyFramework.Editor
                     nameof(FeatureSetupInitializer),
                     FeatureSetupInitializer.Shutdown);
 
+                initializingModuleName = nameof(AddressableRegistrar);
+                AddressableRegistrar.Initialize();
+                RecordInitializedModule(nameof(AddressableRegistrar), AddressableRegistrar.Shutdown);
+
                 // コマンドラインから始めたインポートがassembly reloadをまたいでいれば、完了待ちを再開する。
                 initializingModuleName = nameof(CommandLineImportSession);
                 CommandLineImportSession.Initialize();

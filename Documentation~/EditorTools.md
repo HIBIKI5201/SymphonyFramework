@@ -34,6 +34,7 @@ Runtime APIの使い方は[Modules/](./Modules/)の各モジュール文書に�
 | [Suiteの依存検証](./Modules/Suite.md#editor機能) | `SuiteAsset` のInspector。依存グラフの検証結果と実行層を表示する |
 | [Inspector属性](./Modules/InspectorAttributes.md#editor機能) | 利用側のフィールドへ属性を付ける |
 | [6.x 旧名の書き換え](./Migration7.md#旧名の書き換えツール) | `Tools > SymphonyFramework > Migrate 6.x Names`。6.x の型名・`using` を一括更新する |
+| [Addressablesへの自動登録](#addressablesへの自動登録) | `Project Settings > SymphonyFramework > Addressable Registration`。有効にすると自動実行 |
 | [コマンドラインからの実行](#コマンドラインからの実行) | Unityの起動引数 `-executeMethod SymphonyFramework.Editor.CommandLine.<メソッド名>` |
 | [設定アセットの自動生成](#設定アセットの自動生成) | 自動実行 |
 | [Editorの初期化](#editorの初期化) | 自動実行 |
@@ -45,9 +46,10 @@ Runtime APIの使い方は[Modules/](./Modules/)の各モジュール文書に�
 | `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset` | enum自動生成の有効・無効 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset` | ビルド前検証の有効・無効、UXMLの起点、フォントの検証条件 | 含める（プロジェクト共有） |
 | `ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset` | Packagerの入出力パス | 含める（プロジェクト共有） |
-| `Assets/Resources/SymphonyFramework/FeatureConfig.asset` | 初期化するRuntimeモジュールの選択と、セットアップ完了の印 | 含める（プロジェクト共有） |
+| `Assets/Settings/SymphonyFramework/FeatureConfig.asset` | 初期化するRuntimeモジュールの選択と、セットアップ完了の印 | 含める（プロジェクト共有） |
 | `UserSettings/SymphonyFramework/UserSettingConfig.asset` | アセット保護の強さ、Partituraのログ設定、ManuscriptのPlay Mode持ち越し | **含めない（開発者ごと）** |
-| `Assets/Resources/SymphonyFramework/*.asset` | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | 含める |
+| `Assets/Settings/SymphonyFramework/*.asset` | `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | 含める |
+| `ProjectSettings/Packages/symphonyframework/AddressableRegistrationConfig.asset` | Addressablesへ自動登録するフォルダとラベル | 含める（プロジェクト共有） |
 | `<Asset Store Tools Path>/PackagerConfig.json` | Packagerの除外フォルダと強制包含拡張子 | 含める |
 | `<Asset Store Tools Path>/PackageVersions.json` | ディレクトリごとの現在リビジョン | 含める |
 | `<Asset Store Tools Path>/<ディレクトリ>/ExportedVersion.json` | そのパッケージを出力した時点のリビジョン | 含める |
@@ -63,7 +65,7 @@ Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操�
 | --- | --- |
 | `Scene Init` | 次回のPlay Mode開始時に初期シーン処理を実行するか切り替える |
 
-`Scene Init`は選択のたびにチェック状態を反転します。`Assets/Resources/SymphonyFramework/SceneLoadConfig.asset`の設定を変更するため、プロジェクト共有の差分になります。プルダウンを非表示にした場合は、メインツールバーのコンテキストメニューにある`Symphony Framework`グループから再表示できます。
+`Scene Init`は選択のたびにチェック状態を反転します。`SceneLoadConfig.asset`の設定を変更するため、プロジェクト共有の差分になります。プルダウンを非表示にした場合は、メインツールバーのコンテキストメニューにある`Symphony Framework`グループから再表示できます。
 
 ---
 
@@ -186,7 +188,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 | 設定 | ファイル |
 | --- | --- |
 | Asset Protection / Partitura Logs | `UserSettings/SymphonyFramework/UserSettingConfig.asset` |
-| Debug HUD Shortcut | `Assets/Resources/SymphonyFramework/DebugHUDConfig.asset` |
+| Debug HUD Shortcut | `Assets/Settings/SymphonyFramework/DebugHUDConfig.asset` |
 
 **注意点**:
 
@@ -214,6 +216,30 @@ Framework全体の個人設定とプロジェクト共有設定です。
 
 ---
 
+## Addressablesへの自動登録
+
+指定したフォルダのアセットを、Addressablesの専用グループ `SymphonyFramework` へ自動で登録します。既定では無効です。
+
+**入口**: `Project Settings > SymphonyFramework > Addressable Registration`
+
+| 項目 | 内容 |
+| --- | --- |
+| Auto Register | 自動登録を有効にする |
+| Folders > Folder | 対象フォルダ。配下のすべてが対象になり、入れ子のフォルダでは深い方の設定を使う |
+| Folders > Label | 登録するアセットへ付けるラベル。空なら `SymphonyFramework` |
+
+アドレスはアセットのパス（`Assets/Data/Enemy.asset` など）です。アセットの追加、移動、削除の直後に登録を合わせ、既に期待どおりなら何も書き換えません。
+
+**注意点**:
+
+- Addressables 2.0以降が導入済みで、`Window > Asset Management > Addressables > Groups` で初期化されていることが前提です。Frameworkが勝手に初期化することはありません。
+- **ほかのグループへ登録済みのアセットも、対象フォルダにあれば専用グループへ移り、アドレスが変わります。** 専用グループの内容は設定から決まるため、手での編集は次の登録で戻ります。
+- `Editor` と `Resources` フォルダの中、スクリプト、asmdefは登録しません。
+- 登録漏れは、Addressables Analyzeの `Symphony Framework Registration` で確認と修正ができます。
+- 自動登録を無効に戻しても、登録済みの内容は残ります。
+
+---
+
 ## コマンドラインからの実行
 
 ツールを、CIやスクリプトから画面の操作なしで実行します。入口は `SymphonyFramework.Editor.CommandLine` の静的メソッドです。
@@ -233,6 +259,7 @@ Unity -batchmode -projectPath . -quit -logFile - \
 | `GenerateFolders` | `FolderStructure.md` のうち、無いフォルダを作る | なし |
 | `InstallPackages` | 推奨パッケージの不足分を**確認なしで**導入する | なし |
 | `ValidateBuild` | UXML/USSの依存とフォント設定を検証する | `-symphonyValidations uxml,fonts` |
+| `SyncAddressables` | 設定したフォルダの登録をAddressablesへ合わせる。自動登録が無効でも実行する | なし |
 | `MigrateLegacyNames` | 6.x の名前を書き換える | `-symphonyCheckOnly`（書き換えず、残っていれば失敗させる） |
 
 **終了コード**: 成功なら0、失敗なら1です。失敗の内容はログの例外に出ます。知らない `-symphony` 引数と、存在しない名前の指定も失敗にします。
@@ -256,14 +283,17 @@ Unity -batchmode -projectPath . -quit -logFile - \
 
 | 種別 | アセット | 置き場 |
 | --- | --- | --- |
-| Runtime（`ScriptableObject`） | `FeatureConfig` / `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` | `Assets/Resources/SymphonyFramework/` |
+| Runtime（`ScriptableObject`） | `FeatureConfig` / `SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` / `DebugHUDConfig` | `Assets/Settings/SymphonyFramework/`（7.5以前から使うプロジェクトでは `Assets/Resources/SymphonyFramework/`） |
 | Editor（`ScriptableSingleton`） | `AutoEnumGeneratorConfig` | `ProjectSettings/Packages/symphonyframework/` |
 | Editor（`ScriptableSingleton`） | `UserSettingConfig` | `UserSettings/SymphonyFramework/` |
 
 **注意点**:
 
 - **Runtime用のConfigは `internal` です。** コードから型として参照できません。InspectorとProject Settingsから設定してください。
-- 生成された設定アセットを複製しないでください。Frameworkは決まった位置の1つだけを読みます。
+- **Runtime用のConfigはビルドへ自動で同梱されます。** Project Settings（Player）のPreloaded Assetsへ登録するため、`Resources` フォルダもAddressablesも要りません。登録はEditorの起動時とビルドの直前に確かめ、漏れていれば直します。
+- **Runtime用のConfigは `Assets/` の中で自由に移動できます。** 場所はGUIDで覚えます。
+- **7.5以前に作られた `Assets/Resources/SymphonyFramework/` の設定は、そのまま使えます。** 自動では動かしません。`Resources` の外へ移したい場合は、Projectウィンドウで移動してEditorを開き直すと、Preloaded Assetsからの同梱へ切り替わります。
+- 生成された設定アセットを複製しないでください。登録されている1つだけを読みます。
 - **6.15以前の表記（`SymphonyFrameWork`）で作られたフォルダは、存在確認より前に現在の表記（`SymphonyFramework`）へ移します。** 対象は `Assets/Resources/`、`Assets/Scripts/`、`Assets/Editor/`、`UserSettings/` の直下のフォルダと、自動生成した asmdef・ポーズカテゴリーのコードです。`AssetDatabase.MoveAsset` で移すため GUID は保たれます。旧表記と現在の表記が別のフォルダとして両方ある場合（大文字小文字を区別する環境）は、自動ではまとめずエラーを出して初期化を止めます。片方へ手でまとめてから開き直してください。
 - **Project Settingsの画面を開いただけでは生成されません。** 設定画面は未生成である旨と生成ボタンを表示するだけで、生成そのものは `EditorOrchestrator` の入口を通ります。`AssetDatabase.Refresh` を1回へまとめる集約の外側でアセットが変わらないようにするためです。
 

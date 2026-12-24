@@ -259,7 +259,7 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            // Project Settingsに画面を持たない設定は、Resources配下の設定アセットを選択する。
+            // Project Settingsに画面を持たない設定は、設定アセットを選択する。
             UnityEngine.Object asset = kind switch
             {
                 AdministratorPanelKindEnum.Attacca or AdministratorPanelKindEnum.Suite =>

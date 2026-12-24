@@ -173,6 +173,7 @@ namespace SymphonyFramework.Tests
             { FermataSettingProvider.LABEL, FermataSettingProvider.BuildPage },
             { ManuscriptSettingProvider.LABEL, ManuscriptSettingProvider.BuildPage },
             { BuildValidationSettingProvider.LABEL, BuildValidationSettingProvider.BuildPage },
+            { AddressableRegistrationSettingProvider.LABEL, AddressableRegistrationSettingProvider.BuildPage },
             { AssetStoreToolsPackagerProvider.LABEL, AssetStoreToolsPackagerProvider.BuildPage },
         };
     }
