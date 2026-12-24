@@ -32,10 +32,10 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Build_AnyDifference_IsRegistered()
         {
-            Assert.That(Build(CreateEntry(group: "Other")).Registrations, Has.Count.EqualTo(1));
-            Assert.That(Build(CreateEntry(address: "Renamed")).Registrations, Has.Count.EqualTo(1));
-            Assert.That(Build(CreateEntry(labels: Array.Empty<string>())).Registrations, Has.Count.EqualTo(1));
-            Assert.That(Build(CreateEntry(labels: new[] { "label", "extra" })).Registrations, Has.Count.EqualTo(1));
+            Assert.That(Build(CreateEntry(group: "Other")).Registrations.Count, Is.EqualTo(1));
+            Assert.That(Build(CreateEntry(address: "Renamed")).Registrations.Count, Is.EqualTo(1));
+            Assert.That(Build(CreateEntry(labels: Array.Empty<string>())).Registrations.Count, Is.EqualTo(1));
+            Assert.That(Build(CreateEntry(labels: new[] { "label", "extra" })).Registrations.Count, Is.EqualTo(1));
         }
 
         /// <summary> 対象から外れたものは、専用グループの中だけ解除する。 </summary>
