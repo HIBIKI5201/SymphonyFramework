@@ -41,13 +41,13 @@ namespace SymphonyFramework.Samples.ActionGameSample
         private readonly List<SpriteRenderer> _coins = new();
         private readonly List<Vector2> _coinPositions = new();
         private readonly List<Rect> _spikes = new();
+        private readonly List<Rect> _goals = new();
 
         private ActionGameSample_Session _session;
         private ActionGameSample_Audio _audio;
         private ActionGameSample_Catalog _catalog;
         private ActionGameSample_TileMap _map;
         private ActionGameSample_Player _player;
-        private Rect _goal;
         private Camera _camera;
 
         /// <inheritdoc />
@@ -157,7 +157,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
         {
             Rect bounds = _player.Bounds;
 
-            if (bounds.Overlaps(_goal))
+            if (_goals.Exists(goal => bounds.Overlaps(goal)))
             {
                 Finish(ActionGameSample_ResultEnum.Cleared, _catalog.ClearSe);
                 return;
@@ -274,7 +274,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
             foreach (Vector2 position in _map.Find(ActionGameSample_TileMap.GOAL))
             {
                 CreateSprite("Goal", _catalog.Goal, position, 1);
-                _goal = CreateRect(position, 0.8f);
+                _goals.Add(CreateRect(position, 0.8f));
             }
 
             _player = CreateActor<ActionGameSample_Player>("Player", Vector2.zero);
