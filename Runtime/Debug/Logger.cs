@@ -88,10 +88,27 @@ namespace SymphonyFramework.Debugger
         [HideInCallstack]
         public static void LogDirectForEditor(string text, LogKindEnum kind = LogKindEnum.Normal)
         {
-#if UNITY_EDITOR
             // Playerでは呼び出し自体を除去し、開発時だけ共通の重要度別出力を利用する。
             LogDirect(text, kind);
-#endif
+        }
+
+        /// <summary>
+        ///     開発環境でのみデバッグログを直接出力する。
+        /// </summary>
+        /// <remarks>
+        ///     Editor、Development Build、<c>SymphonyDebug</c> シンボルを定義したビルドで出力する。
+        ///     それ以外では、引数の評価を含めて呼び出しごと取り除かれる。
+        /// </remarks>
+        /// <param name="text"> 出力する文字列。 </param>
+        /// <param name="kind"> 出力するログの重要度。 </param>
+        /// <param name="context"> Consoleから追跡可能にするUnityオブジェクト。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+        [HideInCallstack]
+        public static void LogDirectForDebug(string text,
+            LogKindEnum kind = LogKindEnum.Normal,
+            UnityEngine.Object context = null)
+        {
+            LogDirect(text, kind, context);
         }
 
         /// <summary>
@@ -134,10 +151,26 @@ namespace SymphonyFramework.Debugger
             bool clearText = true,
             UnityEngine.Object context = null)
         {
-#if UNITY_EDITOR
             // Playerでは呼び出し自体を除去し、Editorだけで蓄積ログを出力する。
             LogText(kind, text, clearText, context);
-#endif
+        }
+
+        /// <summary>
+        ///     開発環境でのみ蓄積済みメッセージをログへ出力する。
+        /// </summary>
+        /// <remarks> 出力する環境は <see cref="LogDirectForDebug" /> と同じ。 </remarks>
+        /// <param name="kind"> 出力するログの重要度。 </param>
+        /// <param name="text"> 蓄積済み文字列の末尾へ追加する文字列。 </param>
+        /// <param name="clearText"> 出力後に蓄積文字列を消去する場合はtrue。 </param>
+        /// <param name="context"> Consoleから追跡可能にするUnityオブジェクト。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+        [HideInCallstack]
+        public static void LogTextForDebug(LogKindEnum kind = LogKindEnum.Normal,
+            string text = null,
+            bool clearText = true,
+            UnityEngine.Object context = null)
+        {
+            LogText(kind, text, clearText, context);
         }
 
         /// <summary>
@@ -161,10 +194,19 @@ namespace SymphonyFramework.Debugger
         [Conditional("UNITY_EDITOR")]
         public static void AddTextForEditor(string text)
         {
-#if UNITY_EDITOR
             // Playerでは呼び出し自体を除去し、Editorだけでログ文字列を蓄積する。
             AddText(text);
-#endif
+        }
+
+        /// <summary>
+        ///     開発環境でのみログのテキストへメッセージを追加する。
+        /// </summary>
+        /// <remarks> 出力する環境は <see cref="LogDirectForDebug" /> と同じ。 </remarks>
+        /// <param name="text"> 蓄積する文字列。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+        public static void AddTextForDebug(string text)
+        {
+            AddText(text);
         }
 
         /// <summary>
@@ -184,10 +226,19 @@ namespace SymphonyFramework.Debugger
         [Conditional("UNITY_EDITOR")]
         public static void NewTextForEditor(string text = null)
         {
-#if UNITY_EDITOR
             // Playerでは呼び出し自体を除去し、Editorだけで蓄積内容を置き換える。
             NewText(text);
-#endif
+        }
+
+        /// <summary>
+        ///     開発環境でのみ蓄積済みメッセージを置き換える。
+        /// </summary>
+        /// <remarks> 出力する環境は <see cref="LogDirectForDebug" /> と同じ。 </remarks>
+        /// <param name="text"> 初期値として新たに蓄積する文字列。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+        public static void NewTextForDebug(string text = null)
+        {
+            NewText(text);
         }
 
         /// <summary>
@@ -210,6 +261,30 @@ namespace SymphonyFramework.Debugger
         #endregion
 
         #region 内部処理
+
+        /// <summary>
+        ///     開発用のログとツールを含む環境かを取得する。
+        /// </summary>
+        /// <remarks>
+        ///     判定をプリプロセッサで書き分けず、条件付きメソッドの呼び出しが残るかどうかで決める。
+        ///     ログが出る環境とツールが動く環境は、常に一致する。
+        /// </remarks>
+        internal static bool IsDebugEnvironment
+        {
+            get
+            {
+                bool isEnabled = false;
+                MarkDebugEnvironment(ref isEnabled);
+                return isEnabled;
+            }
+        }
+
+        /// <summary>
+        ///     開発環境でだけ呼び出しが残り、渡された値をtrueにする。
+        /// </summary>
+        /// <param name="isEnabled"> 開発環境ならtrueになる値。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+        private static void MarkDebugEnvironment(ref bool isEnabled) => isEnabled = true;
 
         /// <summary>
         ///     例外を1行のテキストへ要約する。

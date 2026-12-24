@@ -21,10 +21,11 @@ Game ViewのHUD、ログ、処理時間の計測、Runtime状態の読み取り�
 
 ## 仕組みの要点
 
-1. **HUDはUnity EditorとDevelopment Buildでだけ動きます。** それ以外のPlayerでは`Show`、`Hide`、`AddText`、`RemoveText`は何もせず、HUD用のGameObjectも作りません。
+1. **HUDはUnity Editor、Development Build、`SymphonyDebug`を定義したビルドでだけ動きます。** それ以外のPlayerでは`Show`、`Hide`、`AddText`、`RemoveText`は何もせず、HUD用のGameObjectも作りません。
 2. **Frameworkのログはすべて`Logger`を通ります。** Consoleに出たFrameworkのログは、Editorでは`Log.txt`にも残ります。
 3. **エラーログには`[SymphonyFramework v<版>]`が付きます。** 不具合の報告で、ログ1行から版が分かるようにするためです。通常ログと警告には付きません。
-4. **`McpTools`は読み取り専用です。** 戻り値はいつも有効なJSON文字列で、Play Mode外や未初期化のときもその旨をJSONで返します。
+4. **開発用のログは、リリースビルドから呼び出しごと取り除かれます。** `~ForDebug`のログと`StopWatch`は、Editor、Development Build、`SymphonyDebug`シンボルを定義したビルドでだけ動きます。Frameworkの通常ログと使い方の警告もこの条件で出ます。エラー、例外、セーブデータの復元失敗の警告は、どのビルドでも出ます。
+5. **`McpTools`は読み取り専用です。** 戻り値はいつも有効なJSON文字列で、Play Mode外や未初期化のときもその旨をJSONで返します。
 
 ## 使い分け
 
@@ -32,6 +33,7 @@ Game ViewのHUD、ログ、処理時間の計測、Runtime状態の読み取り�
 | --- | --- | --- |
 | Game Viewへの常時表示・一時通知 | `HUD.AddText` + `HUD.Show()` | 人の目で確認したいFPS・現在状態向け |
 | コンソール＋ログファイルへの記録 | `Logger.LogDirect` / `Logger.LogText` | Editor起動中の操作は `Log.txt` にも残る |
+| 開発中だけ見たいログ | `Logger.LogDirectForDebug` / `Logger.LogTextForDebug` | リリースビルドでは引数の評価ごと消える |
 | 処理区間の計測 | `StopWatch.Start` / `StopWatch.Stop` | ID単位の経過時間計測 |
 | AIエージェント・Editorスクリプトからの参照 | `McpTools.Get*Json()` | パース可能なJSON文字列を常に返す |
 
@@ -152,6 +154,7 @@ public static class RuntimeSnapshotReader
 | `Logger` | `LogException(Exception exception, UnityEngine.Object context = null)` | 例外をConsole（スタックトレース付）とファイル（1行）へ記録 |
 | `Logger` | `NewText(string text = null)` / `AddText(string text)` / `LogText(LogKindEnum kind = LogKindEnum.Normal, string text = null, bool clearText = true, UnityEngine.Object context = null)` | 複数行バッファを構築して一括出力 |
 | `Logger` | `LogDirectForEditor` / `NewTextForEditor` / `AddTextForEditor` / `LogTextForEditor` | Editor実行専用のログ出力群 |
+| `Logger` | `LogDirectForDebug` / `NewTextForDebug` / `AddTextForDebug` / `LogTextForDebug` | 開発環境（Editor / Development Build / `SymphonyDebug`定義）専用のログ出力群 |
 | `Logger` | `LogAndCheckComponentNull<T>(this T @object)` | nullまたは破棄済みなら警告を出して `true` を返す |
 | `StopWatch` | `Start(string id, string text = "time is")` / `Stop(string id)` | ID単位の計測開始・終了と経過ログ出力 |
 | `LogKindEnum` | `Normal`, `Warning`, `Error` | ログ種別の指定 |
@@ -166,11 +169,31 @@ public static class RuntimeSnapshotReader
 | `GetPauseJson` | なし | `string` | Fermata の全体・カテゴリー別ポーズ状態をJSONで返す |
 | `GetLogFileJson` | `int maxLines = 200` | `string` | `Log.txt` の直近ログ（1〜1000行）をJSONで返す |
 
+## リリースビルドへ開発用のログを含める
+
+Development Buildにせずに開発用のログ、`StopWatch`、HUDを使いたいときは、`SymphonyDebug`をScripting Define Symbolsへ足します。Build Profileごとに切り替えるなら、`Build Profiles`で対象のプロファイルを選び、`Scripting Defines`へ足します。配布するビルドのプロファイルには入れません。
+
+利用側でも同じ条件のメソッドを作れます。シンボル名は`Constant.DEBUG_SYMBOL`で参照できます。
+
+```csharp
+using System.Diagnostics;
+using SymphonyFramework.Core;
+
+public static class CheatCommands
+{
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
+    public static void AddMoney(int amount)
+    {
+        // 開発環境でだけ呼び出しが残る処理
+    }
+}
+```
+
 ## うまくいかないとき
 
 | 起きること | この機能の動き | 対処 |
 | --- | --- | --- |
-| HUDが出ない | `AddText`だけでは表示しない。Development Buildでないと何もしない | `Shift + D + P`か`Show()`で表示する。Playerでは Development Build にする |
+| HUDが出ない | `AddText`だけでは表示しない。Development Buildでも`SymphonyDebug`を定義したビルドでもないと何もしない | `Shift + D + P`か`Show()`で表示する。Playerでは Development Build にする |
 | `Destroy`済みのオブジェクトを診断した | `UnityEngine.Object`ならnullとして警告し`true`を返す | 意図どおり。Unityオブジェクト以外は通常の参照比較になる |
 | ファイルにスタックトレースが無い | `LogException`はファイルへ1行だけ書く | スタックトレースはConsoleで見る |
 | 起動直後のFrameworkのログがファイルに無い | Core層のログは、上位層の初期化前だとUnity標準の出力へ落ちる | Consoleで見る |

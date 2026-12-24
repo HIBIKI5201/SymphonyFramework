@@ -1,7 +1,7 @@
 ﻿namespace SymphonyFramework.PartituraModule
 {
     /// <summary>
-    ///     PartituraのEditor向けログ出力可否を保持する。
+    ///     Partituraの開発環境向けログ出力可否を保持する。
     /// </summary>
     internal static class PartituraLogOption
     {

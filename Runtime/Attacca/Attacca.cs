@@ -442,7 +442,7 @@ namespace SymphonyFramework.AttaccaModule
         {
             if (_isHeldBySuite == null || !_isHeldBySuite(sceneName)) { return false; }
 
-            Logger.LogDirect(
+            Logger.LogDirectForDebug(
                 $"[{nameof(Attacca)}] {sceneName} はSuiteが保持しているためアンロードしません。Suite.UnloadAsyncでアンロードしてください。",
                 LogKindEnum.Warning);
             return true;

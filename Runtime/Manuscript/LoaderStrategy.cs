@@ -52,7 +52,7 @@ namespace SymphonyFramework.ManuscriptModule
             if (string.IsNullOrEmpty(json))
             {
                 ResetToDefault(dataType, data);
-                Logger.LogDirect($"[{GetType().Name}]\n{dataType.Name} のデータが見つからないので生成しました。");
+                Logger.LogDirectForDebug($"[{GetType().Name}]\n{dataType.Name} のデータが見つからないので生成しました。");
                 return;
             }
 
@@ -102,7 +102,7 @@ namespace SymphonyFramework.ManuscriptModule
                 throw;
             }
 
-            Logger.LogDirect($"[{GetType().Name}]\nデータをセーブしました。 date : {data.SaveDate}\n{data}");
+            Logger.LogDirectForDebug($"[{GetType().Name}]\nデータをセーブしました。 date : {data.SaveDate}\n{data}");
         }
 
         /// <summary>

@@ -52,8 +52,8 @@ namespace SymphonyFramework.Utility
                 await UnityEngine.Awaitable.MainThreadAsync();
             }
 
-            // fire-and-forget処理の正常完了を実行環境でも追跡できるよう、Unity標準ログへ出力する。
-            Logger.LogDirect($"{action.Method} is done");
+            // fire-and-forget処理の正常完了を追跡できるよう、開発環境のログへ出力する。
+            Logger.LogDirectForDebug($"{action.Method} is done");
         }
 
         /// <summary>
@@ -81,8 +81,8 @@ namespace SymphonyFramework.Utility
                 await UnityEngine.Awaitable.MainThreadAsync();
             }
 
-            // 待機可能な処理でも既存契約の完了ログを実行環境へ残す。
-            Logger.LogDirect($"{action.Method} is done");
+            // 待機可能な処理でも完了を開発環境のログへ残す。
+            Logger.LogDirectForDebug($"{action.Method} is done");
         }
 
         /// <summary>

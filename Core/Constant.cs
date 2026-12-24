@@ -21,6 +21,13 @@ namespace SymphonyFramework.Core
         /// <summary> Frameworkの表示名およびAssets配下のルート名。 </summary>
         public const string SYMPHONY_FRAMEWORK = "SymphonyFramework";
 
+        /// <summary> 開発用のログとツールをビルドへ含めるScripting Define Symbol。 </summary>
+        /// <remarks>
+        ///     EditorとDevelopment Buildではこのシンボルが無くても含まれる。
+        ///     それ以外のビルドへ含めたい場合だけ、Player SettingsかBuild Profileへ追加する。
+        /// </remarks>
+        public const string DEBUG_SYMBOL = "SymphonyDebug";
+
         /// <summary> Frameworkのバージョン。 </summary>
         /// <remarks>
         ///     <c>package.json</c> の <c>version</c> と同じ値を持つ。Playerビルドに
@@ -28,7 +35,7 @@ namespace SymphonyFramework.Core
         ///     更新は <c>scripts/release_round.py bump</c> が行い、
         ///     <c>preflight</c> が <c>package.json</c> との一致を検査する。手で書き換えないこと。
         /// </remarks>
-        public const string VERSION = "7.3.1";
+        public const string VERSION = "7.4.0";
 
 #if UNITY_EDITOR
         /// <summary>
