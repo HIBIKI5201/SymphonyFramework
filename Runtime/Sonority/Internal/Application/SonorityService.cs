@@ -71,7 +71,7 @@ namespace SymphonyFramework.SonorityModule
             // 公開パラメーターが無いグループはdB値へ変換できないため、診断して終了する。
             if (!entity.TryGetVolumeDecibel(ratio, out float decibel))
             {
-                Logger.LogDirect($"{groupName}のボリュームがありません", LogKindEnum.Warning);
+                Logger.LogDirectForDebug($"{groupName}のボリュームがありません", LogKindEnum.Warning);
                 return;
             }
 
@@ -114,16 +114,16 @@ namespace SymphonyFramework.SonorityModule
             // ConfigまたはAudioMixerが無い場合はAudioSourceの所有オブジェクトも生成しない。
             if (!mixer)
             {
-                Logger.LogDirect("オーディオミキサーがアサインされていません", LogKindEnum.Warning);
+                Logger.LogDirectForDebug("オーディオミキサーがアサインされていません", LogKindEnum.Warning);
                 return;
             }
 
-            Logger.AddText("Sonorityを初期化しました。");
+            Logger.AddTextForDebug("Sonorityを初期化しました。");
 
             // Configで名前を指定された各グループをAudioMixerの構成へ結び付ける。
             foreach (AudioConfig.AudioGroupConfig settings in GetGroupSettings()) { BuildGroup(mixer, settings); }
 
-            Logger.LogText();
+            Logger.LogTextForDebug();
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace SymphonyFramework.SonorityModule
             AudioMixerGroup group = mixer.FindMatchingGroups(groupName).FirstOrDefault();
             if (!group)
             {
-                Logger.AddText($"{groupName} is not a valid AudioMixerGroup.");
+                Logger.AddTextForDebug($"{groupName} is not a valid AudioMixerGroup.");
                 return;
             }
 
@@ -190,11 +190,11 @@ namespace SymphonyFramework.SonorityModule
             if (!string.IsNullOrEmpty(settings.ExposedVolumeParameterName)
                 && mixer.GetFloat(settings.ExposedVolumeParameterName, out float value))
             {
-                Logger.AddText($"{groupName}は正常に追加されました。volume : {value}");
+                Logger.AddTextForDebug($"{groupName}は正常に追加されました。volume : {value}");
                 return value;
             }
 
-            Logger.AddText($"{groupName}のVolumeParameterが見つかりませんでした");
+            Logger.AddTextForDebug($"{groupName}のVolumeParameterが見つかりませんでした");
             return null;
         }
 

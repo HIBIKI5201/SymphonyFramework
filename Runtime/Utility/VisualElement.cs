@@ -143,13 +143,15 @@ namespace SymphonyFramework.Utility
                     break;
 
                 case LoadTypeEnum.AssetDataBase:
-#if UNITY_EDITOR
                     // RuntimeからUnityEditorを参照せず、Editor側が注入したローダー経由でAssetDatabaseを使う。
-                    treeAsset = EditorAssetLoader?.Invoke(path);
-#else
-                    // PlayerではEditor専用方式を利用できないことを、既存契約どおり通常ログで通知する。
-                    Logger.LogDirect("AssetDataBaseを使用したロードはエディタ専用です");
-#endif
+                    // Playerでは注入されないため、Editor専用の方式であることを開発環境のログで知らせる。
+                    if (EditorAssetLoader == null)
+                    {
+                        Logger.LogDirectForDebug("AssetDataBaseを使用したロードはエディタ専用です");
+                        break;
+                    }
+
+                    treeAsset = EditorAssetLoader.Invoke(path);
                     break;
             }
 

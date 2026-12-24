@@ -120,7 +120,7 @@ namespace SymphonyFramework.Composition
                     HUD.Initialize(
                         systemObjectFactory,
                         debugHUDConfig?.ToggleAction,
-                        Debug.isDebugBuild,
+                        Debug.isDebugBuild || Logger.IsDebugEnvironment,
                         new HUDViewModel());
                     RecordInitializedSubsystem(HUD.ResetRuntimeState);
                 }

@@ -33,6 +33,10 @@ namespace SymphonyFramework.Tests
         private static readonly Regex DirectDebugLogPattern =
             new(@"\bDebug\s*\.\s*Log(Warning|Error|Exception|Format)?\s*\(", RegexOptions.Compiled);
 
+        /// <summary> 実行環境を見分けるプリプロセッサ。 </summary>
+        private static readonly Regex EnvironmentDirectivePattern =
+            new(@"^\s*#\s*(if|elif)\b.*\b(UNITY_EDITOR|DEVELOPMENT_BUILD|SymphonyDebug)\b", RegexOptions.Compiled);
+
         /// <summary> コメント行は対象外。規約の説明としてAPI名が出るため。 </summary>
         private static readonly Regex CommentLinePattern = new(@"^\s*(//|/\*|\*)", RegexOptions.Compiled);
 
@@ -53,6 +57,32 @@ namespace SymphonyFramework.Tests
                 "ログは SymphonyDebugLogger 経由に統一します。"
                 + " Unity標準のDebugを直接呼ぶとDebugログファイルへ残りません。"
                 + $"\n{string.Join("\n", violations)}");
+        }
+
+        /// <summary> Runtimeは環境の違いをプリプロセッサで書き分けない。 </summary>
+        /// <remarks>
+        ///     開発環境だけの処理は、条件付きメソッド（<c>~ForDebug</c>）の呼び出しへ統一する。
+        ///     Unityのバージョン差を吸収する <c>#if UNITY_6000_4_OR_NEWER</c> などは対象外。
+        /// </remarks>
+        [Test]
+        public void RuntimeSource_Environment_DoesNotUsePreprocessor()
+        {
+            string root = Path.Combine(EditorConstant.FRAMEWORK_PATH, "Runtime");
+            Assert.That(Directory.Exists(root), Is.True, $"'{root}' が見つかりません。");
+
+            List<string> violations = new();
+            foreach (string path in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+            {
+                string[] lines = File.ReadAllLines(path);
+                for (int index = 0; index < lines.Length; index++)
+                {
+                    if (!EnvironmentDirectivePattern.IsMatch(lines[index])) { continue; }
+
+                    violations.Add($"{path}:{index + 1} {lines[index].Trim()}");
+                }
+            }
+
+            Assert.That(violations, Is.Empty, string.Join("\n", violations));
         }
 
         /// <summary>

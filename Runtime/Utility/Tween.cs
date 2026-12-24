@@ -48,10 +48,10 @@ namespace SymphonyFramework.Utility
                 float t = Mathf.Clamp01(elapsed / d);
                 T? result = curve != null ? CurveValue((s, e), t, curve) : LerpValue((s, e), t);
 
-                // 補間を定義していない型は実行を継続できないため、実行環境でも確認できるログを残す。
+                // 補間を定義していない型は実行を継続できないため、開発環境のログで知らせる。
                 if (result == null)
                 {
-                    Logger.LogDirect($"{typeof(T).Name}型は{nameof(Tweening)}に対応していません");
+                    Logger.LogDirectForDebug($"{typeof(T).Name}型は{nameof(Tweening)}に対応していません");
                     return;
                 }
 
@@ -163,10 +163,10 @@ namespace SymphonyFramework.Utility
                 float t = Mathf.Clamp01(elapsed / d);
                 T? result = curve != null ? CurveValue((s, e), t, curve) : LerpValue((s, e), t);
 
-                // 補間を定義していない型は実行を継続できないため、実行環境でも確認できるログを残す。
+                // 補間を定義していない型は実行を継続できないため、開発環境のログで知らせる。
                 if (result == null)
                 {
-                    Logger.LogDirect($"{typeof(T).Name}型は{nameof(Tweening)}に対応していません");
+                    Logger.LogDirectForDebug($"{typeof(T).Name}型は{nameof(Tweening)}に対応していません");
                     return;
                 }
 

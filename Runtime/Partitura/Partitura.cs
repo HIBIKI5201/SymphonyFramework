@@ -120,17 +120,15 @@ namespace SymphonyFramework.PartituraModule
             // 登録が無い型の解除要求だけを警告し、呼び出し側へ失敗を返す。
             if (!unregistered)
             {
-                Logger.LogDirect($"{type.Name}は登録されていません。", LogKindEnum.Warning);
+                Logger.LogDirectForDebug($"{type.Name}は登録されていません。", LogKindEnum.Warning);
                 return false;
             }
 
-#if UNITY_EDITOR
-            // Editor向け解除ログが有効な場合だけ、正常な状態変更を記録する。
+            // 開発環境向け解除ログが有効な場合だけ、正常な状態変更を記録する。
             if (PartituraLogOption.IsDestroyInstanceLogEnabled)
             {
-                Logger.LogDirect($"{type.Name}が登録解除されました。");
+                Logger.LogDirectForDebug($"{type.Name}が登録解除されました。");
             }
-#endif
             return true;
         }
 
@@ -175,20 +173,18 @@ namespace SymphonyFramework.PartituraModule
             // 未登録型は破棄できないため警告し、Hostへ処理を渡さない。
             if (!_query.Contains(type))
             {
-                Logger.LogDirect($"{type.Name}は登録されていません", LogKindEnum.Warning);
+                Logger.LogDirectForDebug($"{type.Name}は登録されていません", LogKindEnum.Warning);
                 return false;
             }
 
             // 登録payloadを解放し、Registryから除去する。
             _service.Destroy(type);
 
-#if UNITY_EDITOR
-            // Editor向け破棄ログが有効な場合だけ、正常な状態変更を記録する。
+            // 開発環境向け破棄ログが有効な場合だけ、正常な状態変更を記録する。
             if (PartituraLogOption.IsDestroyInstanceLogEnabled)
             {
-                Logger.LogDirect($"{typeof(T).Name}が破棄されました");
+                Logger.LogDirectForDebug($"{typeof(T).Name}が破棄されました");
             }
-#endif
             return true;
         }
 
@@ -274,14 +270,12 @@ namespace SymphonyFramework.PartituraModule
         {
             // 必須取得では未初期化を未登録と区別して通知する。
             EnsureInitialized();
-#if UNITY_EDITOR
-            // Editor向け取得ログが有効な場合だけ、要求された型を記録する。
+            // 開発環境向け取得ログが有効な場合だけ、要求された型を記録する。
             if (PartituraLogOption.IsGetInstanceLogEnabled)
             {
-                Logger.AddText(
+                Logger.AddTextForDebug(
                     $"Partitura\n{typeof(T).Name}の取得がリクエストされました。");
             }
-#endif
 
             // 通常のnullと破棄済みUnity Objectを、どちらも必須サービスの欠落として扱う。
             T instance = _query.TryGetInstance(
@@ -611,23 +605,35 @@ namespace SymphonyFramework.PartituraModule
                 lifetime,
                 disposeOnFailure);
 
-#if UNITY_EDITOR
-            // Editor向け登録ログが有効な場合だけ、payload名と登録方式を記録する。
-            if (registered && PartituraLogOption.IsSetInstanceLogEnabled)
-            {
-                string instanceName = instance is UnityEngine.Component component
-                    ? component.name
-                    : instance.GetType().Name;
-                string lifetimeName = lifetime switch
-                {
-                    LifetimeEnum.Scene => "Scene",
-                    LifetimeEnum.Persistent => "Persistent",
-                    _ => string.Empty
-                };
-                Logger.LogDirect($"{type.Name}クラスの{instanceName}が{lifetimeName}登録されました");
-            }
-#endif
+            // 登録ログが有効な場合だけ、payload名と登録方式を記録する。
+            if (registered) { LogRegistered(type, instance, lifetime); }
+
             return registered;
+        }
+
+        /// <summary>
+        ///     登録したインスタンスの名前と登録方式を、開発環境のログへ記録する。
+        /// </summary>
+        /// <param name="type"> 登録した型。 </param>
+        /// <param name="instance"> 登録したインスタンス。 </param>
+        /// <param name="lifetime"> 登録方式。 </param>
+        [global::System.Diagnostics.Conditional("UNITY_EDITOR"),
+         global::System.Diagnostics.Conditional("DEVELOPMENT_BUILD"),
+         global::System.Diagnostics.Conditional(Constant.DEBUG_SYMBOL)]
+        private static void LogRegistered(Type type, object instance, LifetimeEnum lifetime)
+        {
+            if (!PartituraLogOption.IsSetInstanceLogEnabled) { return; }
+
+            string instanceName = instance is UnityEngine.Component component
+                ? component.name
+                : instance.GetType().Name;
+            string lifetimeName = lifetime switch
+            {
+                LifetimeEnum.Scene => "Scene",
+                LifetimeEnum.Persistent => "Persistent",
+                _ => string.Empty
+            };
+            Logger.LogDirectForDebug($"{type.Name}クラスの{instanceName}が{lifetimeName}登録されました");
         }
 
         /// <summary>

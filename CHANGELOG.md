@@ -1,5 +1,19 @@
 ﻿# Changelog
 
+## [7.4.0] - 2026-12-25
+開発環境でだけ出るログを加え、Frameworkの通常ログと使い方の警告をそこへ移しました（#228）。
+
+### Add
+
+- **開発環境でだけ動くログ `Logger.LogDirectForDebug` / `NewTextForDebug` / `AddTextForDebug` / `LogTextForDebug` を加えました。** Editor、Development Build、`SymphonyDebug` シンボルを定義したビルドでだけ出力し、それ以外では引数の評価ごと取り除かれます。
+- シンボル名の定数 `Constant.DEBUG_SYMBOL`（`"SymphonyDebug"`）を加えました。Player Settings か Build Profile の Scripting Defines へ足すと、Development Build でないビルドにも開発用のログとツールを含められます。
+
+### Change
+
+- **Frameworkが出す通常ログと使い方の警告は、リリースビルドでは出なくなりました。** 登録・解除・破棄のログ、未登録の型を解除したときの警告、AudioMixer が未割り当てのときの警告などが対象です。エラー、例外、セーブデータの復元に失敗したときの警告は、これまでどおりすべてのビルドで出ます。
+- Partitura の登録・解除・破棄・取得のログと `StopWatch` が、Editorに加えて Development Build でも動くようになりました。
+- Debug HUD は、`SymphonyDebug` を定義したビルドでも使えます。
+
 ## [7.3.1] - 2026-12-25
 `[DisplayText]` を使うPrefabやシーンで検索インデックスの構築が失敗する問題を直し、設定アセットの上書き防止を `develop` へ取り込みました。
 

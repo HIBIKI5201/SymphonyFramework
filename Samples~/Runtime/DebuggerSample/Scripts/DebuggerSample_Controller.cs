@@ -41,7 +41,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
         private void Start()
         {
             AddCommentary("サンプルを開始しました。各ボタンの結果はUnityのConsoleとGame Viewの両方で確認できます。");
-            AddCommentary("SymphonyStopWatchと~ForEditor系APIはEditor限定です。Playerビルドでは呼び出しごと消えます。");
+            AddCommentary("StopWatchと~ForDebug系APIは、EditorとDevelopment Buildでだけ動きます。リリースビルドでは呼び出しごと消えます。");
         }
 
         /// <summary> 通常のログを直接出力する。 </summary>
@@ -74,6 +74,14 @@ namespace SymphonyFramework.Samples.DebuggerSample
         {
             Logger.LogDirectForEditor("DebuggerSampleからのEditor限定ログです。");
             AddCommentary("LogDirectForEditorを呼びました。Editorでのみ出力され、ビルドでは呼び出しごと消えます。");
+        }
+
+        /// <summary> EditorとDevelopment Buildでだけ出力されるログを試す。 </summary>
+        [ContextMenu("Log For Debug")]
+        public void LogForDebug()
+        {
+            Logger.LogDirectForDebug("DebuggerSampleからの開発環境限定ログです。");
+            AddCommentary("LogDirectForDebugを呼びました。リリースビルドでは呼び出しごと消えます。");
         }
 
         /// <summary> 出力待ちのログへ1行追加する。 </summary>
@@ -237,7 +245,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
 
             GUILayout.BeginArea(innerRect);
             GUILayout.Label("実況解説");
-            GUILayout.Label("1. SymphonyStopWatchと~ForEditor系APIはEditor限定で、Playerビルドでは呼び出しごと消えます。");
+            GUILayout.Label("1. StopWatchと~ForDebug系APIはEditorとDevelopment Buildでだけ動き、リリースビルドでは呼び出しごと消えます。");
             GUILayout.Label("2. LogDirectのログはEditorでのみLibrary/SymphonyFramework/Cache/Log.txtへキャッシュ出力されます。");
             GUILayout.Label("3. HUDはEditorとDevelopment Build限定です。Shift + D + Pでも表示を切り替えられます。");
             GUILayout.Space(8f);
@@ -263,6 +271,7 @@ namespace SymphonyFramework.Samples.DebuggerSample
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Check Null Component")) { CheckNullComponent(); }
             if (GUILayout.Button("Log For Editor Only")) { LogForEditorOnly(); }
+            if (GUILayout.Button("Log For Debug")) { LogForDebug(); }
             GUILayout.EndHorizontal();
             GUILayout.Space(8f);
 
