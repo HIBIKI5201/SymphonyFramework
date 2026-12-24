@@ -25,7 +25,7 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | 機能 | namespace | 主な公開型 | 参照先 |
 | --- | --- | --- | --- |
 | Debug（HUD・ログ・計測） | `SymphonyFramework.Debugger` | `HUD`、`Logger`、`StopWatch`、`LogKindEnum` | [Debug](./Modules/Debug.md) |
-| Utility（非同期・Tween・補助） | `SymphonyFramework.Utility` | `Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` | [Utility](./Modules/Utility.md) |
+| Utility（非同期・Tween・補助） | `SymphonyFramework.Utility` | `SymphonyTask`、`Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` | [Utility](./Modules/Utility.md) |
 | Inspector属性 | `SymphonyFramework.Attribute` | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` | [Inspector属性](./Modules/InspectorAttributes.md) |
 | 共通インターフェース | `SymphonyFramework` | `IGameObject` | [パッケージ構成](./Architecture.md) |
 | 共通例外 | `SymphonyFramework.Exceptions` | `NotInitializedException` | 各モジュール文書の「うまくいかないとき」 |

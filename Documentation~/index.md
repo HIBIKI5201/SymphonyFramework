@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.7.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.8.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -133,7 +133,7 @@ Symphony Framework では、**解説動画** と **このドキュメント** �
 | [Sonority](./Modules/Sonority.md) | AudioSource取得、音量制御、AudioConfig |
 | [Fermata](./Modules/Fermata.md) | ポーズ、通知、ポーズ対応待機、Fermata パネル |
 | [Debug](./Modules/Debug.md) | `HUD`、`Logger`、`StopWatch`、ログのファイル出力 |
-| [Utility](./Modules/Utility.md) | `Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` |
+| [Utility](./Modules/Utility.md) | `SymphonyTask`、`Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` |
 | [Inspector属性](./Modules/InspectorAttributes.md) | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` |
 
 各モジュールの文書に、目的と範囲、使い分け、機能一覧、実践レシピ、APIリファレンス、うまくいかないとき、守ること、対応するEditor機能、確かめ方がまとまっています。利用者が使うための情報だけを載せ、フレームワーク内部のクラス構成は載せません。
