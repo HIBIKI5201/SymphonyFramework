@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c23a3bd2bce4fbda43b942b3805e3e7, type: 3}
+  m_Name: ActionGameSample_Catalog
+  m_EditorClassIdentifier: Assembly-CSharp::SymphonyFramework.Samples.ActionGameSample.ActionGameSample_Catalog
+  _playerIdle: {fileID: 21300000, guid: 068e81c5f4c24fe0ab101ca9ad5416a8, type: 3}
+  _playerRun:
+  - {fileID: 21300000, guid: d150ee853def43e4bebf761501c8c234, type: 3}
+  - {fileID: 21300000, guid: 5f0ed0e4a6f84a06a6ab9a6a1ffad641, type: 3}
+  _playerJump: {fileID: 21300000, guid: 10d388982d93477a940a98c00b839d22, type: 3}
+  _enemy:
+  - {fileID: 21300000, guid: 7c87f2fd0aae49f09b52f4c6b88360eb, type: 3}
+  - {fileID: 21300000, guid: ab985a6287484e878760e428042c5d3c, type: 3}
+  _coin: {fileID: 21300000, guid: 5818b3d55020495b8c6896f18bf4bdf5, type: 3}
+  _grass: {fileID: 21300000, guid: 2ed43e316d9c4eefae64a784592805d1, type: 3}
+  _dirt: {fileID: 21300000, guid: 3f01b1aadf56466c80fe71e4a8a18236, type: 3}
+  _brick: {fileID: 21300000, guid: 30a54c1bae5c4d6a846547f9b0c9e7db, type: 3}
+  _spike: {fileID: 21300000, guid: f4b96a0964034f70987e74c6a59b3483, type: 3}
+  _goal: {fileID: 21300000, guid: 662e055eaff54318be0298ada75a34e7, type: 3}
+  _cloud: {fileID: 21300000, guid: 2c4d8e319650468e99398fe9d28a08c9, type: 3}
+  _bgm: {fileID: 8300000, guid: 89e76fbeef98446a9c479eb0d190d2a5, type: 3}
+  _jumpSe: {fileID: 8300000, guid: 8ea647c62b86496fb235e4f7410ae01d, type: 3}
+  _coinSe: {fileID: 8300000, guid: 3dee48f291b24a059062aa355e5d0cb6, type: 3}
+  _stompSe: {fileID: 8300000, guid: 8bb6bcab2ddb494e8b17e7318407c5a6, type: 3}
+  _missSe: {fileID: 8300000, guid: 7f6f030328264f74970edc3bfb338f46, type: 3}
+  _clearSe: {fileID: 8300000, guid: 53fd955d21154a1daf3addd4cf264394, type: 3}

@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.8.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.9.0**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -164,6 +164,28 @@ Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプル
 - `FermataSample`: カテゴリーごとのポーズ切り替え、`IPausable`、ポーズ対応待機
 - `SonoritySample`: AudioSource取得と音量制御
 - `DebuggerSample`: Logger、HUD、StopWatch
+- `ActionGameSample`: 全てのRuntimeモジュールを組み合わせた2Dアクションゲーム
+
+### Action Game Sample
+
+タイトルから2つのステージを遊び、記録を保存するまでを1本にまとめたサンプルです。機能ごとのサンプルを見た後に、組み合わせ方を確かめるために使います。
+
+1. `Window > SymphonyFramework > Setup`で、全てのRuntimeモジュールを有効にします。
+2. `ActionGameSample`シーンを開いてPlayします。
+3. シーンが未登録の場合は、画面のボタンで登録してから、もう一度Playします。
+
+| 見たいこと | 使うモジュール | ファイル |
+| --- | --- | --- |
+| タイトルから結果までの流れを1つのasyncメソッドで書く | `SymphonyTask` | `ActionGameSample_Controller` |
+| HUDのシーンを残したままステージを切り替える | Suite | `ActionGameSample_Controller`の`EnterStageAsync` |
+| ロードした画面へ状態と音を渡す | Partitura、Attacca | `ActionGameSample_Stage`、`ActionGameSample_Hud`、`ActionGameSample_Title` |
+| 地形が揃うまで画面を明るくしない | Attaccaの`IInitializeAsync` | `ActionGameSample_Stage` |
+| ゲームだけを止め、ポーズ画面は動かす | Fermata | `ActionGameSample_Player`、`ActionGameSample_Enemy` |
+| 最高記録と音量を保存する | Manuscript | `ActionGameSample_SaveData` |
+| AudioMixerのグループで音量を変える | Sonority | `ActionGameSample_Audio` |
+| 実行中の状態とロード時間を見る | Debug | `ActionGameSample_Controller` |
+
+AudioMixerに`BGM`と`SE`のグループが無い場合は、通常のAudioSourceで鳴らします。画像と音は外部の素材を使わずに作ったもので、CC0として自由に使えます。
 
 ## ドキュメント
 

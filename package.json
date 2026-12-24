@@ -1,6 +1,6 @@
 {
   "name": "symphonyframework",
-  "version": "7.8.0",
+  "version": "7.9.0",
   "displayName": "Symphony Framework",
   "description": "シーン遷移、サービス共有、セーブ、オーディオ、ポーズを同じ使い方で扱えるようにまとめたUnity向けフレームワークです。最初のシーンより前に自動で初期化されるため、Bootstrapシーンやマネージャープレハブを用意せずに、必要な機能から使い始められます。",
   "unity": "6000.0",
@@ -55,6 +55,11 @@
       "displayName": "Debugger Sample",
       "description": "SymphonyDebugLogger のログ出力、SymphonyDebugHUD の表示と追加テキスト、SymphonyStopWatch の計測のサンプルが含まれています。",
       "path": "Samples~/Runtime/DebuggerSample"
+    },
+    {
+      "displayName": "Action Game Sample",
+      "description": "全てのRuntimeモジュールを組み合わせた、2ステージの2Dアクションゲームです。画像と音はこのサンプルのために作ったもので、CC0で自由に使えます。",
+      "path": "Samples~/Runtime/ActionGameSample"
     }
   ]
 }
