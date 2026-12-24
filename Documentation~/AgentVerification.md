@@ -39,14 +39,16 @@ Debug.Log(typeof(Manuscript).FullName);
 コンパイルまたはPlay Mode開始後、利用する機能に必要なファイルが生成されているか確認します。
 
 ```text
-Assets/Resources/SymphonyFramework/SceneLoadConfig.asset
-Assets/Resources/SymphonyFramework/AudioConfig.asset
-Assets/Resources/SymphonyFramework/SaveDataConfig.asset
+Assets/Settings/SymphonyFramework/SceneLoadConfig.asset
+Assets/Settings/SymphonyFramework/AudioConfig.asset
+Assets/Settings/SymphonyFramework/SaveDataConfig.asset
 Assets/Scripts/SymphonyFramework/SceneListEnum.cs
 Assets/Scripts/SymphonyFramework/TagsEnum.cs
 Assets/Scripts/SymphonyFramework/LayersEnum.cs
 Assets/Scripts/SymphonyFramework/AudioGroupTypeEnum.cs
 ```
+
+7.5以前から使うプロジェクトでは、3つの`.asset`は`Assets/Resources/SymphonyFramework/`にあります。
 
 存在しない場合は`Window > SymphonyFramework > Symphony Administrator`を開くか、Play Modeへ入って生成処理を実行します。生成物は手で編集しません。
 

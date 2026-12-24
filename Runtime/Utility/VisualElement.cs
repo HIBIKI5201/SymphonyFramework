@@ -3,8 +3,10 @@ using System.Threading.Tasks;
 using SymphonyFramework.Debugger;
 
 using UnityEngine;
+#if SYMPHONY_ADDRESSABLES
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+#endif
 using UnityEngine.UIElements;
 using UnityEngine.Scripting.APIUpdating;
 
@@ -128,6 +130,7 @@ namespace SymphonyFramework.Utility
                     break;
                     
                 case LoadTypeEnum.Addressable:
+#if SYMPHONY_ADDRESSABLES
                     AsyncOperationHandle<VisualTreeAsset> asyncOperation 
                         = Addressables.LoadAssetAsync<VisualTreeAsset>(path);
                     await asyncOperation.Task;
@@ -141,6 +144,11 @@ namespace SymphonyFramework.Utility
                     }
                     asyncOperation.Release();
                     break;
+#else
+                    Logger.LogDirect(
+                        $"Addressablesが導入されていないため、UXMLを読み込めませんでした: {path}", LogKindEnum.Error);
+                    return;
+#endif
 
                 case LoadTypeEnum.AssetDataBase:
                     // RuntimeからUnityEditorを参照せず、Editor側が注入したローダー経由でAssetDatabaseを使う。

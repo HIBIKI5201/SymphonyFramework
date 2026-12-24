@@ -1,43 +1,54 @@
-﻿using SymphonyFramework.Core;
+﻿using System;
+
+using SymphonyFramework.Core;
 using UnityEngine;
 
 namespace SymphonyFramework.Config
 {
     /// <summary>
-    ///     Symphony Frameworkの設定アセットに対するパス解決とロードを提供する。
+    ///     Symphony Frameworkの設定アセットを取得する。
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         ビルドでは、設定アセットをPreloaded Assetsとして同梱する。Unityが最初のシーンより前に読み込むため、
+    ///         メモリ上のインスタンスを探すだけで同期的に取得できる。
+    ///     </para>
+    ///     <para>
+    ///         7.5以前に作られた設定は <c>Resources</c> に残っているため、見つからなければそこから読む。
+    ///     </para>
+    /// </remarks>
     internal static class ConfigProvider
     {
         #region 外部向けAPI
 
         /// <summary>
-        ///     指定した設定型のResources内ファイル名を取得する。
+        ///     Editorでの設定アセットの探し方。Editor側から注入する。
         /// </summary>
-        public static string GetConfigPathInResources<T>() where T : ScriptableObject =>
-            $"{typeof(T).Name}.asset";
-
-        /// <summary>
-        ///     指定した設定型のアセットパスを取得する。
-        /// </summary>
-        /// <typeparam name="T"> パスを取得する設定アセットの型。 </typeparam>
-        /// <returns> Framework内の設定アセットパス。 </returns>
-        public static string GetFullPath<T>() where T : ScriptableObject =>
-            $"{Constant.RESOURCES_RUNTIME_PATH}/{GetConfigPathInResources<T>()}";
+        /// <remarks>
+        ///     EditorではPreloaded Assetsが読み込まれているとは限らず、メモリ上に作りかけの設定もあり得る。
+        ///     RuntimeからUnityEditorを参照せずにアセットを特定するための差し替え口である。
+        /// </remarks>
+        internal static Func<Type, ScriptableObject> EditorConfigResolver { get; set; }
 
         /// <summary>
         ///     指定した型の設定アセットを取得する。
         /// </summary>
         /// <typeparam name="T"> 取得する設定アセットの型。 </typeparam>
-        /// <returns> ロードした設定アセット。見つからない場合はnull。 </returns>
+        /// <returns> 設定アセット。見つからない場合はnull。 </returns>
         public static T GetConfig<T>() where T : ScriptableObject
         {
-            string path = $"{Constant.SYMPHONY_FRAMEWORK}/{typeof(T).Name}";
+            if (Application.isEditor)
+            {
+                T resolved = EditorConfigResolver?.Invoke(typeof(T)) as T;
+                if (resolved != null) { return resolved; }
+            }
+            else
+            {
+                T[] preloaded = Resources.FindObjectsOfTypeAll<T>();
+                if (preloaded.Length > 0) { return preloaded[0]; }
+            }
 
-            // パスを解決できない場合は、Resourcesへ無効なキーを渡さず未検出として返す。
-            if (path == null) { return null; }
-
-            // Resources上の規定配置から、InspectorとProject Settingsで構成された設定を読み込む。
-            return Resources.Load<T>(path);
+            return Resources.Load<T>($"{Constant.SYMPHONY_FRAMEWORK}/{typeof(T).Name}");
         }
 
         #endregion

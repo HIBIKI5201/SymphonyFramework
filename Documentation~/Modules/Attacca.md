@@ -16,7 +16,7 @@
 | namespace | `SymphonyFramework.AttaccaModule` |
 | 主な公開型 | `Attacca` / `LoadRequest` / `LoadInfo` / `LoadStateEnum` / `IInitializeAsync` / `InitializationException` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Attacca` パネル |
-| 設定の保存先 | `Assets/Resources/SymphonyFramework/SceneLoadConfig.asset` |
+| 設定の保存先 | `Assets/Settings/SymphonyFramework/SceneLoadConfig.asset`（7.5以前から使うプロジェクトでは `Assets/Resources/SymphonyFramework/`） |
 
 ## 仕組みの要点
 

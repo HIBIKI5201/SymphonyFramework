@@ -221,6 +221,20 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
+        ///     Project Settingsで指定したフォルダの登録を、Addressablesへ合わせる。自動登録が無効でも実行する。
+        /// </summary>
+        /// <exception cref="ArgumentException"> 使えない引数がある場合。 </exception>
+        /// <exception cref="InvalidOperationException"> Addressablesが未導入か未初期化の場合。 </exception>
+        public static void SyncAddressables()
+        {
+            ReadArguments();
+            int changedCount = AddressableRegistrar.Sync();
+            if (changedCount < 0) { throw new InvalidOperationException("Addressablesが導入または初期化されていません。"); }
+
+            LogCompleted(nameof(SyncAddressables), $"{changedCount}件の登録を更新しました。");
+        }
+
+        /// <summary>
         ///     利用側スクリプトの6.xの名前を7.0.0の名前へ書き換える。
         /// </summary>
         /// <remarks>

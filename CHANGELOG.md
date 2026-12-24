@@ -1,5 +1,20 @@
 ﻿# Changelog
 
+## [7.6.0] - 2026-12-25
+設定アセットをResourcesなしでビルドへ同梱し、Addressablesへの自動登録を加えました（#262）。
+
+### Add
+
+- **指定したフォルダをAddressablesへ自動登録できるようになりました。** `Project Settings > SymphonyFramework > Addressable Registration` で有効にすると、専用グループ `SymphonyFramework` へアドレスとラベルを付けて登録します。登録漏れはAddressables Analyzeで確認と修正ができます。既定では無効です。
+- コマンドラインから登録を合わせる `CommandLine.SyncAddressables` を加えました。
+- 設定アセットの置き場を表す `Constant.SETTINGS_RUNTIME_PATH` を加えました。
+
+### Change
+
+- **新しいプロジェクトの設定アセットは `Assets/Settings/SymphonyFramework/` に作られ、Preloaded Assetsとしてビルドへ同梱されます。** `Resources` フォルダは要りません。`Assets/` の中なら自由に移動できます。
+- 7.5以前に作られた `Assets/Resources/SymphonyFramework/` の設定はそのまま使えます。自動では移動せず、Project Settingsにも差分は出ません。
+- Addressablesの無いプロジェクトでも、`Assets/` へ直接置いたFrameworkをコンパイルできるようになりました。UPMでの依存関係は変わりません。
+
 ## [7.5.0] - 2026-12-25
 Editorツールを、画面の操作なしでコマンドラインから実行できるようにしました（#206）。
 

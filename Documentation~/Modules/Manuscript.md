@@ -16,7 +16,7 @@
 | namespace | `SymphonyFramework.ManuscriptModule` |
 | 主な公開型 | `Manuscript` / `Content` / `LoaderStrategy` / `PlayerPrefsLoaderStrategy` / `EntryInfo` / `OperationEnum` / `OperationException` |
 | メニューパス | `Project Settings > SymphonyFramework > Manuscript`、`Window > SymphonyFramework > Symphony Administrator` の `Manuscript` パネル |
-| 設定の保存先 | `Assets/Resources/SymphonyFramework/SaveDataConfig.asset` |
+| 設定の保存先 | `Assets/Settings/SymphonyFramework/SaveDataConfig.asset`（7.5以前から使うプロジェクトでは `Assets/Resources/SymphonyFramework/`） |
 
 ## 仕組みの要点
 
@@ -198,7 +198,7 @@ catch (OperationException error)
 | Current Loader Type | 今のローダーの型名（読み取り専用） |
 | Managed Save Data Types | Manuscriptパネルへ表示する型のチェックボックス。名前空間の階層で並ぶ |
 
-**保存先**: ローダーは`Assets/Resources/SymphonyFramework/SaveDataConfig.asset`、管理対象のチェックは`ProjectSettings/Packages/symphonyframework/SaveDataVisibilityConfig.asset`
+**保存先**: ローダーは`SaveDataConfig.asset`、管理対象のチェックは`ProjectSettings/Packages/symphonyframework/SaveDataVisibilityConfig.asset`
 
 - ローダーを変えると、その場で`Manuscript`が読み直します。
 - `SaveDataConfig`がまだ無い状態で開くと、未生成である旨と`設定アセットを生成`ボタンが出ます。画面を開くだけでは生成しません。

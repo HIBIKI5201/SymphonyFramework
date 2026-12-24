@@ -1,5 +1,5 @@
 ﻿using System;
-using System.IO;
+using System.Linq;
 
 using SymphonyFramework.Config;
 using SymphonyFramework.Core;
@@ -30,9 +30,7 @@ namespace SymphonyFramework.Editor
         /// <returns> アセットを生成した場合はtrue。 </returns>
         internal static bool EnsureConfig()
         {
-            string path = ConfigProvider.GetFullPath<FeatureConfig>();
-            // 初回クローン直後など未インポート時は LoadAssetAtPath が null を返すため、File.Exists も併用する。
-            bool hasFeatureConfig = AssetDatabase.LoadAssetAtPath<FeatureConfig>(path) != null || File.Exists(path);
+            bool hasFeatureConfig = ConfigAssetLocator.Exists(typeof(FeatureConfig));
             FeatureSetupDecisionEnum decision =
                 FeatureSetupPolicy.Decide(hasFeatureConfig, HasAnyLegacyConfig());
 
@@ -54,9 +52,7 @@ namespace SymphonyFramework.Editor
                 }
             }
 
-            Directory.CreateDirectory(Constant.RESOURCES_RUNTIME_PATH);
-            AssetDatabase.CreateAsset(config, path);
-            AssetDatabase.SaveAssets();
+            string path = ConfigAssetLocator.Create(config);
             Logger.LogDirect(decision == FeatureSetupDecisionEnum.Upgrade
                 ? $"'{path}' を作成しました。既存プロジェクトのため、全機能を有効にしています。"
                 : $"'{path}' を作成しました。Window > SymphonyFramework > Setup で使う機能を選んでください。");
@@ -69,7 +65,7 @@ namespace SymphonyFramework.Editor
         /// <returns> 機能設定アセット。まだ無い場合はnull。 </returns>
         internal static FeatureConfig LoadConfig()
         {
-            return AssetDatabase.LoadAssetAtPath<FeatureConfig>(ConfigProvider.GetFullPath<FeatureConfig>());
+            return ConfigAssetLocator.Find<FeatureConfig>();
         }
 
         /// <summary>
@@ -168,17 +164,9 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private static bool HasAnyLegacyConfig()
         {
-            return Exists<SceneLoadConfig>()
-                || Exists<AudioConfig>()
-                || Exists<SaveDataConfig>()
-                || Exists<DebugHUDConfig>();
-
-            static bool Exists<T>() where T : ScriptableObject
-            {
-                string configPath = ConfigProvider.GetFullPath<T>();
-                return configPath != null
-                    && (AssetDatabase.LoadAssetAtPath<T>(configPath) != null || File.Exists(configPath));
-            }
+            return ConfigAssetLocator.RuntimeConfigTypes
+                .Where(type => type != typeof(FeatureConfig))
+                .Any(ConfigAssetLocator.Exists);
         }
 
         #endregion

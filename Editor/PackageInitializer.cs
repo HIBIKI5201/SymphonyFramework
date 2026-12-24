@@ -27,8 +27,12 @@ namespace SymphonyFramework.Editor
         /// <returns> AssetDatabaseの更新が必要な変更を行った場合はtrue。 </returns>
         internal static bool Initialize()
         {
+            // 以降のConfigの取得が、アセットの置き場によらず同じ探し方になるよう先に注入する。
+            ConfigProvider.EditorConfigResolver = ConfigAssetLocator.Find;
+
             // 後続処理が参照するConfigを最初に生成し、Asset変更の有無をOrchestratorへ返す。
             bool hasAssetChanges = ConfigManager.AllConfigCheck();
+            ConfigAssetLocator.SyncRegistration();
 
             // CoreはRuntimeのロガーを参照できない。Edit Modeで動くEditorウィンドウのCoreログも
             // 集約先へ載せるため、Runtimeの初期化を待たずここでも中継口へ注入する。
@@ -53,6 +57,7 @@ namespace SymphonyFramework.Editor
         {
             // assembly reload後に旧Editorアセンブリのデリゲートを残さない。
             SymphonyFramework.Utility.VisualElement.EditorAssetLoader = null;
+            ConfigProvider.EditorConfigResolver = null;
             LogRelay.Reset();
         }
 
