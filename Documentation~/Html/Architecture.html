@@ -775,7 +775,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h2 id="シーンロード時の連携">シーンロード時の連携<a class="heading-anchor" href="#シーンロード時の連携" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><code>Attacca</code>でロードしたシーンは、次の順で準備されます。</p>
 <ol><li>シーンを非同期でロードする。</li><li>ルートGameObjectのうち<code>IInjectable&lt;T...&gt;</code>を実装したものへ、<code>Partitura</code>から依存を注入する。</li><li><code>IInitializeAsync</code>を実装したものの<code>InitializeAsync</code>を待つ。</li><li>優先度を評価してActive Sceneを決め、ロードを完了する。</li></ol>
-<p>2か3で失敗すると<code>InitializationException</code>になります。<code>Attacca.CrossLoadAsync</code>で切り替えるときは、4のActive Sceneの決定を先に行い、次のシーンを起こしてから2と3へ進みます（<code>Overlap</code>は2と3の後に決めます）。</p>
+<p>2か3で失敗すると<code>InitializationException</code>になります。<code>Attacca.CrossLoadAsync</code>で切り替えるときは、4のActive Sceneの決定を先に行い、次のシーンを起こしてから2と3へ進みます（<code>Overlap</code>は2と3の後に決めます）。<code>LoadSceneMode.Single</code>のロードも、Active Sceneの決定を先に行います。</p>
 <p>この連携が必要なシーンでは<code>SceneManager.LoadScene</code>を直接使わず、<code>Attacca</code>を入口にしてください。</p>
 <p class="source-note">この文書は <code>Assets/SymphonyFramework/Documentation~/Architecture.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>

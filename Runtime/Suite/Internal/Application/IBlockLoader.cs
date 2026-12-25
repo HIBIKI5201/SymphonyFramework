@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-using SymphonyFramework.AttaccaModule;
-
 namespace SymphonyFramework.SuiteModule
 {
     /// <summary>
@@ -26,6 +24,13 @@ namespace SymphonyFramework.SuiteModule
         bool IsSceneLoaded(string sceneName);
 
         /// <summary>
+        ///     指定したシーンが、ロード後の初期化まで終わっているか確認する。
+        /// </summary>
+        /// <param name="sceneName"> 確認するシーン名。 </param>
+        /// <returns> 使える状態の場合はtrue。初期化中とアンロード中はfalse。 </returns>
+        bool IsSceneReady(string sceneName);
+
+        /// <summary>
         ///     指定した複数シーンをまとめてロードする。
         /// </summary>
         /// <param name="requests"> ロードするシーン名と優先度の一覧。 </param>
@@ -33,7 +38,7 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         Task<bool> LoadScenesAsync(
-            IReadOnlyList<Movimento> requests,
+            IReadOnlyList<SuiteSceneRequest> requests,
             IProgress<float> progress,
             CancellationToken token);
 
@@ -57,7 +62,7 @@ namespace SymphonyFramework.SuiteModule
         /// <returns> すべてロードできた場合はtrue。 </returns>
         /// <remarks> 一部が失敗しても、残りのロードの終了まで待つ。 </remarks>
         Task<bool> LoadHeldScenesAsync(
-            IReadOnlyList<Movimento> requests,
+            IReadOnlyList<SuiteSceneRequest> requests,
             IProgress<float> progress);
 
         /// <summary>
@@ -65,7 +70,7 @@ namespace SymphonyFramework.SuiteModule
         /// </summary>
         /// <param name="requests"> <see cref="LoadHeldScenesAsync" /> へ渡したシーン名と優先度。 </param>
         /// <returns> すべての初期化の完了までを表すTask。 </returns>
-        Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests);
+        Task FinishHeldScenesAsync(IReadOnlyList<SuiteSceneRequest> requests);
 
         /// <summary>
         ///     眠っているシーンを起こす。

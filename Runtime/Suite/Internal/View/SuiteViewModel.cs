@@ -1,51 +1,65 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using SymphonyFramework.Core;
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.SuiteModule
 {
     /// <summary>
-    ///     Suiteの状態変更を表示用ReactivePropertyへ変換する。
+    ///     Suiteの追跡状態を、表示用の一覧として公開する。
     /// </summary>
     internal sealed class SuiteViewModel : IDisposable
     {
         #region 外部向けAPI
 
         /// <summary>
-        ///     Queryと状態変更元Serviceを指定してViewModelを生成する。
+        ///     表示用の値を作るQueryを指定して生成する。
         /// </summary>
-        /// <param name="query"> 表示用Dtoを生成するQuery。 </param>
-        /// <param name="service"> 状態変更eventを発行するService。 </param>
-        /// <exception cref="ArgumentNullException"> queryまたはserviceがnullの場合。 </exception>
-        internal SuiteViewModel(SuiteQuery query, SuiteService service)
+        /// <param name="query"> 表示用Dtoを生成し、変更を通知するQuery。 </param>
+        /// <exception cref="ArgumentNullException"> queryがnullの場合。 </exception>
+        internal SuiteViewModel(SuiteQuery query)
         {
-            // 読み取り元と変更通知元を同じ生存期間へ固定する。
             _query = query ?? throw new ArgumentNullException(nameof(query));
-            _service = service ?? throw new ArgumentNullException(nameof(service));
-
-            // 初期スナップショットを保持してから、以後の状態変更を購読する。
-            _blocks = new ReactiveProperty<IReadOnlyList<SuiteDto>>(
-                _query.GetDtos(),
-                new SuiteDtoListComparer());
-            _service.OnStateChanged += StateChangedHandler;
         }
 
-        /// <summary> 追跡中Suiteの表示用更新値一覧。 </summary>
-        internal IReadOnlyReactiveProperty<IReadOnlyList<SuiteDto>> Blocks => _blocks;
+        /// <summary> 追跡中のSuiteの表示用更新値一覧。 </summary>
+        internal IReadOnlyList<SuiteDto> Blocks => _onBlocksChanged != null ? _latest : _query.GetDtos();
+
+        /// <summary> 一覧の内容が変わったときに発行する。購読した時点では発行しない。 </summary>
+        /// <remarks> 購読者がいる間だけQueryの通知を受け取り、一覧を組み立てる。 </remarks>
+        internal event Action<IReadOnlyList<SuiteDto>> OnBlocksChanged
+        {
+            add
+            {
+                if (_isDisposed || value == null) { return; }
+
+                if (_onBlocksChanged == null)
+                {
+                    _latest = _query.GetDtos();
+                    _query.OnStateChanged += StateChangedHandler;
+                }
+
+                _onBlocksChanged += value;
+            }
+            remove
+            {
+                if (_onBlocksChanged == null) { return; }
+
+                _onBlocksChanged -= value;
+                if (_onBlocksChanged == null) { StopObserving(); }
+            }
+        }
 
         /// <summary>
-        ///     Service eventの購読とReactivePropertyを破棄する。
+        ///     Queryの購読と、このViewModelの購読者を解放する。
         /// </summary>
         public void Dispose()
         {
-            // 破棄済みの場合は、購読解除とReactivePropertyの破棄を重複させない。
             if (_isDisposed) { return; }
 
-            // 再入を拒否してから、登録時と逆順に所有する購読と表示状態を解放する。
             _isDisposed = true;
-            _service.OnStateChanged -= StateChangedHandler;
-            _blocks.Dispose();
+            _onBlocksChanged = null;
+            StopObserving();
         }
 
         #endregion
@@ -53,76 +67,62 @@ namespace SymphonyFramework.SuiteModule
         #region 内部処理
 
         private readonly SuiteQuery _query;
-        private readonly SuiteService _service;
-        private readonly ReactiveProperty<IReadOnlyList<SuiteDto>> _blocks;
 
+        private Action<IReadOnlyList<SuiteDto>> _onBlocksChanged;
+        private IReadOnlyList<SuiteDto> _latest;
         private bool _isDisposed;
 
         /// <summary>
-        ///     Serviceの状態変更を最新Dto一覧へ反映する。
+        ///     Queryの購読をやめ、保持している一覧を手放す。
         /// </summary>
-        private void StateChangedHandler()
+        private void StopObserving()
         {
-            // Entityを直接公開せず、Queryが固定した不変スナップショットだけを表示へ渡す。
-            _blocks.SetValue(_query.GetDtos());
+            _query.OnStateChanged -= StateChangedHandler;
+            _latest = null;
         }
 
         /// <summary>
-        ///     Suite Dto一覧を内容で比較する。
+        ///     内容が変わった場合だけ、最新の一覧を購読者へ伝える。
         /// </summary>
-        private sealed class SuiteDtoListComparer : IEqualityComparer<IReadOnlyList<SuiteDto>>
+        private void StateChangedHandler()
         {
-            #region 外部向けAPI
+            IReadOnlyList<SuiteDto> current = _query.GetDtos();
+            if (HasSameContent(_latest, current)) { return; }
 
-            /// <summary>
-            ///     2つのDto一覧が同じ順序と値を持つか判定する。
-            /// </summary>
-            /// <param name="left"> 左辺の一覧。 </param>
-            /// <param name="right"> 右辺の一覧。 </param>
-            /// <returns> 内容が同じ場合はtrue。 </returns>
-            public bool Equals(
-                IReadOnlyList<SuiteDto> left,
-                IReadOnlyList<SuiteDto> right)
+            _latest = current;
+
+            // 1件の購読者の失敗で、残りの購読者とシーン処理を止めない。
+            foreach (Delegate subscriber in _onBlocksChanged.GetInvocationList())
             {
-                // 同じ参照なら、要素を走査せず同値と判断できる。
-                if (ReferenceEquals(left, right)) { return true; }
-
-                // 片方だけがnullか要素数が異なる一覧は同値にならない。
-                if (left == null || right == null || left.Count != right.Count) { return false; }
-
-                // 並び順も表示順の契約に含まれるため、同じ位置のDtoを比較する。
-                for (int index = 0; index < left.Count; index++)
+                try
                 {
-                    if (!left[index].Equals(right[index])) { return false; }
+                    ((Action<IReadOnlyList<SuiteDto>>)subscriber).Invoke(current);
                 }
-
-                return true;
-            }
-
-            /// <summary>
-            ///     Dto一覧の内容に基づくハッシュコードを返す。
-            /// </summary>
-            /// <param name="blockDtos"> ハッシュ化する一覧。 </param>
-            /// <returns> ハッシュコード。 </returns>
-            public int GetHashCode(IReadOnlyList<SuiteDto> blockDtos)
-            {
-                // nullは内容を持たない一覧として固定値を返す。
-                if (blockDtos == null) { return 0; }
-
-                unchecked
+                catch (Exception exception)
                 {
-                    // Equalsと同じ順序で全Dtoを合成する。
-                    int hashCode = 17;
-                    for (int index = 0; index < blockDtos.Count; index++)
-                    {
-                        hashCode = (hashCode * 31) ^ blockDtos[index].GetHashCode();
-                    }
-
-                    return hashCode;
+                    Logger.LogException(exception);
                 }
             }
+        }
 
-            #endregion
+        /// <summary>
+        ///     2つの一覧が同じ順序と値を持つか判定する。
+        /// </summary>
+        /// <param name="left"> 左辺の一覧。 </param>
+        /// <param name="right"> 右辺の一覧。 </param>
+        /// <returns> 内容が同じ場合はtrue。 </returns>
+        private static bool HasSameContent(
+            IReadOnlyList<SuiteDto> left,
+            IReadOnlyList<SuiteDto> right)
+        {
+            if (left.Count != right.Count) { return false; }
+
+            for (int i = 0; i < left.Count; i++)
+            {
+                if (!left[i].Equals(right[i])) { return false; }
+            }
+
+            return true;
         }
 
         #endregion

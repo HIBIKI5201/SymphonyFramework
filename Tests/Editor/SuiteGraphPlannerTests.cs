@@ -267,5 +267,23 @@ namespace SymphonyFramework.Tests
                     new[] { nodeId },
                     Array.Empty<SuiteEdge>()));
         }
+
+        /// <summary>
+        ///     同じ依存が重複していても、1件のときと同じ結果を返す。
+        /// </summary>
+        [Test]
+        public void Plan_DuplicateEdges_AreTreatedAsOne()
+        {
+            SuitePlanResult result = SuiteGraphPlanner.Plan(
+                new[] { "A", "B" },
+                new SuiteEdge[] { new("A", "B"), new("A", "B") });
+            SuitePlanResult selfDependency = SuiteGraphPlanner.Plan(
+                new[] { "A" },
+                new SuiteEdge[] { new("A", "A"), new("A", "A") });
+
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Layers, Has.Count.EqualTo(2));
+            Assert.That(selfDependency.Errors, Has.Count.EqualTo(1));
+        }
     }
 }

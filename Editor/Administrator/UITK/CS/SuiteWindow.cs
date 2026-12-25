@@ -46,7 +46,7 @@ namespace SymphonyFramework.Editor
             // 破棄済みの場合は、同じ購読を重複して解除しない。
             if (_isDisposed) { return; }
 
-            // Windowより長生きするEditor callbackとReactivePropertyの購読をすべて解除する。
+            // Windowより長生きするEditor callbackとViewModelの購読をすべて解除する。
             _isDisposed = true;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
@@ -57,7 +57,7 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _blockSubscription;
+        private SuiteViewModel _boundViewModel;
         private List<SuiteDto> _blockItems = new();
         private ListView _blockList;
         private bool _isDisposed;
@@ -132,7 +132,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは購読だけを付け替える。
             UnbindViewModel();
 
             // Window破棄後またはEdit ModeではViewModelへ接続せず、空の一覧を維持する。
@@ -153,8 +153,10 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _blockSubscription = viewModel.Blocks.Subscribe(ApplyBlocks);
+            // 購読した時点では通知されないため、購読後に現在値を反映する。
+            _boundViewModel = viewModel;
+            _boundViewModel.OnBlocksChanged += ApplyBlocks;
+            ApplyBlocks(_boundViewModel.Blocks);
         }
 
         /// <summary>
@@ -163,8 +165,10 @@ namespace SymphonyFramework.Editor
         private void UnbindViewModel()
         {
             // 初期化時の購読とDisposeを対にし、古いCompositionへの参照を残さない。
-            _blockSubscription?.Dispose();
-            _blockSubscription = null;
+            if (_boundViewModel == null) { return; }
+
+            _boundViewModel.OnBlocksChanged -= ApplyBlocks;
+            _boundViewModel = null;
         }
 
         /// <summary>

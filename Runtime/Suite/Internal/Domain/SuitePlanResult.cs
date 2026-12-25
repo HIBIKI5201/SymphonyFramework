@@ -35,6 +35,14 @@ namespace SymphonyFramework.SuiteModule
         }
 
         /// <summary>
+        ///     呼び出し側が以後変更しないトポロジカル層を、複製せずに成功結果へ渡す。
+        /// </summary>
+        /// <param name="layers"> 所有権を渡すトポロジカル層。各層も変更不能であること。 </param>
+        /// <returns> 成功結果。 </returns>
+        internal static SuitePlanResult SuccessFromOwned(List<IReadOnlyList<string>> layers) =>
+            new(true, layers.AsReadOnly(), Array.Empty<SuitePlanError>());
+
+        /// <summary>
         ///     検証エラーから失敗結果を生成する。
         /// </summary>
         /// <param name="errors"> 依存グラフから検出した異常。 </param>

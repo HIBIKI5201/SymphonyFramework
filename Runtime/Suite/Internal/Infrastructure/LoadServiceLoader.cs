@@ -37,6 +37,9 @@ namespace SymphonyFramework.SuiteModule
         public bool IsSceneLoaded(string sceneName) =>
             _service.TryGetLoadedScene(sceneName, out _);
 
+        /// <inheritdoc />
+        public bool IsSceneReady(string sceneName) => _service.IsSceneReady(sceneName);
+
         /// <summary>
         ///     指定した複数シーンをまとめてロードする。
         /// </summary>
@@ -45,12 +48,11 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         public Task<bool> LoadScenesAsync(
-            IReadOnlyList<Movimento> requests,
+            IReadOnlyList<SuiteSceneRequest> requests,
             IProgress<float> progress,
             CancellationToken token)
         {
-            // Scene Load Serviceは配列を受け取る契約のため、境界でだけ配列へ写す。
-            return _service.LoadScenes(ToArray(requests), progress, token);
+            return _service.LoadScenes(Array.ConvertAll(ToArray(requests), ToMovimento), progress, token);
         }
 
         /// <summary>
@@ -70,7 +72,7 @@ namespace SymphonyFramework.SuiteModule
 
         /// <inheritdoc />
         public async Task<bool> LoadHeldScenesAsync(
-            IReadOnlyList<Movimento> requests,
+            IReadOnlyList<SuiteSceneRequest> requests,
             IProgress<float> progress)
         {
             float[] progresses = new float[requests.Count];
@@ -79,7 +81,7 @@ namespace SymphonyFramework.SuiteModule
             {
                 int index = i;
                 loadTasks[i] = _service.LoadHeldScene(
-                    requests[i],
+                    ToMovimento(requests[i]),
                     true,
                     new CallbackProgress(value =>
                     {
@@ -94,10 +96,13 @@ namespace SymphonyFramework.SuiteModule
         }
 
         /// <inheritdoc />
-        public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests)
+        public Task FinishHeldScenesAsync(IReadOnlyList<SuiteSceneRequest> requests)
         {
             Task[] finishTasks = new Task[requests.Count];
-            for (int i = 0; i < requests.Count; i++) { finishTasks[i] = _service.FinishHeldScene(requests[i]); }
+            for (int i = 0; i < requests.Count; i++)
+            {
+                finishTasks[i] = _service.FinishHeldScene(ToMovimento(requests[i]));
+            }
 
             return Task.WhenAll(finishTasks);
         }
@@ -110,6 +115,14 @@ namespace SymphonyFramework.SuiteModule
         #region 内部処理
 
         private readonly LoadService _service;
+
+        /// <summary>
+        ///     Suiteの要求を、境界でだけScene Load側の型へ変換する。
+        /// </summary>
+        /// <param name="request"> 変換する要求。 </param>
+        /// <returns> 同じシーン名と優先度の指定。 </returns>
+        private static Movimento ToMovimento(SuiteSceneRequest request) =>
+            new(request.SceneName, request.Priority);
 
         /// <summary>
         ///     進捗の平均を求める。
