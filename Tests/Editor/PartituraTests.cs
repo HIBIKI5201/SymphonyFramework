@@ -140,6 +140,49 @@ namespace SymphonyFramework.Tests
             Assert.That(persistent.parent, Is.SameAs(_hostObject.transform));
         }
 
+        /// <summary> 登録したUnity Objectが破棄されると、登録済みとして扱わない。 </summary>
+        [Test]
+        public void IsRegistered_DestroyedUnityObject_ReturnsFalse()
+        {
+            _target = new GameObject("Destroyed Target");
+            GameObject destroyed = _target;
+            Partitura.Register(destroyed);
+            Object.DestroyImmediate(destroyed);
+
+            Assert.That(Partitura.IsRegistered<GameObject>(), Is.False);
+            Assert.That(Partitura.IsRegistered(destroyed), Is.False);
+        }
+
+        /// <summary> 破棄済みの登録が残っていても、同じ型を登録し直せる。 </summary>
+        [Test]
+        public void Register_AfterUnityObjectDestroyed_Succeeds()
+        {
+            var destroyed = new GameObject("Destroyed Target");
+            Partitura.Register(destroyed);
+            Object.DestroyImmediate(destroyed);
+            _target = new GameObject("New Target");
+
+            Assert.That(Partitura.Register(_target), Is.True);
+            Assert.That(Partitura.Get<GameObject>(), Is.SameAs(_target));
+        }
+
+        /// <summary> 破棄済みのUnity ObjectはWhenRegisteredへ渡さず、次の登録を待つ。 </summary>
+        [Test]
+        public void WhenRegistered_DestroyedUnityObject_WaitsForNextRegistration()
+        {
+            var destroyed = new GameObject("Destroyed Target");
+            Partitura.Register(destroyed);
+            Object.DestroyImmediate(destroyed);
+            GameObject received = null;
+
+            Partitura.WhenRegistered<GameObject>(instance => received = instance);
+            Assert.That(received, Is.Null);
+
+            _target = new GameObject("New Target");
+            Partitura.Register(_target);
+            Assert.That(received, Is.SameAs(_target));
+        }
+
         private sealed class ServiceA
         {
         }

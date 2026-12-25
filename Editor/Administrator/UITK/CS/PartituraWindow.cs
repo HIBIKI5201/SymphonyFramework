@@ -46,7 +46,7 @@ namespace SymphonyFramework.Editor
             // 破棄済みの場合は、同じ購読を重複して解除しない。
             if (_isDisposed) { return; }
 
-            // Windowより長生きするEditor callbackとReactivePropertyの購読をすべて解除する。
+            // Windowより長生きするEditor callbackとViewModelの購読をすべて解除する。
             _isDisposed = true;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
@@ -57,8 +57,8 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _registrationSubscription;
-        private List<PartituraDto> _registrationItems = new();
+        private PartituraViewModel _viewModel;
+        private List<PartituraViewItem> _registrationItems = new();
         private ListView _locateList;
         private bool _isDisposed;
 
@@ -80,7 +80,7 @@ namespace SymphonyFramework.Editor
                 case PlayModeStateChange.EnteredEditMode:
                     EditorApplication.delayCall -= DelayedBindViewModel;
                     UnbindViewModel();
-                    ApplyRegistrations(Array.Empty<PartituraDto>());
+                    ApplyRegistrations(Array.Empty<PartituraViewItem>());
                     break;
             }
         }
@@ -95,14 +95,14 @@ namespace SymphonyFramework.Editor
             // 非同期UXML初期化より先にWindowが閉じられた場合は、購読を開始しない。
             if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
 
-            // RuntimeのDtoとUser Settingsを表示するVisualElementをUXMLへ接続する。
+            // Runtimeの登録一覧とUser Settingsを表示するVisualElementをUXMLへ接続する。
             DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Partitura);
 
             _locateList = container.Q<ListView>("locate-list");
             _locateList.makeItem = () => new Label();
             _locateList.bindItem = (element, index) =>
             {
-                PartituraDto registration = _registrationItems[index];
+                PartituraViewItem registration = _registrationItems[index];
                 (element as Label).text =
                     $"type : {registration.ServiceTypeName}\n"
                     + $"obj : {registration.InstanceName}\n"
@@ -133,7 +133,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは自身の購読だけを付け替える。
             UnbindViewModel();
 
             // Window破棄後またはEdit ModeではViewModelへ接続せず、空の一覧を維持する。
@@ -141,7 +141,7 @@ namespace SymphonyFramework.Editor
                 || !EditorApplication.isPlaying
                 || !Partitura.IsInitialized)
             {
-                ApplyRegistrations(Array.Empty<PartituraDto>());
+                ApplyRegistrations(Array.Empty<PartituraViewItem>());
                 return;
             }
 
@@ -149,13 +149,14 @@ namespace SymphonyFramework.Editor
             // CompositionがまだViewModelを公開していない場合は、未接続の空一覧にする。
             if (viewModel == null)
             {
-                ApplyRegistrations(Array.Empty<PartituraDto>());
+                ApplyRegistrations(Array.Empty<PartituraViewItem>());
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _registrationSubscription =
-                viewModel.Registrations.Subscribe(ApplyRegistrations);
+            // 購読した時点では通知されないため、続けて現在の一覧を自分で反映する。
+            _viewModel = viewModel;
+            _viewModel.OnRegistrationsChanged += ApplyRegistrations;
+            ApplyRegistrations(_viewModel.Registrations);
         }
 
         /// <summary>
@@ -163,22 +164,24 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void UnbindViewModel()
         {
-            // 初期化時の購読とDisposeを対にし、古いCompositionへの参照を残さない。
-            _registrationSubscription?.Dispose();
-            _registrationSubscription = null;
+            if (_viewModel == null) { return; }
+
+            // 接続時の購読と対にし、古いCompositionへの参照を残さない。
+            _viewModel.OnRegistrationsChanged -= ApplyRegistrations;
+            _viewModel = null;
         }
 
         /// <summary>
-        ///     最新Dto一覧をListViewへ反映する。
+        ///     最新の登録一覧をListViewへ反映する。
         /// </summary>
-        /// <param name="serviceDtos"> ViewModelが公開した変更不能なDto一覧。 </param>
+        /// <param name="registrations"> ViewModelが公開した変更不能な一覧。 </param>
         private void ApplyRegistrations(
-            IReadOnlyList<PartituraDto> serviceDtos)
+            IReadOnlyList<PartituraViewItem> registrations)
         {
             // 通知後に元の一覧が変化しても表示内容が揺れないよう、Window専用のスナップショットを作る。
-            _registrationItems = serviceDtos == null
-                ? new List<PartituraDto>()
-                : new List<PartituraDto>(serviceDtos);
+            _registrationItems = registrations == null
+                ? new List<PartituraViewItem>()
+                : new List<PartituraViewItem>(registrations);
 
             // UXML構築前に初期値が通知された場合は、保持だけ行い表示更新を待つ。
             if (_locateList == null) { return; }

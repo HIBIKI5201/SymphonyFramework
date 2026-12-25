@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 
 namespace SymphonyFramework.PartituraModule
 {
@@ -43,15 +44,20 @@ namespace SymphonyFramework.PartituraModule
             LifetimeEnum lifetime,
             bool disposeOnFailure)
         {
-            // nullの候補は所有も解放もできないため、登録処理へ渡さない。
-            if (instance == null) { return false; }
+            // nullと破棄済みの候補は所有も解放もできないため、登録処理へ渡さない。
+            if (!_host.IsAlive(instance)) { return false; }
+
+            // 破棄済みの登録が残っていると同じ型を二度と登録できないため、先に取り除く。
+            bool removedDead = _registry.TryGet(serviceType, out RegistrationEntity existing)
+                && !_host.IsAlive(existing.Instance)
+                && _registry.TryRemove(existing);
 
             // 型が既に登録済みなら、指定された所有権方針に従って候補を解放する。
             if (!_registry.TryRegister(
                 serviceType,
                 instance,
                 lifetime,
-                out _))
+                out RegistrationEntity entity))
             {
                 if (disposeOnFailure) { _host.DisposeInstance(instance); }
 
@@ -66,14 +72,15 @@ namespace SymphonyFramework.PartituraModule
             catch
             {
                 // 接続に失敗した登録を残さず、候補の所有権も指定された方針で処理する。
-                _registry.TryRemove(serviceType, out _);
+                _registry.TryRemove(entity);
+                if (removedDead) { NotifyStateChanged(); }
                 if (disposeOnFailure) { _host.DisposeInstance(instance); }
 
                 throw;
             }
 
             // 登録状態を表示側へ通知してから、今回の登録を待つcallbackを解放する。
-            OnStateChanged?.Invoke();
+            NotifyStateChanged();
             _registry.InvokeWaitingActions(serviceType, instance);
             return true;
         }
@@ -85,13 +92,19 @@ namespace SymphonyFramework.PartituraModule
         /// <returns> 登録解除できた場合はtrue。 </returns>
         internal bool Unregister(Type serviceType)
         {
-            // 登録中のEntityが無い場合は、所有階層と状態を変更しない。
-            if (!_registry.TryGet(serviceType, out RegistrationEntity entity)) { return false; }
+            // 所有階層の変更から再入されても二重に処理しないよう、登録を先に除去する。
+            if (!_registry.TryRemove(serviceType, out RegistrationEntity entity)) { return false; }
 
-            // payloadを破棄せず所有階層から外し、登録状態だけを除去する。
-            _host.Detach(entity.Instance);
-            _registry.TryRemove(serviceType, out _);
-            OnStateChanged?.Invoke();
+            // payloadは破棄せず、所有階層から外すだけにする。
+            try
+            {
+                _host.Detach(entity.Instance);
+            }
+            finally
+            {
+                NotifyStateChanged();
+            }
+
             return true;
         }
 
@@ -102,15 +115,47 @@ namespace SymphonyFramework.PartituraModule
         /// <returns> 登録を除去できた場合はtrue。 </returns>
         internal bool Destroy(Type serviceType)
         {
-            // 登録中のEntityが無い場合は、所有物と状態を変更しない。
-            if (!_registry.TryGet(serviceType, out RegistrationEntity entity)) { return false; }
+            // 解放処理から再入されても二重に解放しないよう、登録を先に除去する。
+            if (!_registry.TryRemove(serviceType, out RegistrationEntity entity)) { return false; }
 
-            // 所有階層から外してpayloadを解放した後、Registryと表示状態を更新する。
-            _host.Detach(entity.Instance);
-            _host.DisposeInstance(entity.Instance);
-            _registry.TryRemove(serviceType, out _);
-            OnStateChanged?.Invoke();
+            // 切り離しと解放のどちらが失敗しても、残りの後始末と通知は必ず行う。
+            try
+            {
+                _host.Detach(entity.Instance);
+            }
+            finally
+            {
+                try
+                {
+                    _host.DisposeInstance(entity.Instance);
+                }
+                finally
+                {
+                    NotifyStateChanged();
+                }
+            }
+
             return true;
+        }
+
+        /// <summary>
+        ///     破棄済みのUnity Objectが残っている登録をすべて除去する。
+        /// </summary>
+        /// <returns> 除去した件数。 </returns>
+        internal int RemoveDeadRegistrations()
+        {
+            int removedCount = 0;
+            foreach (RegistrationEntity entity in _registry.GetEntities())
+            {
+                if (_host.IsAlive(entity.Instance)) { continue; }
+
+                if (_registry.TryRemove(entity)) { removedCount++; }
+            }
+
+            // まとめて1回の状態変更として通知する。
+            if (removedCount > 0) { NotifyStateChanged(); }
+
+            return removedCount;
         }
 
         /// <summary>
@@ -152,11 +197,15 @@ namespace SymphonyFramework.PartituraModule
         /// <param name="instance"> 登録するpayload。 </param>
         /// <param name="lifetime"> 登録方式。 </param>
         /// <remarks> 実際の登録は<see cref="FlushPendingRegistrations"/>が行う。 </remarks>
+        /// <exception cref="ArgumentNullException"> serviceTypeがnullの場合。 </exception>
         internal void EnqueuePendingRegistration(
             Type serviceType,
             object instance,
             LifetimeEnum lifetime)
         {
+            // 反映時まで失敗を遅らせず、登録を依頼した側へ欠落を通知する。
+            if (serviceType == null) { throw new ArgumentNullException(nameof(serviceType)); }
+
             _pendingRegistrations.Add((serviceType, instance, lifetime));
         }
 
@@ -186,6 +235,8 @@ namespace SymphonyFramework.PartituraModule
         /// <remarks>
         ///     <see cref="SymphonyFramework.Orchestrator.Orchestrator"/>がOnEnableとStartの間の同期フェーズから呼ぶ。
         ///     反映中に追加された保留は同じ回では処理せず、次回のFlushへ回す。
+        ///     状態の変更は、全件を反映した後に1回だけ通知する。
+        ///     1件が例外を投げても残りを反映し、最後に伝播する。
         /// </remarks>
         internal void FlushPendingRegistrations()
         {
@@ -194,13 +245,42 @@ namespace SymphonyFramework.PartituraModule
             (Type type, object instance, LifetimeEnum lifetime)[] pending = _pendingRegistrations.ToArray();
             _pendingRegistrations.Clear();
 
-            foreach ((Type type, object instance, LifetimeEnum lifetime) in pending)
+            List<Exception> exceptions = null;
+            _isBatching = true;
+            try
             {
-                // Flush前にUnityオブジェクトとして破棄済みになった候補は登録しない。
-                if (instance is UnityEngine.Object unityObject && unityObject == null) { continue; }
-
-                Register(type, instance, lifetime, disposeOnFailure: false);
+                foreach ((Type type, object instance, LifetimeEnum lifetime) in pending)
+                {
+                    try
+                    {
+                        // Flush前に破棄済みになった候補は、Registerが登録せずに読み飛ばす。
+                        Register(type, instance, lifetime, disposeOnFailure: false);
+                    }
+                    catch (Exception exception)
+                    {
+                        exceptions ??= new List<Exception>();
+                        exceptions.Add(exception);
+                    }
+                }
             }
+            finally
+            {
+                _isBatching = false;
+            }
+
+            // 1件でも状態が変わっていれば、まとめて通知する。
+            if (_hasBatchedChange)
+            {
+                _hasBatchedChange = false;
+                NotifyStateChanged();
+            }
+
+            if (exceptions == null) { return; }
+
+            // 元の例外の型とスタックトレースを保って呼び出し側へ返す。
+            if (exceptions.Count == 1) { ExceptionDispatchInfo.Capture(exceptions[0]).Throw(); }
+
+            throw new AggregateException(exceptions);
         }
 
         #endregion
@@ -210,6 +290,23 @@ namespace SymphonyFramework.PartituraModule
         private readonly PartituraRegistry _registry;
         private readonly IHost _host;
         private readonly List<(Type type, object instance, LifetimeEnum lifetime)> _pendingRegistrations = new();
+
+        private bool _isBatching;
+        private bool _hasBatchedChange;
+
+        /// <summary>
+        ///     状態の変更を通知する。まとめて反映している間は、終わるまで保留する。
+        /// </summary>
+        private void NotifyStateChanged()
+        {
+            if (_isBatching)
+            {
+                _hasBatchedChange = true;
+                return;
+            }
+
+            OnStateChanged?.Invoke();
+        }
 
         #endregion
     }

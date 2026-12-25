@@ -1,132 +1,152 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using SymphonyFramework.Core;
+using SymphonyFramework.Debugger;
 
 namespace SymphonyFramework.PartituraModule
 {
     /// <summary>
-    ///     Partituraの状態変更を表示用ReactivePropertyへ変換する。
+    ///     Partituraの登録一覧を、表示用の値として公開する。
     /// </summary>
+    /// <remarks>
+    ///     一覧の構築は並べ替えとObject名の取得を伴うため、購読者がいる間だけ状態変更に追従する。
+    ///     購読者がいない間は、一覧を読んだときにだけ構築する。
+    /// </remarks>
     internal sealed class PartituraViewModel : IDisposable
     {
         #region 外部向けAPI
 
         /// <summary>
-        ///     Queryと状態変更元Serviceを指定してViewModelを生成する。
+        ///     更新値の取得元を指定してViewModelを生成する。
         /// </summary>
-        /// <param name="query"> 表示用Dtoを生成するQuery。 </param>
-        /// <param name="service"> 状態変更eventを発行するService。 </param>
-        internal PartituraViewModel(
-            PartituraQuery query,
-            PartituraService service)
+        /// <param name="presenter"> 状態変更と更新値を渡すPresenter。 </param>
+        internal PartituraViewModel(PartituraPresenter presenter)
         {
-            // 表示値の取得元と変更通知元を固定し、現在の登録一覧から初期表示を作る。
-            _query = query ?? throw new ArgumentNullException(nameof(query));
-            _service = service ?? throw new ArgumentNullException(nameof(service));
-            _registrations = new ReactiveProperty<IReadOnlyList<PartituraDto>>(
-                _query.GetDtos(),
-                new PartituraDtoListComparer());
-
-            // 登録状態が確定するたびに表示値を同期できるよう、生成時に購読する。
-            _service.OnStateChanged += StateChangedHandler;
+            _presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
+            _addItem = AddItem;
         }
 
-        /// <summary> 登録中Serviceの表示用更新値一覧。 </summary>
-        internal IReadOnlyReactiveProperty<IReadOnlyList<PartituraDto>> Registrations =>
-            _registrations;
+        /// <summary> 登録一覧の内容が変わったときに、新しい一覧を通知する。 </summary>
+        /// <remarks> 購読した時点では通知しない。現在値は <see cref="Registrations" /> から読む。 </remarks>
+        internal event Action<IReadOnlyList<PartituraViewItem>> OnRegistrationsChanged
+        {
+            add
+            {
+                if (_isDisposed || value == null) { return; }
+
+                // 最初の購読者が現れた時点の一覧を基準にし、以後の変更だけを通知する。
+                if (_onRegistrationsChanged == null)
+                {
+                    Refresh();
+                    _presenter.StartObserving(StateChangedHandler);
+                }
+
+                _onRegistrationsChanged += value;
+            }
+            remove
+            {
+                if (_onRegistrationsChanged == null) { return; }
+
+                _onRegistrationsChanged -= value;
+
+                // 最後の購読者がいなくなったら、状態変更への追従を止める。
+                if (_onRegistrationsChanged == null) { _presenter.StopObserving(StateChangedHandler); }
+            }
+        }
+
+        /// <summary> 登録中Serviceの表示用一覧。取得後に内容は変わらない。 </summary>
+        internal IReadOnlyList<PartituraViewItem> Registrations
+        {
+            get
+            {
+                // 購読者がいる間は常に最新のため、いないときだけ読み取り時に構築する。
+                if (!_isDisposed && _onRegistrationsChanged == null) { Refresh(); }
+
+                return _registrations;
+            }
+        }
 
         /// <summary>
-        ///     Service eventの購読とReactivePropertyを破棄する。
+        ///     状態変更の監視を終え、購読をすべて解除する。
         /// </summary>
         public void Dispose()
         {
-            // 破棄済みの場合は、購読解除とReactivePropertyの破棄を重複させない。
             if (_isDisposed) { return; }
 
-            // 再入を拒否してから通知経路と表示状態を破棄する。
             _isDisposed = true;
-            _service.OnStateChanged -= StateChangedHandler;
-            _registrations.Dispose();
+            _presenter.StopObserving(StateChangedHandler);
+            _onRegistrationsChanged = null;
         }
 
         #endregion
 
         #region 内部処理
 
-        private readonly PartituraQuery _query;
-        private readonly PartituraService _service;
-        private readonly ReactiveProperty<IReadOnlyList<PartituraDto>> _registrations;
+        private readonly PartituraPresenter _presenter;
+        private readonly PartituraDtoHandler _addItem;
+        private readonly List<PartituraViewItem> _buffer = new();
 
+        private Action<IReadOnlyList<PartituraViewItem>> _onRegistrationsChanged;
+        private IReadOnlyList<PartituraViewItem> _registrations = Array.AsReadOnly(Array.Empty<PartituraViewItem>());
         private bool _isDisposed;
 
         /// <summary>
-        ///     Serviceの状態変更を最新Dto一覧へ反映する。
+        ///     状態変更を一覧へ反映し、内容が変わった場合だけ通知する。
         /// </summary>
         private void StateChangedHandler()
         {
-            // Queryが固定した順序のスナップショットで表示値を更新する。
-            _registrations.SetValue(_query.GetDtos());
+            if (!Refresh()) { return; }
+
+            // 表示側の失敗で、登録や解除の処理と他の購読者を止めない。
+            IReadOnlyList<PartituraViewItem> registrations = _registrations;
+            foreach (Delegate handler in _onRegistrationsChanged.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<IReadOnlyList<PartituraViewItem>>)handler)(registrations);
+                }
+                catch (Exception exception)
+                {
+                    Logger.LogException(exception);
+                }
+            }
         }
 
         /// <summary>
-        ///     Partitura Dto一覧を内容で比較する。
+        ///     現在の登録から一覧を作り直す。
         /// </summary>
-        private sealed class PartituraDtoListComparer :
-            IEqualityComparer<IReadOnlyList<PartituraDto>>
+        /// <returns> 内容が変わった場合はtrue。 </returns>
+        private bool Refresh()
         {
-            #region 外部向けAPI
+            _buffer.Clear();
+            _presenter.PushDtos(_addItem);
+            if (HasSameItems()) { return false; }
 
-            /// <summary>
-            ///     2つのDto一覧が同じ順序と値を持つか判定する。
-            /// </summary>
-            /// <param name="left"> 左辺の一覧。 </param>
-            /// <param name="right"> 右辺の一覧。 </param>
-            /// <returns> 内容が同じ場合はtrue。 </returns>
-            public bool Equals(
-                IReadOnlyList<PartituraDto> left,
-                IReadOnlyList<PartituraDto> right)
+            // 渡した一覧が後から変わらないよう、変わったときだけ新しい配列へ写す。
+            _registrations = Array.AsReadOnly(_buffer.ToArray());
+            return true;
+        }
+
+        /// <summary>
+        ///     更新値1件を作業用の一覧へ写し取る。
+        /// </summary>
+        /// <param name="dto"> 受け取った更新値。 </param>
+        private void AddItem(in PartituraDto dto) => _buffer.Add(new PartituraViewItem(in dto));
+
+        /// <summary>
+        ///     作業用の一覧が、公開中の一覧と同じ順序と値を持つか判定する。
+        /// </summary>
+        /// <returns> 内容が同じ場合はtrue。 </returns>
+        private bool HasSameItems()
+        {
+            if (_buffer.Count != _registrations.Count) { return false; }
+
+            for (int i = 0; i < _buffer.Count; i++)
             {
-                // 同じ一覧参照は内容の走査をせず同値とする。
-                if (ReferenceEquals(left, right)) { return true; }
-
-                // 片方だけがnull、または要素数が異なる一覧は同じ内容にならない。
-                if (left == null || right == null || left.Count != right.Count) { return false; }
-
-                // 同じ位置のDtoが異なる一覧は、並び順を含む表示状態が一致しない。
-                for (int i = 0; i < left.Count; i++)
-                {
-                    if (!left[i].Equals(right[i])) { return false; }
-                }
-
-                return true;
+                if (!_buffer[i].Equals(_registrations[i])) { return false; }
             }
 
-            /// <summary>
-            ///     Dto一覧の内容に基づくハッシュコードを返す。
-            /// </summary>
-            /// <param name="serviceDtos"> ハッシュ化する一覧。 </param>
-            /// <returns> ハッシュコード。 </returns>
-            public int GetHashCode(IReadOnlyList<PartituraDto> serviceDtos)
-            {
-                // Equalsがnullを内容の無い値として扱うため、固定値を返す。
-                if (serviceDtos == null) { return 0; }
-
-                // Equalsと同じ順序ですべてのDtoをハッシュへ反映する。
-                unchecked
-                {
-                    int hashCode = 17;
-                    for (int i = 0; i < serviceDtos.Count; i++)
-                    {
-                        hashCode = (hashCode * 31)
-                            ^ serviceDtos[i].GetHashCode();
-                    }
-
-                    return hashCode;
-                }
-            }
-
-            #endregion
+            return true;
         }
 
         #endregion

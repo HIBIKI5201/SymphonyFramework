@@ -26,6 +26,13 @@
         /// <returns> 解放処理を1つ以上実行した場合はtrue。 </returns>
         bool DisposeInstance(object instance);
 
+        /// <summary>
+        ///     payloadが利用可能か判定する。
+        /// </summary>
+        /// <param name="instance"> 判定するpayload。 </param>
+        /// <returns> nullでも破棄済みのUnity Objectでもない場合はtrue。 </returns>
+        bool IsAlive(object instance);
+
         #endregion
     }
 }

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using NUnit.Framework;
 
@@ -164,7 +166,102 @@ namespace SymphonyFramework.Tests
             registry.InvokeWaitingActions(typeof(ServiceB), new ServiceB());
 
             Assert.That(entity.IsRegistered, Is.False);
-            Assert.That(registry.Entities, Is.Empty);
+            Assert.That(registry.GetEntities(), Is.Empty);
+            Assert.That(invocationCount, Is.Zero);
+        }
+
+        /// <summary> payload付きcallbackの例外は、包まずに元の型のまま伝播する。 </summary>
+        [Test]
+        public void InvokeWaitingActions_PayloadActionThrows_InvokesRestAndPropagatesOriginal()
+        {
+            var registry = new PartituraRegistry();
+            int invocationCount = 0;
+            registry.RegisterWaitingAction<ServiceA>(
+                _ => throw new InvalidOperationException("Callback failed."));
+            registry.RegisterWaitingAction<ServiceA>(_ => invocationCount++);
+
+            Assert.Throws<InvalidOperationException>(() =>
+                registry.InvokeWaitingActions(typeof(ServiceA), new ServiceA()));
+
+            Assert.That(invocationCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 複数のcallbackが失敗した場合は、全件をまとめて伝播する。 </summary>
+        [Test]
+        public void InvokeWaitingActions_MultipleActionsThrow_ThrowsAggregateException()
+        {
+            var registry = new PartituraRegistry();
+            registry.RegisterWaitingAction<ServiceA>(() => throw new InvalidOperationException());
+            registry.RegisterWaitingAction<ServiceA>(_ => throw new ArgumentException());
+
+            AggregateException exception = Assert.Throws<AggregateException>(() =>
+                registry.InvokeWaitingActions(typeof(ServiceA), new ServiceA()));
+
+            Assert.That(exception.InnerExceptions, Has.Count.EqualTo(2));
+        }
+
+        /// <summary> callbackの中で同じ型を待ち直しても、次の登録まで呼ばない。 </summary>
+        [Test]
+        public void InvokeWaitingActions_ReregisteredInCallback_WaitsForNextRegistration()
+        {
+            var registry = new PartituraRegistry();
+            int invocationCount = 0;
+            Action<ServiceA> action = null;
+            action = _ =>
+            {
+                invocationCount++;
+                registry.RegisterWaitingAction(action);
+            };
+            registry.RegisterWaitingAction(action);
+
+            registry.InvokeWaitingActions(typeof(ServiceA), new ServiceA());
+            Assert.That(invocationCount, Is.EqualTo(1));
+
+            registry.InvokeWaitingActions(typeof(ServiceA), new ServiceA());
+            Assert.That(invocationCount, Is.EqualTo(2));
+        }
+
+        /// <summary> 登録し直された型は、以前のEntityを指定しても除去しない。 </summary>
+        [Test]
+        public void TryRemove_ReplacedEntity_KeepsCurrentRegistration()
+        {
+            var registry = new PartituraRegistry();
+            registry.TryRegister(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene, out RegistrationEntity old);
+            registry.TryRemove(typeof(ServiceA), out _);
+            registry.TryRegister(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene, out RegistrationEntity current);
+
+            Assert.That(registry.TryRemove(old), Is.False);
+            Assert.That(registry.TryGet(typeof(ServiceA), out RegistrationEntity found), Is.True);
+            Assert.That(found, Is.SameAs(current));
+        }
+
+        /// <summary> 複数のスレッドから待機の追加と解除を行っても、一覧が壊れない。 </summary>
+        [Test]
+        public void WaitingActions_ConcurrentAccess_LeavesNoCallbacks()
+        {
+            var registry = new PartituraRegistry();
+            int invocationCount = 0;
+            var tasks = new List<Task>();
+            for (int i = 0; i < 8; i++)
+            {
+                tasks.Add(Task.Run(() =>
+                {
+                    for (int j = 0; j < 1000; j++)
+                    {
+                        Action<ServiceA> actionA = _ => invocationCount++;
+                        Action<ServiceB> actionB = _ => invocationCount++;
+                        registry.RegisterWaitingAction(actionA);
+                        registry.RegisterWaitingAction(actionB);
+                        registry.UnregisterWaitingAction(actionA);
+                        registry.UnregisterWaitingAction(actionB);
+                    }
+                }));
+            }
+
+            Assert.DoesNotThrow(() => Task.WaitAll(tasks.ToArray()));
+            registry.InvokeWaitingActions(typeof(ServiceA), new ServiceA());
+            registry.InvokeWaitingActions(typeof(ServiceB), new ServiceB());
+
             Assert.That(invocationCount, Is.Zero);
         }
 
