@@ -15,7 +15,7 @@ namespace SymphonyFramework.Tests
         {
             var registry = new LoadRegistry();
 
-            registry.RegisterLoaded(new LoadRequest("Game", 3));
+            registry.RegisterLoaded(new Movimento("Game", 3));
 
             Assert.That(registry.TryGet("Game", out LoadEntity entity), Is.True);
             Assert.That(entity.Priority, Is.EqualTo(3));
@@ -27,7 +27,7 @@ namespace SymphonyFramework.Tests
         public void Synchronize_ExistingScene_PreservesPriority()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game", 7));
+            registry.RegisterLoaded(new Movimento("Game", 7));
 
             registry.Synchronize(new[] { "Game", "Hud" }, "Game");
 
@@ -43,9 +43,9 @@ namespace SymphonyFramework.Tests
         public void TryGetHighestPriorityLoaded_MultipleEntities_ReturnsHighest()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Low", 1));
-            registry.RegisterLoaded(new LoadRequest("High", 10));
-            registry.StartLoading(new LoadRequest("Loading", 100));
+            registry.RegisterLoaded(new Movimento("Low", 1));
+            registry.RegisterLoaded(new Movimento("High", 10));
+            registry.StartLoading(new Movimento("Loading", 100));
 
             bool found = registry.TryGetHighestPriorityLoaded(out LoadEntity entity);
 
@@ -63,7 +63,7 @@ namespace SymphonyFramework.Tests
                 "Game",
                 () => invocationCount++);
 
-            registry.RegisterLoaded(new LoadRequest("Game"));
+            registry.RegisterLoaded(new Movimento("Game"));
             Action action = registry.TakeLoadedAction("Game");
             action?.Invoke();
 
@@ -77,7 +77,7 @@ namespace SymphonyFramework.Tests
         public void RegisterLoadedAction_CompletedEntity_RequestsImmediateInvocation()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game"));
+            registry.RegisterLoaded(new Movimento("Game"));
 
             bool invokeImmediately = registry.RegisterLoadedAction(
                 "Game",

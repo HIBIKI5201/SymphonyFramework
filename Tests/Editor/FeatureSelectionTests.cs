@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace SymphonyFramework.Tests
 {
-    /// <summary> FeatureSelectionの依存解決と設定アセットからの生成を検証する。 </summary>
+    /// <summary> FeatureSelectionの切り替えと設定アセットからの生成を検証する。 </summary>
     public sealed class FeatureSelectionTests
     {
         /// <summary> CreateAllは全モジュールを有効にする。 </summary>
@@ -33,34 +33,9 @@ namespace SymphonyFramework.Tests
             }
         }
 
-        /// <summary> Suiteを有効にするとAttaccaも有効になる。 </summary>
+        /// <summary> モジュールの切り替えは他へ影響しない。 </summary>
         [Test]
-        public void SetEnabled_Suite_AlsoEnablesAttacca()
-        {
-            FeatureSelection selection = FeatureSelection.CreateNone();
-
-            selection.SetEnabled(FeatureKindEnum.Suite, true);
-
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Suite), Is.True);
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Attacca), Is.True);
-        }
-
-        /// <summary> Attaccaを無効にするとSuiteも無効になる。 </summary>
-        [Test]
-        public void SetEnabled_DisableAttacca_AlsoDisablesSuite()
-        {
-            FeatureSelection selection = FeatureSelection.CreateAll();
-
-            selection.SetEnabled(FeatureKindEnum.Attacca, false);
-
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Attacca), Is.False);
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Suite), Is.False);
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Partitura), Is.True);
-        }
-
-        /// <summary> 依存の無いモジュールの切り替えは他へ影響しない。 </summary>
-        [Test]
-        public void SetEnabled_IndependentKind_DoesNotAffectOthers()
+        public void SetEnabled_OneKind_DoesNotAffectOthers()
         {
             FeatureSelection selection = FeatureSelection.CreateNone();
 
@@ -69,34 +44,6 @@ namespace SymphonyFramework.Tests
             foreach (FeatureKindEnum kind in FeatureSelection.AllKinds)
             {
                 Assert.That(selection.IsEnabled(kind), Is.EqualTo(kind == FeatureKindEnum.Sonority), kind.ToString());
-            }
-        }
-
-        /// <summary> Suiteを無効にしてもAttaccaは有効のまま残る。 </summary>
-        [Test]
-        public void SetEnabled_DisableSuite_KeepsAttacca()
-        {
-            FeatureSelection selection = FeatureSelection.CreateAll();
-
-            selection.SetEnabled(FeatureKindEnum.Suite, false);
-
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Suite), Is.False);
-            Assert.That(selection.IsEnabled(FeatureKindEnum.Attacca), Is.True);
-        }
-
-        /// <summary> GetRequirementsはSuiteにだけAttaccaを返す。 </summary>
-        [Test]
-        public void GetRequirements_OnlySuiteRequiresAttacca()
-        {
-            foreach (FeatureKindEnum kind in FeatureSelection.AllKinds)
-            {
-                if (kind == FeatureKindEnum.Suite)
-                {
-                    Assert.That(FeatureSelection.GetRequirements(kind), Is.EqualTo(new[] { FeatureKindEnum.Attacca }));
-                    continue;
-                }
-
-                Assert.That(FeatureSelection.GetRequirements(kind), Is.Empty, kind.ToString());
             }
         }
 
@@ -133,20 +80,22 @@ namespace SymphonyFramework.Tests
             }
         }
 
-        /// <summary> Attaccaが無効でSuiteだけが有効なアセットは、Suiteも無効へ正規化する。 </summary>
+        /// <summary> 設定アセットで有効にしたモジュールだけが有効になる。 </summary>
         [Test]
-        public void FromConfig_SuiteWithoutAttacca_DisablesSuite()
+        public void FromConfig_OnlyAttacca_EnablesOnlyAttacca()
         {
             FeatureConfig config = ScriptableObject.CreateInstance<FeatureConfig>();
 
             try
             {
-                SetField(config, FeatureKindEnum.Suite, true);
+                SetField(config, FeatureKindEnum.Attacca, true);
 
                 FeatureSelection selection = FeatureSelection.FromConfig(config);
 
-                Assert.That(selection.IsEnabled(FeatureKindEnum.Suite), Is.False);
-                Assert.That(selection.IsEnabled(FeatureKindEnum.Attacca), Is.False);
+                foreach (FeatureKindEnum kind in FeatureSelection.AllKinds)
+                {
+                    Assert.That(selection.IsEnabled(kind), Is.EqualTo(kind == FeatureKindEnum.Attacca), kind.ToString());
+                }
             }
             finally
             {

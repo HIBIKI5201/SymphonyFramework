@@ -50,7 +50,7 @@ namespace SymphonyFramework.AttaccaModule
                 if (!hasTrackedScene)
                 {
                     // Unityにだけ存在するSceneを完了状態として追跡へ追加する。
-                    _registry.RegisterLoaded(new LoadRequest(sceneName));
+                    _registry.RegisterLoaded(new Movimento(sceneName));
                     NotifyStateChanged();
                 }
 
@@ -82,7 +82,7 @@ namespace SymphonyFramework.AttaccaModule
             // Unityにだけ存在するSceneは、Active化前に完了状態として追跡へ追加する。
             if (!_registry.TryGet(sceneName, out LoadEntity entity))
             {
-                entity = _registry.RegisterLoaded(new LoadRequest(sceneName));
+                entity = _registry.RegisterLoaded(new Movimento(sceneName));
                 NotifyStateChanged();
             }
 
@@ -100,7 +100,7 @@ namespace SymphonyFramework.AttaccaModule
         /// </summary>
         /// <param name="request"> シーン名と優先度。 </param>
         /// <returns> 登録できた場合はtrue。 </returns>
-        internal bool TryRegisterLoadedScene(LoadRequest request)
+        internal bool TryRegisterLoadedScene(Movimento request)
         {
             // RegistryやUnityへ触れる前にRequestの同一性を検証する。
             ValidateRequest(request, nameof(request));
@@ -139,7 +139,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> ロードに成功した場合はtrue。 </returns>
         internal async Task<bool> LoadScene(
-            LoadRequest request,
+            Movimento request,
             IProgress<float> progress = null,
             LoadSceneMode mode = LoadSceneMode.Additive,
             CancellationToken token = default)
@@ -165,7 +165,7 @@ namespace SymphonyFramework.AttaccaModule
             {
                 int priority = hasTrackedScene ? trackedEntity.Priority : request.Priority;
                 LoadEntity loadedEntity = _registry.RegisterLoaded(
-                    new LoadRequest(request.SceneName, priority));
+                    new Movimento(request.SceneName, priority));
                 NotifyStateChanged();
 
                 if (_registry.ActiveScenePriority <= loadedEntity.Priority) { TrySetActiveScene(request.SceneName); }
@@ -239,7 +239,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         internal async Task<bool> LoadScenes(
-            LoadRequest[] requests,
+            Movimento[] requests,
             IProgress<float> progress = null,
             CancellationToken token = default)
         {
@@ -304,7 +304,7 @@ namespace SymphonyFramework.AttaccaModule
             // Unityにだけ存在するSceneは、アンロード開始前に完了状態として追跡する。
             if (!hasTrackedScene)
             {
-                entity = _registry.RegisterLoaded(new LoadRequest(sceneName));
+                entity = _registry.RegisterLoaded(new Movimento(sceneName));
                 NotifyStateChanged();
             }
 
@@ -504,10 +504,10 @@ namespace SymphonyFramework.AttaccaModule
 
             // 設定順を維持して初期SceneのRequestへ変換する。
             int initializeCount = hasInitializeScenes ? initializeSceneNames.Length : 0;
-            LoadRequest[] requests = new LoadRequest[initializeCount];
+            Movimento[] requests = new Movimento[initializeCount];
             for (int i = 0; i < initializeCount; i++)
             {
-                requests[i] = new LoadRequest(initializeSceneNames[i]);
+                requests[i] = new Movimento(initializeSceneNames[i]);
             }
 
             // Unityは最後の1シーンをアンロードできないため、整理対象がロード済みシーンの
@@ -619,7 +619,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="request"> 検証するRequest。 </param>
         /// <param name="parameterName"> 例外へ設定する引数名。 </param>
         private static void ValidateRequest(
-            LoadRequest request,
+            Movimento request,
             string parameterName)
         {
             // Requestの既定値では対象を識別できないため、状態変更前に拒否する。
@@ -637,7 +637,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="requests"> 検証するRequest一覧。 </param>
         /// <param name="parameterName"> 例外へ設定する引数名。 </param>
         private static void ValidateRequests(
-            LoadRequest[] requests,
+            Movimento[] requests,
             string parameterName)
         {
             // nullの一覧は空配列と区別し、呼び出し契約違反として通知する。

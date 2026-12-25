@@ -791,7 +791,7 @@ public sealed class BattleService
 BattleService service = Partitura.CreateInstance&lt;BattleService&gt;();
 Partitura.Register(service, LifetimeEnum.Scene);</code></pre></div>
 <h3 id="シーンのルートcomponentへ自動注入する">シーンのルートComponentへ自動注入する<a class="heading-anchor" href="#シーンのルートcomponentへ自動注入する" aria-label="このセクションへのリンクをコピー">#</a></h3>
-<p><code>IInjectable&lt;T0...T3&gt;</code>を実装した<code>MonoBehaviour</code>がシーンのルートにあると、<code>Attacca</code>または<code>Suite</code>でのシーンロード完了前に自動で<code>Inject</code>が呼ばれます。実行時に<code>Instantiate</code>した場合は自分で<code>Partitura.Inject(...)</code>を呼びます。</p>
+<p><code>IInjectable&lt;T0...T3&gt;</code>を実装した<code>MonoBehaviour</code>がシーンのルートにあると、<code>Attacca</code>でのシーンロード完了前に自動で<code>Inject</code>が呼ばれます。実行時に<code>Instantiate</code>した場合は自分で<code>Partitura.Inject(...)</code>を呼びます。</p>
 <div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">using SymphonyFramework.PartituraModule;
 using UnityEngine;
 

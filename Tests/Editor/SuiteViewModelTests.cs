@@ -158,11 +158,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> 常に成功。 </returns>
             public Task<bool> LoadScenesAsync(
-                IReadOnlyList<LoadRequest> requests,
+                IReadOnlyList<Movimento> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                foreach (LoadRequest request in requests) { _loadedScenes.Add(request.SceneName); }
+                foreach (Movimento request in requests) { _loadedScenes.Add(request.SceneName); }
 
                 return Task.FromResult(true);
             }

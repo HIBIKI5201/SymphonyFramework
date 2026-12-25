@@ -31,7 +31,7 @@ SymphonyFramework/
 │  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
 │  ├─ Partitura/           Partitura（Service Locator）
 │  ├─ Sonority/            Sonority（AudioSourceと音量）
-│  ├─ Suite/               Suite（シーンブロック）
+│  ├─ Suite/               Suiteの型と内部実装（操作の入口は Attacca）
 │  └─ Utility/             SymphonyTask、Awaitable、Tween、文字列等の補助
 ├─ Editor/                  Editor専用UI、Drawer、Generator
 ├─ Generators/              注入コードを生成するSource Generator（コンパイル時だけ使う）
@@ -50,7 +50,7 @@ SymphonyFramework/
 | --- | --- | --- |
 | [Partitura](./Modules/Partitura.md) | `Partitura` | `IInjectable<T...>` |
 | [Attacca](./Modules/Attacca.md) | `Attacca` | `IInitializeAsync` |
-| [Suite](./Modules/Suite.md) | `Suite` | `SuiteAsset`（アセットとして作る） |
+| [Suite](./Modules/Suite.md)（Attaccaの機能） | `Attacca` | `SuiteAsset`（アセットとして作る） |
 | [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `Content`、`LoaderStrategy` |
 | [Sonority](./Modules/Sonority.md) | `Sonority` | なし |
 | [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable`とその派生カテゴリー |
@@ -72,11 +72,11 @@ Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越�
 
 ## シーンロード時の連携
 
-`Attacca`（と`Suite`）でロードしたシーンは、次の順で準備されます。
+`Attacca`でロードしたシーンは、次の順で準備されます。
 
 1. シーンを非同期でロードする。
 2. ルートGameObjectのうち`IInjectable<T...>`を実装したものへ、`Partitura`から依存を注入する。
 3. `IInitializeAsync`を実装したものの`InitializeAsync`を待つ。
 4. 優先度を評価してActive Sceneを決め、ロードを完了する。
 
-2か3で失敗すると`InitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`か`Suite`を入口にしてください。
+2か3で失敗すると`InitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。

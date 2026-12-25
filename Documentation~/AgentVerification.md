@@ -89,7 +89,7 @@ string logJson = McpTools.GetLogFileJson();
 ## 5. ビルド
 
 - フレームワーク管理用のBootstrapシーンは不要。
-- `Attacca`・`Suite`で遷移するシーンはBuild Settingsへ含める。
+- `Attacca`で遷移するシーンはBuild Settingsへ含める。
 - `Scene 'X' couldn't be loaded`が出た場合は、最初にScene Listへの登録を確認する。
 - Runtime asmdefから`SymphonyFramework.Editor`を参照していないことを確認する。
 

@@ -1,6 +1,6 @@
 {
   "name": "symphonyframework",
-  "version": "7.9.1",
+  "version": "7.10.0",
   "displayName": "Symphony Framework",
   "description": "シーン遷移、サービス共有、セーブ、オーディオ、ポーズを同じ使い方で扱えるようにまとめたUnity向けフレームワークです。最初のシーンより前に自動で初期化されるため、Bootstrapシーンやマネージャープレハブを用意せずに、必要な機能から使い始められます。",
   "unity": "6000.0",
@@ -38,7 +38,7 @@
     },
     {
       "displayName": "Suite Sample",
-      "description": "Suite を使用したブロック単位の依存順ロード、ブロック切り替え時の共有シーンの保持、Attacca による単体ロードとの共存のサンプルが含まれています。",
+      "description": "Attacca へ SuiteAsset を渡すブロック単位の依存順ロード、ブロック切り替え時の共有シーンの保持、シーン名を指定した単体ロードとの共存のサンプルが含まれています。",
       "path": "Samples~/Runtime/SuiteSample"
     },
     {

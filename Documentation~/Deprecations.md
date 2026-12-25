@@ -15,6 +15,17 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 
 ## 削除予定の一覧
 
+### 7.10.0（Suite の Attacca への統合）
+
+置き場は `Runtime/Obsolete/SymphonyFramework.AttaccaModule/` と `Runtime/Obsolete/SymphonyFramework.SuiteModule/` です。
+
+| 対象 | 移行先 | 非推奨にした版 | 削除予定 | 備考 |
+| --- | --- | --- | --- | --- |
+| `SuiteModule.Suite.LoadAsync` / `UnloadAsync` | `Attacca.LoadAsync(SuiteAsset)` / `UnloadAsync(SuiteAsset)` | 7.10.0 | 8.0.0 | 動作は同じ。引数名は `block` から `suite` になる |
+| `SuiteModule.Suite.IsLoaded(string)` | `Attacca.IsLoaded(SuiteAsset)` / `TryGetSuiteInfo(string, out _)` | 7.10.0 | 8.0.0 | `Attacca.IsLoaded(string)` はシーン名を調べる |
+| `SuiteModule.Suite.TryGetInfo` / `GetInfos` | `Attacca.TryGetSuiteInfo` / `GetSuiteInfos` | 7.10.0 | 8.0.0 | |
+| `AttaccaModule.LoadRequest` と、それを受け取る `Attacca.LoadAsync` 2件 | `Movimento` | 7.10.0 | 8.0.0 | `Movimento` へ暗黙に変換できる |
+
 ### 7.0.0（6.x の名前からの転送）
 
 6.x（名前空間 `SymphonyFrameWork.*`）から上げた利用側が、まず警告付きでコンパイルできるように残した転送です。移行方法は [Migration7.md](./Migration7.md) にまとめています。置き場は `Runtime/Obsolete/<旧名前空間>/` です。
@@ -27,7 +38,7 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 | `System.ServiceLocate.IInjectable` / `IInjectable<T0…T3>` | `SymphonyFramework.PartituraModule.IInjectable` | 7.0.0 | 8.0.0 | 新しい型を継承する。明示的な実装は対象外 |
 | `System.ServiceLocate.LocateTypeEnum` | `LifetimeEnum` | 7.0.0 | 8.0.0 | 値の順序は同じ |
 | `System.SceneLoad.SceneLoader` | `Attacca` | 7.0.0 | 8.0.0 | `Action<float>` の進捗は `IProgress<float>` へ包む |
-| `System.SceneBlock.SceneBlockLoader` | `Suite` | 7.0.0 | 8.0.0 | 引数と戻り値は `SuiteAsset` / `SuiteInfo` |
+| `System.SceneBlock.SceneBlockLoader` | `Attacca`（`SuiteAsset` を渡す） | 7.0.0 | 8.0.0 | 引数と戻り値は `SuiteAsset` / `SuiteInfo` |
 | `System.SaveSystem.SaveStore` | `Manuscript` | 7.0.0 | 8.0.0 | `GetEntries` は未初期化で例外（6.19.0 の変更） |
 | `System.SaveSystem.SaveDataContent` | `SymphonyFramework.ManuscriptModule.Content` | 7.0.0 | 8.0.0 | 新しい型を継承する |
 | `System.SaveSystem.SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` | `SymphonyFramework.ManuscriptModule.LoaderStrategy` / `PlayerPrefsLoaderStrategy` | 7.0.0 | 8.0.0 | 旧 `SaveDataContent` を受け取る抽象メソッドへ橋渡しする |

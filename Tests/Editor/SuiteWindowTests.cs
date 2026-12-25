@@ -1,4 +1,6 @@
-﻿using NUnit.Framework;
+﻿using System.IO;
+
+using NUnit.Framework;
 
 using SymphonyFramework.Core;
 
@@ -8,7 +10,7 @@ using UnityEngine.UIElements;
 
 namespace SymphonyFramework.Tests
 {
-    /// <summary> Suite管理パネルのUXML契約を検証する。 </summary>
+    /// <summary> AttaccaパネルにあるSuiteの欄のUXML契約を検証する。 </summary>
     public sealed class SuiteWindowTests
     {
         /// <summary> ブロック一覧とドキュメントボタンを生成する。 </summary>
@@ -25,18 +27,24 @@ namespace SymphonyFramework.Tests
             Assert.That(container.Q<Button>("button-document"), Is.Not.Null);
         }
 
-        /// <summary> 管理パネルのルートUXMLへSuiteパネルが登録されている。 </summary>
+        /// <summary> Suiteの欄はAttaccaパネルのUXMLにあり、ルートUXMLには単独のパネルとして並ばない。 </summary>
         [Test]
-        public void SymphonyWindow_ContainsSuitePanel()
+        public void AttaccaWindow_ContainsSuiteSection()
         {
-            VisualTreeAsset tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
-                EditorConstant.UITK_PATH + "SymphonyWindow.uxml");
+            VisualTreeAsset attaccaTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
+                EditorConstant.UITK_PATH + "UXML/AttaccaWindow.uxml");
 
-            Assert.That(tree, Is.Not.Null);
+            Assert.That(attaccaTree, Is.Not.Null);
 
-            // ルートへ足し忘れると、パネルを作ってもAdministratorに現れない。
-            TemplateContainer container = tree.Instantiate();
-            Assert.That(container.Q<SymphonyFramework.Editor.SuiteWindow>(), Is.Not.Null);
+            // 名前空間の宣言が欠けると、欄を書いても型を解決できずAdministratorに現れない。
+            TemplateContainer container = attaccaTree.Instantiate();
+            SymphonyFramework.Editor.SuiteWindow suiteWindow =
+                container.Q<SymphonyFramework.Editor.SuiteWindow>();
+            Assert.That(suiteWindow, Is.Not.Null);
+            suiteWindow.Dispose();
+
+            string rootText = File.ReadAllText(EditorConstant.UITK_PATH + "SymphonyWindow.uxml");
+            Assert.That(rootText, Does.Not.Contain("SuiteWindow"));
         }
     }
 }

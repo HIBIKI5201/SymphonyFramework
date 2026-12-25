@@ -1,5 +1,24 @@
 ﻿# Changelog
 
+## [7.10.0] - 2026-12-25
+Suite を Attacca へ統合し、シーンのロードとアンロードの入口を `Attacca` の1つにしました。
+
+### Add
+
+- **`Attacca.LoadAsync` と `UnloadAsync` へ `SuiteAsset` を渡せるようになりました。** シーン名でも Suite でも同じメソッドで扱えます。依存順のロード、保持の規則、例外は、これまでの `Suite` と同じです。
+- Suite の状態は `Attacca.IsLoaded(SuiteAsset)`、`TryGetSuiteInfo`、`GetSuiteInfos` で読めます。アセットを渡す照会は、同じ名前の別アセットの状態を返しません。
+
+### Change
+
+- **`LoadRequest` を `Movimento` へ改名しました。** イタリア語で「楽章」を表します。`Attacca` でつなぐシーン1つの、名前と優先度を持ちます。
+- Symphony Administrator の Suite パネルを Attacca パネルへ統合しました。Attacca パネルの中の Suite 欄に、追跡中のSuiteが並びます。
+- **セットアップの Suite のトグルを無くし、Attacca に含めました。** Attacca だけを有効にしていたプロジェクトでも、Suite を使えるようになります。`SceneLoadConfig` の「初期化時にロードするSuite」を設定していれば、起動時にロードします。
+- `Suite Sample` と `Action Game Sample` を新しい呼び出しへ書き換えました。
+
+### Deprecated
+
+- `Suite`（`Suite.LoadAsync` など）と `LoadRequest` は、`Attacca` と `Movimento` への転送として残します。8.0.0 で削除します。`SuiteAsset` などの型と名前空間 `SymphonyFramework.SuiteModule` は変わりません。
+
 ## [7.9.1] - 2026-12-25
 `Action Game Sample` で、旗に歩いて触れてもクリアにならない問題を直しました。
 

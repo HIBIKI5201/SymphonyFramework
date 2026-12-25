@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.SuiteModule;
 
 using UnityEditor;
@@ -11,8 +12,9 @@ using UnityEngine.Scripting.APIUpdating;
 namespace SymphonyFramework.Editor
 {
     /// <summary>
-    ///     Suiteが追跡するブロックの状態を一覧表示する。
+    ///     Attaccaパネルの中で、追跡中のSuiteの状態を一覧表示する欄。
     /// </summary>
+    /// <remarks> 単独のパネルにはせず、<see cref="AttaccaWindow" /> のUXMLへ置く。破棄も同じWindowが行う。 </remarks>
     [UxmlElement]
     // 6.x の名前（SymphonyFrameWork.Editor.SceneBlockWindow）を使う利用側スクリプトを、Unity の API Updater が書き換えるための対応。
     [MovedFrom(
@@ -116,7 +118,7 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
-        ///     Suite初期化後のEditor callbackでViewModelへ接続する。
+        ///     Attacca初期化後のEditor callbackでViewModelへ接続する。
         /// </summary>
         private void DelayedBindViewModel()
         {
@@ -136,13 +138,13 @@ namespace SymphonyFramework.Editor
             // Window破棄後またはEdit ModeではViewModelへ接続せず、空の一覧を維持する。
             if (_isDisposed
                 || !EditorApplication.isPlaying
-                || !Suite.IsInitialized)
+                || !Attacca.IsInitialized)
             {
                 ApplyBlocks(Array.Empty<SuiteDto>());
                 return;
             }
 
-            SuiteViewModel viewModel = Suite.CurrentViewModel;
+            SuiteViewModel viewModel = Attacca.CurrentSuiteViewModel;
 
             // CompositionがまだViewModelを公開していない場合は、未接続の空一覧にする。
             if (viewModel == null)
