@@ -99,7 +99,7 @@ namespace SymphonyFramework.Tests
         [TestCase(typeof(Component), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceLocateComponent")]
         [TestCase(typeof(RegistrationInfo), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceRegistrationInfo")]
         [TestCase(typeof(NotRegisteredException), "SymphonyFrameWork.System.ServiceLocate", "SymphonyFrameWork", "ServiceNotRegisteredException")]
-        [TestCase(typeof(LoadRequest), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", "SceneLoadRequest")]
+        [TestCase(typeof(Movimento), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", "SceneLoadRequest")]
         [TestCase(typeof(EntryInfo), "SymphonyFrameWork.System.SaveSystem", "SymphonyFrameWork", "SaveDataEntryInfo")]
         [TestCase(typeof(Info), "SymphonyFrameWork.System", "SymphonyFrameWork", "PauseInfo")]
         [TestCase(typeof(Tween), "SymphonyFrameWork.Utility", "SymphonyFrameWork", "SymphonyTween")]

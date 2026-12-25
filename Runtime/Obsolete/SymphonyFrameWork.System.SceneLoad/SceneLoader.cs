@@ -2,7 +2,6 @@
 using System.Threading;
 
 using SymphonyFramework.AttaccaModule;
-using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -25,7 +24,7 @@ namespace SymphonyFrameWork.System.SceneLoad
         /// <summary> 旧 <c>GetExistScene</c>。<see cref="Attacca.TryGetScene" /> へ転送する。 </summary>
         public static bool GetExistScene(string sceneName, out Scene scene) => Attacca.TryGetScene(sceneName, out scene);
 
-        /// <summary> 旧 <c>IsExist</c>。<see cref="Attacca.IsLoaded" /> へ転送する。 </summary>
+        /// <summary> 旧 <c>IsExist</c>。<see cref="Attacca.IsLoaded(string)" /> へ転送する。 </summary>
         public static bool IsExist(string sceneName) => Attacca.IsLoaded(sceneName);
 
         /// <summary> <see cref="Attacca.TryGetState" /> へ転送する。 </summary>
@@ -46,13 +45,13 @@ namespace SymphonyFrameWork.System.SceneLoad
         public static bool RegisterLoadedScene(string sceneName, int priority) =>
             Attacca.RegisterLoadedScene(sceneName, priority);
 
-        /// <summary> 旧 <c>LoadSceneAsync</c>。<see cref="Attacca.LoadAsync(LoadRequest, global::System.IProgress{float}, LoadSceneMode, CancellationToken)" /> へ転送する。 </summary>
+        /// <summary> 旧 <c>LoadSceneAsync</c>。<see cref="Attacca.LoadAsync(Movimento, global::System.IProgress{float}, LoadSceneMode, CancellationToken)" /> へ転送する。 </summary>
         public static Awaitable<bool> LoadSceneAsync(
-            LoadRequest request,
+            Movimento movimento,
             global::System.IProgress<float> progress = null,
             LoadSceneMode mode = LoadSceneMode.Additive,
             CancellationToken token = default) =>
-            Attacca.LoadAsync(request, progress, mode, token);
+            Attacca.LoadAsync(movimento, progress, mode, token);
 
         /// <summary> 旧 <c>LoadSceneAsync</c>。進捗の Action を包んで <see cref="Attacca" /> へ転送する。 </summary>
         public static Awaitable<bool> LoadSceneAsync(
@@ -65,10 +64,10 @@ namespace SymphonyFrameWork.System.SceneLoad
 
         /// <summary> 旧 <c>LoadScenesAsync</c>。<see cref="Attacca" /> の配列版へ転送する。 </summary>
         public static Awaitable<bool> LoadScenesAsync(
-            LoadRequest[] requests,
+            Movimento[] movimenti,
             global::System.IProgress<float> progress = null,
             CancellationToken token = default) =>
-            Attacca.LoadAsync(requests, progress, token);
+            Attacca.LoadAsync(movimenti, progress, token);
 
         /// <summary> 旧 <c>LoadScenesAsync</c>。進捗の Action を包んで <see cref="Attacca" /> の配列版へ転送する。 </summary>
         public static Awaitable<bool> LoadScenesAsync(

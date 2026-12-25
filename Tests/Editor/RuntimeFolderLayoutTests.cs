@@ -74,9 +74,9 @@ namespace SymphonyFramework.Tests
                 Is.True,
                 "Attacca.cs が Runtime/Attacca/ にありません。");
             Assert.That(
-                File.Exists(Path.Combine(runtime, "Suite", "Suite.cs")),
+                File.Exists(Path.Combine(runtime, "Suite", "SuiteAsset.cs")),
                 Is.True,
-                "Suite.cs が Runtime/Suite/ にありません。");
+                "SuiteAsset.cs が Runtime/Suite/ にありません。");
             Assert.That(
                 Directory.Exists(Path.Combine(runtime, "Service", "SceneLoader")),
                 Is.False,

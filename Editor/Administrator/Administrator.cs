@@ -52,7 +52,6 @@ namespace SymphonyFramework.Editor
         private FermataWindow _pauseWindow;
         private PartituraWindow _partituraWindow;
         private AttaccaWindow _sceneLoaderWindow;
-        private SuiteWindow _sceneBlockWindow;
         private AutoEnumGeneratorWindow _generatorWindow;
         private ManuscriptWindow _saveDataRegistryWindow;
         private DebugHUDWindow _debugHUDWindow;
@@ -93,7 +92,6 @@ namespace SymphonyFramework.Editor
                 _pauseWindow = container.Q<FermataWindow>();
                 _partituraWindow = container.Q<PartituraWindow>();
                 _sceneLoaderWindow = container.Q<AttaccaWindow>();
-                _sceneBlockWindow = container.Q<SuiteWindow>();
                 _generatorWindow = container.Q<AutoEnumGeneratorWindow>();
                 _saveDataRegistryWindow = container.Q<ManuscriptWindow>();
                 _debugHUDWindow = container.Q<DebugHUDWindow>();
@@ -121,13 +119,11 @@ namespace SymphonyFramework.Editor
             _pauseWindow?.Dispose();
             _partituraWindow?.Dispose();
             _sceneLoaderWindow?.Dispose();
-            _sceneBlockWindow?.Dispose();
             _saveDataRegistryWindow?.Dispose();
             _debugHUDWindow?.Dispose();
             _pauseWindow = null;
             _partituraWindow = null;
             _sceneLoaderWindow = null;
-            _sceneBlockWindow = null;
             _saveDataRegistryWindow = null;
             _debugHUDWindow = null;
             _hosts.Clear();
@@ -152,7 +148,6 @@ namespace SymphonyFramework.Editor
                 { AdministratorPanelKindEnum.Fermata, _pauseWindow },
                 { AdministratorPanelKindEnum.Partitura, _partituraWindow },
                 { AdministratorPanelKindEnum.Attacca, _sceneLoaderWindow },
-                { AdministratorPanelKindEnum.Suite, _sceneBlockWindow },
                 { AdministratorPanelKindEnum.Manuscript, _saveDataRegistryWindow },
                 { AdministratorPanelKindEnum.Sonority, new SonorityPanel() },
                 { AdministratorPanelKindEnum.DebugHUD, _debugHUDWindow },
@@ -262,7 +257,7 @@ namespace SymphonyFramework.Editor
             // Project Settingsに画面を持たない設定は、設定アセットを選択する。
             UnityEngine.Object asset = kind switch
             {
-                AdministratorPanelKindEnum.Attacca or AdministratorPanelKindEnum.Suite =>
+                AdministratorPanelKindEnum.Attacca =>
                     ConfigProvider.GetConfig<SceneLoadConfig>(),
                 AdministratorPanelKindEnum.Sonority => ConfigProvider.GetConfig<AudioConfig>(),
                 _ => null,
@@ -289,7 +284,6 @@ namespace SymphonyFramework.Editor
         internal static bool HasSettings(AdministratorPanelKindEnum kind) =>
             AdministratorPanelCatalog.GetSettingsPath(kind) != null
             || kind is AdministratorPanelKindEnum.Attacca
-                or AdministratorPanelKindEnum.Suite
                 or AdministratorPanelKindEnum.Sonority;
 
         /// <summary>

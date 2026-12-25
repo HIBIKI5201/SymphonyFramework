@@ -185,7 +185,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
                 ShowMessageAsync(isRecord ? $"{headline}\n記録を更新しました" : headline, token));
 
             await FadeAsync(1f, token);
-            await Suite.UnloadAsync(_currentStage, token: token);
+            await Attacca.UnloadAsync(_currentStage, token: token);
             _currentStage = null;
         }
 
@@ -198,8 +198,8 @@ namespace SymphonyFramework.Samples.ActionGameSample
             StopWatch.Start(LOAD_STOPWATCH, $"{stage.SuiteName} のロード");
 
             // 次を先にロードしてから前をアンロードすると、共有しているHUDのシーンが閉じずに残る。
-            await Suite.LoadAsync(stage, token: token);
-            if (_currentStage != null) { await Suite.UnloadAsync(_currentStage, token: token); }
+            await Attacca.LoadAsync(stage, token: token);
+            if (_currentStage != null) { await Attacca.UnloadAsync(_currentStage, token: token); }
 
             _currentStage = stage;
             StopWatch.Stop(LOAD_STOPWATCH);
@@ -261,7 +261,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
         /// <returns> 表示する文。 </returns>
         private string GetDebugText() =>
             $"Action Game: {(_currentStage == null ? "Title" : _currentStage.SuiteName)}"
-            + $" / 保持中のシーン {string.Join(", ", Suite.GetInfos().SelectMany(info => info.HeldSceneNames).Distinct())}";
+            + $" / 保持中のシーン {string.Join(", ", Attacca.GetSuiteInfos().SelectMany(info => info.HeldSceneNames).Distinct())}";
 
         /// <summary> メッセージ、ポーズ画面、暗転、設定の案内を描く。 </summary>
         private void OnGUI()

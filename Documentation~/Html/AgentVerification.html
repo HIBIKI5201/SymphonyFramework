@@ -779,7 +779,7 @@ string pauseJson = McpTools.GetPauseJson();
 string logJson = McpTools.GetLogFileJson();</code></pre></div>
 <ul><li>未初期化時は例外ではなく<code>&quot;initialized&quot;: false</code>を含むJSONを返す。</li><li>読み取り失敗時は<code>&quot;error&quot;</code>を含むJSONを返す。</li><li>Save Dataの出力に<code>Content</code>の内容は含まれない。</li><li><code>McpTools</code>はEditorアセンブリ専用であり、Playerビルドから参照できない。</li><li>Partituraの<code>effectiveLifetime</code>は、登録時の値ではなく現在の状態から導いた実効値。</li><li><code>GetLogFileJson()</code>は書き込み待ちのログをフラッシュし、既定で直近200行を返す。引数で1〜1000行を指定できる。</li><li><code>Manuscript</code>未初期化時は<code>NotInitializedException</code>を送出する通常のAPIと異なり、<code>McpTools</code>は常に安全なJSONを返す。</li></ul>
 <h2 id="5-ビルド">5. ビルド<a class="heading-anchor" href="#5-ビルド" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<ul><li>フレームワーク管理用のBootstrapシーンは不要。</li><li><code>Attacca</code>・<code>Suite</code>で遷移するシーンはBuild Settingsへ含める。</li><li><code>Scene &#x27;X&#x27; couldn&#x27;t be loaded</code>が出た場合は、最初にScene Listへの登録を確認する。</li><li>Runtime asmdefから<code>SymphonyFramework.Editor</code>を参照していないことを確認する。</li></ul>
+<ul><li>フレームワーク管理用のBootstrapシーンは不要。</li><li><code>Attacca</code>で遷移するシーンはBuild Settingsへ含める。</li><li><code>Scene &#x27;X&#x27; couldn&#x27;t be loaded</code>が出た場合は、最初にScene Listへの登録を確認する。</li><li>Runtime asmdefから<code>SymphonyFramework.Editor</code>を参照していないことを確認する。</li></ul>
 <h2 id="6-後始末">6. 後始末<a class="heading-anchor" href="#6-後始末" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><code>Assets/Scripts/_SymphonyVerify/</code>などの一時コードと対応する<code>.meta</code>を削除する。</li><li>検証用のセーブデータ、シーン、設定変更を残さない。</li><li>パッケージ本体に差分がないことを確認する。</li></ul>
 <p class="source-note">この文書は <code>Assets/SymphonyFramework/Documentation~/AgentVerification.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>

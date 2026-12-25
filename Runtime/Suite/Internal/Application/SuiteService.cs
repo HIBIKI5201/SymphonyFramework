@@ -193,7 +193,7 @@ namespace SymphonyFramework.SuiteModule
             foreach (IReadOnlyList<string> layer in entity.Layers)
             {
                 // 保持と外部保持の記録は、実際のロードを開始する前に確定させる。
-                List<LoadRequest> requests = new(layer.Count);
+                List<Movimento> requests = new(layer.Count);
                 foreach (string sceneName in layer)
                 {
                     bool isLoadedOutsideBlocks =
@@ -205,7 +205,7 @@ namespace SymphonyFramework.SuiteModule
                     // 既にロード済みのシーンは、他のブロックや利用側の所有物として再ロードしない。
                     if (!_loader.IsSceneLoaded(sceneName))
                     {
-                        requests.Add(new LoadRequest(sceneName, entity.GetPriority(sceneName)));
+                        requests.Add(new Movimento(sceneName, entity.GetPriority(sceneName)));
                     }
                 }
 

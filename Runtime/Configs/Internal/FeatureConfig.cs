@@ -37,7 +37,6 @@ namespace SymphonyFramework.Config
                 FeatureKindEnum.Fermata => _fermata,
                 FeatureKindEnum.Partitura => _partitura,
                 FeatureKindEnum.Attacca => _attacca,
-                FeatureKindEnum.Suite => _suite,
                 FeatureKindEnum.Sonority => _sonority,
                 FeatureKindEnum.DebugHUD => _debugHUD,
                 _ => false,
@@ -57,7 +56,6 @@ namespace SymphonyFramework.Config
                 FeatureKindEnum.Fermata => nameof(_fermata),
                 FeatureKindEnum.Partitura => nameof(_partitura),
                 FeatureKindEnum.Attacca => nameof(_attacca),
-                FeatureKindEnum.Suite => nameof(_suite),
                 FeatureKindEnum.Sonority => nameof(_sonority),
                 FeatureKindEnum.DebugHUD => nameof(_debugHUD),
                 _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null),
@@ -77,11 +75,8 @@ namespace SymphonyFramework.Config
         [SerializeField, Tooltip("サービス共有（Partitura）を初期化するか。")]
         private bool _partitura;
 
-        [SerializeField, Tooltip("シーン遷移（Attacca）を初期化するか。")]
+        [SerializeField, Tooltip("シーン遷移（Attacca）を初期化するか。Suiteのロードを含む。")]
         private bool _attacca;
-
-        [SerializeField, Tooltip("シーンブロック（Suite）を初期化するか。Attaccaを必要とする。")]
-        private bool _suite;
 
         [SerializeField, Tooltip("オーディオ（Sonority）を初期化するか。")]
         private bool _sonority;

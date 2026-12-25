@@ -29,7 +29,7 @@ namespace SymphonyFramework.Tests
         public void TryGetInfo_TrackedActiveScene_ReturnsSnapshot()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game", 7));
+            registry.RegisterLoaded(new Movimento("Game", 7));
             registry.SetActiveScene("Game");
             var query = new LoadQuery(registry);
 
@@ -48,9 +48,9 @@ namespace SymphonyFramework.Tests
         public void GetInfos_MultipleScenes_ReturnsOrdinalOrder()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Zebra"));
-            registry.RegisterLoaded(new LoadRequest("Alpha"));
-            registry.RegisterLoaded(new LoadRequest("middle"));
+            registry.RegisterLoaded(new Movimento("Zebra"));
+            registry.RegisterLoaded(new Movimento("Alpha"));
+            registry.RegisterLoaded(new Movimento("middle"));
             var query = new LoadQuery(registry);
 
             IReadOnlyList<LoadInfo> sceneInfos = query.GetInfos();
@@ -70,12 +70,12 @@ namespace SymphonyFramework.Tests
         public void GetInfos_EntityChangesAfterRead_PreservesPreviousSnapshot()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game", 2));
+            registry.RegisterLoaded(new Movimento("Game", 2));
             var query = new LoadQuery(registry);
             IReadOnlyList<LoadInfo> previous = query.GetInfos();
 
             LoadEntity entity = registry.StartLoading(
-                new LoadRequest("Game", 10));
+                new Movimento("Game", 10));
             entity.ReportProgress(0.5f);
             IReadOnlyList<LoadInfo> current = query.GetInfos();
 
@@ -92,7 +92,7 @@ namespace SymphonyFramework.Tests
         public void GetDtos_TrackedActiveScene_ReturnsDisplayValues()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game", 3));
+            registry.RegisterLoaded(new Movimento("Game", 3));
             registry.SetActiveScene("Game");
             var query = new LoadQuery(registry);
 

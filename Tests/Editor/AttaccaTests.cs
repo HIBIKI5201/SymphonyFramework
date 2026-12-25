@@ -3,6 +3,7 @@
 using NUnit.Framework;
 
 using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
 
@@ -20,7 +21,7 @@ namespace SymphonyFramework.Tests
         public async Task UnloadAsync_SceneHeldBySuite_ReturnsFalse()
         {
             Attacca.Initialize();
-            Attacca.SetSuiteHoldQuery(sceneName => sceneName == "Field");
+            Attacca.CurrentSuiteRegistry.AddHolder("Field", "Town");
 
             Awaitable<bool> unload = Attacca.UnloadAsync("Field");
 
@@ -34,7 +35,7 @@ namespace SymphonyFramework.Tests
         public async Task UnloadAsync_ScenesContainHeldScene_ReturnsFalse()
         {
             Attacca.Initialize();
-            Attacca.SetSuiteHoldQuery(sceneName => sceneName == "Field");
+            Attacca.CurrentSuiteRegistry.AddHolder("Field", "Town");
 
             Awaitable<bool> unload = Attacca.UnloadAsync(new[] { "Title", "Field" });
 
@@ -42,17 +43,21 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary>
-        ///     ResetRuntimeStateは保持の判定も外し、次回Play Modeへ持ち越さない。
+        ///     ResetRuntimeStateはSuiteの保持情報も破棄し、次回Play Modeへ持ち越さない。
         /// </summary>
         [Test]
-        public void ResetRuntimeState_ClearsSuiteHoldQuery()
+        public void ResetRuntimeState_ClearsSuiteHolders()
         {
             Attacca.Initialize();
-            Attacca.SetSuiteHoldQuery(_ => true);
+            SuiteRegistry previous = Attacca.CurrentSuiteRegistry;
+            previous.AddHolder("Field", "Town");
 
             Attacca.ResetRuntimeState();
+            Assert.That(previous.IsHeldByAnyBlock("Field"), Is.False);
+            Assert.That(Attacca.CurrentSuiteRegistry, Is.Null);
 
-            Assert.That(Attacca.IsSuiteHoldQuerySet, Is.False);
+            Attacca.Initialize();
+            Assert.That(Attacca.CurrentSuiteRegistry.IsHeldByAnyBlock("Field"), Is.False);
         }
 
         /// <summary>

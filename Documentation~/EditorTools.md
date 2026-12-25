@@ -79,7 +79,7 @@ Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操�
 
 | 区分 | 機能 | OFFのとき |
 | --- | --- | --- |
-| Runtime モジュール | Manuscript / Fermata / Partitura / Attacca / Suite / Sonority / Debug HUD | Play開始時に初期化しない。公開APIは `NotInitializedException`（Try形式は失敗を返す）。Attaccaが無効なら初期シーン処理も行わない |
+| Runtime モジュール | Manuscript / Fermata / Partitura / Attacca（Suiteを含む） / Sonority / Debug HUD | Play開始時に初期化しない。公開APIは `NotInitializedException`（Try形式は失敗を返す）。Attaccaが無効なら初期シーン処理も行わない |
 | Editor 機能 | Auto Enum Generator | 自動生成enumの初回生成と自動更新を行わない |
 | Editor 機能 | Build Validation | ビルド前の検証を行わない |
 
@@ -87,7 +87,6 @@ Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操�
 
 - `すべてON` / `すべてOFF` で一括で切り替えられます。
 - `適用して閉じる` を押すまで保存しません。押さずに閉じた場合、次にEditorを起動したときにもう一度開きます。
-- **Suite は Attacca を必要とします。** Suite をONにすると Attacca もONになり、Attacca をOFFにすると Suite もOFFになります。
 - 各行の `ドキュメント` で、その機能の文書が開きます。
 
 **注意点**:
@@ -113,7 +112,6 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 | ランタイム | Fermata | ポーズ状態の確認と切り替え | `Project Settings > SymphonyFramework > Fermata` |
 | ランタイム | Partitura | 登録済みインスタンスの一覧と登録状態 | `Project Settings > SymphonyFramework`（ログ設定） |
 | ランタイム | Attacca | ロード済みシーンと進行中のロード | `SceneLoadConfig` アセット |
-| ランタイム | Suite | 追跡中のSuiteの状態、進捗、保持しているシーン | `SceneLoadConfig` アセット |
 | ランタイム | Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し | `Project Settings > SymphonyFramework > Manuscript` |
 | ランタイム | Sonority | 登録済みのオーディオグループと現在の音量（dB） | `AudioConfig` アセット |
 | ランタイム | Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide | `Project Settings > SymphonyFramework`（Shortcut） |

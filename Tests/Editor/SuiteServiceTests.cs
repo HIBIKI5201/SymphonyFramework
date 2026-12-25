@@ -523,7 +523,7 @@ namespace SymphonyFramework.Tests
         /// </summary>
         /// <param name="requests"> ロード要求。 </param>
         /// <returns> シーン名の配列。 </returns>
-        private static string[] SceneNamesOf(LoadRequest[] requests)
+        private static string[] SceneNamesOf(Movimento[] requests)
         {
             string[] sceneNames = new string[requests.Length];
             for (int index = 0; index < requests.Length; index++)
@@ -562,7 +562,7 @@ namespace SymphonyFramework.Tests
             internal readonly HashSet<string> LoadedScenes = new(StringComparer.Ordinal);
 
             /// <summary> 受け取ったロード要求。層ごとに1件記録する。 </summary>
-            internal readonly List<LoadRequest[]> LoadCalls = new();
+            internal readonly List<Movimento[]> LoadCalls = new();
 
             /// <summary> 受け取ったアンロード要求。層ごとに1件記録する。 </summary>
             internal readonly List<string[]> UnloadCalls = new();
@@ -597,11 +597,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> ロード結果。 </returns>
             public async Task<bool> LoadScenesAsync(
-                IReadOnlyList<LoadRequest> requests,
+                IReadOnlyList<Movimento> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                LoadRequest[] snapshot = new LoadRequest[requests.Count];
+                Movimento[] snapshot = new Movimento[requests.Count];
                 for (int index = 0; index < requests.Count; index++) { snapshot[index] = requests[index]; }
 
                 LoadCalls.Add(snapshot);
@@ -617,7 +617,7 @@ namespace SymphonyFramework.Tests
 
                 if (Contains(snapshot, FailOnScene)) { return false; }
 
-                foreach (LoadRequest request in snapshot) { LoadedScenes.Add(request.SceneName); }
+                foreach (Movimento request in snapshot) { LoadedScenes.Add(request.SceneName); }
 
                 return true;
             }
@@ -655,11 +655,11 @@ namespace SymphonyFramework.Tests
             /// <param name="requests"> 判定対象の要求。 </param>
             /// <param name="sceneName"> 探すシーン名。未指定の場合は常にfalse。 </param>
             /// <returns> 含まれる場合はtrue。 </returns>
-            private static bool Contains(LoadRequest[] requests, string sceneName)
+            private static bool Contains(Movimento[] requests, string sceneName)
             {
                 if (sceneName == null) { return false; }
 
-                foreach (LoadRequest request in requests)
+                foreach (Movimento request in requests)
                 {
                     if (string.Equals(request.SceneName, sceneName, StringComparison.Ordinal))
                     {

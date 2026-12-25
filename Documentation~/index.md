@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.9.2**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.10.1**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -145,7 +145,7 @@ Symphony Framework では、**解説動画** と **このドキュメント** �
 | 機能 | 内容 |
 | --- | --- |
 | [Main Toolbar](./EditorTools.md#メインツールバー拡張) | 音符アイコン付き`Symphony Framework > Scene Init`から次回再生時の初期シーン処理を切り替える（Unity 6000.3以降） |
-| [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca、Suite、Manuscript、Fermata、Debug HUD、Auto Enum Generatorの状態確認 |
+| [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca（Suiteを含む）、Manuscript、Fermata、Debug HUD、Auto Enum Generatorの状態確認 |
 | [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) | Scene、Tag、Layer、Audio Groupのenum生成 |
 | [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) | Asset Store Toolsの出力、差分インポート、出力パイプライン |
 | [Project Structure Tools](./Modules/ProjectStructureTools.md) | FolderGenerator、AssemblyGenerator、PackageLoader |
@@ -177,7 +177,7 @@ Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプル
 | 見たいこと | 使うモジュール | ファイル |
 | --- | --- | --- |
 | タイトルから結果までの流れを1つのasyncメソッドで書く | `SymphonyTask` | `ActionGameSample_Controller` |
-| HUDのシーンを残したままステージを切り替える | Suite | `ActionGameSample_Controller`の`EnterStageAsync` |
+| HUDのシーンを残したままステージを切り替える | Attacca（Suite） | `ActionGameSample_Controller`の`EnterStageAsync` |
 | ロードした画面へ状態と音を渡す | Partitura、Attacca | `ActionGameSample_Stage`、`ActionGameSample_Hud`、`ActionGameSample_Title` |
 | 地形が揃うまで画面を明るくしない | Attaccaの`IInitializeAsync` | `ActionGameSample_Stage` |
 | ゲームだけを止め、ポーズ画面は動かす | Fermata | `ActionGameSample_Player`、`ActionGameSample_Enemy` |

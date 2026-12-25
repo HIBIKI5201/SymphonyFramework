@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
 
 using SymphonyFramework.SonorityModule;
 using SymphonyFramework.Config;
@@ -10,7 +9,6 @@ using SymphonyFramework.Debugger;
 using SymphonyFramework.FermataModule;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.AttaccaModule;
-using SymphonyFramework.SuiteModule;
 using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
@@ -94,17 +92,6 @@ namespace SymphonyFramework.Composition
                     RecordInitializedSubsystem(Attacca.ResetRuntimeState);
                 }
 
-                // SuiteはScene Loadの操作を土台にするため、必ずその後段で初期化する。
-                // FeatureSelectionはAttaccaが無効ならSuiteも無効へ正規化している。
-                if (features.IsEnabled(FeatureKindEnum.Suite))
-                {
-                    Suite.Initialize(Attacca.CurrentService);
-                    RecordInitializedSubsystem(Suite.ResetRuntimeState);
-
-                    // Suiteが保持中のシーンをAttaccaの単体アンロードから守る。
-                    Attacca.SetSuiteHoldQuery(Suite.IsSceneHeld);
-                }
-
                 if (features.IsEnabled(FeatureKindEnum.Sonority))
                 {
                     Sonority.Initialize(
@@ -157,18 +144,8 @@ namespace SymphonyFramework.Composition
             SceneLoadConfig config =
                 ConfigProvider.GetConfig<SceneLoadConfig>();
 
-            // 起動時のSuiteは初期シーンの後でロードし、そのシーンは起動時の整理で残す。
-            SuiteAsset[] initializeSuites = config?.InitializeSuiteList;
-            IReadOnlyCollection<string> suiteSceneNames = null;
-            Func<Task<bool>> loadSuitesAsync = null;
-            if (Suite.IsInitialized && initializeSuites != null && 0 < initializeSuites.Length)
-            {
-                suiteSceneNames = Suite.CollectSceneNames(initializeSuites);
-                loadSuitesAsync = () => Suite.LoadInitialAsync(initializeSuites);
-            }
-
             // Runtime初期化コールバックは同期入口のため、以後の非同期処理をAttaccaへ引き渡す。
-            _ = Attacca.AfterSceneLoad(config, suiteSceneNames, loadSuitesAsync);
+            _ = Attacca.AfterSceneLoad(config);
         }
 
         #endregion

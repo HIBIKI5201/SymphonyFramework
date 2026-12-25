@@ -109,7 +109,7 @@ Partitura.Register(service, LifetimeEnum.Scene);
 
 ### シーンのルートComponentへ自動注入する
 
-`IInjectable<T0...T3>`を実装した`MonoBehaviour`がシーンのルートにあると、`Attacca`または`Suite`でのシーンロード完了前に自動で`Inject`が呼ばれます。実行時に`Instantiate`した場合は自分で`Partitura.Inject(...)`を呼びます。
+`IInjectable<T0...T3>`を実装した`MonoBehaviour`がシーンのルートにあると、`Attacca`でのシーンロード完了前に自動で`Inject`が呼ばれます。実行時に`Instantiate`した場合は自分で`Partitura.Inject(...)`を呼びます。
 
 ```csharp
 using SymphonyFramework.PartituraModule;

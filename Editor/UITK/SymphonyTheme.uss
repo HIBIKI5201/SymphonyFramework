@@ -270,11 +270,6 @@
     white-space: normal;
 }
 
-.symphony-row__note {
-    color: rgb(171, 125, 248);
-    font-size: 11px;
-}
-
 /* ---- トグル ---- */
 
 .symphony-toggle {

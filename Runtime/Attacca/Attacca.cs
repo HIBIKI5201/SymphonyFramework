@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using SymphonyFramework.Config;
 using SymphonyFramework.Debugger;
 using SymphonyFramework.Exceptions;
+using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,7 +19,11 @@ namespace SymphonyFramework.AttaccaModule
     /// <summary>
     ///     シーンのロード、アンロード、Active Scene選択を提供する公開エントリポイント。
     /// </summary>
-    public static class Attacca
+    /// <remarks>
+    ///     シーン名、<see cref="Movimento" />、<see cref="SuiteAsset" /> のどれを渡しても同じ名前のメソッドで扱う。
+    ///     Suiteを受け取る側は <c>Attacca.Suite.cs</c> にある。
+    /// </remarks>
+    public static partial class Attacca
     {
         #region 外部向けAPI
 
@@ -116,36 +121,36 @@ namespace SymphonyFramework.AttaccaModule
         {
             EnsureInitialized();
 
-            // 名前が無い要求はRequestを生成せず、登録失敗として返す既存契約を維持する。
+            // 名前が無い要求はMovimentoを生成せず、登録失敗として返す既存契約を維持する。
             if (string.IsNullOrWhiteSpace(sceneName)) { return false; }
 
             return _service.TryRegisterLoadedScene(
-                new LoadRequest(sceneName, priority));
+                new Movimento(sceneName, priority));
         }
 
         /// <summary>
-        ///     Scene Load Requestに従ってシーンをロードする。
+        ///     Movimentoに従ってシーンをロードする。
         /// </summary>
-        /// <param name="request"> ロードするシーン名と優先度。 </param>
+        /// <param name="movimento"> ロードするシーン名と優先度。 </param>
         /// <param name="progress"> ロード進捗の通知先。 </param>
         /// <param name="mode"> AdditiveまたはSingle相当のロード方式。 </param>
         /// <param name="token"> ロード処理を中断するためのトークン。 </param>
         /// <returns> ロードに成功した場合はtrue。 </returns>
-        /// <exception cref="ArgumentException"> リクエストのシーン名がnull、空、空白の場合。 </exception>
+        /// <exception cref="ArgumentException"> Movimentoのシーン名がnull、空、空白の場合。 </exception>
         /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
-            LoadRequest request,
+            Movimento movimento,
             IProgress<float> progress = null,
             LoadSceneMode mode = LoadSceneMode.Additive,
             CancellationToken token = default)
         {
             // 同期的に引数を検証してから、指定トークンをServiceの全待機処理へ伝播する。
             EnsureInitialized();
-            ValidateRequest(request, nameof(request));
+            ValidateMovimento(movimento, nameof(movimento));
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
-                    request,
+                    movimento,
                     progress,
                     mode,
                     token));
@@ -171,8 +176,8 @@ namespace SymphonyFramework.AttaccaModule
         {
             EnsureInitialized();
 
-            // 公開引数をRequestへ変換し、指定トークンをServiceへそのまま渡す。
-            LoadRequest request = new(sceneName, priority);
+            // 公開引数をMovimentoへ変換し、指定トークンをServiceへそのまま渡す。
+            Movimento request = new(sceneName, priority);
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
                     request,
@@ -182,25 +187,25 @@ namespace SymphonyFramework.AttaccaModule
         }
 
         /// <summary>
-        ///     複数のScene Load Requestをロードする。
+        ///     複数のMovimentoをロードする。
         /// </summary>
-        /// <param name="requests"> ロードするシーン名と優先度の一覧。 </param>
+        /// <param name="movimenti"> ロードするシーン名と優先度の一覧。 </param>
         /// <param name="progress"> 全シーンの平均進捗の通知先。 </param>
         /// <param name="token"> ロード処理を中断するためのトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
-        /// <exception cref="ArgumentNullException"> リクエスト一覧がnullの場合。 </exception>
-        /// <exception cref="ArgumentException"> リクエスト一覧が空、または無効なシーン名を含む場合。 </exception>
+        /// <exception cref="ArgumentNullException"> Movimentoの一覧がnullの場合。 </exception>
+        /// <exception cref="ArgumentException"> Movimentoの一覧が空、または無効なシーン名を含む場合。 </exception>
         /// <exception cref="InitializationException"> ロード後の依存注入または非同期初期化に失敗した場合。 </exception>
         public static Awaitable<bool> LoadAsync(
-            LoadRequest[] requests,
+            Movimento[] movimenti,
             IProgress<float> progress = null,
             CancellationToken token = default)
         {
             // 全入力を同期検証してから、指定トークンを各ロードと集約待機へ伝播する。
             EnsureInitialized();
-            ValidateRequests(requests);
+            ValidateMovimenti(movimenti);
             return SymphonyFramework.Utility.Awaitable.FromTask(
-                _service.LoadScenes(requests, progress, token));
+                _service.LoadScenes(movimenti, progress, token));
         }
 
         /// <summary>
@@ -221,9 +226,9 @@ namespace SymphonyFramework.AttaccaModule
             EnsureInitialized();
             ValidateSceneNames(sceneNames);
 
-            // 同じ既定優先度を持つRequestへ変換し、入力順を維持してServiceへ渡す。
-            LoadRequest[] requests = new LoadRequest[sceneNames.Length];
-            for (int i = 0; i < sceneNames.Length; i++) { requests[i] = new LoadRequest(sceneNames[i]); }
+            // 同じ既定優先度を持つMovimentoへ変換し、入力順を維持してServiceへ渡す。
+            Movimento[] requests = new Movimento[sceneNames.Length];
+            for (int i = 0; i < sceneNames.Length; i++) { requests[i] = new Movimento(sceneNames[i]); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScenes(
@@ -347,38 +352,17 @@ namespace SymphonyFramework.AttaccaModule
         private static LoadService _service;
         private static LoadQuery _query;
         private static LoadViewModel _viewModel;
-        private static Func<string, bool> _isHeldBySuite;
 
         /// <summary> Attaccaが初期化済みかどうか。 </summary>
         internal static bool IsInitialized =>
             _service != null
             && _registry != null
             && _query != null
-            && _viewModel != null;
-
-        /// <summary>
-        ///     Suiteが保持中のシーンかを問い合わせる判定を差し込む。
-        /// </summary>
-        /// <param name="isHeldBySuite"> シーン名を受け取り、Suiteが保持中ならtrueを返す判定。nullで解除する。 </param>
-        /// <remarks>
-        ///     SuiteはAttaccaを使う側のため、AttaccaからSuiteを直接参照すると依存が逆向きになる。
-        ///     Orchestratorが組み立て時に渡す。Suite自身のアンロードはServiceを直接使うため、この判定を通らない。
-        /// </remarks>
-        internal static void SetSuiteHoldQuery(Func<string, bool> isHeldBySuite) =>
-            _isHeldBySuite = isHeldBySuite;
-
-        /// <summary> Suiteの保持判定が設定されているか。 </summary>
-        internal static bool IsSuiteHoldQuerySet => _isHeldBySuite != null;
+            && _viewModel != null
+            && IsSuiteInitialized;
 
         /// <summary> Compositionが所有する現在のScene Load ViewModel。 </summary>
         internal static LoadViewModel CurrentViewModel => _viewModel;
-
-        /// <summary> Compositionが所有する現在のScene Load Service。 </summary>
-        /// <remarks>
-        ///     Suiteのように、Scene Loadの操作を土台にする別サブシステムへ
-        ///     Compositionが注入するための読み取り専用accessorである。公開APIには広げない。
-        /// </remarks>
-        internal static LoadService CurrentService => _service;
 
         /// <summary>
         ///     OrchestratorからAttaccaを初期化する。
@@ -393,6 +377,7 @@ namespace SymphonyFramework.AttaccaModule
             _service = new LoadService(_registry, new UnityLoader());
             _query = new LoadQuery(_registry);
             _viewModel = new LoadViewModel(_query, _service);
+            InitializeSuite();
         }
 
         /// <summary>
@@ -400,6 +385,9 @@ namespace SymphonyFramework.AttaccaModule
         /// </summary>
         internal static void ResetRuntimeState()
         {
+            // Suiteはシーン操作を土台にするため、先に解放する。
+            ResetSuiteState();
+
             // 購読を先に解除してから追跡状態を消し、Compositionの参照をすべて切る。
             _viewModel?.Dispose();
             _registry?.Clear();
@@ -407,23 +395,27 @@ namespace SymphonyFramework.AttaccaModule
             _query = null;
             _service = null;
             _registry = null;
-            _isHeldBySuite = null;
         }
 
         /// <summary>
         ///     初期Sceneロード後に起動時設定を適用する。
         /// </summary>
         /// <param name="config"> 起動時のScene整理とロード設定。 </param>
-        /// <param name="suiteSceneNames"> 起動時のSuiteがロードするシーン名。整理時に残す。 </param>
-        /// <param name="loadSuitesAsync"> 初期シーンの後で起動時のSuiteをロードする処理。 </param>
         /// <returns> 起動時処理を表すTask。 </returns>
-        internal static Task AfterSceneLoad(
-            SceneLoadConfig config,
-            IReadOnlyCollection<string> suiteSceneNames = null,
-            Func<Task<bool>> loadSuitesAsync = null)
+        internal static Task AfterSceneLoad(SceneLoadConfig config)
         {
             // Orchestratorの起動処理をServiceへ委譲し、設定値をそのまま渡す。
             EnsureInitialized();
+
+            // 起動時のSuiteは初期シーンの後でロードし、そのシーンは起動時の整理で残す。
+            SuiteAsset[] initializeSuites = config?.InitializeSuiteList;
+            IReadOnlyCollection<string> suiteSceneNames = null;
+            Func<Task<bool>> loadSuitesAsync = null;
+            if (initializeSuites != null && 0 < initializeSuites.Length)
+            {
+                suiteSceneNames = CollectSuiteSceneNames(initializeSuites);
+                loadSuitesAsync = () => LoadInitialSuitesAsync(initializeSuites);
+            }
 
             return _service.InitializeAfterSceneLoad(
                 config?.IsResetAndLoadOnPlay ?? false,
@@ -440,10 +432,10 @@ namespace SymphonyFramework.AttaccaModule
         /// <returns> Suiteが保持中の場合はtrue。 </returns>
         private static bool IsHeldBySuite(string sceneName)
         {
-            if (_isHeldBySuite == null || !_isHeldBySuite(sceneName)) { return false; }
+            if (!IsSceneHeldBySuite(sceneName)) { return false; }
 
             Logger.LogDirectForDebug(
-                $"[{nameof(Attacca)}] {sceneName} はSuiteが保持しているためアンロードしません。Suite.UnloadAsyncでアンロードしてください。",
+                $"[{nameof(Attacca)}] {sceneName} はSuiteが保持しているためアンロードしません。Attacca.UnloadAsyncへSuiteAssetを渡してアンロードしてください。",
                 LogKindEnum.Warning);
             return true;
         }
@@ -458,16 +450,16 @@ namespace SymphonyFramework.AttaccaModule
         }
 
         /// <summary>
-        ///     Scene Load Requestが有効か検証する。
+        ///     Movimentoが有効か検証する。
         /// </summary>
-        /// <param name="request"> 検証するRequest。 </param>
+        /// <param name="movimento"> 検証するMovimento。 </param>
         /// <param name="parameterName"> 例外へ設定する引数名。 </param>
-        private static void ValidateRequest(
-            LoadRequest request,
+        private static void ValidateMovimento(
+            Movimento movimento,
             string parameterName)
         {
-            // Requestの既定値では対象を識別できないため、非同期処理の開始前に拒否する。
-            if (string.IsNullOrWhiteSpace(request.SceneName))
+            // Movimentoの既定値では対象を識別できないため、非同期処理の開始前に拒否する。
+            if (string.IsNullOrWhiteSpace(movimento.SceneName))
             {
                 throw new ArgumentException(
                     "シーン名を指定してください。",
@@ -476,30 +468,30 @@ namespace SymphonyFramework.AttaccaModule
         }
 
         /// <summary>
-        ///     Scene Load Request一覧が有効か検証する。
+        ///     Movimento一覧が有効か検証する。
         /// </summary>
-        /// <param name="requests"> 検証するRequest一覧。 </param>
-        private static void ValidateRequests(LoadRequest[] requests)
+        /// <param name="movimenti"> 検証するMovimento一覧。 </param>
+        private static void ValidateMovimenti(Movimento[] movimenti)
         {
             // nullの一覧は空配列と区別し、呼び出し契約違反として通知する。
-            if (requests == null) { throw new ArgumentNullException(nameof(requests)); }
+            if (movimenti == null) { throw new ArgumentNullException(nameof(movimenti)); }
 
             // 処理対象が無い呼び出しを成功として扱わない。
-            if (requests.Length == 0)
+            if (movimenti.Length == 0)
             {
                 throw new ArgumentException(
                     "ロード対象を1件以上指定してください。",
-                    nameof(requests));
+                    nameof(movimenti));
             }
 
-            // 一部だけ処理を開始しないよう、全Requestを開始前に検証する。
-            for (int i = 0; i < requests.Length; i++)
+            // 一部だけ処理を開始しないよう、全Movimentoを開始前に検証する。
+            for (int i = 0; i < movimenti.Length; i++)
             {
-                if (string.IsNullOrWhiteSpace(requests[i].SceneName))
+                if (string.IsNullOrWhiteSpace(movimenti[i].SceneName))
                 {
                     throw new ArgumentException(
                         $"インデックス{i}のシーン名がnullまたは空です。",
-                        nameof(requests));
+                        nameof(movimenti));
                 }
             }
         }

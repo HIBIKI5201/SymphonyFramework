@@ -22,8 +22,8 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("Low", 1));
-            await service.LoadScene(new LoadRequest("High", 5));
+            await service.LoadScene(new Movimento("Low", 1));
+            await service.LoadScene(new Movimento("High", 5));
 
             Assert.That(loader.ActiveSceneName, Is.EqualTo("High"));
             Assert.That(registry.ActiveSceneName, Is.EqualTo("High"));
@@ -37,8 +37,8 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("High", 5));
-            await service.LoadScene(new LoadRequest("Low", 1));
+            await service.LoadScene(new Movimento("High", 5));
+            await service.LoadScene(new Movimento("Low", 1));
 
             Assert.That(loader.ActiveSceneName, Is.EqualTo("High"));
             Assert.That(registry.ActiveSceneName, Is.EqualTo("High"));
@@ -52,9 +52,9 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("Low", 1));
-            await service.LoadScene(new LoadRequest("Middle", 3));
-            await service.LoadScene(new LoadRequest("High", 5));
+            await service.LoadScene(new Movimento("Low", 1));
+            await service.LoadScene(new Movimento("Middle", 3));
+            await service.LoadScene(new Movimento("High", 5));
 
             bool succeeded = await service.UnloadScene("High");
 
@@ -74,7 +74,7 @@ namespace SymphonyFramework.Tests
             var progress = new ImmediateProgress(reportedValues.Add);
 
             await service.LoadScene(
-                new LoadRequest("Game", 1),
+                new Movimento("Game", 1),
                 progress);
 
             Assert.That(reportedValues, Is.EqualTo(new[] { 0.5f, 1f }));
@@ -90,7 +90,7 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
@@ -113,8 +113,8 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("Persistent"));
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("Persistent"));
+            await service.LoadScene(new Movimento("InGame"));
 
             // 準備段階のLoadもOperationsへ記録されるため、件数を控えて差分だけを比較する。
             int arrangedOperationCount = loader.Operations.Count;
@@ -144,7 +144,7 @@ namespace SymphonyFramework.Tests
             var service = new LoadService(registry, loader);
             loader.FailLoad("Missing");
 
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
@@ -165,7 +165,7 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("InGame"));
             int arrangedOperationCount = loader.Operations.Count;
 
             await service.InitializeAfterSceneLoad(
@@ -173,7 +173,7 @@ namespace SymphonyFramework.Tests
                 new[] { "Title" },
                 null,
                 new[] { "Field" },
-                () => service.LoadScene(new LoadRequest("Field")));
+                () => service.LoadScene(new Movimento("Field")));
 
             var operations = new List<string>(loader.Operations);
             operations.RemoveRange(0, arrangedOperationCount);
@@ -194,14 +194,14 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,
                 null,
                 null,
                 new[] { "Field" },
-                () => service.LoadScene(new LoadRequest("Field")));
+                () => service.LoadScene(new Movimento("Field")));
 
             Assert.That(
                 loader.GetLoadedSceneNames(),
@@ -216,7 +216,7 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
 
-            await service.LoadScene(new LoadRequest("InGame"));
+            await service.LoadScene(new Movimento("InGame"));
 
             await service.InitializeAfterSceneLoad(
                 true,

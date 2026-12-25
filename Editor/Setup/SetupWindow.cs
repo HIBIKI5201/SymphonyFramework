@@ -143,16 +143,12 @@ namespace SymphonyFramework.Editor
             Toggle toggle = CreateToggle(FEATURE_TOGGLE_PREFIX + kind);
             toggle.RegisterValueChangedCallback(evt =>
             {
-                // 依存関係に従って他のモジュールも連動させ、全トグルへ反映する。
                 _selection.SetEnabled(kind, evt.newValue);
                 _hasPendingChanges = true;
-                RefreshToggles();
             });
             _featureToggles[kind] = toggle;
 
-            IReadOnlyList<FeatureKindEnum> requirements = FeatureSelection.GetRequirements(kind);
-            string note = 0 < requirements.Count ? "必要: " + string.Join(", ", requirements) : null;
-            return CreateRow(GetDisplayName(kind), GetDescription(kind), note, toggle, GetDocumentPage(kind));
+            return CreateRow(GetDisplayName(kind), GetDescription(kind), toggle, GetDocumentPage(kind));
         }
 
         /// <summary>
@@ -168,7 +164,7 @@ namespace SymphonyFramework.Editor
             });
             _editorFeatureToggles[kind] = toggle;
 
-            return CreateRow(GetDisplayName(kind), GetDescription(kind), null, toggle, GetDocumentPage(kind));
+            return CreateRow(GetDisplayName(kind), GetDescription(kind), toggle, GetDocumentPage(kind));
         }
 
         /// <summary>
@@ -187,7 +183,6 @@ namespace SymphonyFramework.Editor
         private static VisualElement CreateRow(
             string label,
             string description,
-            string note,
             Toggle toggle,
             DocumentPageEnum page)
         {
@@ -205,13 +200,6 @@ namespace SymphonyFramework.Editor
             Label descriptionElement = new(description);
             descriptionElement.AddToClassList("symphony-row__description");
             body.Add(descriptionElement);
-
-            if (!string.IsNullOrEmpty(note))
-            {
-                Label noteElement = new(note);
-                noteElement.AddToClassList("symphony-row__note");
-                body.Add(noteElement);
-            }
 
             row.Add(body);
 
@@ -313,7 +301,6 @@ namespace SymphonyFramework.Editor
             FeatureKindEnum.Fermata => "Fermata",
             FeatureKindEnum.Partitura => "Partitura",
             FeatureKindEnum.Attacca => "Attacca",
-            FeatureKindEnum.Suite => "Suite",
             FeatureKindEnum.Sonority => "Sonority",
             FeatureKindEnum.DebugHUD => "Debug HUD",
             _ => kind.ToString(),
@@ -325,8 +312,7 @@ namespace SymphonyFramework.Editor
             FeatureKindEnum.Manuscript => "セーブデータの読み書きと型ごとの管理。",
             FeatureKindEnum.Fermata => "カテゴリー単位のポーズと再開。Tween.PausableTweening もこれを使う。",
             FeatureKindEnum.Partitura => "サービスの登録・取得と依存の注入。",
-            FeatureKindEnum.Attacca => "シーンの遷移と、Play開始時の初期シーン処理。",
-            FeatureKindEnum.Suite => "複数シーンをまとめたブロックのロードとアンロード。",
+            FeatureKindEnum.Attacca => "シーンの遷移と、Suite（複数シーンの組）のロード、Play開始時の初期シーン処理。",
             FeatureKindEnum.Sonority => "オーディオグループ単位の再生と音量管理。",
             FeatureKindEnum.DebugHUD => "Editor と Development Build で使う画面上の診断表示。",
             _ => string.Empty,
@@ -339,7 +325,6 @@ namespace SymphonyFramework.Editor
             FeatureKindEnum.Fermata => DocumentPageEnum.Fermata,
             FeatureKindEnum.Partitura => DocumentPageEnum.Partitura,
             FeatureKindEnum.Attacca => DocumentPageEnum.Attacca,
-            FeatureKindEnum.Suite => DocumentPageEnum.Suite,
             FeatureKindEnum.Sonority => DocumentPageEnum.Sonority,
             FeatureKindEnum.DebugHUD => DocumentPageEnum.Debug,
             _ => DocumentPageEnum.Index,

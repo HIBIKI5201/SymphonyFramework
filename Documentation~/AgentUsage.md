@@ -14,8 +14,8 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | 機能 | namespace | 主な入口 | モジュール文書 |
 | --- | --- | --- | --- |
 | Partitura | `SymphonyFramework.PartituraModule` | `Partitura`、`Component`、`PartituraReference<T>`、`IInjectable` | [Partitura](./Modules/Partitura.md) |
-| Attacca | `SymphonyFramework.AttaccaModule` | `Attacca`、`LoadRequest`、`LoadInfo`、`IInitializeAsync` | [Attacca](./Modules/Attacca.md) |
-| Suite | `SymphonyFramework.SuiteModule` | `Suite`、`SuiteAsset`、`SuiteInfo` | [Suite](./Modules/Suite.md) |
+| Attacca | `SymphonyFramework.AttaccaModule` | `Attacca`、`Movimento`、`LoadInfo`、`IInitializeAsync` | [Attacca](./Modules/Attacca.md) |
+| Suite | `SymphonyFramework.SuiteModule` | `SuiteAsset`、`SuiteInfo`（操作は`Attacca`） | [Suite](./Modules/Suite.md) |
 | Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`、`Content`、`LoaderStrategy`、`PlayerPrefsLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
 | Sonority | `SymphonyFramework.SonorityModule` | `Sonority` | [Sonority](./Modules/Sonority.md) |
 | Fermata | `SymphonyFramework.FermataModule` | `Fermata`、`IPausable`、`Info` | [Fermata](./Modules/Fermata.md) |
