@@ -34,7 +34,7 @@ namespace SymphonyFramework.AttaccaModule
         /// </summary>
         /// <param name="request"> ロード対象と優先度。 </param>
         /// <returns> 登録または更新したEntity。 </returns>
-        internal LoadEntity StartLoading(LoadRequest request)
+        internal LoadEntity StartLoading(Movimento request)
         {
             // 同じSceneを再ロードする場合はEntityの同一性を維持して状態だけを初期化する。
             if (_entities.TryGetValue(request.SceneName, out LoadEntity entity))
@@ -54,7 +54,7 @@ namespace SymphonyFramework.AttaccaModule
         /// </summary>
         /// <param name="request"> シーン名と優先度。 </param>
         /// <returns> 登録または更新したEntity。 </returns>
-        internal LoadEntity RegisterLoaded(LoadRequest request)
+        internal LoadEntity RegisterLoaded(Movimento request)
         {
             // 未追跡のロード済みSceneは、完了状態のEntityとして新規登録する。
             if (!_entities.TryGetValue(request.SceneName, out LoadEntity entity))

@@ -44,7 +44,7 @@ namespace SymphonyFramework.Samples.AttaccaSample
             _sceneAProgress = 0f;
             AddCommentary($"{SCENE_A} を優先度{PRIORITY_A}で追加ロードします。");
 
-            var request = new LoadRequest(SCENE_A, PRIORITY_A);
+            var request = new Movimento(SCENE_A, PRIORITY_A);
             IProgress<float> progress = new Progress<float>(
                 value => _sceneAProgress = value);
             bool succeeded = await Attacca.LoadAsync(

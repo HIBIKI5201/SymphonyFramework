@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -16,9 +17,9 @@ using UnityEngine.TestTools;
 namespace SymphonyFramework.Tests
 {
     /// <summary>
-    ///     Suiteの初期化状態と引数検証を検証する。
+    ///     AttaccaがSuiteを受け取る操作の、初期化状態と引数検証を検証する。
     /// </summary>
-    public sealed class SuiteTests
+    public sealed class AttaccaSuiteTests
     {
         /// <summary>
         ///     未初期化のロードは初期化前アクセスとして拒否する。
@@ -27,7 +28,7 @@ namespace SymphonyFramework.Tests
         public void LoadAsync_NotInitialized_Throws()
         {
             Assert.That(
-                () => Suite.LoadAsync(null),
+                () => Attacca.LoadAsync((SuiteAsset)null),
                 Throws.TypeOf<NotInitializedException>());
         }
 
@@ -38,7 +39,7 @@ namespace SymphonyFramework.Tests
         public void UnloadAsync_NotInitialized_Throws()
         {
             Assert.That(
-                () => Suite.UnloadAsync(null),
+                () => Attacca.UnloadAsync((SuiteAsset)null),
                 Throws.TypeOf<NotInitializedException>());
         }
 
@@ -46,35 +47,23 @@ namespace SymphonyFramework.Tests
         ///     未初期化の状態照会は初期化前アクセスとして拒否する。
         /// </summary>
         [Test]
-        public void GetBlockInfos_NotInitialized_Throws()
+        public void GetSuiteInfos_NotInitialized_Throws()
         {
             Assert.That(
-                () => Suite.GetInfos(),
+                () => Attacca.GetSuiteInfos(),
                 Throws.TypeOf<NotInitializedException>());
-        }
-
-        /// <summary>
-        ///     依存が欠けた初期化は結線の誤りとして拒否する。
-        /// </summary>
-        [Test]
-        public void Initialize_NullSceneLoadService_Throws()
-        {
-            Assert.That(
-                () => Suite.Initialize(null),
-                Throws.TypeOf<ArgumentNullException>());
         }
 
         /// <summary>
         ///     初期化直後は追跡中のブロックが無い。
         /// </summary>
         [Test]
-        public void GetBlockInfos_AfterInitialize_IsEmpty()
+        public void GetSuiteInfos_AfterInitialize_IsEmpty()
         {
             Initialize();
 
-            Assert.That(Suite.GetInfos(), Is.Empty);
-            Assert.That(Suite.IsLoaded("Town"), Is.False);
-            Assert.That(Suite.TryGetInfo("Town", out _), Is.False);
+            Assert.That(Attacca.GetSuiteInfos(), Is.Empty);
+            Assert.That(Attacca.TryGetSuiteInfo("Town", out _), Is.False);
         }
 
         /// <summary>
@@ -86,7 +75,7 @@ namespace SymphonyFramework.Tests
             Initialize();
 
             Assert.That(
-                () => Suite.LoadAsync(null),
+                () => Attacca.LoadAsync((SuiteAsset)null),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -101,7 +90,7 @@ namespace SymphonyFramework.Tests
             _asset.name = "EmptyBlock";
 
             Assert.That(
-                () => Suite.LoadAsync(_asset),
+                () => Attacca.LoadAsync(_asset),
                 Throws.TypeOf<ArgumentException>());
         }
 
@@ -112,18 +101,18 @@ namespace SymphonyFramework.Tests
         public void ResetRuntimeState_AfterInitialize_MakesUninitialized()
         {
             Initialize();
-            Assert.That(Suite.IsInitialized, Is.True);
+            Assert.That(Attacca.IsInitialized, Is.True);
 
-            Suite.ResetRuntimeState();
+            Attacca.ResetRuntimeState();
 
-            Assert.That(Suite.IsInitialized, Is.False);
+            Assert.That(Attacca.IsInitialized, Is.False);
         }
 
         /// <summary>
         ///     起動時のSuiteから、整理で残すシーン名を重複なく集める。
         /// </summary>
         [Test]
-        public void CollectSceneNames_MultipleSuites_ReturnsDistinctSceneNames()
+        public void CollectSuiteSceneNames_MultipleSuites_ReturnsDistinctSceneNames()
         {
             _asset = ScriptableObject.CreateInstance<SuiteAsset>();
             _otherAsset = ScriptableObject.CreateInstance<SuiteAsset>();
@@ -131,7 +120,7 @@ namespace SymphonyFramework.Tests
             WriteSceneNames(_otherAsset, "UI", "Battle");
 
             Assert.That(
-                Suite.CollectSceneNames(new[] { _asset, null, _otherAsset }),
+                Attacca.CollectSuiteSceneNames(new[] { _asset, null, _otherAsset }),
                 Is.EquivalentTo(new[] { "Field", "UI", "Battle" }));
         }
 
@@ -139,19 +128,19 @@ namespace SymphonyFramework.Tests
         ///     起動時のSuiteが無い場合は何もせず成功とする。
         /// </summary>
         [Test]
-        public async Task LoadInitialAsync_NoSuites_ReturnsTrue()
+        public async Task LoadInitialSuitesAsync_NoSuites_ReturnsTrue()
         {
             Initialize();
 
-            Assert.That(await Suite.LoadInitialAsync(null), Is.True);
-            Assert.That(await Suite.LoadInitialAsync(new SuiteAsset[] { null }), Is.True);
+            Assert.That(await Attacca.LoadInitialSuitesAsync(null), Is.True);
+            Assert.That(await Attacca.LoadInitialSuitesAsync(new SuiteAsset[] { null }), Is.True);
         }
 
         /// <summary>
         ///     起動時のSuiteが不正な場合は例外を投げずにログへ出し、失敗として返す。
         /// </summary>
         [Test]
-        public async Task LoadInitialAsync_EmptySuite_LogsAndReturnsFalse()
+        public async Task LoadInitialSuitesAsync_EmptySuite_LogsAndReturnsFalse()
         {
             Initialize();
             _asset = ScriptableObject.CreateInstance<SuiteAsset>();
@@ -159,7 +148,72 @@ namespace SymphonyFramework.Tests
 
             LogAssert.Expect(LogType.Exception, new Regex("エントリがありません"));
 
-            Assert.That(await Suite.LoadInitialAsync(new[] { _asset }), Is.False);
+            Assert.That(await Attacca.LoadInitialSuitesAsync(new[] { _asset }), Is.False);
+        }
+
+        /// <summary> nullのSuiteの照会は拒否する。 </summary>
+        [Test]
+        public void TryGetSuiteInfo_NullSuite_Throws()
+        {
+            Initialize();
+
+            Assert.That(
+                () => Attacca.TryGetSuiteInfo((SuiteAsset)null, out _),
+                Throws.TypeOf<ArgumentNullException>());
+            Assert.That(
+                () => Attacca.IsLoaded((SuiteAsset)null),
+                Throws.TypeOf<ArgumentNullException>());
+        }
+
+        /// <summary> アセットでの照会は、同名の別アセットの状態を返さない。 </summary>
+        [Test]
+        public void TryGetSuiteInfo_SameNameOtherAsset_ReturnsFalse()
+        {
+            Initialize();
+            _asset = ScriptableObject.CreateInstance<SuiteAsset>();
+            _asset.name = "Town";
+            _otherAsset = ScriptableObject.CreateInstance<SuiteAsset>();
+            _otherAsset.name = "Town";
+            Track(_asset);
+
+            Assert.That(Attacca.IsLoaded(_asset), Is.True);
+            Assert.That(Attacca.TryGetSuiteInfo(_asset, out SuiteInfo info), Is.True);
+            Assert.That(info.SuiteName, Is.EqualTo("Town"));
+            Assert.That(Attacca.IsLoaded(_otherAsset), Is.False);
+            Assert.That(Attacca.TryGetSuiteInfo("Town", out _), Is.True);
+        }
+
+#pragma warning disable CS0618 // 統合前のSuiteからの転送そのものを検証する。
+        /// <summary> 非推奨の Suite は Attacca と同じ状態を返す。 </summary>
+        [Test]
+        public void ObsoleteSuite_ForwardsToAttacca()
+        {
+            Initialize();
+            _asset = ScriptableObject.CreateInstance<SuiteAsset>();
+            _asset.name = "Town";
+            Track(_asset);
+
+            Assert.That(Suite.IsLoaded("Town"), Is.True);
+            Assert.That(Suite.TryGetInfo("Town", out SuiteInfo info), Is.True);
+            Assert.That(info.SuiteName, Is.EqualTo("Town"));
+            Assert.That(Suite.GetInfos(), Is.EqualTo(Attacca.GetSuiteInfos()));
+            Assert.That(() => Suite.LoadAsync(null), Throws.TypeOf<ArgumentNullException>());
+            Assert.That(() => Suite.UnloadAsync(null), Throws.TypeOf<ArgumentNullException>());
+        }
+#pragma warning restore CS0618
+
+        /// <summary>
+        ///     シーンをロードせず、アセットを追跡中として登録する。
+        /// </summary>
+        /// <param name="asset"> 登録するアセット。 </param>
+        private static void Track(SuiteAsset asset)
+        {
+            Attacca.CurrentSuiteRegistry.Register(new SuiteLoadEntity(
+                asset.SuiteName,
+                SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(asset),
+                Array.Empty<IReadOnlyList<string>>(),
+                new Dictionary<string, int>(),
+                new HashSet<string>()));
         }
 
         /// <summary> テストの間だけ存在させるアセット。 </summary>
@@ -175,7 +229,7 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             // Domain Reloadが無効な環境でも、前のテストの状態を持ち越さない。
-            Suite.ResetRuntimeState();
+            Attacca.ResetRuntimeState();
         }
 
         /// <summary>
@@ -184,7 +238,7 @@ namespace SymphonyFramework.Tests
         [TearDown]
         public void TearDown()
         {
-            Suite.ResetRuntimeState();
+            Attacca.ResetRuntimeState();
 
             if (_asset != null) { UnityEngine.Object.DestroyImmediate(_asset); }
             if (_otherAsset != null) { UnityEngine.Object.DestroyImmediate(_otherAsset); }
@@ -213,12 +267,12 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary>
-        ///     実際のシーン操作を伴わないScene Load Serviceで初期化する。
+        ///     シーンを操作しないまま初期化する。
         /// </summary>
         private static void Initialize()
         {
-            // 初期化状態の検証だけを行うため、Serviceは生成するだけで操作しない。
-            Suite.Initialize(new LoadService(new LoadRegistry(), new UnityLoader()));
+            // 初期化状態の検証だけを行うため、初期化するだけでシーンは操作しない。
+            Attacca.Initialize();
         }
     }
 }

@@ -78,7 +78,7 @@ namespace SymphonyFramework.SuiteModule
          Tooltip("このシーンより先にロードを完了させるシーン名。同じブロックのシーンだけを選べる。")]
         private string[] _dependsOn = Array.Empty<string>();
 
-        [SerializeField, Tooltip("Active Scene選択に使用する優先度。SceneLoadRequestの優先度と同じ意味を持つ。")]
+        [SerializeField, Tooltip("Active Scene選択に使用する優先度。Movimentoの優先度と同じ意味を持つ。")]
         private int _priority;
 
         [SerializeField, Tooltip("ブロックをアンロードしてもこのシーンを残す場合に有効化する。")]

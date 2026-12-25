@@ -70,8 +70,8 @@ namespace SymphonyFramework.Samples.SuiteSample
 
             try
             {
-                await Suite.LoadAsync(_dungeonBlock, token: destroyCancellationToken);
-                await Suite.UnloadAsync(_townBlock, token: destroyCancellationToken);
+                await Attacca.LoadAsync(_dungeonBlock, token: destroyCancellationToken);
+                await Attacca.UnloadAsync(_townBlock, token: destroyCancellationToken);
                 AddCommentary("Dungeonへの切り替えが完了しました。Sharedがロードされたままであることを確認してください。");
             }
             catch (OperationCanceledException)
@@ -175,7 +175,7 @@ namespace SymphonyFramework.Samples.SuiteSample
         /// <summary> 追跡中の全ブロックの公開状態スナップショットをラベル表示する。 </summary>
         private void DrawBlockStatus()
         {
-            IReadOnlyList<SuiteInfo> suiteInfos = Suite.GetInfos();
+            IReadOnlyList<SuiteInfo> suiteInfos = Attacca.GetSuiteInfos();
             if (suiteInfos.Count == 0)
             {
                 GUILayout.Label("追跡中のSuiteはありません。");
@@ -205,7 +205,7 @@ namespace SymphonyFramework.Samples.SuiteSample
             try
             {
                 IProgress<float> progress = new Progress<float>(value => _blockProgress = value);
-                bool succeeded = await Suite.LoadAsync(
+                bool succeeded = await Attacca.LoadAsync(
                     block,
                     progress,
                     destroyCancellationToken);
@@ -238,7 +238,7 @@ namespace SymphonyFramework.Samples.SuiteSample
 
             try
             {
-                await Suite.UnloadAsync(block, token: destroyCancellationToken);
+                await Attacca.UnloadAsync(block, token: destroyCancellationToken);
                 AddCommentary($"{block.SuiteName} のアンロードが完了しました。");
             }
             catch (OperationCanceledException)

@@ -33,7 +33,7 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="token"> 処理を中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         Task<bool> LoadScenesAsync(
-            IReadOnlyList<LoadRequest> requests,
+            IReadOnlyList<Movimento> requests,
             IProgress<float> progress,
             CancellationToken token);
 

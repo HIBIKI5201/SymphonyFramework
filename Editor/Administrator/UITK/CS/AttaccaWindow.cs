@@ -12,7 +12,7 @@ using UnityEngine.Scripting.APIUpdating;
 namespace SymphonyFramework.Editor
 {
     /// <summary>
-    ///     Attaccaが追跡するシーン状態を一覧表示する。
+    ///     Attaccaが追跡するシーンとSuiteの状態を一覧表示する。
     /// </summary>
     [UxmlElement]
     // 6.x の名前（SymphonyFrameWork.Editor.SceneLoadWindow）を使う利用側スクリプトを、Unity の API Updater が書き換えるための対応。
@@ -50,6 +50,8 @@ namespace SymphonyFramework.Editor
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
             UnbindViewModel();
+            _suiteWindow?.Dispose();
+            _suiteWindow = null;
         }
 
         #endregion
@@ -59,6 +61,7 @@ namespace SymphonyFramework.Editor
         private IDisposable _sceneSubscription;
         private List<LoadDto> _sceneItems = new();
         private ListView _sceneList;
+        private SuiteWindow _suiteWindow;
         private bool _isDisposed;
 
         /// <summary>
@@ -91,8 +94,16 @@ namespace SymphonyFramework.Editor
         /// <returns> 同期的に完了する初期化処理。 </returns>
         protected override Awaitable Initialize_S(VisualElement container)
         {
+            // Suiteの欄はこのパネルのUXMLに含まれるため、購読の解除もこのパネルが受け持つ。
+            _suiteWindow = container.Q<SuiteWindow>();
+
             // 非同期UXML初期化より先にWindowが閉じられた場合は、購読を開始しない。
-            if (_isDisposed) { return SymphonyFramework.Utility.Awaitable.Completed(); }
+            if (_isDisposed)
+            {
+                _suiteWindow?.Dispose();
+                _suiteWindow = null;
+                return SymphonyFramework.Utility.Awaitable.Completed();
+            }
 
             // RuntimeのDtoを表示するListViewを生成済みUXMLへ接続する。
             DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Attacca);

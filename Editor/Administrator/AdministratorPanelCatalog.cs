@@ -34,7 +34,6 @@ namespace SymphonyFramework.Editor
             AdministratorPanelKindEnum.Fermata
                 or AdministratorPanelKindEnum.Partitura
                 or AdministratorPanelKindEnum.Attacca
-                or AdministratorPanelKindEnum.Suite
                 or AdministratorPanelKindEnum.Manuscript
                 or AdministratorPanelKindEnum.Sonority
                 or AdministratorPanelKindEnum.DebugHUD => AdministratorCategoryEnum.Runtime,
@@ -85,7 +84,6 @@ namespace SymphonyFramework.Editor
             AdministratorPanelKindEnum.Fermata => FeatureKindEnum.Fermata,
             AdministratorPanelKindEnum.Partitura => FeatureKindEnum.Partitura,
             AdministratorPanelKindEnum.Attacca => FeatureKindEnum.Attacca,
-            AdministratorPanelKindEnum.Suite => FeatureKindEnum.Suite,
             AdministratorPanelKindEnum.Manuscript => FeatureKindEnum.Manuscript,
             AdministratorPanelKindEnum.Sonority => FeatureKindEnum.Sonority,
             AdministratorPanelKindEnum.DebugHUD => FeatureKindEnum.DebugHUD,

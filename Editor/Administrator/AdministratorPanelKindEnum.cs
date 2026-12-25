@@ -14,11 +14,8 @@
         /// <summary> 登録済みインスタンス。 </summary>
         Partitura,
 
-        /// <summary> シーンのロード状態。 </summary>
+        /// <summary> シーンとSuiteのロード状態。 </summary>
         Attacca,
-
-        /// <summary> シーンブロックのロード状態。 </summary>
-        Suite,
 
         /// <summary> セーブデータ。 </summary>
         Manuscript,

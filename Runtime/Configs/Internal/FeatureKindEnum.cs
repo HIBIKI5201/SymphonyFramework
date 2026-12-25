@@ -16,11 +16,8 @@
         /// <summary> サービス共有（Partitura）。 </summary>
         Partitura,
 
-        /// <summary> シーン遷移（Attacca）。 </summary>
+        /// <summary> シーン遷移（Attacca）。Suiteのロードを含む。 </summary>
         Attacca,
-
-        /// <summary> シーンブロック（Suite）。Attaccaを必要とする。 </summary>
-        Suite,
 
         /// <summary> オーディオ（Sonority）。 </summary>
         Sonority,

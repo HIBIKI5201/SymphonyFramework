@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 
+using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
@@ -8,41 +9,41 @@ using UnityEngine;
 namespace SymphonyFrameWork.System.SceneBlock
 {
     /// <summary>
-    ///     6.x の <c>SceneBlockLoader</c> を <see cref="Suite" /> へ転送する。
+    ///     6.x の <c>SceneBlockLoader</c> を <see cref="Attacca" /> へ転送する。
     /// </summary>
     /// <remarks>
     ///     7.0.0 の移行期間だけ残す。8.0.0 で削除する。
     ///     引数と戻り値は新しい型（<see cref="SuiteAsset" />、<see cref="SuiteInfo" />）になる。
     ///     旧型名（<c>SceneBlockAsset</c>、<c>SceneBlockInfo</c>）は、新しい型の <c>[MovedFrom]</c> で Unity の API Updater が書き換える。
     /// </remarks>
-    [global::System.Obsolete("SceneBlockLoader は Suite（名前空間 SymphonyFramework.SuiteModule）へ改名しました。Suite を使用してください。8.0.0 で削除します。")]
+    [global::System.Obsolete("SceneBlockLoader は Attacca（名前空間 SymphonyFramework.AttaccaModule）へ統合しました。Attacca.LoadAsync(SuiteAsset) などを使用してください。8.0.0 で削除します。")]
     public static class SceneBlockLoader
     {
         #region 外部向けAPI
 
-        /// <summary> <see cref="Suite.LoadAsync" /> へ転送する。 </summary>
+        /// <summary> <see cref="Attacca.LoadAsync(SuiteAsset, global::System.IProgress{float}, CancellationToken)" /> へ転送する。 </summary>
         public static Awaitable<bool> LoadAsync(
             SuiteAsset block,
             global::System.IProgress<float> progress = null,
             CancellationToken token = default) =>
-            Suite.LoadAsync(block, progress, token);
+            Attacca.LoadAsync(block, progress, token);
 
-        /// <summary> <see cref="Suite.UnloadAsync" /> へ転送する。 </summary>
+        /// <summary> <see cref="Attacca.UnloadAsync(SuiteAsset, global::System.IProgress{float}, CancellationToken)" /> へ転送する。 </summary>
         public static Awaitable<bool> UnloadAsync(
             SuiteAsset block,
             global::System.IProgress<float> progress = null,
             CancellationToken token = default) =>
-            Suite.UnloadAsync(block, progress, token);
+            Attacca.UnloadAsync(block, progress, token);
 
-        /// <summary> <see cref="Suite.IsLoaded" /> へ転送する。 </summary>
-        public static bool IsLoaded(string blockName) => Suite.IsLoaded(blockName);
+        /// <summary> <see cref="Attacca.TryGetSuiteInfo(string, out SuiteInfo)" /> へ転送する。 </summary>
+        public static bool IsLoaded(string blockName) => Attacca.TryGetSuiteInfo(blockName, out _);
 
-        /// <summary> 旧 <c>TryGetBlockInfo</c>。<see cref="Suite.TryGetInfo" /> へ転送する。 </summary>
+        /// <summary> 旧 <c>TryGetBlockInfo</c>。<see cref="Attacca.TryGetSuiteInfo(string, out SuiteInfo)" /> へ転送する。 </summary>
         public static bool TryGetBlockInfo(string blockName, out SuiteInfo blockInfo) =>
-            Suite.TryGetInfo(blockName, out blockInfo);
+            Attacca.TryGetSuiteInfo(blockName, out blockInfo);
 
-        /// <summary> 旧 <c>GetBlockInfos</c>。<see cref="Suite.GetInfos" /> へ転送する。 </summary>
-        public static IReadOnlyList<SuiteInfo> GetBlockInfos() => Suite.GetInfos();
+        /// <summary> 旧 <c>GetBlockInfos</c>。<see cref="Attacca.GetSuiteInfos" /> へ転送する。 </summary>
+        public static IReadOnlyList<SuiteInfo> GetBlockInfos() => Attacca.GetSuiteInfos();
 
         #endregion
     }

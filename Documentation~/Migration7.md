@@ -26,8 +26,8 @@
 | `SymphonyFrameWork.Exceptions` | `SymphonyFramework.Exceptions` | `NotInitializedException` |
 | `SymphonyFrameWork.Utility` | `SymphonyFramework.Utility` | `Awaitable`、`Tween`、`VisualElement`、`ComponentUtil`、`StringUtil` |
 | `SymphonyFrameWork.System.ServiceLocate` | `SymphonyFramework.PartituraModule` | `Partitura`（旧 `ServiceLocator` / `ServiceInjector`）、`Component` |
-| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.AttaccaModule` | `Attacca`（旧 `SceneLoader`）、`LoadInfo`、`LoadRequest` |
-| `SymphonyFrameWork.System.SceneBlock` | `SymphonyFramework.SuiteModule` | `Suite`（旧 `SceneBlockLoader`） |
+| `SymphonyFrameWork.System.SceneLoad` | `SymphonyFramework.AttaccaModule` | `Attacca`（旧 `SceneLoader`）、`LoadInfo`、`Movimento` |
+| `SymphonyFrameWork.System.SceneBlock` | `SymphonyFramework.SuiteModule` | `SuiteAsset`（旧 `SceneBlockAsset`）。旧 `SceneBlockLoader` の操作は `Attacca` |
 | `SymphonyFrameWork.System.SaveSystem` | `SymphonyFramework.ManuscriptModule` | `Manuscript`（旧 `SaveStore`）、`Content`、`LoaderStrategy` |
 | `SymphonyFrameWork.System`（Audio） | `SymphonyFramework.SonorityModule` | `Sonority`（旧 `AudioManager`） |
 | `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.FermataModule` | `Fermata`（旧 `PauseManager`）、`IPausable`、`Info` |
@@ -82,8 +82,8 @@
 | 進捗の `Action<float> loadingAction` | `IProgress<float> progress` |
 | `SceneLoader.IsExist` / `GetExistScene` | `Attacca.IsLoaded` / `TryGetScene` |
 | `SceneLoader.RegisterAfterSceneLoad` / `WaitForLoadSceneAsync` | `Attacca.WhenLoaded` / `WaitForLoadAsync` |
-| `SceneLoadInfo` / `SceneLoadRequest` / `SceneLoadStateEnum` / `SceneInitializationException` | `LoadInfo` / `LoadRequest` / `LoadStateEnum` / `InitializationException` |
-| `SceneBlockLoader.TryGetBlockInfo` / `GetBlockInfos` | `Suite.TryGetInfo` / `GetInfos` |
+| `SceneLoadInfo` / `SceneLoadRequest` / `SceneLoadStateEnum` / `SceneInitializationException` | `LoadInfo` / `Movimento`（7.9までは`LoadRequest`） / `LoadStateEnum` / `InitializationException` |
+| `SceneBlockLoader.TryGetBlockInfo` / `GetBlockInfos` | `Attacca.TryGetSuiteInfo` / `GetSuiteInfos` |
 | `SceneBlockAsset` / `SceneBlockEntry` / `SceneBlockInfo` / `SceneBlockLoadStateEnum` / `SceneBlockPlanException` | `SuiteAsset` / `SuiteEntry` / `SuiteInfo` / `SuiteLoadStateEnum` / `SuitePlanException` |
 | `SceneBlockAsset.BlockName` / `SceneBlockInfo.BlockName` | `SuiteAsset.SuiteName` / `SuiteInfo.SuiteName` |
 
@@ -134,7 +134,7 @@
 | --- | --- | --- |
 | `Partitura.Destroy(instance)` / `IsRegistered(instance)` | 渡したインスタンスを見ず、型だけで処理 | 現在の登録と同じ参照のときだけ動く。**旧 `ServiceLocator.DestroyInstance(instance)` / `IsExistInstance(instance)` は 6.x と同じく型だけで処理する** |
 | `PartituraReference<T>.Get()` | （旧 `GetInstance`）登録が無ければ `null` | `NotRegisteredException`。旧 `SymphonyLocateObject<T>.GetInstance` は `null` のまま |
-| `Attacca.UnloadAsync` | Suite が保持しているシーンも落とせた | 警告を出し、何もせず `false` を返す。Suite のシーンは `Suite.UnloadAsync` で片付ける。**旧 `SceneLoader` も同じ** |
+| `Attacca.UnloadAsync` | Suite が保持しているシーンも落とせた | 警告を出し、何もせず `false` を返す。Suite のシーンは `Attacca.UnloadAsync(SuiteAsset)` で片付ける。**旧 `SceneLoader` も同じ** |
 | `Manuscript.GetEntries()` | （旧 `SaveStore.GetEntries`）未初期化で空の一覧 | 未初期化で `NotInitializedException`。**旧 `SaveStore.GetEntries` も同じ** |
 | `Sonority.GetSource(name)` | （旧 `GetAudioSource`）Config に無い名前で `null` | `ArgumentException`。旧 `AudioManager.GetAudioSource` は `null` のまま |
 | ポーズカテゴリーの生成物 | 専用の `SymphonyFrameWork.PauseCategory` アセンブリ | `SymphonyFramework.Enum` アセンブリに入る。Editor の起動時に移行する |
@@ -195,7 +195,7 @@ CIなど画面のない環境では `CommandLine.MigrateLegacyNames` を使い�
 | `System.ServiceLocate.IInjectable` / `IInjectable<T0…T3>` | 同名の新しい型を継承 |
 | `System.ServiceLocate.LocateTypeEnum` | `LifetimeEnum` へ変換 |
 | `System.SceneLoad.SceneLoader` | `Attacca` |
-| `System.SceneBlock.SceneBlockLoader` | `Suite` |
+| `System.SceneBlock.SceneBlockLoader` | `Attacca`（`SuiteAsset` を渡す） |
 | `System.SaveSystem.SaveStore` | `Manuscript` |
 | `System.SaveSystem.SaveDataContent` / `SaveDataLoaderStrategy` / `PlayerPrefsSaveDataLoaderStrategy` | `Content` / `LoaderStrategy` / `PlayerPrefsLoaderStrategy` を継承 |
 | `System.AudioManager` | `Sonority` |

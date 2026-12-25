@@ -19,7 +19,7 @@ namespace SymphonyFramework.Tests
         public void Constructor_TrackedScene_ExposesInitialDtos()
         {
             var registry = new LoadRegistry();
-            registry.RegisterLoaded(new LoadRequest("Game", 4));
+            registry.RegisterLoaded(new Movimento("Game", 4));
             var service = new LoadService(registry, new FakeSceneLoader());
             using var viewModel = new LoadViewModel(
                 new LoadQuery(registry),
@@ -48,7 +48,7 @@ namespace SymphonyFramework.Tests
                 notifyCurrent: false);
             loader.AddLoadedScene("Game");
 
-            service.TryRegisterLoadedScene(new LoadRequest("Game", 6));
+            service.TryRegisterLoadedScene(new Movimento("Game", 6));
 
             Assert.That(notified, Is.Not.Null);
             Assert.That(notified, Has.Count.EqualTo(1));
@@ -71,7 +71,7 @@ namespace SymphonyFramework.Tests
                 _ => notificationCount++,
                 notifyCurrent: false);
             loader.AddLoadedScene("Game");
-            var request = new LoadRequest("Game", 2);
+            var request = new Movimento("Game", 2);
 
             service.TryRegisterLoadedScene(request);
             service.TryRegisterLoadedScene(request);
@@ -96,7 +96,7 @@ namespace SymphonyFramework.Tests
             viewModel.Dispose();
             loader.AddLoadedScene("Game");
 
-            service.TryRegisterLoadedScene(new LoadRequest("Game"));
+            service.TryRegisterLoadedScene(new Movimento("Game"));
 
             Assert.That(notificationCount, Is.Zero);
             Assert.DoesNotThrow(viewModel.Dispose);

@@ -65,14 +65,14 @@ namespace SymphonyFramework.Tests
             try
             {
                 FeatureSelection selection = FeatureSelection.CreateNone();
-                selection.SetEnabled(FeatureKindEnum.Suite, true);
+                selection.SetEnabled(FeatureKindEnum.Attacca, true);
 
                 FeatureSetupInitializer.WriteSelection(config, selection, true);
 
                 Assert.That(config.IsSetupCompleted, Is.True);
                 foreach (FeatureKindEnum kind in FeatureSelection.AllKinds)
                 {
-                    bool expected = kind == FeatureKindEnum.Suite || kind == FeatureKindEnum.Attacca;
+                    bool expected = kind == FeatureKindEnum.Attacca;
                     Assert.That(config.IsEnabled(kind), Is.EqualTo(expected), kind.ToString());
                 }
             }
