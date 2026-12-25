@@ -358,7 +358,7 @@ namespace SymphonyFramework.Tests
             }
 
             /// <inheritdoc />
-            public Task InitializeRootObjectsAsync(string sceneName)
+            public Task InitializeRootObjectsAsync(string sceneName, CancellationToken token)
             {
                 return Task.CompletedTask;
             }

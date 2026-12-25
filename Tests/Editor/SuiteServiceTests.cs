@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.SuiteModule;
 
 namespace SymphonyFramework.Tests
@@ -185,6 +184,98 @@ namespace SymphonyFramework.Tests
 
             Assert.That(_loader.LoadedScenes, Does.Contain("Base"));
             Assert.That(_loader.UnloadCalls, Is.Empty);
+        }
+
+        /// <summary>
+        ///     ロードできなかったシーンの保持を残さず、変更を通知する。
+        /// </summary>
+        /// <param name="isCanceled"> 失敗ではなくキャンセルさせる場合はtrue。 </param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoadBlock_NotCompleted_ReleasesUnreadySceneAndNotifies(bool isCanceled)
+        {
+            if (isCanceled) { _loader.CancelOnScene = "Props"; }
+            else { _loader.FailOnScene = "Props"; }
+
+            bool isHeldAtLastNotice = true;
+            _service.OnStateChanged += () => isHeldAtLastNotice = _registry.IsHeldByAnyBlock("Props");
+
+            try
+            {
+                Load("Town", 1, new SuiteEntry[] { new("Base"), new("Props", new[] { "Base" }) });
+            }
+            catch (OperationCanceledException) { }
+
+            Assert.That(isHeldAtLastNotice, Is.False);
+            Assert.That(_registry.IsHeldBy("Base", "Town"), Is.True);
+        }
+
+        /// <summary>
+        ///     初期化中のまま取り消されたシーンの保持を残さない。
+        /// </summary>
+        [Test]
+        public void LoadBlock_CanceledWhileInitializing_ReleasesScene()
+        {
+            _loader.LoadedScenes.Add("Base");
+            _loader.InitializingScenes.Add("Base");
+            _loader.CancelOnScene = "Base";
+
+            Assert.That(
+                () => Load("Town", 1, new SuiteEntry[] { new("Base") }),
+                Throws.InstanceOf<OperationCanceledException>());
+
+            Assert.That(_registry.IsHeldByAnyBlock("Base"), Is.False);
+        }
+
+        /// <summary>
+        ///     途中の段階で止まった後のアンロードは、まだ保持していない利用側のシーンを消さない。
+        /// </summary>
+        [Test]
+        public void UnloadBlock_AfterPartialLoad_KeepsUserSceneInLaterLayer()
+        {
+            _loader.LoadedScenes.Add("Ui");
+            _loader.FailOnScene = "Base";
+            Load("Town", 1, new SuiteEntry[] { new("Base"), new("Ui", new[] { "Base" }) });
+
+            Assert.That(Unload("Town", 1), Is.True);
+            Assert.That(_loader.LoadedScenes, Does.Contain("Ui"));
+        }
+
+        /// <summary>
+        ///     利用側が自分でアンロードしたシーンは、次にブロックがロードすると片付けられる。
+        /// </summary>
+        [Test]
+        public void LoadBlock_ExternalSceneUnloadedByUser_BecomesOwnedByBlock()
+        {
+            _loader.LoadedScenes.Add("Shared");
+            Load("Town", 1, new SuiteEntry[] { new("Shared") });
+            Unload("Town", 1);
+            _loader.LoadedScenes.Remove("Shared");
+
+            Load("Town", 1, new SuiteEntry[] { new("Shared") });
+            Unload("Town", 1);
+
+            Assert.That(_loader.LoadedScenes, Does.Not.Contain("Shared"));
+        }
+
+        /// <summary>
+        ///     アンロードの途中で止まったブロックをロードし直すと、ロード中の状態から始まる。
+        /// </summary>
+        [Test]
+        public async Task LoadBlock_AfterUnloadFailure_StartsFromLoadingState()
+        {
+            SuiteEntry[] entries = { new("Base"), new("Props", new[] { "Base" }) };
+            Load("Town", 1, entries);
+            _loader.UnloadFailOnScene = "Props";
+            Unload("Town", 1);
+            _loader.HoldLoadOn = new TaskCompletionSource<bool>();
+
+            Task<bool> loading = _service.LoadBlock("Town", 1, entries, null, CancellationToken.None);
+
+            Assert.That(_registry.TryGet("Town", out SuiteLoadEntity entity), Is.True);
+            Assert.That(entity.State, Is.EqualTo(SuiteLoadStateEnum.Loading));
+            _loader.HoldLoadOn.SetResult(true);
+            Assert.That(await loading, Is.True);
         }
 
         /// <summary>
@@ -469,7 +560,7 @@ namespace SymphonyFramework.Tests
         {
             _loader = new FakeBlockSceneLoader();
             _registry = new SuiteRegistry();
-            _service = new SuiteService(_registry, _loader);
+            _service = new SuiteService(_registry, _loader, new SuiteEntryReader());
         }
 
         /// <summary>
@@ -523,7 +614,7 @@ namespace SymphonyFramework.Tests
         /// </summary>
         /// <param name="requests"> ロード要求。 </param>
         /// <returns> シーン名の配列。 </returns>
-        private static string[] SceneNamesOf(Movimento[] requests)
+        private static string[] SceneNamesOf(SuiteSceneRequest[] requests)
         {
             string[] sceneNames = new string[requests.Length];
             for (int index = 0; index < requests.Length; index++)
@@ -561,8 +652,11 @@ namespace SymphonyFramework.Tests
             /// <summary> ロード済みとみなすシーン名。 </summary>
             internal readonly HashSet<string> LoadedScenes = new(StringComparer.Ordinal);
 
+            /// <summary> ロード済みでも、初期化が終わっていないとみなすシーン名。 </summary>
+            internal readonly HashSet<string> InitializingScenes = new(StringComparer.Ordinal);
+
             /// <summary> 受け取ったロード要求。層ごとに1件記録する。 </summary>
-            internal readonly List<Movimento[]> LoadCalls = new();
+            internal readonly List<SuiteSceneRequest[]> LoadCalls = new();
 
             /// <summary> 受け取ったアンロード要求。層ごとに1件記録する。 </summary>
             internal readonly List<string[]> UnloadCalls = new();
@@ -590,6 +684,13 @@ namespace SymphonyFramework.Tests
             public bool IsSceneLoaded(string sceneName) => LoadedScenes.Contains(sceneName);
 
             /// <summary>
+            ///     ロード済みなら使える状態とみなす。
+            /// </summary>
+            /// <param name="sceneName"> 確認するシーン名。 </param>
+            /// <returns> ロード済みの場合はtrue。 </returns>
+            public bool IsSceneReady(string sceneName) => LoadedScenes.Contains(sceneName) && !InitializingScenes.Contains(sceneName);
+
+            /// <summary>
             ///     ロード要求を記録し、指定に応じて失敗またはキャンセルを返す。
             /// </summary>
             /// <param name="requests"> ロード要求。 </param>
@@ -597,11 +698,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> ロード結果。 </returns>
             public async Task<bool> LoadScenesAsync(
-                IReadOnlyList<Movimento> requests,
+                IReadOnlyList<SuiteSceneRequest> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                Movimento[] snapshot = new Movimento[requests.Count];
+                SuiteSceneRequest[] snapshot = new SuiteSceneRequest[requests.Count];
                 for (int index = 0; index < requests.Count; index++) { snapshot[index] = requests[index]; }
 
                 LoadCalls.Add(snapshot);
@@ -617,7 +718,7 @@ namespace SymphonyFramework.Tests
 
                 if (Contains(snapshot, FailOnScene)) { return false; }
 
-                foreach (Movimento request in snapshot) { LoadedScenes.Add(request.SceneName); }
+                foreach (SuiteSceneRequest request in snapshot) { LoadedScenes.Add(request.SceneName); }
 
                 return true;
             }
@@ -651,12 +752,12 @@ namespace SymphonyFramework.Tests
 
             /// <inheritdoc />
             public Task<bool> LoadHeldScenesAsync(
-                IReadOnlyList<Movimento> requests,
+                IReadOnlyList<SuiteSceneRequest> requests,
                 IProgress<float> progress) =>
                 LoadScenesAsync(requests, progress, CancellationToken.None);
 
             /// <inheritdoc />
-            public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests) => Task.CompletedTask;
+            public Task FinishHeldScenesAsync(IReadOnlyList<SuiteSceneRequest> requests) => Task.CompletedTask;
 
             /// <inheritdoc />
             public void WakeScene(string sceneName)
@@ -669,11 +770,11 @@ namespace SymphonyFramework.Tests
             /// <param name="requests"> 判定対象の要求。 </param>
             /// <param name="sceneName"> 探すシーン名。未指定の場合は常にfalse。 </param>
             /// <returns> 含まれる場合はtrue。 </returns>
-            private static bool Contains(Movimento[] requests, string sceneName)
+            private static bool Contains(SuiteSceneRequest[] requests, string sceneName)
             {
                 if (sceneName == null) { return false; }
 
-                foreach (Movimento request in requests)
+                foreach (SuiteSceneRequest request in requests)
                 {
                     if (string.Equals(request.SceneName, sceneName, StringComparison.Ordinal))
                     {

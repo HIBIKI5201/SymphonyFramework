@@ -5,13 +5,12 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.SuiteModule;
 
 namespace SymphonyFramework.Tests
 {
     /// <summary>
-    ///     Suiteの状態変更が表示用ReactivePropertyへ反映される契約を検証する。
+    ///     Suiteの状態変更が表示用の一覧へ反映される契約を検証する。
     /// </summary>
     public sealed class SuiteViewModelTests
     {
@@ -21,7 +20,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_PublishesInitialSnapshot()
         {
-            Assert.That(_viewModel.Blocks.Value, Is.Empty);
+            Assert.That(_viewModel.Blocks, Is.Empty);
         }
 
         /// <summary>
@@ -32,7 +31,7 @@ namespace SymphonyFramework.Tests
         {
             LoadBlock("Town");
 
-            IReadOnlyList<SuiteDto> blocks = _viewModel.Blocks.Value;
+            IReadOnlyList<SuiteDto> blocks = _viewModel.Blocks;
 
             Assert.That(blocks, Has.Count.EqualTo(1));
             Assert.That(blocks[0].SuiteName, Is.EqualTo("Town"));
@@ -47,13 +46,13 @@ namespace SymphonyFramework.Tests
         public void Subscribe_ReceivesUpdatesUntilDisposed()
         {
             List<IReadOnlyList<SuiteDto>> received = new();
-            IDisposable subscription = _viewModel.Blocks.Subscribe(received.Add);
+            _viewModel.OnBlocksChanged += received.Add;
 
             LoadBlock("Town");
-            subscription.Dispose();
+            _viewModel.OnBlocksChanged -= received.Add;
             LoadBlock("Dungeon");
 
-            // 購読開始時の現在値と、Town のロード中に届いた更新までを受け取る。
+            // Town のロード中に届いた更新だけを受け取る。
             Assert.That(received, Is.Not.Empty);
             Assert.That(received[received.Count - 1], Has.Count.EqualTo(1));
         }
@@ -67,9 +66,7 @@ namespace SymphonyFramework.Tests
             LoadBlock("Town");
 
             int notificationCount = 0;
-            using IDisposable subscription = _viewModel.Blocks.Subscribe(
-                _ => notificationCount++,
-                notifyCurrent: false);
+            _viewModel.OnBlocksChanged += _ => notificationCount++;
 
             // 同じアセットの再ロードは状態を変えないため、内容比較で通知が止まる。
             LoadBlock("Town");
@@ -112,8 +109,8 @@ namespace SymphonyFramework.Tests
         public void SetUp()
         {
             SuiteRegistry registry = new();
-            _service = new SuiteService(registry, new StubBlockSceneLoader());
-            _viewModel = new SuiteViewModel(new SuiteQuery(registry), _service);
+            _service = new SuiteService(registry, new StubBlockSceneLoader(), new SuiteEntryReader());
+            _viewModel = new SuiteViewModel(new SuiteQuery(registry, _service));
         }
 
         /// <summary>
@@ -151,6 +148,13 @@ namespace SymphonyFramework.Tests
             public bool IsSceneLoaded(string sceneName) => _loadedScenes.Contains(sceneName);
 
             /// <summary>
+            ///     ロード済みなら使える状態とみなす。
+            /// </summary>
+            /// <param name="sceneName"> 確認するシーン名。 </param>
+            /// <returns> ロード済みの場合はtrue。 </returns>
+            public bool IsSceneReady(string sceneName) => _loadedScenes.Contains(sceneName);
+
+            /// <summary>
             ///     ロードを成功させる。
             /// </summary>
             /// <param name="requests"> ロード要求。 </param>
@@ -158,11 +162,11 @@ namespace SymphonyFramework.Tests
             /// <param name="token"> 中断用トークン。 </param>
             /// <returns> 常に成功。 </returns>
             public Task<bool> LoadScenesAsync(
-                IReadOnlyList<Movimento> requests,
+                IReadOnlyList<SuiteSceneRequest> requests,
                 IProgress<float> progress,
                 CancellationToken token)
             {
-                foreach (Movimento request in requests) { _loadedScenes.Add(request.SceneName); }
+                foreach (SuiteSceneRequest request in requests) { _loadedScenes.Add(request.SceneName); }
 
                 return Task.FromResult(true);
             }
@@ -186,12 +190,12 @@ namespace SymphonyFramework.Tests
 
             /// <inheritdoc />
             public Task<bool> LoadHeldScenesAsync(
-                IReadOnlyList<Movimento> requests,
+                IReadOnlyList<SuiteSceneRequest> requests,
                 IProgress<float> progress) =>
                 LoadScenesAsync(requests, progress, CancellationToken.None);
 
             /// <inheritdoc />
-            public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests) => Task.CompletedTask;
+            public Task FinishHeldScenesAsync(IReadOnlyList<SuiteSceneRequest> requests) => Task.CompletedTask;
 
             /// <inheritdoc />
             public void WakeScene(string sceneName)

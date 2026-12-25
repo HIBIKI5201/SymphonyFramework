@@ -20,11 +20,13 @@
 
 ## 仕組みの要点
 
-1. **シーンはいつもAdditiveでロードします。** `LoadSceneMode.Single`を指定すると、対象をAdditiveでロードした後に他の追跡シーンをアンロードします。
-2. **Active Sceneは優先度で決まります。** ロードしたシーンの優先度が今のActive Scene以上ならActiveにします。`Movimento`はシーン名と優先度を1つの値として持ちます。
-3. **ロードはシーンの初期化が終わるまで完了しません。** ルートGameObjectの`IInjectable<T...>`へ[Partitura](./Partitura.md)から依存を注入し、`IInitializeAsync`の完了を待ってから`true`を返します。
+1. **シーンはいつもAdditiveでロードします。** `LoadSceneMode.Single`を指定すると、対象を眠らせてロードし、他の追跡シーンを眠らせてから対象を起こします。初期化が終わったところで他の追跡シーンをアンロードします。Suiteが保持しているシーンは眠らせず、残します。
+2. **Active Sceneは優先度で決まります。** ロードしたシーンの優先度が今のActive Scene以上なら、初期化が終わった後にActiveにします。`LoadSceneMode.Single`だけは、消えるシーンへオブジェクトが生成されないよう、初期化の前にActiveにします。`Movimento`はシーン名と優先度を1つの値として持ちます。
+3. **ロードはシーンの初期化が終わるまで完了しません。** ルートGameObjectの`IInjectable<T...>`へ[Partitura](./Partitura.md)から依存を注入し、`IInitializeAsync`の完了を待ってから`true`を返します。それまで状態は`Loading`のままで、`WhenLoaded`も呼びません。初期化に失敗したシーンは片付けて、ロード前の状態へ戻します。
 4. **[Suite](./Suite.md)が保持しているシーンは、シーン名を指定してもアンロードしません。** 警告をログへ出して`false`を返します。`Attacca.UnloadAsync`へ`SuiteAsset`を渡して片付けます。
-5. **状態はスナップショットで読みます。** `GetSceneInfos`と`TryGetSceneInfo`が返す`LoadInfo`は、取得した時点の値から変わりません。
+5. **同じシーンへの要求は1つにまとめます。** ロード中のシーンをもう一度ロードすると、進行中のロードの完了を一緒に待ちます。ロード中のアンロードと、アンロード中のロードは、前の処理が終わるのを待ってから始めます。
+6. **キャンセルは、呼び出した側の待機だけを終えます。** 待つ側が1人もいなくなったロードは、終わった後に自動で片付けます。始まったアンロードは最後まで進みます。
+7. **状態はスナップショットで読みます。** `GetSceneInfos`と`TryGetSceneInfo`が返す`LoadInfo`は、取得した時点の値から変わりません。
 
 ## 使い分け
 
@@ -205,7 +207,7 @@ public sealed class StageTransition : MonoBehaviour
 
 ### `IInitializeAsync`でロード完了前の非同期準備を保証する
 
-シーンのルートGameObjectに置いたコンポーネントへ`IInitializeAsync`を実装すると、`LoadAsync`は`DoInitialize`完了まで戻りません。
+シーンのルートGameObjectに置いたコンポーネントへ`IInitializeAsync`を実装すると、`LoadAsync`は`InitializeAsync`の完了まで戻りません。1つのGameObjectに複数の`IInitializeAsync`を置いた場合は、すべてを同時に始めて全件を待ちます。
 
 ```csharp
 using System.Threading.Tasks;
@@ -216,11 +218,22 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 {
     Task IInitializeAsync.InitializeTask { get; set; }
 
-    async Task IInitializeAsync.DoInitialize()
+    async Task IInitializeAsync.InitializeAsync()
     {
         await Task.Yield();
-        // テーブル読込や敵配置など、シーン有効化前に終わらせたい初期化
+        // テーブル読込や敵配置など、ロードの完了前に終わらせたい初期化
     }
+}
+```
+
+ロードが取り消されたときに初期化も止めたい場合は、`InitializeAsync(CancellationToken token)`も実装します。実装すると、トークンを受け取る方だけが呼ばれます。
+
+```csharp
+Task IInitializeAsync.InitializeAsync() => Task.CompletedTask; // 必須のため残す。ロードからは呼ばれない
+
+async Task IInitializeAsync.InitializeAsync(CancellationToken token)
+{
+    await Task.Delay(1000, token);
 }
 ```
 
@@ -271,7 +284,7 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | `StrettoStateEnum` | `enum : int` | `Preparing` / `Ready` / `Entering` / `Entered` / `Completing` / `Canceling` |
 | `CrossLoadOrderEnum` | `enum : int` | `LoadFirst` / `UnloadFirst` / `Parallel` / `Overlap` |
 | `LoadInfo` | `readonly struct` | `string SceneName`, `LoadStateEnum State`, `int Priority`, `float Progress`, `bool IsActive` |
-| `IInitializeAsync` | `interface` | `Task InitializeTask`, `Task DoInitialize()` |
+| `IInitializeAsync` | `interface` | `Task InitializeTask`、`bool IsDone`（成功して終わった場合だけ`true`）、`Task DoInitialize()` / `DoInitialize(CancellationToken token)`、実装する`Task InitializeAsync()` / `InitializeAsync(CancellationToken token)`（後者は任意） |
 | `InitializationException` | `Exception` | `string SceneName`, `string GameObjectName`, `Type InitializerType`, `InnerException` |
 
 ## Play開始時の初期シーン処理
@@ -291,8 +304,8 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | 状態 | 意味 |
 | --- | --- |
 | `None` | 追跡していない |
-| `Loading` | ロード中 |
-| `Complete` | ロードが完了した |
+| `Loading` | ロード中、または初期化中 |
+| `Complete` | ロードと初期化が完了した |
 | `Unloading` | アンロード中 |
 
 ## うまくいかないとき
@@ -300,8 +313,10 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | 起きること | この機能の動き | 対処 |
 | --- | --- | --- |
 | シーンがBuild Settingsに無い | `false`を返す | Build SettingsのScene Listへ追加する |
-| 依存注入か`IInitializeAsync`が失敗した | `InitializationException`を投げる | `InnerException`を見て、注入する型が登録済みか、初期化処理が例外を投げていないかを確かめる |
+| 依存注入か`IInitializeAsync`が失敗した | シーンを片付けて`InitializationException`を投げる。`LoadSceneMode.Single`では前のシーンを起こして続ける | `InnerException`を見て、注入する型が登録済みか、初期化処理が例外を投げていないかを確かめる |
 | シーン名がnull・空・空白 | `ArgumentException`を投げる | 呼び出し側の値を直す |
+| ロードをキャンセルした | `OperationCanceledException`を投げる。同じロードを待つ呼び出しが他に無ければ、ロードの終了を待ってシーンを片付ける | すぐにロードし直してもよい。片付けを待ってからロードする |
+| `InitializeAsync`の中で、自分のシーンの`LoadAsync`か`WaitForLoadAsync`を待った | 互いの完了を待ち合い、ロードが終わらない | 自分のシーンの完了を待つ処理は、`WhenLoaded`へ登録する |
 | Suiteが保持しているシーンをアンロードした | 警告をログへ出し、何もせず`false`を返す | `Attacca.UnloadAsync`へ`SuiteAsset`を渡し、Suiteごとアンロードする |
 | 切り替えで次のシーンの初期化が失敗した | 次のシーンを片付けて`InitializationException`を投げる。`LoadFirst`と`Overlap`では前のシーンが続く | `InnerException`を見て原因を直す |
 | 切り替えをキャンセルした | `LoadFirst`と`Overlap`は、ロードの終了を待って次のシーンを片付け、`OperationCanceledException`を投げる。入れ替えを始めた後と、`UnloadFirst`・`Parallel`の開始後は、キャンセルを無視して最後まで進む | 引き返す可能性があるなら`LoadFirst`か`Overlap`を選ぶ |
@@ -317,6 +332,8 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 - シーン名をコードへ書く前に、Build SettingsのScene Listにあることを確かめる。[AutoEnumGenerator](./AutoEnumGenerator.md)の`SceneListEnum`を使うと綴りの誤りを防げる。
 - シーン遷移は原則`Attacca`を使う。
 - 今のシーンを残したい場合は`LoadSceneMode.Additive`を使う。
+- `LoadSceneMode.Additive`のロードで、`InitializeAsync`の中からオブジェクトを生成するときは、親か生成先のシーンを指定する。指定しないと、その時点のActive Sceneへ入る。
+- `LoadSceneMode.Single`でロードするシーンは、いったん眠ってから起きる。`OnEnable`が2回走っても困らないように書く。
 - `CrossLoadAsync`を呼ぶスクリプトとフェード用のUIは、切り替えで消えないシーンに置く。前のシーンに置くと、完了した時点で自身が破棄されている。
 - `CrossLoadAsync`で切り替えるシーンのサービスは、`OnEnable`で登録し`OnDisable`で解除する。`Awake`と`OnDestroy`で行うと、前のシーンが残っている間の登録が拒まれる。
 - `PrepareCrossLoadAsync`が`true`を返したら、`CompleteCrossLoadAsync`か`CancelCrossLoadAsync`で必ず終える。終えるまで別の切り替えは始められない。

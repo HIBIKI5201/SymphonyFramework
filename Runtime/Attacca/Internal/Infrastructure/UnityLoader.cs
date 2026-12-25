@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using SymphonyFramework.Debugger;
-using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -137,33 +136,12 @@ namespace SymphonyFramework.AttaccaModule
         }
 
         /// <inheritdoc />
-        public async Task InitializeRootObjectsAsync(string sceneName)
+        public Task InitializeRootObjectsAsync(string sceneName, CancellationToken token)
         {
             // ロード済みでないSceneには初期化対象が存在しないため何もしない。
-            if (!TryGetLoadedScene(sceneName, out Scene scene)) { return; }
-
-            // この契約はトークンを受け取らないため、ルート単位の初期化を収集してすべての完了を待つ。
-            GameObject[] rootObjects = scene.GetRootGameObjects();
-            List<Task> initializeTasks = new();
-
-            foreach (GameObject rootObject in rootObjects)
-            {
-                rootObject.TryGetComponent(out IInjectable injectable);
-                rootObject.TryGetComponent(out IInitializeAsync initializer);
-
-                if (injectable != null || initializer != null)
-                {
-                    initializeTasks.Add(
-                        InitializeRootObjectAsync(
-                            sceneName,
-                            rootObject,
-                            injectable,
-                            initializer));
-                }
-            }
-
-            // 対象がある場合だけ全初期化の完了を待ち、いずれかの失敗を呼び出し側へ伝播する。
-            if (0 < initializeTasks.Count) { await Task.WhenAll(initializeTasks); }
+            return TryGetLoadedScene(sceneName, out Scene scene)
+                ? RootObjectInitializer.InitializeAsync(scene, token)
+                : Task.CompletedTask;
         }
 
         /// <inheritdoc />
@@ -284,67 +262,6 @@ namespace SymphonyFramework.AttaccaModule
             foreach (GameObject root in roots)
             {
                 if (root != null) { root.SetActive(false); }
-            }
-        }
-
-        /// <summary>
-        ///     ルートObjectへの依存注入と非同期初期化を文脈付きで実行する。
-        /// </summary>
-        /// <param name="sceneName"> 初期化中のシーン名。 </param>
-        /// <param name="rootObject"> 初期化するルートObject。 </param>
-        /// <param name="injectable"> 依存注入を受ける実装。 </param>
-        /// <param name="initializer"> 非同期初期化を行う実装。 </param>
-        /// <returns> 初期化処理を表すTask。 </returns>
-        private static async Task InitializeRootObjectAsync(
-            string sceneName,
-            GameObject rootObject,
-            IInjectable injectable,
-            IInitializeAsync initializer)
-        {
-            // 依存注入を先に完了させ、初期化処理が注入済みの依存を利用できるようにする。
-            if (injectable != null)
-            {
-                try
-                {
-                    Partitura.TryAutoInject(injectable);
-                }
-                catch (OperationCanceledException)
-                {
-                    // キャンセルは初期化失敗へ包まず、呼び出し側のキャンセル制御へそのまま返す。
-                    throw;
-                }
-                catch (Exception exception)
-                {
-                    // 失敗したScene、Object、実装型を保持して原因を特定できるようにする。
-                    throw new InitializationException(
-                        sceneName,
-                        rootObject.name,
-                        injectable.GetType(),
-                        exception);
-                }
-            }
-
-            // 非同期初期化を実装していないルートObjectは、依存注入だけで処理を終える。
-            if (initializer == null) { return; }
-
-            // 依存注入後に非同期初期化を待ち、完了前にSceneロード成功を返さない。
-            try
-            {
-                await initializer.DoInitialize();
-            }
-            catch (OperationCanceledException)
-            {
-                // キャンセルは初期化失敗へ包まず、呼び出し側のキャンセル制御へそのまま返す。
-                throw;
-            }
-            catch (Exception exception)
-            {
-                // 失敗したScene、Object、実装型を保持して原因を特定できるようにする。
-                throw new InitializationException(
-                    sceneName,
-                    rootObject.name,
-                    initializer.GetType(),
-                    exception);
             }
         }
 

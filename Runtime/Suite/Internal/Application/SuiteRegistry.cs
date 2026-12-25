@@ -63,7 +63,15 @@ namespace SymphonyFramework.SuiteModule
                 _sceneHolders.Add(sceneName, holders);
             }
 
-            holders.Add(suiteName);
+            if (!holders.Add(suiteName)) { return; }
+
+            if (!_heldScenes.TryGetValue(suiteName, out HeldSceneSet heldScenes))
+            {
+                heldScenes = new HeldSceneSet();
+                _heldScenes.Add(suiteName, heldScenes);
+            }
+
+            heldScenes.Add(sceneName);
         }
 
         /// <summary>
@@ -79,7 +87,13 @@ namespace SymphonyFramework.SuiteModule
                 return !_temporarilyHeldScenes.Contains(sceneName);
             }
 
-            holders.Remove(suiteName);
+            if (holders.Remove(suiteName)
+                && _heldScenes.TryGetValue(suiteName, out HeldSceneSet heldScenes)
+                && heldScenes.Remove(sceneName))
+            {
+                _heldScenes.Remove(suiteName);
+            }
+
             if (holders.Count > 0) { return false; }
 
             // 保持元が0件になった対応は残さず、辞書を膨らませない。
@@ -122,15 +136,33 @@ namespace SymphonyFramework.SuiteModule
             _sceneHolders.ContainsKey(sceneName) || _temporarilyHeldScenes.Contains(sceneName);
 
         /// <summary>
+        ///     指定したブロックがシーンを保持しているか確認する。
+        /// </summary>
+        /// <param name="sceneName"> 確認するシーン名。 </param>
+        /// <param name="suiteName"> 確認するブロック名。 </param>
+        /// <returns> 保持している場合はtrue。 </returns>
+        internal bool IsHeldBy(string sceneName, string suiteName) =>
+            _sceneHolders.TryGetValue(sceneName, out HashSet<string> holders)
+            && holders.Contains(suiteName);
+
+        /// <summary>
         ///     ブロック以外の経路でロードされたシーンとして記録する。
         /// </summary>
         /// <param name="sceneName"> 記録するシーン名。 </param>
         /// <remarks>
-        ///     **一度記録したシーンは、どのブロックのアンロードでもアンロードしない。**
+        ///     **記録したシーンは、どのブロックのアンロードでもアンロードしない。**
         ///     利用側が自分でロードしたシーンを、フレームワークが勝手に落とさないための印である。
         /// </remarks>
         internal void MarkExternallyHeld(string sceneName) =>
             _externallyHeldScenes.Add(sceneName);
+
+        /// <summary>
+        ///     ブロック以外の経路でロードされたという記録を消す。
+        /// </summary>
+        /// <param name="sceneName"> 既にロードされていないシーン名。 </param>
+        /// <remarks> 残すと、次にブロックがロードした同名のシーンをアンロードできなくなる。 </remarks>
+        internal void ClearExternallyHeld(string sceneName) =>
+            _externallyHeldScenes.Remove(sceneName);
 
         /// <summary>
         ///     ブロック以外の経路でロードされたシーンか確認する。
@@ -145,18 +177,10 @@ namespace SymphonyFramework.SuiteModule
         /// </summary>
         /// <param name="suiteName"> 取得するブロック名。 </param>
         /// <returns> 保持しているシーン名。決定的な順序へ揃える。 </returns>
-        internal IReadOnlyList<string> GetHeldSceneNames(string suiteName)
-        {
-            List<string> sceneNames = new();
-            foreach (KeyValuePair<string, HashSet<string>> entry in _sceneHolders)
-            {
-                if (entry.Value.Contains(suiteName)) { sceneNames.Add(entry.Key); }
-            }
-
-            // 辞書の列挙順に依存しない表示と比較にするため、Ordinal順へ揃える。
-            sceneNames.Sort(StringComparer.Ordinal);
-            return sceneNames;
-        }
+        internal IReadOnlyList<string> GetHeldSceneNames(string suiteName) =>
+            _heldScenes.TryGetValue(suiteName ?? string.Empty, out HeldSceneSet heldScenes)
+                ? heldScenes.GetSnapshot()
+                : Array.Empty<string>();
 
         /// <summary>
         ///     追跡状態をすべて破棄する。
@@ -166,6 +190,7 @@ namespace SymphonyFramework.SuiteModule
             // Domain Reloadが無効でも、Play Mode間で保持情報を持ち越さない。
             _entities.Clear();
             _sceneHolders.Clear();
+            _heldScenes.Clear();
             _externallyHeldScenes.Clear();
             _temporarilyHeldScenes.Clear();
         }
@@ -180,11 +205,69 @@ namespace SymphonyFramework.SuiteModule
         private readonly Dictionary<string, HashSet<string>> _sceneHolders =
             new(StringComparer.Ordinal);
 
+        private readonly Dictionary<string, HeldSceneSet> _heldScenes =
+            new(StringComparer.Ordinal);
+
         private readonly HashSet<string> _externallyHeldScenes =
             new(StringComparer.Ordinal);
 
         private readonly HashSet<string> _temporarilyHeldScenes =
             new(StringComparer.Ordinal);
+
+        /// <summary>
+        ///     1つのブロックが保持するシーン名と、公開用の並べ替え済み一覧を持つ。
+        /// </summary>
+        private sealed class HeldSceneSet
+        {
+            #region 外部向けAPI
+
+            /// <summary>
+            ///     シーン名を加える。
+            /// </summary>
+            /// <param name="sceneName"> 加えるシーン名。 </param>
+            internal void Add(string sceneName)
+            {
+                _sceneNames.Add(sceneName);
+                _snapshot = null;
+            }
+
+            /// <summary>
+            ///     シーン名を取り除く。
+            /// </summary>
+            /// <param name="sceneName"> 取り除くシーン名。 </param>
+            /// <returns> 1件も残らない場合はtrue。 </returns>
+            internal bool Remove(string sceneName)
+            {
+                _sceneNames.Remove(sceneName);
+                _snapshot = null;
+                return _sceneNames.Count == 0;
+            }
+
+            /// <summary>
+            ///     Ordinal順に並んだ変更不能な一覧を返す。
+            /// </summary>
+            /// <returns> 保持が変わるまで同じ一覧。 </returns>
+            internal IReadOnlyList<string> GetSnapshot()
+            {
+                if (_snapshot != null) { return _snapshot; }
+
+                // 進捗の通知ごとに作り直さないよう、保持が変わったときだけ並べ替える。
+                string[] sceneNames = new string[_sceneNames.Count];
+                _sceneNames.CopyTo(sceneNames);
+                Array.Sort(sceneNames, StringComparer.Ordinal);
+                _snapshot = Array.AsReadOnly(sceneNames);
+                return _snapshot;
+            }
+
+            #endregion
+
+            #region 内部処理
+
+            private readonly HashSet<string> _sceneNames = new(StringComparer.Ordinal);
+            private IReadOnlyList<string> _snapshot;
+
+            #endregion
+        }
 
         #endregion
     }

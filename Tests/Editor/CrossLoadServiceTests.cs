@@ -639,6 +639,28 @@ namespace SymphonyFramework.Tests
             }));
         }
 
+        /// <summary> 表示用のViewModelは購読中だけ通知し、解除後も現在の切り替えを読み取れる。 </summary>
+        [Test]
+        public async Task StrettoViewModel_NotifiesOnlyWhileSubscribed()
+        {
+            await Arrange("Stage1");
+            using StrettoViewModel viewModel = new(_service);
+            List<StrettoInfo?> received = new();
+            Action<StrettoInfo?> subscriber = info => received.Add(info);
+
+            viewModel.OnStrettoChanged += subscriber;
+            Assert.That(received, Is.Empty);
+            await PrepareStages(CrossLoadOrderEnum.LoadFirst);
+            Assert.That(received[received.Count - 1]?.State, Is.EqualTo(StrettoStateEnum.Ready));
+
+            viewModel.OnStrettoChanged -= subscriber;
+            int count = received.Count;
+            Assert.That(viewModel.Stretto?.State, Is.EqualTo(StrettoStateEnum.Ready));
+            await _service.Complete();
+            Assert.That(received.Count, Is.EqualTo(count));
+            Assert.That(viewModel.Stretto, Is.Null);
+        }
+
         /// <summary> テストごとに、空の追跡状態から始める。 </summary>
         [SetUp]
         public void SetUp()
@@ -647,7 +669,7 @@ namespace SymphonyFramework.Tests
             _loader = new FakeLoader();
             _loadService = new LoadService(_registry, _loader);
             _suiteRegistry = new SuiteRegistry();
-            _suiteService = new SuiteService(_suiteRegistry, new LoadServiceLoader(_loadService));
+            _suiteService = new SuiteService(_suiteRegistry, new LoadServiceLoader(_loadService), new SuiteEntryReader());
             _service = new CrossLoadService(_registry, _loadService, _loader, _suiteRegistry, _suiteService);
         }
 
@@ -871,7 +893,7 @@ namespace SymphonyFramework.Tests
             }
 
             /// <inheritdoc />
-            public Task InitializeRootObjectsAsync(string sceneName)
+            public Task InitializeRootObjectsAsync(string sceneName, CancellationToken token)
             {
                 _operations.Add($"Initialize:{sceneName}");
                 return _failingInitializes.Contains(sceneName)

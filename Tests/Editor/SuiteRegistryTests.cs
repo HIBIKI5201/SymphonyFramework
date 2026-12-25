@@ -134,5 +134,27 @@ namespace SymphonyFramework.Tests
                 new Dictionary<string, int>(StringComparer.Ordinal),
                 Array.Empty<string>());
         }
+
+        /// <summary>
+        ///     保持が変わるまで同じ一覧を返し、変わった後は作り直す。
+        /// </summary>
+        [Test]
+        public void GetHeldSceneNames_ReusesSnapshotUntilHoldChanges()
+        {
+            SuiteRegistry registry = new();
+            registry.AddHolder("Base", "Town");
+            IReadOnlyList<string> first = registry.GetHeldSceneNames("Town");
+
+            registry.AddHolder("Base", "Town");
+            Assert.That(registry.GetHeldSceneNames("Town"), Is.SameAs(first));
+
+            registry.AddHolder("Alley", "Town");
+            Assert.That(registry.GetHeldSceneNames("Town"), Is.EqualTo(new[] { "Alley", "Base" }));
+
+            registry.ReleaseHolder("Alley", "Town");
+            registry.ReleaseHolder("Base", "Town");
+            Assert.That(registry.GetHeldSceneNames("Town"), Is.Empty);
+            Assert.That(first, Is.EqualTo(new[] { "Base" }));
+        }
     }
 }

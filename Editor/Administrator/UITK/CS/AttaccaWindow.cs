@@ -45,7 +45,7 @@ namespace SymphonyFramework.Editor
             // 破棄済みの場合は、同じ購読を重複して解除しない。
             if (_isDisposed) { return; }
 
-            // Windowより長生きするEditor callbackとReactivePropertyの購読をすべて解除する。
+            // Windowより長生きするEditor callbackとViewModelの購読をすべて解除する。
             _isDisposed = true;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
@@ -58,8 +58,8 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _sceneSubscription;
-        private IDisposable _strettoSubscription;
+        private LoadViewModel _boundViewModel;
+        private StrettoViewModel _boundStrettoViewModel;
         private StrettoInfo? _strettoInfo;
         private Label _strettoLabel;
         private List<LoadDto> _sceneItems = new();
@@ -149,7 +149,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは購読だけを付け替える。
             UnbindViewModel();
 
             // Window破棄後またはEdit ModeではViewModelへ接続せず、空の一覧を維持する。
@@ -171,9 +171,14 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _sceneSubscription = viewModel.Scenes.Subscribe(ApplyScenes);
-            _strettoSubscription = Attacca.CurrentStrettoViewModel.Stretto.Subscribe(ApplyStretto);
+            // 購読した時点では通知されないため、購読後に現在値を反映する。
+            _boundViewModel = viewModel;
+            _boundViewModel.OnScenesChanged += ApplyScenes;
+            ApplyScenes(_boundViewModel.Scenes);
+
+            _boundStrettoViewModel = Attacca.CurrentStrettoViewModel;
+            _boundStrettoViewModel.OnStrettoChanged += ApplyStretto;
+            ApplyStretto(_boundStrettoViewModel.Stretto);
         }
 
         /// <summary>
@@ -182,10 +187,17 @@ namespace SymphonyFramework.Editor
         private void UnbindViewModel()
         {
             // 初期化時の購読とDisposeを対にし、古いCompositionへの参照を残さない。
-            _sceneSubscription?.Dispose();
-            _sceneSubscription = null;
-            _strettoSubscription?.Dispose();
-            _strettoSubscription = null;
+            if (_boundViewModel != null)
+            {
+                _boundViewModel.OnScenesChanged -= ApplyScenes;
+                _boundViewModel = null;
+            }
+
+            if (_boundStrettoViewModel != null)
+            {
+                _boundStrettoViewModel.OnStrettoChanged -= ApplyStretto;
+                _boundStrettoViewModel = null;
+            }
         }
 
         /// <summary>

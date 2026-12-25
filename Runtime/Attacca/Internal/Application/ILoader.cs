@@ -68,8 +68,9 @@ namespace SymphonyFramework.AttaccaModule
         ///     ロード済みSceneのルートObjectへ依存注入と非同期初期化を行う。
         /// </summary>
         /// <param name="sceneName"> シーン名。 </param>
-        /// <returns> 初期化処理を表すTask。 </returns>
-        Task InitializeRootObjectsAsync(string sceneName);
+        /// <param name="token"> 初期化を中断するトークン。 </param>
+        /// <returns> 初期化処理を表すTask。すべてのルートObjectの処理が終わってから完了する。 </returns>
+        Task InitializeRootObjectsAsync(string sceneName, CancellationToken token);
 
         /// <summary>
         ///     ロード済みSceneのルートObjectを非アクティブにし、起こすときに戻す対象を記録する。

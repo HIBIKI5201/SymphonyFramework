@@ -168,9 +168,12 @@ namespace SymphonyFramework.AttaccaModule
         {
             // Suite自身のアンロードはServiceを直接使うため、単体アンロードの保持判定を通らない。
             _suiteRegistry = new SuiteRegistry();
-            _suiteService = new SuiteService(_suiteRegistry, new LoadServiceLoader(_service));
-            _suiteQuery = new SuiteQuery(_suiteRegistry);
-            _suiteViewModel = new SuiteViewModel(_suiteQuery, _suiteService);
+            _suiteService = new SuiteService(
+                _suiteRegistry,
+                new LoadServiceLoader(_service),
+                new SuiteEntryReader());
+            _suiteQuery = new SuiteQuery(_suiteRegistry, _suiteService);
+            _suiteViewModel = new SuiteViewModel(_suiteQuery);
         }
 
         /// <summary>
@@ -193,7 +196,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="sceneName"> 判定するシーン名。 </param>
         /// <returns> 保持中の場合はtrue。 </returns>
         private static bool IsSceneHeldBySuite(string sceneName) =>
-            _suiteRegistry.IsHeldByAnyBlock(sceneName);
+            _suiteRegistry != null && _suiteRegistry.IsHeldByAnyBlock(sceneName);
 
         /// <summary>
         ///     起動時にロードするSuiteが持つシーン名を集める。

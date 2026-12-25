@@ -24,7 +24,7 @@ namespace SymphonyFramework.Tests
                 new("Props"),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out IReadOnlyList<IReadOnlyList<string>> layers,
                 out IReadOnlyList<string> descriptions);
@@ -48,7 +48,7 @@ namespace SymphonyFramework.Tests
                 new("Npc", new[] { "Base" }),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out IReadOnlyList<IReadOnlyList<string>> layers,
                 out IReadOnlyList<string> descriptions);
@@ -73,7 +73,7 @@ namespace SymphonyFramework.Tests
                 new("Ui", new[] { "Props" }),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out IReadOnlyList<IReadOnlyList<string>> layers,
                 out _);
@@ -97,7 +97,7 @@ namespace SymphonyFramework.Tests
                 new("B", new[] { "A" }),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out IReadOnlyList<IReadOnlyList<string>> layers,
                 out IReadOnlyList<string> descriptions);
@@ -116,7 +116,7 @@ namespace SymphonyFramework.Tests
         {
             SuiteEntry[] entries = { new("Props", new[] { "NotDeclared" }) };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out _,
                 out IReadOnlyList<string> descriptions);
@@ -139,7 +139,7 @@ namespace SymphonyFramework.Tests
                 new("B"),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out _,
                 out IReadOnlyList<string> descriptions);
@@ -162,7 +162,7 @@ namespace SymphonyFramework.Tests
                 new("   "),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out _,
                 out IReadOnlyList<string> descriptions);
@@ -184,7 +184,7 @@ namespace SymphonyFramework.Tests
                 new("Props", new[] { "Base", "" }),
             };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out _,
                 out IReadOnlyList<string> descriptions);
@@ -202,7 +202,7 @@ namespace SymphonyFramework.Tests
         {
             SuiteEntry[] entries = { new("Base"), null };
 
-            bool result = SuiteEntryReader.TryCreateLayers(
+            bool result = new SuiteEntryReader().TryCreateLayers(
                 entries,
                 out _,
                 out IReadOnlyList<string> descriptions);
@@ -219,7 +219,7 @@ namespace SymphonyFramework.Tests
         public void TryCreateLayers_NullEntries_Throws()
         {
             Assert.That(
-                () => SuiteEntryReader.TryCreateLayers(null, out _, out _),
+                () => new SuiteEntryReader().TryCreateLayers(null, out _, out _),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -230,7 +230,7 @@ namespace SymphonyFramework.Tests
         public void TryCreateLayers_EmptyEntries_Throws()
         {
             Assert.That(
-                () => SuiteEntryReader.TryCreateLayers(
+                () => new SuiteEntryReader().TryCreateLayers(
                     Array.Empty<SuiteEntry>(),
                     out _,
                     out _),
