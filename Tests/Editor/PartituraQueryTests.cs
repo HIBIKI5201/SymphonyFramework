@@ -115,7 +115,7 @@ namespace SymphonyFramework.Tests
                 out _);
             var query = new PartituraQuery(registry);
             IReadOnlyList<RegistrationInfo> previousInfos = query.GetInfos();
-            IReadOnlyList<PartituraDto> previousDtos = query.GetDtos();
+            IReadOnlyList<PartituraViewItem> previousDtos = ReadItems(query);
 
             registry.TryRegister(
                 typeof(MiddleService),
@@ -126,12 +126,12 @@ namespace SymphonyFramework.Tests
             Assert.That(previousInfos, Has.Count.EqualTo(1));
             Assert.That(previousDtos, Has.Count.EqualTo(1));
             Assert.That(query.GetInfos(), Has.Count.EqualTo(2));
-            Assert.That(query.GetDtos(), Has.Count.EqualTo(2));
+            Assert.That(ReadItems(query), Has.Count.EqualTo(2));
         }
 
         /// <summary> 通常objectの実行時型名をDtoのinstance名に使用する。 </summary>
         [Test]
-        public void GetDtos_RegularObject_UsesRuntimeTypeName()
+        public void PushDtos_RegularObject_UsesRuntimeTypeName()
         {
             var registry = new PartituraRegistry();
             registry.TryRegister(
@@ -141,7 +141,7 @@ namespace SymphonyFramework.Tests
                 out _);
             var query = new PartituraQuery(registry);
 
-            PartituraDto serviceDto = query.GetDtos()[0];
+            PartituraViewItem serviceDto = ReadItems(query)[0];
 
             Assert.That(serviceDto.ServiceTypeName, Is.EqualTo(nameof(AlphaService)));
             Assert.That(serviceDto.InstanceName, Is.EqualTo(nameof(AlphaService)));
@@ -150,7 +150,7 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 破棄済みUnity ObjectをDtoでは安全な表示文字列へ変換する。 </summary>
         [Test]
-        public void GetDtos_DestroyedUnityObject_UsesDestroyedLabel()
+        public void PushDtos_DestroyedUnityObject_UsesDestroyedLabel()
         {
             var gameObject = new GameObject("Service Object");
             Transform instance = gameObject.transform;
@@ -163,9 +163,41 @@ namespace SymphonyFramework.Tests
             UnityEngine.Object.DestroyImmediate(gameObject);
             var query = new PartituraQuery(registry);
 
-            PartituraDto serviceDto = query.GetDtos()[0];
+            PartituraViewItem serviceDto = ReadItems(query)[0];
 
             Assert.That(serviceDto.InstanceName, Is.EqualTo("(Destroyed)"));
+        }
+
+        /// <summary> 破棄済みのUnity Objectが残っている型は、登録済みとして扱わない。 </summary>
+        [Test]
+        public void Contains_DestroyedUnityObject_ReturnsFalse()
+        {
+            var gameObject = new GameObject("Service Object");
+            Transform instance = gameObject.transform;
+            var registry = new PartituraRegistry();
+            registry.TryRegister(
+                typeof(Transform),
+                instance,
+                LifetimeEnum.Scene,
+                out _);
+            var query = new PartituraQuery(registry);
+            Assert.That(query.Contains(typeof(Transform)), Is.True);
+
+            UnityEngine.Object.DestroyImmediate(gameObject);
+
+            Assert.That(query.Contains(typeof(Transform)), Is.False);
+        }
+
+        /// <summary>
+        ///     Queryが渡す更新値を、確認できる一覧へ写し取る。
+        /// </summary>
+        /// <param name="query"> 読み取るQuery。 </param>
+        /// <returns> 渡された順の一覧。 </returns>
+        private static IReadOnlyList<PartituraViewItem> ReadItems(PartituraQuery query)
+        {
+            var items = new List<PartituraViewItem>();
+            query.PushDtos((in PartituraDto dto) => items.Add(new PartituraViewItem(in dto)));
+            return items;
         }
 
         private sealed class AlphaService { }

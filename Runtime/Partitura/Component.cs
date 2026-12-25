@@ -1,7 +1,5 @@
 ﻿using System;
 
-using SymphonyFramework.Attribute;
-
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
@@ -33,16 +31,13 @@ namespace SymphonyFramework.PartituraModule
         [SerializeField, Tooltip("無効化時に対象をPartituraから自動解除するか。")]
         private bool _autoUnregister = true;
 
-        [SerializeField, ReadOnly, Tooltip("Partituraへ登録するコンポーネントの型。")]
-        private Type _targetType;
-
         /// <summary>
-        ///     シリアライズされた登録対象の型が有効か検証する。
+        ///     登録対象が設定されているか検証する。
         /// </summary>
         private void Awake()
         {
-            // 登録時に型情報を参照できないシリアライズ状態を、ライフサイクル開始時に検出する。
-            Debug.Assert(_targetType != null, "Target type is null. Please assign a valid component to the target field.");
+            // 登録対象の設定漏れを、ライフサイクル開始時に検出する。
+            Debug.Assert(_target != null, "Target is null. Please assign a valid component to the target field.");
         }
 
         /// <summary>
@@ -61,7 +56,7 @@ namespace SymphonyFramework.PartituraModule
             if (_target == null) { return; }
 
             // 有効化と無効化を登録期間として扱い、指定された方式で対象を公開する。
-            Partitura.EnqueueAutoRegistration(_targetType, _target, _locateType);
+            Partitura.EnqueueAutoRegistration(_target.GetType(), _target, _locateType);
         }
 
         /// <summary>
@@ -72,31 +67,21 @@ namespace SymphonyFramework.PartituraModule
             // 自動解除を利用しない設定では、登録を所有する呼び出し側へ解除判断を委ねる。
             if (!_autoUnregister) { return; }
 
-            // 登録対象が無ければ、このComponentが解除すべきインスタンスも存在しない。
-            if (_target == null) { return; }
+            // 登録対象が未設定なら、このComponentが解除すべきインスタンスも存在しない。
+            // 対象が先に破棄された場合は登録が残っているため、破棄済みでも解除へ進む。
+            if (_target is null) { return; }
 
             // Orchestratorの終了処理でPartituraが先にリセット済みの場合は重複操作を避ける。
             if (!Partitura.IsInitialized) { return; }
 
             // 同期フェーズでのFlush前にOnDisableへ回った場合は、保留を取り消すだけで完了する。
             // このとき登録は一度も反映されていないため、以降の解除処理は行わない。
-            if (Partitura.CancelPendingRegistration(_targetType, _target)) { return; }
+            Type targetType = _target.GetType();
+            if (Partitura.CancelPendingRegistration(targetType, _target)) { return; }
 
             // このComponentの無効化に合わせて、Partitura上の登録期間を閉じる。
             // 同じ型で別のインスタンスが登録されている場合や、別の所有者が解除済みの場合は何もしない。
-            Partitura.UnregisterSameInstance(_targetType, _target);
-        }
-
-        /// <summary>
-        ///     インスペクターで指定された対象の実行時型を同期する。
-        /// </summary>
-        private void OnValidate()
-        {
-            // 未設定時は既存の型情報を維持し、Inspector編集中の一時的なnullで上書きしない。
-            if (_target == null) { return; }
-
-            // Unityが直接シリアライズできないTypeを、選択されたComponentから同期する。
-            _targetType = _target.GetType();
+            Partitura.UnregisterSameInstance(targetType, _target);
         }
 
         #endregion

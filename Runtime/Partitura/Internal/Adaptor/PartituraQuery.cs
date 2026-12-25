@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using UnityEngine;
-
 namespace SymphonyFramework.PartituraModule
 {
     /// <summary>
@@ -48,9 +46,10 @@ namespace SymphonyFramework.PartituraModule
         ///     指定型が登録済みか判定する。
         /// </summary>
         /// <param name="serviceType"> 検索する登録キー。 </param>
-        /// <returns> 登録済みの場合はtrue。 </returns>
+        /// <returns> 登録済みの場合はtrue。破棄済みのUnity Objectが残っている場合はfalse。 </returns>
         internal bool Contains(Type serviceType) =>
-            _registry.Contains(serviceType);
+            TryGetInstance(serviceType, out object instance)
+            && Partitura.IsAvailableInstance(instance);
 
         /// <summary>
         ///     指定型の公開スナップショットを取得する。
@@ -83,41 +82,39 @@ namespace SymphonyFramework.PartituraModule
         internal IReadOnlyList<RegistrationInfo> GetInfos()
         {
             // 呼び出しごとのスナップショットを、Registryの列挙順に依存しない順序で構築する。
-            List<RegistrationEntity> entities = GetSortedEntities();
-            RegistrationInfo[] registrationInfos = new RegistrationInfo[entities.Count];
+            RegistrationEntity[] entities = GetSortedEntities();
+            RegistrationInfo[] registrationInfos = new RegistrationInfo[entities.Length];
 
             // 内部Entityを公開用の値へ1件ずつ変換する。
-            for (int i = 0; i < entities.Count; i++) { registrationInfos[i] = CreateInfo(entities[i]); }
+            for (int i = 0; i < entities.Length; i++) { registrationInfos[i] = CreateInfo(entities[i]); }
 
             return Array.AsReadOnly(registrationInfos);
         }
 
         /// <summary>
-        ///     登録中ServiceのView用更新値一覧を返す。
+        ///     登録中ServiceのView用更新値を、型の完全名を基準にordinal昇順で1件ずつ渡す。
         /// </summary>
-        /// <returns> 型の完全名を基準にordinal昇順で並んだ変更不能な一覧。 </returns>
-        internal IReadOnlyList<PartituraDto> GetDtos()
+        /// <param name="handler"> 更新値を受け取る処理。 </param>
+        internal void PushDtos(PartituraDtoHandler handler)
         {
-            // 表示更新値を、Registryの列挙順に依存しない順序で構築する。
-            List<RegistrationEntity> entities = GetSortedEntities();
-            PartituraDto[] serviceDtos = new PartituraDto[entities.Count];
+            if (handler == null) { throw new ArgumentNullException(nameof(handler)); }
 
             // Entityから表示に必要な値だけを抽出する。
-            for (int i = 0; i < entities.Count; i++)
+            foreach (RegistrationEntity entity in GetSortedEntities())
             {
-                RegistrationEntity entity = entities[i];
-                serviceDtos[i] = new PartituraDto(
+                PartituraDto dto = new(
                     entity.ServiceType.Name,
                     GetInstanceName(entity.Instance),
                     entity.Lifetime);
+                handler(in dto);
             }
-
-            return Array.AsReadOnly(serviceDtos);
         }
 
         #endregion
 
         #region 内部処理
+
+        private static readonly Comparison<RegistrationEntity> _entityComparison = CompareEntities;
 
         private readonly PartituraRegistry _registry;
 
@@ -157,15 +154,11 @@ namespace SymphonyFramework.PartituraModule
         ///     RegistryのEntityを型の完全名を基準にordinal昇順で複製する。
         /// </summary>
         /// <returns> 並べ替え済みEntity一覧。 </returns>
-        private List<RegistrationEntity> GetSortedEntities()
+        private RegistrationEntity[] GetSortedEntities()
         {
-            // Registryの列挙状態を変更せずに絞り込みと並べ替えを行うため、一覧を複製する。
-            List<RegistrationEntity> entities = new(
-                _registry.Entities.Values);
-
-            // 解除済みEntityを除外してから、環境に依存しないordinal順へ固定する。
-            entities.RemoveAll(entity => !entity.IsRegistered);
-            entities.Sort(CompareEntities);
+            // 複製を並べ替え、Registryの状態と環境に依存しないordinal順へ固定する。
+            RegistrationEntity[] entities = _registry.GetEntities();
+            Array.Sort(entities, _entityComparison);
             return entities;
         }
 

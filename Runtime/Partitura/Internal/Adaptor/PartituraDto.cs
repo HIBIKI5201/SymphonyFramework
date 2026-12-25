@@ -1,11 +1,10 @@
-﻿using System;
-
-namespace SymphonyFramework.PartituraModule
+﻿namespace SymphonyFramework.PartituraModule
 {
     /// <summary>
-    ///     Partituraの表示に必要な不変の更新値。
+    ///     QueryからViewへ渡す、登録1件分の更新値。
     /// </summary>
-    internal readonly struct PartituraDto : IEquatable<PartituraDto>
+    /// <remarks> 受け渡しの間だけ使う。保持する側は、必要な値を自身の型へ写す。 </remarks>
+    internal readonly ref struct PartituraDto
     {
         #region 外部向けAPI
 
@@ -20,7 +19,6 @@ namespace SymphonyFramework.PartituraModule
             string instanceName,
             LifetimeEnum lifetime)
         {
-            // 表示更新の比較単位となる3つの値を固定する。
             ServiceTypeName = serviceTypeName;
             InstanceName = instanceName;
             Lifetime = lifetime;
@@ -35,51 +33,12 @@ namespace SymphonyFramework.PartituraModule
         /// <summary> 登録時に指定された登録方式。 </summary>
         internal LifetimeEnum Lifetime { get; }
 
-        /// <summary>
-        ///     指定した更新値と同値か判定する。
-        /// </summary>
-        /// <param name="other"> 比較対象。 </param>
-        /// <returns> すべての値が一致する場合はtrue。 </returns>
-        public bool Equals(PartituraDto other) =>
-            string.Equals(
-                ServiceTypeName,
-                other.ServiceTypeName,
-                StringComparison.Ordinal)
-            && string.Equals(
-                InstanceName,
-                other.InstanceName,
-                StringComparison.Ordinal)
-            && Lifetime == other.Lifetime;
-
-        /// <summary>
-        ///     指定したオブジェクトと同値か判定する。
-        /// </summary>
-        /// <param name="obj"> 比較対象。 </param>
-        /// <returns> 同値のPartituraDtoの場合はtrue。 </returns>
-        public override bool Equals(object obj) =>
-            obj is PartituraDto other && Equals(other);
-
-        /// <summary>
-        ///     更新値の全値に基づくハッシュコードを返す。
-        /// </summary>
-        /// <returns> ハッシュコード。 </returns>
-        public override int GetHashCode()
-        {
-            // Equalsで比較する全値を同じ順序でハッシュへ反映する。
-            unchecked
-            {
-                int hashCode = ServiceTypeName != null
-                    ? StringComparer.Ordinal.GetHashCode(ServiceTypeName)
-                    : 0;
-                hashCode = (hashCode * 397)
-                    ^ (InstanceName != null
-                        ? StringComparer.Ordinal.GetHashCode(InstanceName)
-                        : 0);
-                hashCode = (hashCode * 397) ^ (int)Lifetime;
-                return hashCode;
-            }
-        }
-
         #endregion
     }
+
+    /// <summary>
+    ///     登録1件分の更新値を受け取る処理。
+    /// </summary>
+    /// <param name="dto"> 受け取る更新値。 </param>
+    internal delegate void PartituraDtoHandler(in PartituraDto dto);
 }

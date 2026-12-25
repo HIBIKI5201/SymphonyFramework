@@ -77,6 +77,9 @@ namespace SymphonyFramework.PartituraModule
             return disposed;
         }
 
+        /// <inheritdoc />
+        bool IHost.IsAlive(object instance) => Partitura.IsAvailableInstance(instance);
+
         #endregion
 
         #region 内部処理

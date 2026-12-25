@@ -1,9 +1,13 @@
-﻿using NUnit.Framework;
+﻿using System;
+
+using NUnit.Framework;
 
 using SymphonyFramework.Exceptions;
 using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
+
+using Object = UnityEngine.Object;
 
 namespace SymphonyFramework.Tests
 {
@@ -85,6 +89,65 @@ namespace SymphonyFramework.Tests
             Assert.That(registry.Contains(typeof(Transform)), Is.False);
         }
 
+        /// <summary> 複数件を反映しても、状態変更の通知は1回だけ行う。 </summary>
+        [Test]
+        public void FlushPendingRegistrations_MultipleEntries_NotifiesOnce()
+        {
+            var service = new PartituraService(new PartituraRegistry(), new FakeServiceHost());
+            int notificationCount = 0;
+            service.OnStateChanged += () => notificationCount++;
+            service.EnqueuePendingRegistration(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene);
+            service.EnqueuePendingRegistration(typeof(ServiceB), new ServiceB(), LifetimeEnum.Scene);
+
+            service.FlushPendingRegistrations();
+
+            Assert.That(notificationCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 何も登録されなかった反映では通知しない。 </summary>
+        [Test]
+        public void FlushPendingRegistrations_NoChange_DoesNotNotify()
+        {
+            var service = new PartituraService(new PartituraRegistry(), new FakeServiceHost());
+            service.Register(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene, disposeOnFailure: false);
+            int notificationCount = 0;
+            service.OnStateChanged += () => notificationCount++;
+            service.EnqueuePendingRegistration(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene);
+
+            service.FlushPendingRegistrations();
+
+            Assert.That(notificationCount, Is.Zero);
+        }
+
+        /// <summary> 1件が例外を投げても、残りを登録して通知してから伝播する。 </summary>
+        [Test]
+        public void FlushPendingRegistrations_CallbackThrows_RegistersRestThenPropagates()
+        {
+            var registry = new PartituraRegistry();
+            var service = new PartituraService(registry, new FakeServiceHost());
+            int notificationCount = 0;
+            service.OnStateChanged += () => notificationCount++;
+            service.RegisterWaitingAction<ServiceA>(_ => throw new InvalidOperationException("Callback failed."));
+            service.EnqueuePendingRegistration(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene);
+            service.EnqueuePendingRegistration(typeof(ServiceB), new ServiceB(), LifetimeEnum.Scene);
+
+            Assert.Throws<InvalidOperationException>(() => service.FlushPendingRegistrations());
+
+            Assert.That(registry.Contains(typeof(ServiceA)), Is.True);
+            Assert.That(registry.Contains(typeof(ServiceB)), Is.True);
+            Assert.That(notificationCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 登録キーの無い保留は、反映時ではなく追加時に拒否する。 </summary>
+        [Test]
+        public void EnqueuePendingRegistration_NullType_Throws()
+        {
+            var service = new PartituraService(new PartituraRegistry(), new FakeServiceHost());
+
+            Assert.Throws<ArgumentNullException>(() =>
+                service.EnqueuePendingRegistration(null, new ServiceA(), LifetimeEnum.Scene));
+        }
+
         private sealed class FakeServiceHost : IHost
         {
             internal int AttachCount { get; private set; }
@@ -99,9 +162,16 @@ namespace SymphonyFramework.Tests
 
             /// <inheritdoc />
             public bool DisposeInstance(object instance) => true;
+
+            /// <inheritdoc />
+            public bool IsAlive(object instance) => Partitura.IsAvailableInstance(instance);
         }
 
         private sealed class ServiceA
+        {
+        }
+
+        private sealed class ServiceB
         {
         }
     }
