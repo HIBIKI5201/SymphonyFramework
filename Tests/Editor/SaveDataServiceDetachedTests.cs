@@ -84,6 +84,7 @@ namespace SymphonyFramework.Tests
 
         private EntryRegistry _registry;
         private ManuscriptService _service;
+        private DetachedContentService _detachedService;
 
         /// <summary>
         ///     各テスト用に独立したRegistryとメモリローダーを構築する。
@@ -93,7 +94,9 @@ namespace SymphonyFramework.Tests
         {
             _registry = new EntryRegistry();
             MemorySaveDataLoader loader = new();
-            _service = new ManuscriptService(_registry, () => loader);
+            LoaderOperationRunner runner = new(() => loader);
+            _service = new ManuscriptService(_registry, runner);
+            _detachedService = new DetachedContentService(runner);
         }
 
         /// <summary>
@@ -107,7 +110,7 @@ namespace SymphonyFramework.Tests
             int entryCountBefore = _registry.GetEntities().Count;
             TestSaveData target = new();
 
-            await _service.LoadDetachedAsync(typeof(TestSaveData), target);
+            await _detachedService.LoadAsync(typeof(TestSaveData), target);
 
             Assert.That(_registry.GetEntities().Count, Is.EqualTo(entryCountBefore));
             target.Dispose();
@@ -126,7 +129,7 @@ namespace SymphonyFramework.Tests
             _service.Reset();
             TestSaveData target = new();
 
-            await _service.LoadDetachedAsync(typeof(TestSaveData), target);
+            await _detachedService.LoadAsync(typeof(TestSaveData), target);
 
             Assert.That(target.Value, Is.EqualTo(27));
             target.Dispose();
@@ -141,7 +144,7 @@ namespace SymphonyFramework.Tests
             LogAssert.Expect(LogType.Log, new Regex("データが見つからないので生成しました"));
             TestSaveData target = new() { Value = 42 };
 
-            await _service.LoadDetachedAsync(typeof(TestSaveData), target);
+            await _detachedService.LoadAsync(typeof(TestSaveData), target);
 
             Assert.That(target.Value, Is.EqualTo(0));
             target.Dispose();
@@ -160,7 +163,7 @@ namespace SymphonyFramework.Tests
             int notifiedCountBefore = notifiedCount;
             TestSaveData target = new();
 
-            await _service.LoadDetachedAsync(typeof(TestSaveData), target);
+            await _detachedService.LoadAsync(typeof(TestSaveData), target);
 
             Assert.That(notifiedCount - notifiedCountBefore, Is.EqualTo(0));
             target.Dispose();
@@ -175,7 +178,7 @@ namespace SymphonyFramework.Tests
             int entryCountBefore = _registry.GetEntities().Count;
             TestSaveData source = new() { Value = 8 };
 
-            await _service.SaveDetachedAsync(typeof(TestSaveData), source);
+            await _detachedService.SaveAsync(typeof(TestSaveData), source);
 
             Assert.That(_service.Exists(typeof(TestSaveData)), Is.True);
             Assert.That(_registry.GetEntities().Count, Is.EqualTo(entryCountBefore));
@@ -191,7 +194,7 @@ namespace SymphonyFramework.Tests
             TestSaveData source = new();
             Assert.That(source.SaveDate, Is.Null);
 
-            await _service.SaveDetachedAsync(typeof(TestSaveData), source);
+            await _detachedService.SaveAsync(typeof(TestSaveData), source);
 
             Assert.That(source.SaveDate, Is.Not.Null.And.Not.Empty);
             source.Dispose();
@@ -205,7 +208,7 @@ namespace SymphonyFramework.Tests
         {
             TestSaveData source = new();
 
-            Task saveTask = _service.SaveDetachedAsync(typeof(TestSaveData), source);
+            Task saveTask = _detachedService.SaveAsync(typeof(TestSaveData), source);
 
             Assert.That(saveTask.IsCompleted, Is.True);
             source.Dispose();
@@ -221,7 +224,7 @@ namespace SymphonyFramework.Tests
             _service.Reset();
             int entryCountBefore = _registry.GetEntities().Count;
 
-            await _service.DeleteDetachedAsync(typeof(TestSaveData));
+            await _detachedService.DeleteAsync(typeof(TestSaveData));
 
             Assert.That(_service.Exists(typeof(TestSaveData)), Is.False);
             Assert.That(_registry.GetEntities().Count, Is.EqualTo(entryCountBefore));
@@ -234,7 +237,7 @@ namespace SymphonyFramework.Tests
         public void SaveDetachedAsync_NullSource_Throws()
         {
             Assert.ThrowsAsync<ArgumentNullException>(async () =>
-                await _service.SaveDetachedAsync(typeof(TestSaveData), null));
+                await _detachedService.SaveAsync(typeof(TestSaveData), null));
         }
 
         /// <summary>
@@ -246,7 +249,7 @@ namespace SymphonyFramework.Tests
             OtherSaveData target = new();
 
             Assert.ThrowsAsync<ArgumentException>(async () =>
-                await _service.LoadDetachedAsync(typeof(TestSaveData), target));
+                await _detachedService.LoadAsync(typeof(TestSaveData), target));
             target.Dispose();
         }
 

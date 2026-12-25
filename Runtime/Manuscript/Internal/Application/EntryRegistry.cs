@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace SymphonyFramework.ManuscriptModule
 {
@@ -37,23 +36,26 @@ namespace SymphonyFramework.ManuscriptModule
         /// <returns> 既存または新規作成したエントリ。 </returns>
         public EntryEntity GetOrCreate(Type dataType)
         {
+            // 内容を保持する既存エントリは、読み込み済みかどうかに関係なく再利用する。
+            if (TryGetEntry(dataType, out EntryEntity existing)) { return existing; }
+
+            // コンストラクタは利用側のコードなので、ロックの外で既定値のキャッシュを作る。
+            EntryEntity created = new(dataType, (Content)Activator.CreateInstance(dataType));
+
             lock (_lock)
             {
-                // 読み込み済みかどうかに関係なく、内容を保持する既存エントリはそのまま再利用する。
-                if (_entries.TryGetValue(dataType, out EntryEntity existing)
-                    && existing.Content != null)
+                // 作成中に別の呼び出しが登録していなければ、この既定値を登録する。
+                if (!_entries.TryGetValue(dataType, out existing))
                 {
-                    return existing;
+                    _entries.Add(dataType, created);
+                    _version++;
+                    return created;
                 }
-
-                // 永続化データは明示的なロードまで読まず、初回アクセス時は既定値だけをキャッシュする。
-                EntryEntity created = new(
-                    dataType,
-                    (Content)Activator.CreateInstance(dataType));
-                _entries[dataType] = created;
-                _version++;
-                return created;
             }
+
+            // 先に登録された方を正本とし、使わない既定値は破棄する。
+            created.ReleaseContent();
+            return existing;
         }
 
         /// <summary>
@@ -67,6 +69,48 @@ namespace SymphonyFramework.ManuscriptModule
             {
                 // 既定値のキャッシュ作成だけでは、永続化データの読み込み済みと扱わない。
                 return _entries.TryGetValue(dataType, out EntryEntity entry) && entry.IsLoaded;
+            }
+        }
+
+        /// <summary>
+        ///     読み込み済みのインスタンスを取得する。
+        /// </summary>
+        /// <param name="dataType"> 対象のセーブデータ型。 </param>
+        /// <param name="content"> 読み込み済みのインスタンス。未読み込みの場合はnull。 </param>
+        /// <returns> 読み込み済みの場合はtrue。 </returns>
+        public bool TryGetLoaded(Type dataType, out Content content)
+        {
+            lock (_lock)
+            {
+                // 読み込み状態と内容を同じ同期単位で読み、途中の変化を混ぜない。
+                bool isLoaded = _entries.TryGetValue(dataType, out EntryEntity entry) && entry.IsLoaded;
+                content = isLoaded ? entry.Content : null;
+                return isLoaded;
+            }
+        }
+
+        /// <summary>
+        ///     エントリの内容を、読み込みが終わったインスタンスへ差し替える。
+        /// </summary>
+        /// <param name="entry"> 読み込みの開始時に取得したエントリ。 </param>
+        /// <param name="content"> 読み込んだインスタンス。 </param>
+        /// <param name="previous"> 差し替え前のインスタンス。差し替えなかった場合はnull。 </param>
+        /// <returns> 差し替えた場合はtrue。エントリが消去済みの場合はfalse。 </returns>
+        public bool TryReplaceLoaded(EntryEntity entry, Content content, out Content previous)
+        {
+            lock (_lock)
+            {
+                // 読み込み中に全消去されたエントリへは、古い結果を反映しない。
+                if (!_entries.TryGetValue(entry.DataType, out EntryEntity current)
+                    || !ReferenceEquals(current, entry))
+                {
+                    previous = null;
+                    return false;
+                }
+
+                previous = entry.ReplaceLoaded(content);
+                _version++;
+                return true;
             }
         }
 
@@ -113,51 +157,45 @@ namespace SymphonyFramework.ManuscriptModule
         }
 
         /// <summary>
-        ///     進行中のロード処理があれば取得する。
+        ///     進行中の読み込みへ加わり、無ければ新しい読み込みを登録して加わる。
         /// </summary>
         /// <param name="dataType"> 対象のセーブデータ型。 </param>
-        /// <param name="loadingTask"> 進行中のロード処理。 </param>
-        /// <returns> 進行中の処理がある場合はtrue。 </returns>
-        public bool TryGetLoadingTask(Type dataType, out Task loadingTask)
+        /// <param name="isAdded"> 新しい読み込みを登録した場合はtrue。呼び出し側が処理を開始する。 </param>
+        /// <returns> 結果を待つ読み込み。 </returns>
+        public LoadOperation JoinOrAddLoad(Type dataType, out bool isAdded)
         {
             lock (_lock)
             {
-                // 同じ型の並行ロードが同じTaskを共有できるよう、登録済み処理を返す。
-                return _loadingTasks.TryGetValue(dataType, out loadingTask);
+                // 判定と登録の間に別の呼び出しが割り込んで、読み込みが二重に始まらないようにする。
+                if (_loads.TryGetValue(dataType, out LoadOperation current) && current.TryJoin())
+                {
+                    isAdded = false;
+                    return current;
+                }
+
+                // 中断を決めた読み込みが残っている場合も、新しい読み込みで置き換える。
+                LoadOperation added = new();
+                added.TryJoin();
+                _loads[dataType] = added;
+                isAdded = true;
+                return added;
             }
         }
 
         /// <summary>
-        ///     進行中のロード処理を重複排除用に登録する。
-        /// </summary>
-        /// <remarks>
-        ///     同期完了するローダーでは自己解除後となるため、完了済みTaskを登録しない。
-        ///     登録すると以降のロードが重複扱いになり実行されない。
-        /// </remarks>
-        /// <param name="dataType"> 対象のセーブデータ型。 </param>
-        /// <param name="loadingTask"> 登録するロード処理。 </param>
-        public void RegisterLoadingTaskIfPending(Type dataType, Task loadingTask)
-        {
-            // 同期完了したTaskは自己解除後なので、再登録して以後のロードを塞がない。
-            if (loadingTask.IsCompleted) { return; }
-
-            lock (_lock)
-            {
-                // 同じ型の後続要求が進行中のTaskを共有できるよう登録する。
-                _loadingTasks[dataType] = loadingTask;
-            }
-        }
-
-        /// <summary>
-        ///     進行中のロード処理の登録を解除する。
+        ///     終わった読み込みの登録を解除する。
         /// </summary>
         /// <param name="dataType"> 対象のセーブデータ型。 </param>
-        public void RemoveLoadingTask(Type dataType)
+        /// <param name="operation"> 終わった読み込み。 </param>
+        public void RemoveLoad(Type dataType, LoadOperation operation)
         {
             lock (_lock)
             {
-                // 完了したTaskを次回ロードの重複判定へ残さない。
-                _loadingTasks.Remove(dataType);
+                // 後から始まった別の読み込みを、古い読み込みの終了で解除しない。
+                if (_loads.TryGetValue(dataType, out LoadOperation current) && ReferenceEquals(current, operation))
+                {
+                    _loads.Remove(dataType);
+                }
             }
         }
 
@@ -176,26 +214,29 @@ namespace SymphonyFramework.ManuscriptModule
         }
 
         /// <summary>
-        ///     全エントリとロード管理状態を消去する。
+        ///     全エントリと進行中の読み込みの登録を消去する。
         /// </summary>
-        public void Clear()
+        /// <returns> 消去する対象があった場合はtrue。 </returns>
+        public bool Clear()
         {
+            List<EntryEntity> removed;
             lock (_lock)
             {
-                // キャッシュと進行中Taskのどちらも無ければ、版番号を不要に進めない。
-                if (_entries.Count <= 0 && _loadingTasks.Count <= 0) { return; }
+                // エントリと進行中の読み込みのどちらも無ければ、版番号を不要に進めない。
+                if (_entries.Count <= 0 && _loads.Count <= 0) { return false; }
 
-                // キャッシュを破棄する前に、利用側データが保持する資源をすべて解放する。
-                foreach (EntryEntity entry in _entries.Values)
-                {
-                    entry.ReleaseContent();
-                }
+                removed = new List<EntryEntity>(_entries.Values);
 
-                // ロード完了後の古いTaskが新しい状態へ影響しないよう、管理状態をまとめて消去する。
+                // 進行中の読み込みは、登録の解除とエントリの消去によって新しい状態へ反映されなくなる。
                 _entries.Clear();
-                _loadingTasks.Clear();
+                _loads.Clear();
                 _version++;
             }
+
+            // 利用側の破棄処理は、ロックの外で呼ぶ。
+            foreach (EntryEntity entry in removed) { entry.ReleaseContent(); }
+
+            return true;
         }
 
         #endregion
@@ -204,9 +245,24 @@ namespace SymphonyFramework.ManuscriptModule
 
         private readonly object _lock = new();
         private readonly Dictionary<Type, EntryEntity> _entries = new();
-        private readonly Dictionary<Type, Task> _loadingTasks = new();
+        private readonly Dictionary<Type, LoadOperation> _loads = new();
 
         private int _version;
+
+        /// <summary>
+        ///     登録済みのエントリを取得する。
+        /// </summary>
+        /// <param name="dataType"> 対象のセーブデータ型。 </param>
+        /// <param name="entry"> 登録済みのエントリ。 </param>
+        /// <returns> 登録済みの場合はtrue。 </returns>
+        private bool TryGetEntry(Type dataType, out EntryEntity entry)
+        {
+            lock (_lock)
+            {
+                // 作成の要否を、ロックを保持したまま利用側のコードを呼ばずに判定する。
+                return _entries.TryGetValue(dataType, out entry);
+            }
+        }
 
         #endregion
     }

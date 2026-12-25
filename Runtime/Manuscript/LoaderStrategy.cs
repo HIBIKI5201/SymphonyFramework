@@ -34,41 +34,89 @@ namespace SymphonyFramework.ManuscriptModule
         }
 
         /// <summary>
-        ///     永続化されたJSONを指定インスタンスへ復元する。
+        ///     永続化されたJSONを新しいインスタンスへ復元する。
         /// </summary>
+        /// <remarks>
+        ///     本体が壊れていれば退避して控えを試し、控えも使えない場合だけ既定値を返す。
+        ///     どの経路で完了したかは戻り値で区別できる。
+        /// </remarks>
         /// <param name="dataType"> 復元するセーブデータ型。 </param>
-        /// <param name="data"> 復元結果を上書きするインスタンス。 </param>
         /// <param name="token"> 処理を中断するためのトークン。 </param>
-        internal async Task LoadAsync(
+        /// <returns> 復元したインスタンスと読み込みの経路。 </returns>
+        internal async Task<LoadResult<Content>> LoadAsync(Type dataType, CancellationToken token = default)
+        {
+            // I/O開始前に型とキャンセル状態を検証する。
+            ValidateDataType(dataType);
+            token.ThrowIfCancellationRequested();
+
+            string json = await LoadJsonAsync(dataType, token);
+            bool hasJson = !string.IsNullOrEmpty(json);
+
+            // 本体を復元できた場合は、控えを読まずに終える。
+            if (hasJson && TryRestore(dataType, json, "本体", out Content restored))
+            {
+                return new LoadResult<Content>(restored, LoadStatusEnum.Loaded);
+            }
+
+            // 次の保存で壊れた内容が失われないよう、控えを読む前に退避する。
+            if (hasJson) { await SetAsideCorruptedAsync(dataType, json, token); }
+
+            // 本体が無い場合も、保存の途中で終了して控えだけが残った可能性があるため控えを試す。
+            string backupJson = await LoadBackupJsonAsync(dataType, token);
+            bool hasBackup = !string.IsNullOrEmpty(backupJson);
+            if (hasBackup && TryRestore(dataType, backupJson, "控えの", out Content recovered))
+            {
+                Logger.LogDirect(
+                    $"[{GetType().Name}]\n{dataType.Name} を控えから復元しました。",
+                    LogKindEnum.Warning);
+                return new LoadResult<Content>(recovered, LoadStatusEnum.RecoveredFromBackup);
+            }
+
+            Content created = CreateDefault(dataType);
+
+            // 保存値があったのに復元できなかった場合を、初回の読み込みと区別する。
+            if (hasJson || hasBackup)
+            {
+                Logger.LogDirect(
+                    $"[{GetType().Name}]\n{dataType.Name} の保存値を復元できないため、既定値で生成しました。",
+                    LogKindEnum.Warning);
+                return new LoadResult<Content>(created, LoadStatusEnum.Corrupted);
+            }
+
+            Logger.LogDirectForDebug($"[{GetType().Name}]\n{dataType.Name} のデータが見つからないので生成しました。");
+            return new LoadResult<Content>(created, LoadStatusEnum.CreatedDefault);
+        }
+
+        /// <summary>
+        ///     永続化されたJSONを既存のインスタンスへ復元する。
+        /// </summary>
+        /// <remarks> 管理パネルのように、呼び出し側がインスタンスを所有する場合に使う。 </remarks>
+        /// <param name="dataType"> 復元するセーブデータ型。 </param>
+        /// <param name="target"> 復元結果で上書きするインスタンス。 </param>
+        /// <param name="token"> 処理を中断するためのトークン。 </param>
+        /// <returns> 読み込みの経路。 </returns>
+        internal async Task<LoadStatusEnum> LoadIntoAsync(
             Type dataType,
-            Content data,
+            Content target,
             CancellationToken token = default)
         {
             // I/O開始前に型、復元先、キャンセル状態を検証する。
-            Validate(dataType, data, token);
-            string json = await LoadJsonAsync(dataType, token);
+            Validate(dataType, target, token);
 
-            // 保存値が無い場合は新規データとして既定状態を生成し、正常なロード完了として扱う。
-            if (string.IsNullOrEmpty(json))
-            {
-                ResetToDefault(dataType, data);
-                Logger.LogDirectForDebug($"[{GetType().Name}]\n{dataType.Name} のデータが見つからないので生成しました。");
-                return;
-            }
-
+            LoadResult<Content> result = await LoadAsync(dataType, token);
             try
             {
-                // 保存時に存在しなかったフィールドへ型の既定値を適用してから、保存内容を上書きする。
-                ResetToDefault(dataType, data);
-                OverwriteFromJson(dataType, json, data);
+                // 復元先に前の値を残さないよう、既定値を含む全項目を保存形式の経路で転写する。
+                OverwriteFromJson(dataType, SerializeToJson(dataType, result.Data), target);
+                target.SaveDate = result.Data.SaveDate;
             }
-            catch (Exception ex)
+            finally
             {
-                // 本体データの破損や形式不一致ではロード全体を失敗させず、安全な既定状態へ戻す。
-                ResetToDefault(dataType, data);
-                Logger.LogDirect(
-                    $"[{GetType().Name}]\n{dataType.Name} の本体データ復元に失敗しました。新たなインスタンス状態へ戻します。\n{ex.Message}", LogKindEnum.Warning);
+                // 転写用のインスタンスが利用側の資源を保持していても、成否に関係なく解放する。
+                result.Data.Dispose();
             }
+
+            return result.Status;
         }
 
         /// <summary>
@@ -129,6 +177,40 @@ namespace SymphonyFramework.ManuscriptModule
         protected abstract Awaitable<string> LoadJsonAsync(Type dataType, CancellationToken token);
 
         /// <summary>
+        ///     派生ローダー固有の控えからJSONを読み込む。
+        /// </summary>
+        /// <remarks>
+        ///     本体が無いか、復元できなかった場合だけ呼ばれる。控えを持つローダーがoverrideする。
+        /// </remarks>
+        /// <param name="dataType"> 対象のセーブデータ型。 </param>
+        /// <param name="token"> 処理を中断するためのトークン。 </param>
+        /// <returns> 控えのJSON。控えが無い場合はnullか空文字列。 </returns>
+        protected virtual Awaitable<string> LoadBackupJsonAsync(Type dataType, CancellationToken token)
+        {
+            // 控えを持たないローダーでは、控えが無いものとして既定値の生成へ進める。
+            return SymphonyFramework.Utility.Awaitable.FromResult(string.Empty);
+        }
+
+        /// <summary>
+        ///     復元できなかった本体を、次の保存で失われない場所へ退避する。
+        /// </summary>
+        /// <remarks>
+        ///     既定では何もしない。退避先を持つローダーがoverrideする。
+        ///     ここで例外を出すと、壊れた内容を失わないよう読み込み全体が失敗する。
+        /// </remarks>
+        /// <param name="dataType"> 対象のセーブデータ型。 </param>
+        /// <param name="json"> 復元できなかったJSON。 </param>
+        /// <param name="token"> 処理を中断するためのトークン。 </param>
+        protected virtual Awaitable SetAsideCorruptedAsync(
+            Type dataType,
+            string json,
+            CancellationToken token)
+        {
+            // 退避先を持たないローダーでは、保存先を変更せずに完了する。
+            return SymphonyFramework.Utility.Awaitable.Completed();
+        }
+
+        /// <summary>
         ///     派生ローダー固有の保存先へJSONを書き込む。
         /// </summary>
         protected abstract Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token);
@@ -149,25 +231,53 @@ namespace SymphonyFramework.ManuscriptModule
         protected abstract void OverwriteFromJson(Type dataType, string json, Content data);
 
         /// <summary>
-        ///     対象インスタンスを指定型の既定状態へ戻す。
+        ///     JSONを新しいインスタンスへ復元する。
         /// </summary>
-        private void ResetToDefault(Type dataType, Content target)
+        /// <param name="dataType"> 復元するセーブデータ型。 </param>
+        /// <param name="json"> 復元するJSON。 </param>
+        /// <param name="sourceName"> ログへ出す復元元の名前。 </param>
+        /// <param name="restored"> 復元したインスタンス。失敗した場合はnull。 </param>
+        /// <returns> 復元できた場合はtrue。 </returns>
+        private bool TryRestore(Type dataType, string json, string sourceName, out Content restored)
         {
-            // 利用側のデフォルトコンストラクタを既定値の正本として一時インスタンスを生成する。
-            Content defaultData = (Content)Activator.CreateInstance(dataType);
+            // 保存時に存在しなかった項目へ型の既定値を残すため、既定状態のインスタンスへ上書きする。
+            Content content = CreateDefault(dataType);
 
             try
             {
-                // Serializer固有の規則を揃えるため、既定値も同じJSON経路で既存キャッシュへ転写する。
-                string defaultJson = SerializeToJson(dataType, defaultData);
-                OverwriteFromJson(dataType, defaultJson, target);
-                target.ClearSaveDate();
+                OverwriteFromJson(dataType, json, content);
+                restored = content;
+                return true;
             }
-            finally
+            catch (OperationCanceledException)
             {
-                // 一時インスタンスが利用側資源を保持していても、成功失敗に関係なく解放する。
-                defaultData.Dispose();
+                // 中断はデータの破損ではないため、退避や控えの復元へ進めず呼び出し側へ返す。
+                content.Dispose();
+                throw;
             }
+            catch (Exception ex)
+            {
+                // 途中まで上書きされたインスタンスは使わず、破損として次の復元元へ進める。
+                content.Dispose();
+                restored = null;
+                Logger.LogDirect(
+                    $"[{GetType().Name}]\n{dataType.Name} の{sourceName}データ復元に失敗しました。\n{ex.Message}",
+                    LogKindEnum.Warning);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///     指定型の既定状態を表すインスタンスを作る。
+        /// </summary>
+        /// <param name="dataType"> 生成するセーブデータ型。 </param>
+        /// <returns> 保存日時を持たない新しいインスタンス。 </returns>
+        private static Content CreateDefault(Type dataType)
+        {
+            // 利用側のデフォルトコンストラクタを既定値の正本とし、未保存の状態を日時で区別する。
+            Content content = (Content)Activator.CreateInstance(dataType);
+            content.ClearSaveDate();
+            return content;
         }
 
         /// <summary>
@@ -194,7 +304,7 @@ namespace SymphonyFramework.ManuscriptModule
         /// <summary>
         ///     セーブ対象として生成可能な具象型であることを検証する。
         /// </summary>
-        private static void ValidateDataType(Type dataType)
+        internal static void ValidateDataType(Type dataType)
         {
             // 型情報が無い要求は後続のリフレクションへ渡さず、引数違反として通知する。
             if (dataType == null) { throw new ArgumentNullException(nameof(dataType)); }

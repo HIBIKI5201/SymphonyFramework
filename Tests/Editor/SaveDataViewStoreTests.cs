@@ -77,6 +77,7 @@ namespace SymphonyFramework.Tests
 
         private EntryRegistry _registry;
         private ManuscriptService _service;
+        private DetachedContentService _detachedService;
         private ManuscriptQuery _query;
         private ManuscriptViewModel _viewModel;
         private ManuscriptViewStore _viewStore;
@@ -89,10 +90,12 @@ namespace SymphonyFramework.Tests
         {
             _registry = new EntryRegistry();
             MemorySaveDataLoader loader = new();
-            _service = new ManuscriptService(_registry, () => loader);
+            LoaderOperationRunner runner = new(() => loader);
+            _service = new ManuscriptService(_registry, runner);
+            _detachedService = new DetachedContentService(runner);
             _query = new ManuscriptQuery(_registry);
             _viewModel = new ManuscriptViewModel(_query, _service);
-            _viewStore = new ManuscriptViewStore(_query, _service);
+            _viewStore = new ManuscriptViewStore(_query, _service, _detachedService);
         }
 
         /// <summary>
@@ -111,7 +114,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullQuery_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(null, _service));
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(null, _service, _detachedService));
         }
 
         /// <summary>
@@ -120,7 +123,16 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_NullService_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(_query, null));
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(_query, null, _detachedService));
+        }
+
+        /// <summary>
+        ///     キャッシュを経由しないServiceがnullの生成を拒否する。
+        /// </summary>
+        [Test]
+        public void Constructor_NullDetachedService_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => new ManuscriptViewStore(_query, _service, null));
         }
 
         /// <summary>
@@ -184,7 +196,7 @@ namespace SymphonyFramework.Tests
         public async Task LoadAsync_RaisesViewModelUpdate()
         {
             int notifiedCount = 0;
-            using IDisposable subscription = _viewModel.Entries.Subscribe(_ => notifiedCount++);
+            _viewModel.OnEntriesChanged += _ => notifiedCount++;
             int notifiedCountBeforeLoad = notifiedCount;
 
             await _viewStore.LoadAsync(typeof(TestSaveData));
@@ -204,7 +216,7 @@ namespace SymphonyFramework.Tests
 
             TestSaveData target = new();
             int notifiedCount = 0;
-            using IDisposable subscription = _viewModel.Entries.Subscribe(_ => notifiedCount++);
+            _viewModel.OnEntriesChanged += _ => notifiedCount++;
             int notifiedCountBeforeLoad = notifiedCount;
 
             await _viewStore.LoadDetachedAsync(typeof(TestSaveData), target);

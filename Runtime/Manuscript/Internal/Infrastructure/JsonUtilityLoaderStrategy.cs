@@ -25,8 +25,8 @@ namespace SymphonyFramework.ManuscriptModule
         /// </summary>
         protected override string SerializeToJson(Type dataType, Content data)
         {
-            // Inspectorで確認しやすい保存形式を維持するため、整形済みJSONを生成する。
-            return JsonUtility.ToJson(data, true);
+            // 開発中だけ読みやすい形へ整形し、製品ビルドでは書き込む量を減らす。
+            return JsonUtility.ToJson(data, JsonFormat.IsIndented);
         }
 
         /// <summary>
@@ -34,7 +34,7 @@ namespace SymphonyFramework.ManuscriptModule
         /// </summary>
         protected override void OverwriteFromJson(Type dataType, string json, Content data)
         {
-            // Registryが保持する参照を維持するため、新規生成せず既存インスタンスへ復元する。
+            // 保存値に無い項目へ既定値を残すため、渡されたインスタンスへ上書きする。
             JsonUtility.FromJsonOverwrite(json, data);
         }
 

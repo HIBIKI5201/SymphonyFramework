@@ -69,7 +69,7 @@ namespace SymphonyFramework.Tests
         {
             _registry = new EntryRegistry();
             var loader = new MemorySaveDataLoader();
-            _service = new ManuscriptService(_registry, () => loader);
+            _service = new ManuscriptService(_registry, new LoaderOperationRunner(() => loader));
             _query = new ManuscriptQuery(_registry);
             _viewModel = new ManuscriptViewModel(_query, _service);
         }
@@ -94,12 +94,12 @@ namespace SymphonyFramework.Tests
         [Test]
         public void InitialValue_MatchesQuery()
         {
-            Assert.That(_viewModel.Entries.Value, Is.Empty);
+            Assert.That(_viewModel.Entries, Is.Empty);
 
             _registry.GetOrCreate(typeof(TestSaveData));
             using var viewModel = new ManuscriptViewModel(_query, _service);
 
-            Assert.That(viewModel.Entries.Value.Count, Is.EqualTo(1));
+            Assert.That(viewModel.Entries.Count, Is.EqualTo(1));
         }
 
         /// <summary> ロード完了で一覧が更新される。 </summary>
@@ -108,7 +108,7 @@ namespace SymphonyFramework.Tests
         {
             await _service.LoadAsync(typeof(TestSaveData));
 
-            IReadOnlyList<ManuscriptDto> entries = _viewModel.Entries.Value;
+            IReadOnlyList<ManuscriptDto> entries = _viewModel.Entries;
             Assert.That(entries.Count, Is.EqualTo(1));
             Assert.That(entries[0].DataType, Is.EqualTo(typeof(TestSaveData)));
             Assert.That(entries[0].IsLoaded, Is.True);
@@ -125,8 +125,7 @@ namespace SymphonyFramework.Tests
 
             int versionBeforeSave = _registry.Version;
             int notifiedCount = 0;
-            using IDisposable subscription =
-                _viewModel.Entries.Subscribe(_ => notifiedCount++, notifyCurrent: false);
+            _viewModel.OnEntriesChanged += _ => notifiedCount++;
 
             await _service.SaveAsync(typeof(TestSaveData));
 
@@ -135,7 +134,7 @@ namespace SymphonyFramework.Tests
                 Is.EqualTo(versionBeforeSave),
                 "保存はレジストリの版番号を変えない。");
             Assert.That(notifiedCount, Is.EqualTo(1));
-            Assert.That(_viewModel.Entries.Value[0].SaveDate, Is.Not.Null.And.Not.Empty);
+            Assert.That(_viewModel.Entries[0].SaveDate, Is.Not.Null.And.Not.Empty);
         }
 
         /// <summary> 内容が変わらない操作では通知しない。 </summary>
@@ -145,12 +144,11 @@ namespace SymphonyFramework.Tests
             await _service.LoadAsync(typeof(TestSaveData));
 
             int notifiedCount = 0;
-            using IDisposable subscription =
-                _viewModel.Entries.Subscribe(_ => notifiedCount++, notifyCurrent: false);
+            _viewModel.OnEntriesChanged += _ => notifiedCount++;
 
             _service.Reset();
             Assert.That(notifiedCount, Is.EqualTo(1), "エントリの消去は通知する。");
-            Assert.That(_viewModel.Entries.Value, Is.Empty);
+            Assert.That(_viewModel.Entries, Is.Empty);
 
             _service.Reset();
             Assert.That(notifiedCount, Is.EqualTo(1), "既に空なら通知しない。");
@@ -165,7 +163,7 @@ namespace SymphonyFramework.Tests
 
             await _service.LoadAsync(typeof(TestSaveData));
 
-            Assert.That(_viewModel.Entries.Value, Is.Empty);
+            Assert.That(_viewModel.Entries, Is.Empty);
         }
 
         /// <summary>
@@ -180,6 +178,29 @@ namespace SymphonyFramework.Tests
             _service.OnStateChanged += () => throw new InvalidOperationException("subscriber failure");
 
             Assert.DoesNotThrowAsync(async () => await _service.SaveAsync(typeof(TestSaveData)));
+        }
+
+        /// <summary> 読み直しでインスタンスが差し替わった場合は、表示値が同じでも通知する。 </summary>
+        [Test]
+        public async Task LoadAsync_ReplacedInstance_NotifiesEvenIfValuesAreSame()
+        {
+            await _service.LoadAsync(typeof(TestSaveData));
+            int notifiedCount = 0;
+            _viewModel.OnEntriesChanged += _ => notifiedCount++;
+
+            await _service.LoadAsync(typeof(TestSaveData));
+
+            Assert.That(notifiedCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 一覧の購読側が出した例外を、読み込みへ伝播させない。 </summary>
+        [Test]
+        public void OnEntriesChanged_SubscriberException_DoesNotFailOperation()
+        {
+            LogAssert.Expect(LogType.Exception, new Regex("entries failure"));
+            _viewModel.OnEntriesChanged += _ => throw new InvalidOperationException("entries failure");
+
+            Assert.DoesNotThrowAsync(async () => await _service.LoadAsync(typeof(TestSaveData)));
         }
     }
 }
