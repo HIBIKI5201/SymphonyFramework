@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## [7.9.2] - 2026-12-25
+Play Modeの終了時に、`OnDisable` や `OnDestroy` からの解除がエラーになる問題を直しました。
+
+### Fix
+
+- **`Fermata.Unregister`、`Fermata.RemovePauseChangedHandler`、`HUD.RemoveText` が、Play Modeの終了時に `NotInitializedException` を出す問題を直しました。** Frameworkはシーンの破棄より先に終了するため、`OnEnable` で登録して `OnDisable` で解除する基本の形でも出ていました。未初期化のときは、`Partitura.Unregister` と同じく何もしません。登録や状態の変更は、これまでどおり例外を投げます。
+- `Action Game Sample` をステージの途中で止めたときに出ていたエラーを無くしました。
+
 ## [7.9.1] - 2026-12-25
 `Action Game Sample` で、旗に歩いて触れてもクリアにならない問題を直しました。
 

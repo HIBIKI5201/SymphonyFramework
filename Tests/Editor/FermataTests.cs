@@ -85,6 +85,22 @@ namespace SymphonyFramework.Tests
                 Throws.TypeOf<NotInitializedException>());
         }
 
+        /// <summary> 終了処理から呼べるよう、未初期化での通知の解除は何もしない。 </summary>
+        [Test]
+        public void RemovePauseChangedHandler_NotInitialized_DoesNothing()
+        {
+            Assert.DoesNotThrow(() => Fermata.RemovePauseChangedHandler(_ => { }));
+            Assert.DoesNotThrow(() => Fermata.RemovePauseChangedHandler<IGameplayCategory>(_ => { }));
+        }
+
+        /// <summary> 未初期化でも、nullの指定は呼び出し側の誤りとして拒否する。 </summary>
+        [Test]
+        public void RemovePauseChangedHandler_NullBeforeInitialization_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(
+                () => Fermata.RemovePauseChangedHandler<IGameplayCategory>(null));
+        }
+
         /// <summary> 未初期化のカテゴリー情報取得は初期化前アクセスとして拒否する。 </summary>
         [Test]
         public void GetPauseInfo_NotInitialized_Throws()

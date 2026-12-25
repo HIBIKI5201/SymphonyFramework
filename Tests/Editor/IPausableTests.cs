@@ -41,6 +41,14 @@ namespace SymphonyFramework.Tests
             Fermata.ResetRuntimeState();
         }
 
+        /// <summary> 終了処理から呼べるよう、未初期化での登録解除は何もしない。 </summary>
+        [Test]
+        public void Unregister_NotInitialized_DoesNothing()
+        {
+            Assert.DoesNotThrow(() => Fermata.Unregister(new CountingPausable()));
+            Assert.Throws<System.ArgumentNullException>(() => Fermata.Unregister(null));
+        }
+
         /// <summary> 未初期化での登録は初期化前アクセスとして拒否する。 </summary>
         [Test]
         public void Register_NotInitialized_Throws()

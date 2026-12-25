@@ -105,11 +105,12 @@ namespace SymphonyFramework.FermataModule
         ///     全カテゴリーをまとめたポーズ状態の通知の購読を解除する。
         /// </summary>
         /// <param name="handler"> 購読時に渡した処理。 </param>
-        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <remarks> 未初期化の場合は何も登録されていないものとして扱い、何もしない。 </remarks>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         public static void RemovePauseChangedHandler(Action<bool> handler)
         {
-            EnsureInitialized().RemovePauseChangedHandler(handler);
+            // Play Modeの終了では、シーンの破棄より先にFrameworkが終わる。その後の解除は失敗ではない。
+            _service?.RemovePauseChangedHandler(handler);
         }
 
         /// <summary>
@@ -138,16 +139,18 @@ namespace SymphonyFramework.FermataModule
         /// </summary>
         /// <typeparam name="TCategory"> 対象のカテゴリー。 </typeparam>
         /// <param name="handler"> 購読時に渡した処理。 </param>
-        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <remarks> 未初期化の場合は何も登録されていないものとして扱い、何もしない。 </remarks>
         /// <exception cref="ArgumentNullException"> handlerがnullの場合。 </exception>
         /// <exception cref="ArgumentException"> TCategoryがinterfaceでない場合。 </exception>
         public static void RemovePauseChangedHandler<TCategory>(Action<bool> handler)
             where TCategory : IPausable
         {
-            FermataService service = EnsureInitialized();
+            if (handler == null) { throw new ArgumentNullException(nameof(handler)); }
+
             CategoryResolver.ValidateOperableCategory(typeof(TCategory), nameof(TCategory));
 
-            service.RemovePauseChangedHandler(typeof(TCategory), handler);
+            // Play Modeの終了では、シーンの破棄より先にFrameworkが終わる。その後の解除は失敗ではない。
+            _service?.RemovePauseChangedHandler(typeof(TCategory), handler);
         }
 
         /// <summary>
@@ -379,11 +382,14 @@ namespace SymphonyFramework.FermataModule
         ///     ポーズ状態の変更通知から解除する。
         /// </summary>
         /// <param name="pausable"> ポーズ通知を解除する対象。 </param>
-        /// <exception cref="NotInitializedException"> 初期化前に呼び出した場合。 </exception>
+        /// <remarks> 未初期化の場合は何も登録されていないものとして扱い、何もしない。 </remarks>
+        /// <exception cref="ArgumentNullException"> pausableがnullの場合。 </exception>
         public static void Unregister(IPausable pausable)
         {
-            // 登録時の通知処理を特定して除去できるServiceへ解除を委譲する。
-            EnsureInitialized().Unregister(pausable);
+            if (pausable == null) { throw new ArgumentNullException(nameof(pausable)); }
+
+            // Play Modeの終了では、シーンの破棄より先にFrameworkが終わる。その後の解除は失敗ではない。
+            _service?.Unregister(pausable);
         }
 
         #endregion
