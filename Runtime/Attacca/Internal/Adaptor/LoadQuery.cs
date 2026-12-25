@@ -84,6 +84,19 @@ namespace SymphonyFramework.AttaccaModule
             return Array.AsReadOnly(sceneDtos);
         }
 
+        /// <summary>
+        ///     進行中の切り替えから公開用のスナップショットを作る。
+        /// </summary>
+        /// <param name="entity"> 進行中の切り替え。 </param>
+        /// <returns> 作成したスナップショット。 </returns>
+        internal static StrettoInfo CreateInfo(CrossLoadEntity entity) =>
+            new(
+                entity.State,
+                entity.Progress,
+                entity.Order,
+                entity.FromSceneNames,
+                entity.ToSceneNames);
+
         #endregion
 
         #region 内部処理

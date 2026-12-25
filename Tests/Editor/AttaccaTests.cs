@@ -1,8 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using NUnit.Framework;
 
 using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.Exceptions;
 using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
@@ -40,6 +42,67 @@ namespace SymphonyFramework.Tests
             Awaitable<bool> unload = Attacca.UnloadAsync(new[] { "Title", "Field" });
 
             Assert.That(await unload, Is.False);
+        }
+
+        /// <summary>
+        ///     Suiteが保持中のシーンからの切り替えは、何も始めず失敗として返す。
+        /// </summary>
+        [Test]
+        public async Task CrossLoadAsync_PreviousHeldBySuite_ReturnsFalse()
+        {
+            Attacca.Initialize();
+            Attacca.CurrentSuiteRegistry.AddHolder("Field", "Town");
+
+            Awaitable<bool> crossLoad = Attacca.CrossLoadAsync("Field", "Title");
+
+            Assert.That(await crossLoad, Is.False);
+        }
+
+        /// <summary>
+        ///     未初期化のStrettoと、同じシーンへの切り替えを、処理の開始前に拒否する。
+        /// </summary>
+        [Test]
+        public void CrossLoadAsync_InvalidArguments_Throws()
+        {
+            Attacca.Initialize();
+
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync(default(Stretto)));
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync("Title", "Title"));
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync(null, "Title"));
+        }
+
+        /// <summary>
+        ///     段階を分けられない順序を、処理の開始前に拒否する。
+        /// </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.UnloadFirst)]
+        [TestCase(CrossLoadOrderEnum.Parallel)]
+        public void PrepareCrossLoadAsync_OrderWithoutStages_Throws(CrossLoadOrderEnum order)
+        {
+            Attacca.Initialize();
+
+            Assert.Throws<ArgumentException>(() => Attacca.PrepareCrossLoadAsync(
+                new Stretto(new Movimento("Title"), new Movimento("Field"), order)));
+        }
+
+        /// <summary>
+        ///     切り替えが無い間は、状態を取得できない。
+        /// </summary>
+        [Test]
+        public void TryGetStrettoInfo_NotRunning_ReturnsFalse()
+        {
+            Attacca.Initialize();
+
+            Assert.That(Attacca.TryGetStrettoInfo(out _), Is.False);
+        }
+
+        /// <summary>
+        ///     未初期化のAttaccaでは切り替えられない。
+        /// </summary>
+        [Test]
+        public void CrossLoadAsync_NotInitialized_Throws()
+        {
+            Assert.Throws<NotInitializedException>(() => Attacca.CrossLoadAsync("Title", "Field"));
         }
 
         /// <summary>

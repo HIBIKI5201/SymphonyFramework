@@ -17,7 +17,7 @@ namespace SymphonyFramework.AttaccaModule
     /// <summary>
     ///     Unity SceneManagerによるScene操作とルートObject初期化を担当する。
     /// </summary>
-    internal sealed class UnityLoader : ILoader
+    internal sealed class UnityLoader : ILoader, IDisposable
     {
         #region 外部向けAPI
 
@@ -66,9 +66,13 @@ namespace SymphonyFramework.AttaccaModule
         /// <inheritdoc />
         public async Task<bool> LoadSceneAsync(
             string sceneName,
+            bool isDormant,
             IProgress<float> progress,
             CancellationToken token)
         {
+            // Startより前に眠らせるため、ロードを始める前に対象として登録する。
+            if (isDormant) { ReserveSleep(sceneName); }
+
             // Application層のロード方式をAdditiveへ固定し、Single相当の整理はServiceで行う。
             AsyncOperation operation =
                 SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
@@ -76,6 +80,9 @@ namespace SymphonyFramework.AttaccaModule
             {
                 Logger.LogDirect(
                     $"[{nameof(UnityLoader)}] {sceneName} is not registered in Build Settings.", LogKindEnum.Error);
+
+                // 始まらなかったロードの予約を残すと、後の通常のロードまで眠らせてしまう。
+                _sleepReservations.Remove(sceneName);
                 return false;
             }
 
@@ -87,6 +94,9 @@ namespace SymphonyFramework.AttaccaModule
                     return !operation.isDone;
                 },
                 token);
+
+            // 名前の大文字小文字が違うなどで通知と結び付かなかった場合も、起きたままにしない。
+            if (_sleepReservations.Remove(sceneName)) { SleepScene(sceneName); }
 
             // Unityの完了通知後に最終進捗を保証し、実際のロード状態を結果にする。
             progress?.Report(1f);
@@ -119,7 +129,11 @@ namespace SymphonyFramework.AttaccaModule
 
             // Unityの完了通知後に最終進捗を保証し、実際にSceneが消えたことを結果にする。
             progress?.Report(1f);
-            return !TryGetLoadedScene(sceneName, out _);
+            if (TryGetLoadedScene(sceneName, out _)) { return false; }
+
+            // 眠ったまま消えたSceneの記録を、同名の次のSceneへ持ち越さない。
+            _dormantRoots.Remove(sceneName);
+            return true;
         }
 
         /// <inheritdoc />
@@ -152,9 +166,126 @@ namespace SymphonyFramework.AttaccaModule
             if (0 < initializeTasks.Count) { await Task.WhenAll(initializeTasks); }
         }
 
+        /// <inheritdoc />
+        public void SleepScene(string sceneName)
+        {
+            // ロード済みでないSceneには、眠らせる対象が存在しない。
+            if (!TryGetLoadedScene(sceneName, out Scene scene)) { return; }
+
+            Sleep(sceneName, scene);
+        }
+
+        /// <inheritdoc />
+        public void WakeScene(string sceneName)
+        {
+            if (!_dormantRoots.Remove(sceneName, out List<GameObject> roots)) { return; }
+
+            // 眠っている間に破棄されたルートObjectは飛ばす。
+            foreach (GameObject root in roots)
+            {
+                if (root != null) { root.SetActive(true); }
+            }
+        }
+
+        /// <inheritdoc />
+        public async Task WaitForAutoRegistrationAsync()
+        {
+            // OnEnableで予約された自動登録は、次のフレームのStartより前にまとめて反映される。
+            await UnityEngine.Awaitable.NextFrameAsync();
+        }
+
+        /// <inheritdoc />
+        public void CreateBridgeScene()
+        {
+            // 前回の切り替えが失敗して残っている場合は、それをそのまま使う。
+            if (IsLoadedScene(SceneManager.GetSceneByName(BRIDGE_SCENE_NAME))) { return; }
+
+            SceneManager.CreateScene(BRIDGE_SCENE_NAME);
+        }
+
+        /// <inheritdoc />
+        public async Task RemoveBridgeSceneAsync()
+        {
+            if (!TryGetLoadedScene(BRIDGE_SCENE_NAME, out _)) { return; }
+
+            await UnloadSceneAsync(BRIDGE_SCENE_NAME, null, CancellationToken.None);
+        }
+
+        /// <summary>
+        ///     Sceneロード通知の購読と、眠っているSceneの記録を破棄する。
+        /// </summary>
+        public void Dispose()
+        {
+            // sceneLoadedはstaticなため、Domain Reloadなしの次回Play Modeへ購読を持ち越さない。
+            if (_isSubscribed) { SceneManager.sceneLoaded -= SceneLoadedHandler; }
+
+            _isSubscribed = false;
+            _sleepReservations.Clear();
+            _dormantRoots.Clear();
+        }
+
         #endregion
 
         #region 内部処理
+
+        private const string BRIDGE_SCENE_NAME = "SymphonyFramework.CrossLoadBridge";
+
+        private readonly HashSet<string> _sleepReservations = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<GameObject>> _dormantRoots = new(StringComparer.Ordinal);
+        private bool _isSubscribed;
+
+        /// <summary>
+        ///     予約されたSceneを、StartとRenderより前に眠らせる。
+        /// </summary>
+        /// <param name="scene"> ロードされたScene。 </param>
+        /// <param name="mode"> ロード方式。 </param>
+        private void SceneLoadedHandler(Scene scene, LoadSceneMode mode)
+        {
+            // 予約の無いSceneは通常のロードであり、手を触れない。
+            if (!_sleepReservations.Remove(scene.name)) { return; }
+
+            Sleep(scene.name, scene);
+        }
+
+        /// <summary>
+        ///     次にロードされる指定Sceneを眠らせるよう予約する。
+        /// </summary>
+        /// <param name="sceneName"> シーン名。 </param>
+        private void ReserveSleep(string sceneName)
+        {
+            // 眠らせるロードを使わない間は、Unityのロード通知を購読しない。
+            if (!_isSubscribed)
+            {
+                SceneManager.sceneLoaded += SceneLoadedHandler;
+                _isSubscribed = true;
+            }
+
+            _sleepReservations.Add(sceneName);
+        }
+
+        /// <summary>
+        ///     アクティブなルートObjectだけを非アクティブにして記録する。
+        /// </summary>
+        /// <param name="sceneName"> 記録に使うシーン名。 </param>
+        /// <param name="scene"> 眠らせるScene。 </param>
+        private void Sleep(string sceneName, Scene scene)
+        {
+            // 2回眠らせると、元からアクティブだったかの記録が失われる。
+            if (_dormantRoots.ContainsKey(sceneName)) { return; }
+
+            List<GameObject> roots = new();
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.activeSelf) { roots.Add(root); }
+            }
+
+            // OnDisableの中から参照されても整合するよう、状態を変える前に記録を確定する。
+            _dormantRoots.Add(sceneName, roots);
+            foreach (GameObject root in roots)
+            {
+                if (root != null) { root.SetActive(false); }
+            }
+        }
 
         /// <summary>
         ///     ルートObjectへの依存注入と非同期初期化を文脈付きで実行する。

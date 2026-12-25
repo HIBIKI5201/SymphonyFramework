@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace SymphonyFramework.Samples.AttaccaSample
 {
-    /// <summary> Attaccaによる追加ロード、優先度に基づくActive Scene切り替え、ロード完了待機を実演する。 </summary>
+    /// <summary> Attaccaによる追加ロード、優先度に基づくActive Scene切り替え、ロード完了待機、順序を選べるシーンの切り替えを実演する。 </summary>
     public sealed class AttaccaSample_Controller : MonoBehaviour
     {
         private const string SCENE_A = "AttaccaSample_SceneA";
@@ -15,11 +15,20 @@ namespace SymphonyFramework.Samples.AttaccaSample
         private const int PRIORITY_A = 5;
         private const int PRIORITY_B = 10;
 
+        private static readonly CrossLoadOrderEnum[] ORDERS =
+        {
+            CrossLoadOrderEnum.LoadFirst,
+            CrossLoadOrderEnum.UnloadFirst,
+            CrossLoadOrderEnum.Parallel,
+            CrossLoadOrderEnum.Overlap,
+        };
+
         private readonly Queue<string> _commentaryLogs = new();
         private Vector2 _scrollPosition;
         private bool _isBusy;
         private float _sceneAProgress;
         private string _waitResult = "(not run)";
+        private CrossLoadOrderEnum _order = CrossLoadOrderEnum.LoadFirst;
 
         /// <summary> ロード完了通知を登録し、実況ログを開始する。 </summary>
         private void Start()
@@ -154,6 +163,105 @@ namespace SymphonyFramework.Samples.AttaccaSample
             }
         }
 
+        /// <summary> 選んだ順序で、ロード済みのシーンからもう片方へ切り替える。 </summary>
+        [ContextMenu("Cross Load")]
+        public async void CrossLoad()
+        {
+            if (_isBusy || !TryCreateStretto(out Stretto stretto)) { return; }
+
+            await RunCrossLoadStep(
+                $"{stretto.FromMovimento.SceneName} から {stretto.ToMovimento.SceneName} へ {stretto.Order} で切り替えます。",
+                () => Attacca.CrossLoadAsync(stretto, token: destroyCancellationToken));
+        }
+
+        /// <summary> もう片方のシーンを用意し、合図を待つ状態で止める。 </summary>
+        [ContextMenu("Prepare Cross Load")]
+        public async void PrepareCrossLoad()
+        {
+            if (_isBusy || !TryCreateStretto(out Stretto stretto)) { return; }
+
+            await RunCrossLoadStep(
+                $"{stretto.ToMovimento.SceneName} を用意します。LoadFirstでは、Enterを押すまで映らず動きません。",
+                () => Attacca.PrepareCrossLoadAsync(stretto, token: destroyCancellationToken));
+        }
+
+        /// <summary> 用意したシーンへ入れ替える。 </summary>
+        [ContextMenu("Enter Cross Load")]
+        public async void EnterCrossLoad()
+        {
+            if (_isBusy) { return; }
+
+            await RunCrossLoadStep("用意したシーンへ入れ替えます。", Attacca.EnterCrossLoadAsync);
+        }
+
+        /// <summary> 前のシーンをアンロードして切り替えを終える。 </summary>
+        [ContextMenu("Complete Cross Load")]
+        public async void CompleteCrossLoad()
+        {
+            if (_isBusy) { return; }
+
+            await RunCrossLoadStep("前のシーンをアンロードして、切り替えを終えます。", Attacca.CompleteCrossLoadAsync);
+        }
+
+        /// <summary> 切り替えを取り消し、前のシーンを続ける。 </summary>
+        [ContextMenu("Cancel Cross Load")]
+        public async void CancelCrossLoad()
+        {
+            if (_isBusy) { return; }
+
+            await RunCrossLoadStep("切り替えを取り消し、前のシーンを続けます。", Attacca.CancelCrossLoadAsync);
+        }
+
+        /// <summary> ロード済みのシーンを前、もう片方を次にした切り替えの内容を作る。 </summary>
+        /// <param name="stretto"> 作成した切り替えの内容。 </param>
+        /// <returns> どちらかのシーンがロード済みで、作成できた場合はtrue。 </returns>
+        private bool TryCreateStretto(out Stretto stretto)
+        {
+            Movimento sceneA = new(SCENE_A, PRIORITY_A);
+            Movimento sceneB = new(SCENE_B, PRIORITY_B);
+            if (Attacca.TryGetSceneInfo(SCENE_A, out _))
+            {
+                stretto = new Stretto(sceneA, sceneB, _order);
+                return true;
+            }
+
+            if (Attacca.TryGetSceneInfo(SCENE_B, out _))
+            {
+                stretto = new Stretto(sceneB, sceneA, _order);
+                return true;
+            }
+
+            AddCommentary("先にSceneAかSceneBをロードしてください。");
+            stretto = default;
+            return false;
+        }
+
+        /// <summary> 切り替えの操作を1つ実行し、結果を実況ログへ残す。 </summary>
+        /// <param name="commentary"> 実行前に表示する説明。 </param>
+        /// <param name="step"> 実行する操作。 </param>
+        private async Awaitable RunCrossLoadStep(string commentary, Func<Awaitable<bool>> step)
+        {
+            _isBusy = true;
+            AddCommentary(commentary);
+            try
+            {
+                AddCommentary(await step() ? "成功しました。" : "失敗しました。Consoleのログを確認してください。");
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+            {
+                // 用意していない段階の操作と、段階を分けられない順序は例外で知らされる。
+                AddCommentary(exception.Message);
+            }
+            catch (OperationCanceledException)
+            {
+                // サンプルのシーンを閉じた場合は、残す相手がいないため何もしない。
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
         /// <summary> シーン状態、操作ボタン、実況ログをIMGUIで描画する。 </summary>
         private void OnGUI()
         {
@@ -174,6 +282,7 @@ namespace SymphonyFramework.Samples.AttaccaSample
             GUILayout.Label("1. Load Scene BはSceneAより優先度が高いため、両方ロード済みだとBがActiveになります。");
             GUILayout.Label("2. Active Sceneをアンロードすると、残りの中で最も優先度が高いシーンへ自動的に切り替わります。");
             GUILayout.Label("3. Wait For Scene A LoadはWaitForLoadSceneAsyncでロード完了だけを待ちます。");
+            GUILayout.Label("4. Cross Loadは、ロード済みのシーンからもう片方へ、選んだ順序で切り替えます。");
             GUILayout.Space(8f);
 
             GUILayout.Label($"Active Scene : {SceneManager.GetActiveScene().name}");
@@ -199,6 +308,10 @@ namespace SymphonyFramework.Samples.AttaccaSample
             if (GUILayout.Button("Set Active B")) { SetActiveSceneB(); }
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(6f);
+
+            DrawCrossLoad();
+
             GUILayout.Space(10f);
             GUILayout.Label("Commentary Log");
             float logHeight = Mathf.Max(160f, innerRect.height * 0.32f);
@@ -206,6 +319,30 @@ namespace SymphonyFramework.Samples.AttaccaSample
             GUILayout.TextArea(BuildCommentaryText(), GUILayout.ExpandHeight(true));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        /// <summary> 切り替えの状態と操作ボタンを描画する。 </summary>
+        private void DrawCrossLoad()
+        {
+            GUILayout.Label(Attacca.TryGetStrettoInfo(out StrettoInfo info)
+                ? $"Cross Load | State: {info.State} | Order: {info.Order} | Progress: {info.Progress:P0}"
+                : $"Cross Load | (none) | Next Order: {_order}");
+
+            GUILayout.BeginHorizontal();
+            foreach (CrossLoadOrderEnum order in ORDERS)
+            {
+                if (GUILayout.Toggle(_order == order, order.ToString(), GUI.skin.button)) { _order = order; }
+            }
+
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Cross Load")) { CrossLoad(); }
+            if (GUILayout.Button("Prepare")) { PrepareCrossLoad(); }
+            if (GUILayout.Button("Enter")) { EnterCrossLoad(); }
+            if (GUILayout.Button("Complete")) { CompleteCrossLoad(); }
+            if (GUILayout.Button("Cancel")) { CancelCrossLoad(); }
+            GUILayout.EndHorizontal();
         }
 
         /// <summary> 指定シーンの公開状態スナップショットをラベル表示する。 </summary>

@@ -74,21 +74,7 @@ namespace SymphonyFramework.SuiteModule
                 return await RunLoad(tracked, progress, token);
             }
 
-            // 依存グラフの異常はアセットの記述誤りであり、部分的な実行層で走らせない。
-            if (!SuiteEntryReader.TryCreateLayers(
-                    entries,
-                    out IReadOnlyList<IReadOnlyList<string>> layers,
-                    out IReadOnlyList<string> errorDescriptions))
-            {
-                throw new SuitePlanException(suiteName, errorDescriptions);
-            }
-
-            SuiteLoadEntity entity = new(
-                suiteName,
-                assetInstanceId,
-                layers,
-                SuiteEntryReader.ReadPriorities(entries),
-                SuiteEntryReader.ReadPersistentSceneNames(entries));
+            SuiteLoadEntity entity = CreateEntity(suiteName, assetInstanceId, entries);
             _registry.Register(entity);
             entity.BeginLoading();
             NotifyStateChanged();
@@ -135,6 +121,172 @@ namespace SymphonyFramework.SuiteModule
             return await RunUnload(entity, progress, token);
         }
 
+        /// <summary>
+        ///     切り替えを始められる状態か検証し、ブロックの実行計画を返す。
+        /// </summary>
+        /// <param name="suiteName"> ブロック名。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
+        /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
+        /// <returns> 追跡中ならそのブロック、未追跡なら登録前の実行計画。 </returns>
+        /// <exception cref="SuitePlanException"> 依存グラフを解決できない場合。 </exception>
+        /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、または処理中の場合。 </exception>
+        internal SuiteLoadEntity GetOrCreatePlan(
+            string suiteName,
+            ulong assetInstanceId,
+            IReadOnlyList<SuiteEntry> entries)
+        {
+            return TryGetIdle(suiteName, assetInstanceId, out SuiteLoadEntity tracked)
+                ? tracked
+                : CreateEntity(suiteName, assetInstanceId, entries);
+        }
+
+        /// <summary>
+        ///     処理中でないことを検証し、追跡中のブロックを取得する。
+        /// </summary>
+        /// <param name="suiteName"> ブロック名。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
+        /// <param name="entity"> 追跡中のブロック。 </param>
+        /// <returns> 追跡中の場合はtrue。 </returns>
+        /// <exception cref="InvalidOperationException"> 同名の別アセットが追跡中、または処理中の場合。 </exception>
+        internal bool TryGetIdle(string suiteName, ulong assetInstanceId, out SuiteLoadEntity entity)
+        {
+            if (!_registry.TryGet(suiteName, out entity)) { return false; }
+
+            EnsureSameAsset(entity, suiteName, assetInstanceId);
+            if (_pendingLoads.ContainsKey(suiteName) || _pendingUnloads.ContainsKey(suiteName))
+            {
+                throw new InvalidOperationException(
+                    $"Suite {suiteName} はロード中またはアンロード中のため切り替えられません。完了後に呼び出してください。");
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     ブロックを片付けたときに、実際に消えるシーンを求める。
+        /// </summary>
+        /// <param name="entity"> 追跡中のブロック。 </param>
+        /// <returns> 消えるシーン名。依存順。 </returns>
+        internal IReadOnlyList<string> GetReleasedSceneNames(SuiteLoadEntity entity)
+        {
+            List<string> sceneNames = new();
+            foreach (IReadOnlyList<string> layer in entity.Layers)
+            {
+                foreach (string sceneName in layer)
+                {
+                    if (_registry.IsHeldOnlyBy(sceneName, entity.SuiteName)
+                        && !_registry.IsExternallyHeld(sceneName)
+                        && !entity.IsPersistent(sceneName)
+                        && _loader.IsSceneLoaded(sceneName))
+                    {
+                        sceneNames.Add(sceneName);
+                    }
+                }
+            }
+
+            return sceneNames;
+        }
+
+        /// <summary>
+        ///     ブロックの全シーンを依存順に眠らせてロードし、完了状態へ進めずに止める。
+        /// </summary>
+        /// <param name="entity"> <see cref="GetOrCreatePlan" /> が返したブロック。 </param>
+        /// <param name="progress"> ブロック全体の進捗の通知先。 </param>
+        /// <returns> 全シーンをロードできた場合はtrue。 </returns>
+        /// <remarks>
+        ///     Unityのロードは中断できないため、トークンを受け取らない。
+        ///     成功後は <see cref="FinishHeldBlock" /> で完了させるか、<see cref="UnloadBlock" /> で片付ける。
+        /// </remarks>
+        internal async Task<bool> LoadHeldBlock(SuiteLoadEntity entity, IProgress<float> progress)
+        {
+            if (!_registry.TryGet(entity.SuiteName, out _)) { _registry.Register(entity); }
+
+            // 途中で失敗して片付けるときに利用側のシーンを消さないよう、全段階の持ち主を先に記録する。
+            foreach (IReadOnlyList<string> layer in entity.Layers)
+            {
+                foreach (string sceneName in layer)
+                {
+                    if (!_registry.IsHeldByAnyBlock(sceneName) && _loader.IsSceneLoaded(sceneName))
+                    {
+                        _registry.MarkExternallyHeld(sceneName);
+                    }
+
+                    _registry.AddHolder(sceneName, entity.SuiteName);
+                }
+            }
+
+            entity.BeginLoading();
+            NotifyStateChanged();
+
+            int completedSceneCount = 0;
+            foreach (IReadOnlyList<string> layer in entity.Layers)
+            {
+                List<Movimento> requests = new(layer.Count);
+                foreach (string sceneName in layer)
+                {
+                    if (!_loader.IsSceneLoaded(sceneName))
+                    {
+                        requests.Add(new Movimento(sceneName, entity.GetPriority(sceneName)));
+                    }
+                }
+
+                if (0 < requests.Count)
+                {
+                    int layerBaseCount = completedSceneCount;
+                    IProgress<float> layerProgress = new BlockProgress(
+                        value => ReportBlockProgress(
+                            entity,
+                            progress,
+                            layerBaseCount + (value * requests.Count),
+                            entity.SceneCount));
+                    if (!await _loader.LoadHeldScenesAsync(requests, layerProgress))
+                    {
+                        NotifyStateChanged();
+                        return false;
+                    }
+                }
+
+                completedSceneCount += layer.Count;
+                ReportBlockProgress(entity, progress, completedSceneCount, entity.SceneCount);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     止めておいたブロックを、依存の段階順に起こして初期化する。
+        /// </summary>
+        /// <param name="entity"> <see cref="LoadHeldBlock" /> へ渡したブロック。 </param>
+        /// <param name="heldSceneNames"> <see cref="LoadHeldBlock" /> がロードしたシーン名。 </param>
+        /// <returns> 初期化の完了までを表すTask。 </returns>
+        internal async Task FinishHeldBlock(
+            SuiteLoadEntity entity,
+            IReadOnlyCollection<string> heldSceneNames)
+        {
+            HashSet<string> held = new(heldSceneNames, StringComparer.Ordinal);
+            foreach (IReadOnlyList<string> layer in entity.Layers)
+            {
+                List<Movimento> requests = new(layer.Count);
+                foreach (string sceneName in layer)
+                {
+                    if (held.Contains(sceneName))
+                    {
+                        requests.Add(new Movimento(sceneName, entity.GetPriority(sceneName)));
+                        continue;
+                    }
+
+                    // 以前の切り替えでアンロードに失敗し、眠ったまま残っている場合がある。
+                    _loader.WakeScene(sceneName);
+                }
+
+                // 先の段階の初期化が終わってから、それに依存する段階を起こす。
+                if (0 < requests.Count) { await _loader.FinishHeldScenesAsync(requests); }
+            }
+
+            entity.CompleteLoading();
+            NotifyStateChanged();
+        }
+
         #endregion
 
         #region 内部処理
@@ -147,6 +299,36 @@ namespace SymphonyFramework.SuiteModule
 
         private readonly Dictionary<string, Task<bool>> _pendingUnloads =
             new(StringComparer.Ordinal);
+
+        /// <summary>
+        ///     エントリ一覧を検証し、未追跡のブロックの実行計画を作る。
+        /// </summary>
+        /// <param name="suiteName"> ブロック名。 </param>
+        /// <param name="assetInstanceId"> 由来するアセットの識別番号。 </param>
+        /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
+        /// <returns> 登録前のブロック。 </returns>
+        /// <exception cref="SuitePlanException"> 依存グラフを解決できない場合。 </exception>
+        private static SuiteLoadEntity CreateEntity(
+            string suiteName,
+            ulong assetInstanceId,
+            IReadOnlyList<SuiteEntry> entries)
+        {
+            // 依存グラフの異常はアセットの記述誤りであり、部分的な実行層で走らせない。
+            if (!SuiteEntryReader.TryCreateLayers(
+                    entries,
+                    out IReadOnlyList<IReadOnlyList<string>> layers,
+                    out IReadOnlyList<string> errorDescriptions))
+            {
+                throw new SuitePlanException(suiteName, errorDescriptions);
+            }
+
+            return new SuiteLoadEntity(
+                suiteName,
+                assetInstanceId,
+                layers,
+                SuiteEntryReader.ReadPriorities(entries),
+                SuiteEntryReader.ReadPersistentSceneNames(entries));
+        }
 
         /// <summary>
         ///     ロード処理を実行中として登録し、完了後に解除する。

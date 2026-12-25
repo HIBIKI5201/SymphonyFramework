@@ -124,6 +124,8 @@ namespace SymphonyFramework.AttaccaModule
             // 名前が無い要求はMovimentoを生成せず、登録失敗として返す既存契約を維持する。
             if (string.IsNullOrWhiteSpace(sceneName)) { return false; }
 
+            if (IsInCrossLoad(sceneName)) { return false; }
+
             return _service.TryRegisterLoadedScene(
                 new Movimento(sceneName, priority));
         }
@@ -147,6 +149,7 @@ namespace SymphonyFramework.AttaccaModule
             // 同期的に引数を検証してから、指定トークンをServiceの全待機処理へ伝播する。
             EnsureInitialized();
             ValidateMovimento(movimento, nameof(movimento));
+            if (IsBlockedByCrossLoad(movimento.SceneName, mode)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
@@ -178,6 +181,8 @@ namespace SymphonyFramework.AttaccaModule
 
             // 公開引数をMovimentoへ変換し、指定トークンをServiceへそのまま渡す。
             Movimento request = new(sceneName, priority);
+            if (IsBlockedByCrossLoad(sceneName, mode)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
+
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScene(
                     request,
@@ -204,6 +209,11 @@ namespace SymphonyFramework.AttaccaModule
             // 全入力を同期検証してから、指定トークンを各ロードと集約待機へ伝播する。
             EnsureInitialized();
             ValidateMovimenti(movimenti);
+            foreach (Movimento movimento in movimenti)
+            {
+                if (IsInCrossLoad(movimento.SceneName)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
+            }
+
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _service.LoadScenes(movimenti, progress, token));
         }
@@ -225,6 +235,7 @@ namespace SymphonyFramework.AttaccaModule
         {
             EnsureInitialized();
             ValidateSceneNames(sceneNames);
+            if (IsAnyInCrossLoad(sceneNames)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             // 同じ既定優先度を持つMovimentoへ変換し、入力順を維持してServiceへ渡す。
             Movimento[] requests = new Movimento[sceneNames.Length];
@@ -259,6 +270,8 @@ namespace SymphonyFramework.AttaccaModule
                 throw new ArgumentException("シーン名を指定してください。", nameof(sceneName));
             }
 
+            if (IsInCrossLoad(sceneName)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
+
             // Suiteが保持中のシーンは、何もアンロードせず失敗として返す。
             if (IsHeldBySuite(sceneName)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
@@ -287,6 +300,8 @@ namespace SymphonyFramework.AttaccaModule
             // 全入力を同期検証してから、指定トークンを各アンロードと集約待機へ伝播する。
             EnsureInitialized();
             ValidateSceneNames(sceneNames);
+
+            if (IsAnyInCrossLoad(sceneNames)) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             // 一部だけアンロードして状態を半端にしないよう、全件を開始前に確かめる。
             bool anyHeld = false;
@@ -352,6 +367,7 @@ namespace SymphonyFramework.AttaccaModule
         private static LoadService _service;
         private static LoadQuery _query;
         private static LoadViewModel _viewModel;
+        private static UnityLoader _loader;
 
         /// <summary> Attaccaが初期化済みかどうか。 </summary>
         internal static bool IsInitialized =>
@@ -359,7 +375,8 @@ namespace SymphonyFramework.AttaccaModule
             && _registry != null
             && _query != null
             && _viewModel != null
-            && IsSuiteInitialized;
+            && IsSuiteInitialized
+            && IsCrossLoadInitialized;
 
         /// <summary> Compositionが所有する現在のScene Load ViewModel。 </summary>
         internal static LoadViewModel CurrentViewModel => _viewModel;
@@ -374,10 +391,12 @@ namespace SymphonyFramework.AttaccaModule
 
             // Composition Rootで依存を生成し、Command、Query、ViewModelへ同じRegistryを共有する。
             _registry = new LoadRegistry();
-            _service = new LoadService(_registry, new UnityLoader());
+            _loader = new UnityLoader();
+            _service = new LoadService(_registry, _loader);
             _query = new LoadQuery(_registry);
             _viewModel = new LoadViewModel(_query, _service);
             InitializeSuite();
+            InitializeCrossLoad();
         }
 
         /// <summary>
@@ -386,11 +405,14 @@ namespace SymphonyFramework.AttaccaModule
         internal static void ResetRuntimeState()
         {
             // Suiteはシーン操作を土台にするため、先に解放する。
+            ResetCrossLoadState();
             ResetSuiteState();
 
             // 購読を先に解除してから追跡状態を消し、Compositionの参照をすべて切る。
             _viewModel?.Dispose();
             _registry?.Clear();
+            _loader?.Dispose();
+            _loader = null;
             _viewModel = null;
             _query = null;
             _service = null;

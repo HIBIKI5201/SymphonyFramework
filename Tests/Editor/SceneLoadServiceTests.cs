@@ -306,6 +306,7 @@ namespace SymphonyFramework.Tests
             /// <inheritdoc />
             public Task<bool> LoadSceneAsync(
                 string sceneName,
+                bool isDormant,
                 IProgress<float> progress,
                 CancellationToken token)
             {
@@ -361,6 +362,21 @@ namespace SymphonyFramework.Tests
             {
                 return Task.CompletedTask;
             }
+
+            /// <inheritdoc />
+            public void SleepScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public void WakeScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public Task WaitForAutoRegistrationAsync() => Task.CompletedTask;
+
+            /// <inheritdoc />
+            public void CreateBridgeScene() { }
+
+            /// <inheritdoc />
+            public Task RemoveBridgeSceneAsync() => Task.CompletedTask;
         }
 
         /// <summary> observerを同じ呼び出しスタックで実行するテスト用進捗通知。 </summary>

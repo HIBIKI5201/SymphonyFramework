@@ -153,6 +153,8 @@ namespace SymphonyFramework.AttaccaModule
             if (hasTrackedScene
                 && _loader.TryGetLoadedScene(request.SceneName, out _))
             {
+                // 切り替えの失敗で眠ったまま残ったSceneを、ロード済みとして返す前に起こす。
+                _loader.WakeScene(request.SceneName);
                 if (_registry.ActiveScenePriority <= trackedEntity.Priority) { TrySetActiveScene(request.SceneName); }
 
                 // 既にロード済みでも、完了待ちcallbackは一度だけ解放する。
@@ -178,42 +180,8 @@ namespace SymphonyFramework.AttaccaModule
             // Unityに存在しない古い追跡は削除してから、新しいロード状態を登録する。
             if (hasTrackedScene && _registry.Remove(request.SceneName)) { NotifyStateChanged(); }
 
-            LoadEntity entity = _registry.StartLoading(request);
-            NotifyStateChanged();
-
-            // Unityの進捗をEntityと呼び出し側へ同じタイミングで反映する。
-            SceneProgress serviceProgress = new(
-                value =>
-                {
-                    if (entity.ReportProgress(value)) { NotifyStateChanged(); }
-
-                    progress?.Report(value);
-                });
-
-            bool isLoadSuccess;
-            try
-            {
-                // 指定トークンをUnity処理のフレーム待機へ伝播し、キャンセル時は例外をそのまま返す。
-                isLoadSuccess = await _loader.LoadSceneAsync(
-                    request.SceneName,
-                    serviceProgress,
-                    token);
-            }
-            catch
-            {
-                // 例外やキャンセルで未完了のEntityを追跡へ残さず、元の例外を維持する。
-                _registry.Remove(request.SceneName);
-                NotifyStateChanged();
-                throw;
-            }
-
-            // Unityが失敗を返した場合も、未完了のEntityを追跡へ残さない。
-            if (!isLoadSuccess)
-            {
-                _registry.Remove(request.SceneName);
-                NotifyStateChanged();
-                return false;
-            }
+            LoadEntity entity = await RunSceneLoad(request, false, progress, token);
+            if (entity == null) { return false; }
 
             // Single相当では対象Sceneを先に確保してから、指定トークンで他Sceneの整理完了を待つ。
             if (mode == LoadSceneMode.Single) { await ResetScene(request.SceneName, token); }
@@ -230,6 +198,53 @@ namespace SymphonyFramework.AttaccaModule
             await _loader.InitializeRootObjectsAsync(request.SceneName);
             return true;
         }
+
+        /// <summary>
+        ///     Sceneをロードし、完了状態へ進めずに止める。
+        /// </summary>
+        /// <param name="request"> ロード対象と優先度。Unityに未ロードであること。 </param>
+        /// <param name="isDormant"> ルートObjectを眠らせておく場合はtrue。 </param>
+        /// <param name="progress"> 進捗の通知先。 </param>
+        /// <returns> ロードに成功した場合はtrue。 </returns>
+        /// <remarks>
+        ///     Unityのロードは中断できないため、トークンを受け取らない。
+        ///     成功後は <see cref="FinishHeldScene" /> で完了させるか、<see cref="UnloadScene" /> で片付ける。
+        /// </remarks>
+        internal async Task<bool> LoadHeldScene(
+            Movimento request,
+            bool isDormant,
+            IProgress<float> progress)
+        {
+            ValidateRequest(request, nameof(request));
+            return await RunSceneLoad(request, isDormant, progress, CancellationToken.None) != null;
+        }
+
+        /// <summary>
+        ///     止めておいたSceneを起こし、完了通知と初期化まで進める。
+        /// </summary>
+        /// <param name="request"> <see cref="LoadHeldScene" /> へ渡したロード対象。 </param>
+        /// <returns> 初期化の完了までを表すTask。 </returns>
+        /// <exception cref="InitializationException"> 依存注入または非同期初期化に失敗した場合。 </exception>
+        internal async Task FinishHeldScene(Movimento request)
+        {
+            // 起こすと積まれる自動登録が反映されてから、同じScene内のサービスも注入できるようにする。
+            _loader.WakeScene(request.SceneName);
+            await _loader.WaitForAutoRegistrationAsync();
+
+            // 待機中に追跡が外れていても、Unityの実状態に合わせて完了状態へ確定する。
+            _registry.RegisterLoaded(request);
+            NotifyStateChanged();
+
+            _registry.TakeLoadedAction(request.SceneName)?.Invoke();
+            await _loader.InitializeRootObjectsAsync(request.SceneName);
+        }
+
+        /// <summary>
+        ///     眠っているSceneを起こす。
+        /// </summary>
+        /// <param name="sceneName"> シーン名。 </param>
+        /// <remarks> 眠っていない場合は何もしない。 </remarks>
+        internal void WakeScene(string sceneName) => _loader.WakeScene(sceneName);
 
         /// <summary>
         ///     指定した複数Sceneをロードする。
@@ -532,6 +547,58 @@ namespace SymphonyFramework.AttaccaModule
 
         private readonly LoadRegistry _registry;
         private readonly ILoader _loader;
+
+        /// <summary>
+        ///     追跡を始めてUnityのロードを実行し、失敗時は追跡から外す。
+        /// </summary>
+        /// <param name="request"> ロード対象と優先度。 </param>
+        /// <param name="isDormant"> ルートObjectを眠らせておく場合はtrue。 </param>
+        /// <param name="progress"> 進捗の通知先。 </param>
+        /// <param name="token"> 処理を中断するトークン。 </param>
+        /// <returns> ロード中の状態を保ったEntity。ロードに失敗した場合はnull。 </returns>
+        private async Task<LoadEntity> RunSceneLoad(
+            Movimento request,
+            bool isDormant,
+            IProgress<float> progress,
+            CancellationToken token)
+        {
+            LoadEntity entity = _registry.StartLoading(request);
+            NotifyStateChanged();
+
+            // Unityの進捗をEntityと呼び出し側へ同じタイミングで反映する。
+            SceneProgress serviceProgress = new(
+                value =>
+                {
+                    if (entity.ReportProgress(value)) { NotifyStateChanged(); }
+
+                    progress?.Report(value);
+                });
+
+            bool isLoadSuccess;
+            try
+            {
+                // 指定トークンをUnity処理のフレーム待機へ伝播し、キャンセル時は例外をそのまま返す。
+                isLoadSuccess = await _loader.LoadSceneAsync(
+                    request.SceneName,
+                    isDormant,
+                    serviceProgress,
+                    token);
+            }
+            catch
+            {
+                // 例外やキャンセルで未完了のEntityを追跡へ残さず、元の例外を維持する。
+                _registry.Remove(request.SceneName);
+                NotifyStateChanged();
+                throw;
+            }
+
+            if (isLoadSuccess) { return entity; }
+
+            // Unityが失敗を返した場合も、未完了のEntityを追跡へ残さない。
+            _registry.Remove(request.SceneName);
+            NotifyStateChanged();
+            return null;
+        }
 
         /// <summary>
         ///     指定したSceneだけを残し、それ以外をアンロードする。
