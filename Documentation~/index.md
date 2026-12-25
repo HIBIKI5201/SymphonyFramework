@@ -123,7 +123,7 @@ Assets/
 - `SceneLoadConfig.asset`: 再生開始時のシーン初期化
 - `AudioConfig.asset`: AudioMixerとグループ設定
 
-asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。
+asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。旧名（`ServiceLocator`など）を使っている間は`SymphonyFramework.Obsolete`も追加してください。
 
 ## 解説動画とドキュメントの使い分け
 

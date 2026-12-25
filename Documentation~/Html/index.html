@@ -788,7 +788,7 @@ tbody tr:hover td { background: var(--surface-hover); }
    └─ SymphonyFramework.Enum.asmdef</code></pre></div>
 <p>主な設定場所:</p>
 <ul><li><code>Window &gt; SymphonyFramework &gt; Setup</code>: 使う機能の選択</li><li><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code>: 各機能の状態確認とenum生成</li><li><code>Project Settings &gt; SymphonyFramework</code>: Debug HUD Shortcut、アセット保護、Partituraのログ設定</li><li><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>: セーブデータローダーの選択と、Manuscriptパネルで管理する型の選択</li><li><code>SceneLoadConfig.asset</code>: 再生開始時のシーン初期化</li><li><code>AudioConfig.asset</code>: AudioMixerとグループ設定</li></ul>
-<p>asmdefを使うゲーム側コードは<code>SymphonyFramework</code>を参照してください。自動生成enumを直接使う場合だけ<code>SymphonyFramework.Enum</code>も追加します。</p>
+<p>asmdefを使うゲーム側コードは<code>SymphonyFramework</code>を参照してください。自動生成enumを直接使う場合だけ<code>SymphonyFramework.Enum</code>も追加します。旧名（<code>ServiceLocator</code>など）を使っている間は<code>SymphonyFramework.Obsolete</code>も追加してください。</p>
 <h2 id="解説動画とドキュメントの使い分け">解説動画とドキュメントの使い分け<a class="heading-anchor" href="#解説動画とドキュメントの使い分け" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>Symphony Framework では、<strong>解説動画</strong> と <strong>このドキュメント</strong> で役割を分けています。</p>
 <div class="table-scroll"><table><thead><tr><th>媒体</th><th>向いている用途</th><th>主に扱う内容</th></tr></thead><tbody><tr><td><strong>解説動画</strong>（2〜3分/本）</td><td>全体の流れや概念を短時間で掴む</td><td>課題の背景、音楽用語のコンセプト、図解による動作イメージ</td></tr><tr><td><strong>ドキュメント</strong>（このサイト）</td><td>実装中に必要な仕様を10秒で引いて解決する</td><td>使い分け判断表、全公開API・例外仕様、実践レシピ、逆引きトラブルシュート</td></tr></tbody></table></div>

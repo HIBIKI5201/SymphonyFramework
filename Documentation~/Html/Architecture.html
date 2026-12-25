@@ -737,7 +737,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h1 id="symphony-frameworkの構成">Symphony Frameworkの構成</h1>
 <p>この文書は、利用側のコードから見たパッケージの構成です。どのアセンブリを参照し、どの型を入口にし、何が自動で動くかをまとめています。モジュールごとの使い方は<a href="index.html">Modules/</a>を参照してください。</p>
 <h2 id="アセンブリ">アセンブリ<a class="heading-anchor" href="#アセンブリ" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<div class="table-scroll"><table><thead><tr><th>アセンブリ</th><th>内容</th><th>利用側からの参照</th></tr></thead><tbody><tr><td><code>SymphonyFramework</code></td><td>Runtime API、Component、設定型、Utility</td><td>参照する</td></tr><tr><td><code>SymphonyFramework.Enum</code></td><td>プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（<code>IPausable</code> 継承のため <code>SymphonyFramework</code> を片方向参照）</td><td>生成物を使う場合だけ参照する</td></tr><tr><td><code>SymphonyFramework.Core</code></td><td>RuntimeとEditorが共有する定数と基盤</td><td>通常は不要</td></tr><tr><td><code>SymphonyFramework.Editor</code></td><td>設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない</td><td>Editor用asmdefから必要なときだけ</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>アセンブリ</th><th>内容</th><th>利用側からの参照</th></tr></thead><tbody><tr><td><code>SymphonyFramework</code></td><td>Runtime API、Component、設定型、Utility</td><td>参照する</td></tr><tr><td><code>SymphonyFramework.Enum</code></td><td>プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（<code>IPausable</code> 継承のため <code>SymphonyFramework</code> を片方向参照）</td><td>生成物を使う場合だけ参照する</td></tr><tr><td><code>SymphonyFramework.Obsolete</code></td><td>旧名の Facade からの転送だけを持つ。8.0.0 で削除</td><td>旧名を使っている間だけ参照する</td></tr><tr><td><code>SymphonyFramework.Core</code></td><td>RuntimeとEditorが共有する定数と基盤</td><td>通常は不要</td></tr><tr><td><code>SymphonyFramework.Editor</code></td><td>設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない</td><td>Editor用asmdefから必要なときだけ</td></tr></tbody></table></div>
 <p>Runtimeのコードから<code>SymphonyFramework.Editor</code>や<code>SymphonyFramework.Enum</code>を参照しないでください。</p>
 <h2 id="パッケージのディレクトリ">パッケージのディレクトリ<a class="heading-anchor" href="#パッケージのディレクトリ" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-text">SymphonyFramework/
@@ -752,7 +752,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 │  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
 │  ├─ Manuscript/          Manuscript（セーブ）
-│  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
+│  ├─ Obsolete/            旧名からの転送（SymphonyFramework.Obsolete アセンブリ）。8.0.0 で削除
 │  ├─ Partitura/           Partitura（Service Locator）
 │  ├─ Sonority/            Sonority（AudioSourceと音量）
 │  ├─ Suite/               Suiteの型と内部実装（操作の入口は Attacca）
