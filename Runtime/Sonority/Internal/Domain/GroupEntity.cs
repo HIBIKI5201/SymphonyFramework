@@ -1,14 +1,11 @@
 ﻿using System;
 
-using UnityEngine;
-using UnityEngine.Audio;
-
 namespace SymphonyFramework.SonorityModule
 {
     /// <summary>
-    ///     AudioMixerグループ単位の再生設定と音量変換規則を保持する。
+    ///     AudioMixerグループ単位の音量変換規則を保持する。
     /// </summary>
-    /// <remarks> グループ名を同一性とし、GameObjectの生成や破棄には関与しない。 </remarks>
+    /// <remarks> グループ名を同一性とし、Unityのオブジェクトには関与しない。 </remarks>
     internal sealed class GroupEntity
     {
         #region 外部向けAPI
@@ -20,16 +17,12 @@ namespace SymphonyFramework.SonorityModule
         ///     グループ名と再生設定を指定して生成する。
         /// </summary>
         /// <param name="groupName"> AudioMixer内のグループ名。 </param>
-        /// <param name="group"> 対応するAudioMixerGroup。 </param>
-        /// <param name="source"> グループの再生を担当するAudioSource。 </param>
         /// <param name="exposedVolumeParameterName"> 音量制御に使用する公開パラメーター名。 </param>
         /// <param name="originalVolumeDecibel">
         ///     AudioMixerから取得した初期音量。公開パラメーターが無い場合はnull。
         /// </param>
         internal GroupEntity(
             string groupName,
-            AudioMixerGroup group,
-            AudioSource source,
             string exposedVolumeParameterName,
             float? originalVolumeDecibel)
         {
@@ -39,22 +32,14 @@ namespace SymphonyFramework.SonorityModule
                 throw new ArgumentException("オーディオグループ名を指定してください。", nameof(groupName));
             }
 
-            // Mixerのグループ、Source、公開パラメーター名、初期dB値の対応を固定する。
+            // グループ名、公開パラメーター名、初期dB値の対応を固定する。
             GroupName = groupName;
-            Group = group;
-            Source = source;
             ExposedVolumeParameterName = exposedVolumeParameterName;
             OriginalVolumeDecibel = originalVolumeDecibel;
         }
 
         /// <summary> このエントリの同一性を表すグループ名。 </summary>
         internal string GroupName { get; }
-
-        /// <summary> 対応するAudioMixerGroup。 </summary>
-        internal AudioMixerGroup Group { get; }
-
-        /// <summary> グループの再生を担当するAudioSource。 </summary>
-        internal AudioSource Source { get; }
 
         /// <summary> 音量制御に使用する公開パラメーター名。 </summary>
         internal string ExposedVolumeParameterName { get; }

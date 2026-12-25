@@ -16,7 +16,7 @@ namespace SymphonyFramework.Tests
         /// <param name="groupName"> グループ名。 </param>
         /// <returns> 検証用のエントリ。 </returns>
         private static GroupEntity CreateEntity(string groupName) =>
-            new(groupName, null, null, $"{groupName}Volume", 0f);
+            new(groupName, $"{groupName}Volume", 0f);
 
         /// <summary> 生成直後は未構築で空である。 </summary>
         [Test]

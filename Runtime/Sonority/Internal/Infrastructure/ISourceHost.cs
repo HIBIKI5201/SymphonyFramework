@@ -5,7 +5,7 @@ namespace SymphonyFramework.SonorityModule
     /// <summary>
     ///     AudioSourceと所有オブジェクトの寿命を扱う。
     /// </summary>
-    /// <remarks> ApplicationからシーンをまたぐUnityオブジェクトの生成と破棄を分離する。 </remarks>
+    /// <remarks> 出力の処理から、シーンをまたぐUnityオブジェクトの生成と破棄を分離する。 </remarks>
     internal interface ISourceHost
     {
         #region 外部向けAPI

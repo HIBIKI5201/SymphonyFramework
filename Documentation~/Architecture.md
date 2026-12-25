@@ -52,7 +52,7 @@ SymphonyFramework/
 | [Attacca](./Modules/Attacca.md) | `Attacca` | `IInitializeAsync` |
 | [Suite](./Modules/Suite.md)（Attaccaの機能） | `Attacca` | `SuiteAsset`（アセットとして作る） |
 | [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `Content`、`LoaderStrategy` |
-| [Sonority](./Modules/Sonority.md) | `Sonority` | なし |
+| [Sonority](./Modules/Sonority.md) | `Sonority` | `IAudioOutputPort`（音を鳴らす仕組みを差し替える場合だけ） |
 | [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable`とその派生カテゴリー |
 
 照会APIが返す`RegistrationInfo`、`LoadInfo`、`SuiteInfo`、`EntryInfo`、`Info`は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。

@@ -16,7 +16,7 @@ namespace SymphonyFramework.Tests
         /// <param name="originalVolumeDecibel"> AudioMixerから取得した初期音量。 </param>
         /// <returns> 検証用のエントリ。 </returns>
         private static GroupEntity CreateEntity(float? originalVolumeDecibel) =>
-            new("BGM", null, null, "BGMVolume", originalVolumeDecibel);
+            new("BGM", "BGMVolume", originalVolumeDecibel);
 
         /// <summary> 生成時の値をそのまま公開する。 </summary>
         [Test]
@@ -34,9 +34,9 @@ namespace SymphonyFramework.Tests
         public void Constructor_EmptyGroupName_Throws()
         {
             Assert.Throws<ArgumentException>(
-                () => new GroupEntity(null, null, null, "BGMVolume", 0f));
+                () => new GroupEntity(null, "BGMVolume", 0f));
             Assert.Throws<ArgumentException>(
-                () => new GroupEntity(string.Empty, null, null, "BGMVolume", 0f));
+                () => new GroupEntity(string.Empty, "BGMVolume", 0f));
         }
 
         /// <summary> 割合1は初期音量そのものになる。 </summary>
