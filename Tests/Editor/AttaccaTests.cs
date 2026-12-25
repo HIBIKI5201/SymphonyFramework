@@ -1,8 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using NUnit.Framework;
 
 using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.Exceptions;
 using SymphonyFramework.SuiteModule;
 
 using UnityEngine;
@@ -40,6 +42,42 @@ namespace SymphonyFramework.Tests
             Awaitable<bool> unload = Attacca.UnloadAsync(new[] { "Title", "Field" });
 
             Assert.That(await unload, Is.False);
+        }
+
+        /// <summary>
+        ///     Suiteが保持中のシーンからの切り替えは、何も始めず失敗として返す。
+        /// </summary>
+        [Test]
+        public async Task CrossLoadAsync_PreviousHeldBySuite_ReturnsFalse()
+        {
+            Attacca.Initialize();
+            Attacca.CurrentSuiteRegistry.AddHolder("Field", "Town");
+
+            Awaitable<bool> crossLoad = Attacca.CrossLoadAsync("Field", "Title");
+
+            Assert.That(await crossLoad, Is.False);
+        }
+
+        /// <summary>
+        ///     未初期化のStrettoと、同じシーンへの切り替えを、処理の開始前に拒否する。
+        /// </summary>
+        [Test]
+        public void CrossLoadAsync_InvalidArguments_Throws()
+        {
+            Attacca.Initialize();
+
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync(default(Stretto)));
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync("Title", "Title"));
+            Assert.Throws<ArgumentException>(() => Attacca.CrossLoadAsync(null, "Title"));
+        }
+
+        /// <summary>
+        ///     未初期化のAttaccaでは切り替えられない。
+        /// </summary>
+        [Test]
+        public void CrossLoadAsync_NotInitialized_Throws()
+        {
+            Assert.Throws<NotInitializedException>(() => Attacca.CrossLoadAsync("Title", "Field"));
         }
 
         /// <summary>

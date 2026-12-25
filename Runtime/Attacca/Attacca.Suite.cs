@@ -41,6 +41,7 @@ namespace SymphonyFramework.AttaccaModule
             // 非同期処理を開始する前に、同期的に引数と初期化状態を検証する。
             EnsureInitialized();
             ValidateSuite(suite);
+            if (IsAnyInCrossLoad(CollectSuiteSceneNames(new[] { suite }))) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _suiteService.LoadBlock(
@@ -70,6 +71,8 @@ namespace SymphonyFramework.AttaccaModule
 
             // アンロードは既存の追跡だけを見るため、エントリの中身は要求しない。
             if (suite == null) { throw new ArgumentNullException(nameof(suite)); }
+
+            if (IsAnyInCrossLoad(CollectSuiteSceneNames(new[] { suite }))) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _suiteService.UnloadBlock(

@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## [7.11.0] - 2026-12-25
+シーンの切り替えを1つの操作にし、アンロードとロードの順序を選べるようにしました。
+
+### Add
+
+- **`Attacca.CrossLoadAsync` を追加しました。** シーンAからBへの切り替えを1回の呼び出しで行います。`LoadAsync` と `UnloadAsync` を並べる書き方では、両方のシーンが同じ型を `Partitura` へ登録していると、切り替えの後にどちらも登録されていない状態になっていました。`CrossLoadAsync` は、前のシーンを止めてから次のシーンを動かすため、登録が正しく入れ替わります。
+- **切り替えの順序を `CrossLoadOrderEnum` で選べます。** `LoadFirst`（既定。用意ができてから替える）、`UnloadFirst`（2つを同時にメモリへ載せない）、`Parallel`（同時に進める）、`Overlap`（しばらく両方を動かす）の4つです。`LoadFirst` と `Overlap` は、次のシーンのロードや初期化に失敗しても、前のシーンがそのまま続きます。
+- 前後のシーンと順序をまとめて持つ `Stretto` を追加しました。フーガで、主題が終わる前に次の声部が入る手法の名前です。`Movimento` 2つか、シーン名2つを直接渡すこともできます。`SuiteAsset` はまだ渡せません。
+- 切り替えの間は、対象のシーンへの `LoadAsync` / `UnloadAsync` / `RegisterLoadedScene` と、`LoadSceneMode.Single` のロードを、警告を出して `false` で断ります。`CrossLoadAsync` を使わない場合の動きは変わりません。
+
 ## [7.10.2] - 2026-12-25
 Package Managerから導入したプロジェクトで、Symphony AdministratorのUXMLが出していた警告を無くしました。
 

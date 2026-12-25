@@ -79,4 +79,6 @@ Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越�
 3. `IInitializeAsync`を実装したものの`InitializeAsync`を待つ。
 4. 優先度を評価してActive Sceneを決め、ロードを完了する。
 
-2か3で失敗すると`InitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。
+2か3で失敗すると`InitializationException`になります。`Attacca.CrossLoadAsync`で切り替えるときは、4のActive Sceneの決定を先に行い、次のシーンを起こしてから2と3へ進みます（`Overlap`は2と3の後に決めます）。
+
+この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。
