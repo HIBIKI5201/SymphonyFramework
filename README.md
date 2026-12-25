@@ -17,6 +17,14 @@ Unityで `Window > Package Manager` を開き、`+ > Install package from git UR
 https://github.com/HIBIKI5201/SymphonyFramework.git
 ```
 
+バージョンを固定する場合は、URLの末尾へ `#v<バージョン>` を付けます。
+
+```text
+https://github.com/HIBIKI5201/SymphonyFramework.git#v7.10.1
+```
+
+指定できるバージョンは [タグの一覧](https://github.com/HIBIKI5201/SymphonyFramework/tags) で確認できます。
+
 機能一覧、初期設定、各モジュールの使い方、サンプルの案内は [ドキュメント（GitHub Pages）](https://hibiki5201.github.io/SymphonyFramework/) を参照してください。
 
 ## リンク
