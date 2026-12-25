@@ -37,7 +37,7 @@ namespace SymphonyFramework.Core
         ///     更新は <c>scripts/release_round.py bump</c> が行い、
         ///     <c>preflight</c> が <c>package.json</c> との一致を検査する。手で書き換えないこと。
         /// </remarks>
-        public const string VERSION = "7.11.0";
+        public const string VERSION = "7.11.1";
 
         /// <summary> Runtime設定アセットを新しく作るディレクトリ。ビルドへはPreloaded Assetsとして同梱する。 </summary>
         public const string SETTINGS_RUNTIME_PATH = "Assets/Settings/" + SYMPHONY_FRAMEWORK;

@@ -15,23 +15,23 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 
 ## 削除予定の一覧
 
-### 次の版（Editor用定数の整理）
+### 7.11.0（Editor用定数の整理）
 
 `Constant` の Editor 向けメンバーを、Editor でだけコンパイルする `EditorConstant` へ移しました。値は変わりません。
 
 | 対象 | 移行先 | 非推奨にした版 | 削除予定 | 備考 |
 | --- | --- | --- | --- | --- |
-| `Constant.TOOL_MENU_PATH` / `TOOL_MENU_SETTING_PATH` / `WINDOW_MENU_PATH` | `EditorConstant` の同名の定数 | 次の版 | 8.0.0 | |
-| `Constant.GetFrameworkAbsolutePath()` | `EditorConstant.GetFrameworkAbsolutePath()` | 次の版 | 8.0.0 | |
-| `EditorConstant.IsPackage(string)` | `EditorConstant.IsPackage()` | 次の版 | 8.0.0 | 引数なしは、呼び出し元の場所ではなくPackage Managerの情報で判定する |
-| `EditorConstant.PROJCET_SETTING_FILE_PATH` | `EditorConstant.PROJECT_SETTING_FILE_PATH` | 次の版 | 8.0.0 | 綴りの修正 |
+| `Constant.TOOL_MENU_PATH` / `TOOL_MENU_SETTING_PATH` / `WINDOW_MENU_PATH` | `EditorConstant` の同名の定数 | 7.11.0 | 8.0.0 | |
+| `Constant.GetFrameworkAbsolutePath()` | `EditorConstant.GetFrameworkAbsolutePath()` | 7.11.0 | 8.0.0 | |
+| `EditorConstant.IsPackage(string)` | `EditorConstant.IsPackage()` | 7.11.0 | 8.0.0 | 引数なしは、呼び出し元の場所ではなくPackage Managerの情報で判定する |
+| `EditorConstant.PROJCET_SETTING_FILE_PATH` | `EditorConstant.PROJECT_SETTING_FILE_PATH` | 7.11.0 | 8.0.0 | 綴りの修正 |
 
-### 次の版（Utility の改名）
+### 7.11.0（Utility の改名）
 
 | 対象 | 移行先 | 非推奨にした版 | 削除予定 | 備考 |
 | --- | --- | --- | --- | --- |
-| `Utility.Awaitable.BackGroundThreadAction` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | `async void` のため、失敗を待機側へ伝えられない |
-| `Utility.Awaitable.BackGroundThreadActionAsync` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | 綴りの統一。動作は同じ |
+| `Utility.Awaitable.BackGroundThreadAction` | `Awaitable.BackgroundThreadActionAsync` | 7.11.0 | 8.0.0 | `async void` のため、失敗を待機側へ伝えられない |
+| `Utility.Awaitable.BackGroundThreadActionAsync` | `Awaitable.BackgroundThreadActionAsync` | 7.11.0 | 8.0.0 | 綴りの統一。動作は同じ |
 
 ### 旧名の転送を持つアセンブリ
 
