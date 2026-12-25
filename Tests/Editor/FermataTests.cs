@@ -7,6 +7,10 @@ using NUnit.Framework;
 using SymphonyFramework.Exceptions;
 using SymphonyFramework.FermataModule;
 
+using UnityEngine;
+
+using Object = UnityEngine.Object;
+
 namespace SymphonyFramework.Tests
 {
     /// <summary>
@@ -39,6 +43,15 @@ namespace SymphonyFramework.Tests
 
             public void Pause() => PauseCount++;
             public void Resume() => ResumeCount++;
+        }
+
+        /// <summary> Unityオブジェクトとして破棄できる検証用ポーズ対象。 </summary>
+        private sealed class PausableAsset : ScriptableObject, IGameplayCategory
+        {
+            public int PauseCount { get; private set; }
+
+            public void Pause() => PauseCount++;
+            public void Resume() { }
         }
 
         /// <summary> 前のテストのstatic状態を持ち越さない。 </summary>
@@ -171,6 +184,26 @@ namespace SymphonyFramework.Tests
 
             Assert.That(Fermata.IsPaused<IGameplayCategory>(), Is.True);
             Assert.That(pausable.PauseCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 解除せずに破棄されたUnityオブジェクトは、次の通知で登録から外れる。 </summary>
+        [Test]
+        public void SetPause_DestroyedUnityObject_IsUnregistered()
+        {
+            Fermata.Initialize();
+            PausableAsset destroyed = ScriptableObject.CreateInstance<PausableAsset>();
+            GameplayPausable alive = new();
+            Fermata.Register(destroyed);
+            Fermata.Register(alive);
+            Object.DestroyImmediate(destroyed);
+
+            Fermata.SetPause<IGameplayCategory>(true);
+
+            Assert.That(destroyed.PauseCount, Is.Zero);
+            Assert.That(alive.PauseCount, Is.EqualTo(1));
+            Assert.That(
+                Fermata.GetPauseInfo<IGameplayCategory>().PausableSubscriberCount,
+                Is.EqualTo(1));
         }
 
         /// <summary> 一括解除で全カテゴリーが解除される。 </summary>

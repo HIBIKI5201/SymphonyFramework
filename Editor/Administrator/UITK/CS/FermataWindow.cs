@@ -45,7 +45,7 @@ namespace SymphonyFramework.Editor
             // 破棄済みの場合は、同じ購読を重複して解除しない。
             if (_isDisposed) { return; }
 
-            // Windowより長生きするEditor callbackとReactivePropertyの購読をすべて解除する。
+            // Windowより長生きするEditor callbackとViewModelの購読をすべて解除する。
             _isDisposed = true;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
@@ -56,7 +56,7 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _stateSubscription;
+        private FermataViewModel _viewModel;
         private Label _pauseText;
         private Label _subscriberText;
         private VisualElement _pauseVisual;
@@ -142,7 +142,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは自身の購読だけを置き換える。
             UnbindViewModel();
 
             // Window破棄後またはEdit ModeではViewModelへ接続せず、未接続表示を維持する。
@@ -162,8 +162,10 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _stateSubscription = viewModel.State.Subscribe(pauseDto => ApplyState(pauseDto, true));
+            // 購読した時点では通知されないため、現在値は自分で反映する。
+            _viewModel = viewModel;
+            _viewModel.OnStateChanged += StateChangedHandler;
+            StateChangedHandler(_viewModel.State);
         }
 
         /// <summary>
@@ -172,9 +174,17 @@ namespace SymphonyFramework.Editor
         private void UnbindViewModel()
         {
             // OnEnable相当の初期化とDisposeを対にし、古いCompositionへの参照を残さない。
-            _stateSubscription?.Dispose();
-            _stateSubscription = null;
+            if (_viewModel == null) { return; }
+
+            _viewModel.OnStateChanged -= StateChangedHandler;
+            _viewModel = null;
         }
+
+        /// <summary>
+        ///     ViewModelが通知した値を表示へ反映する。
+        /// </summary>
+        /// <param name="pauseDto"> 新しい表示値。 </param>
+        private void StateChangedHandler(FermataDto pauseDto) => ApplyState(pauseDto, true);
 
         /// <summary>
         ///     最新の表示値を管理パネルへ反映する。

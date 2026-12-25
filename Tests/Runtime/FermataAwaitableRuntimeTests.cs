@@ -45,6 +45,47 @@ namespace SymphonyFramework.Tests
             Assert.That(Time.frameCount, Is.GreaterThan(startFrame));
         }
 
+        /// <summary> NextFrameAsyncは、ポーズが何フレーム続いても解除まで完了しない。 </summary>
+        [UnityTest]
+        public IEnumerator NextFrameAsync_DoesNotCompleteWhilePaused()
+        {
+            Fermata.SetPause<IWaitCategory>(true);
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(Fermata.NextFrameAsync<IWaitCategory>());
+
+            for (int i = 0; i < 5; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(task.IsCompleted, Is.False, "ポーズ中に待機が完了してはいけない。");
+
+            Fermata.SetPause<IWaitCategory>(false);
+
+            yield return new WaitUntil(() => task.IsCompleted);
+            task.GetAwaiter().GetResult();
+        }
+
+        /// <summary> WaitUntilAsyncは、条件が成立していてもポーズの解除まで完了しない。 </summary>
+        [UnityTest]
+        public IEnumerator WaitUntilAsync_DoesNotCompleteWhilePaused()
+        {
+            Fermata.SetPause<IWaitCategory>(true);
+            Task task = SymphonyFramework.Utility.Awaitable.AsTask(
+                Fermata.WaitUntilAsync<IWaitCategory>(() => true));
+
+            for (int i = 0; i < 5; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(task.IsCompleted, Is.False, "ポーズ中に待機が完了してはいけない。");
+
+            Fermata.SetPause<IWaitCategory>(false);
+
+            yield return new WaitUntil(() => task.IsCompleted);
+            task.GetAwaiter().GetResult();
+        }
+
         /// <summary> WaitForSecondsAsyncは指定秒の経過後に完了する。 </summary>
         [UnityTest]
         public IEnumerator WaitForSecondsAsync_CompletesAfterDuration()

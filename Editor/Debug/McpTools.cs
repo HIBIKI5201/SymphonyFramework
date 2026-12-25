@@ -179,7 +179,7 @@ namespace SymphonyFramework.Editor.Debugger
         }
 
         /// <summary>
-        ///     Fermataの初期化状態、ポーズ状態、IPausable購読件数をJSONで取得する。
+        ///     Fermataの初期化状態、全体とカテゴリー別のポーズ状態、IPausable購読件数をJSONで取得する。
         /// </summary>
         /// <returns> 必ず有効なJSON文字列。 </returns>
         public static string GetPauseJson()
@@ -197,25 +197,45 @@ namespace SymphonyFramework.Editor.Debugger
                     {
                         initialized = false,
                         paused = false,
-                        pausableSubscriberCount = 0
+                        pausableSubscriberCount = 0,
+                        categories = Array.Empty<object>()
                     });
                 }
 
-                Info pauseInfo = Fermata.GetPauseInfo();
-
-                // 初期化済みの場合だけ、現在のポーズ状態と購読件数を公開する。
-                return Serialize(new
-                {
-                    initialized = true,
-                    paused = pauseInfo.IsPaused,
-                    pausableSubscriberCount = pauseInfo.PausableSubscriberCount
-                });
+                return SerializePause(Fermata.CurrentViewModel.State);
             }
             catch (Exception exception)
             {
                 // 状態取得の失敗もMCP側で解析できるJSONへ変換し、例外を境界外へ漏らさない。
                 return SerializeError(initialized, exception);
             }
+        }
+
+        /// <summary>
+        ///     Fermataの表示値を、初期化済みの状態としてJSONへ変換する。
+        /// </summary>
+        /// <param name="state"> 変換する表示値。 </param>
+        /// <returns> 全体の状態と、表示名の昇順に並んだカテゴリー別の状態。 </returns>
+        internal static string SerializePause(FermataDto state)
+        {
+            List<object> categories = new(state.Categories.Count);
+            foreach (CategoryDto category in state.Categories)
+            {
+                categories.Add(new
+                {
+                    name = category.CategoryName,
+                    paused = category.IsPaused,
+                    pausableCount = category.PausableCount
+                });
+            }
+
+            return Serialize(new
+            {
+                initialized = true,
+                paused = state.IsPaused,
+                pausableSubscriberCount = state.PausableSubscriberCount,
+                categories
+            });
         }
 
         /// <summary>

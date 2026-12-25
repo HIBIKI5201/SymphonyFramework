@@ -40,9 +40,12 @@ namespace SymphonyFramework.FermataModule
         ///     <see cref="DefaultCategory" /> だけを含む一覧。
         /// </returns>
         /// <exception cref="ArgumentNullException"> pausableTypeがnullの場合。 </exception>
+        /// <remarks> 同じ型には同じ一覧を返す。呼び出し側で書き換えてはいけない。 </remarks>
         internal static IReadOnlyList<Type> Resolve(Type pausableType)
         {
             if (pausableType == null) { throw new ArgumentNullException(nameof(pausableType)); }
+
+            if (_categoriesByType.TryGetValue(pausableType, out Type[] cached)) { return cached; }
 
             List<Type> categories = new();
             foreach (Type interfaceType in pausableType.GetInterfaces())
@@ -56,7 +59,9 @@ namespace SymphonyFramework.FermataModule
             // どちらを止めても対象へ届く。ここで基底を落とすと、基底を止めても止まらなくなる。
             if (categories.Count == 0) { categories.Add(DefaultCategory); }
 
-            return categories;
+            Type[] resolved = categories.ToArray();
+            _categoriesByType.Add(pausableType, resolved);
+            return resolved;
         }
 
         /// <summary>
@@ -120,6 +125,17 @@ namespace SymphonyFramework.FermataModule
                     parameterName);
             }
         }
+
+        #endregion
+
+        #region 内部処理
+
+        /// <summary> 型ごとの解決結果。 </summary>
+        /// <remarks>
+        ///     型が実装するinterfaceは実行中に変わらないため、Play Modeをまたいで残しても古くならない。
+        ///     敵や弾の生成のたびに<c>GetInterfaces()</c>の配列を確保しないために持つ。
+        /// </remarks>
+        private static readonly Dictionary<Type, Type[]> _categoriesByType = new();
 
         #endregion
     }
