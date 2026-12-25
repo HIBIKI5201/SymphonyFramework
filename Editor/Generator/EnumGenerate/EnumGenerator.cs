@@ -305,7 +305,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     デバッグメニューからenum出力先とAssembly Definitionを生成する。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + "Debug/" + nameof(CreateResourcesFolder), priority = 1000)]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + "Debug/" + nameof(CreateResourcesFolder), priority = 1000)]
         private static void CreateResourceFolderDebug()
         {
             bool hasAssetChanges = CreateResourcesFolder($"{EditorConstant.ENUM_PATH}/");

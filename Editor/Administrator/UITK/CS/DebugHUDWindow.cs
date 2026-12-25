@@ -42,7 +42,7 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _stateSubscription;
+        private HUDViewModel _viewModel;
         private Label _statusText;
         private Label _registeredTextCount;
         private Button _showButton;
@@ -111,15 +111,22 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            _stateSubscription = viewModel.State.Subscribe(state => ApplyState(state, true));
+            _viewModel = viewModel;
+            _viewModel.OnStateChanged += StateChangedHandler;
+            ApplyState(_viewModel.State, true);
         }
 
         /// <summary> 現在のViewModel購読を解除する。 </summary>
         private void UnbindViewModel()
         {
-            _stateSubscription?.Dispose();
-            _stateSubscription = null;
+            if (_viewModel == null) { return; }
+
+            _viewModel.OnStateChanged -= StateChangedHandler;
+            _viewModel = null;
         }
+
+        /// <summary> 変化した状態をパネルへ反映する。 </summary>
+        private void StateChangedHandler(HUDDto state) => ApplyState(state, true);
 
         /// <summary> 最新状態をパネルへ反映する。 </summary>
         private void ApplyState(HUDDto state, bool isConnected)
@@ -141,7 +148,7 @@ namespace SymphonyFramework.Editor
         /// <summary> 利用可能な場合だけHUDを表示する。 </summary>
         private static void Show()
         {
-            HUDDto state = HUD.CurrentViewModel?.State.Value ?? default;
+            HUDDto state = HUD.CurrentViewModel?.State ?? default;
             if (EditorApplication.isPlaying && state.IsInitialized && state.IsAvailable)
             {
                 HUD.Show();
@@ -151,7 +158,7 @@ namespace SymphonyFramework.Editor
         /// <summary> 利用可能な場合だけHUDを非表示にする。 </summary>
         private static void Hide()
         {
-            HUDDto state = HUD.CurrentViewModel?.State.Value ?? default;
+            HUDDto state = HUD.CurrentViewModel?.State ?? default;
             if (EditorApplication.isPlaying && state.IsInitialized && state.IsAvailable)
             {
                 HUD.Hide();

@@ -10,7 +10,7 @@ namespace SymphonyFramework.Editor
     /// <summary>
     ///     Asset Store Tools Packagerのプロジェクト共有パス設定を保持する。
     /// </summary>
-    [FilePath(EditorConstant.PROJCET_SETTING_FILE_PATH
+    [FilePath(EditorConstant.PROJECT_SETTING_FILE_PATH
         + nameof(AssetStoreToolsPackagerData) + ".asset",
         FilePathAttribute.Location.ProjectFolder)]
     // 6.x の名前（SymphonyFrameWork.Editor）を使う利用側スクリプトを、Unity の API Updater が書き換えるための対応。

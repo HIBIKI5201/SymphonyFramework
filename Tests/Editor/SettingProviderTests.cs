@@ -26,7 +26,6 @@ namespace SymphonyFramework.Tests
         public void TearDown()
         {
             SettingProvider.ReleaseDebugHUDSerializedObject();
-            _config.ToggleAction?.Dispose();
             Object.DestroyImmediate(_config);
         }
 

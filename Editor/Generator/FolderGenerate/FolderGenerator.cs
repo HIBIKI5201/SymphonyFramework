@@ -23,7 +23,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     規定のディレクトリ構成を生成する。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + nameof(FolderGenerator), priority = 100)]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + nameof(FolderGenerator), priority = 100)]
         public static void GenerateFolder()
         {
             CreateMissingFolders();

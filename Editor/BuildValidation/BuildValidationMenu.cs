@@ -15,7 +15,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     ビルド時の有効設定にかかわらずUXMLを検証する。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + "Build Validation/Validate UXML Dependencies")]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + "Build Validation/Validate UXML Dependencies")]
         private static void ValidateUxml()
         {
             ShowReport(UxmlDependencyValidator.Validate(BuildValidationConfig.instance));
@@ -24,7 +24,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     ビルド時の有効設定にかかわらずフォントを検証する。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + "Build Validation/Validate Fonts")]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + "Build Validation/Validate Fonts")]
         private static void ValidateFonts()
         {
             ShowReport(FontSettingsValidator.Validate(BuildValidationConfig.instance));

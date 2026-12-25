@@ -68,6 +68,9 @@ namespace SymphonyFramework.Editor
         /// <summary> 出力ボタンの要素名。テストから参照する。 </summary>
         internal const string EXPORT_BUTTON_NAME = "packager-export";
 
+        /// <summary> 直前の出力先を開くボタンの要素名。テストから参照する。 </summary>
+        internal const string REVEAL_BUTTON_NAME = "packager-reveal-export";
+
         /// <summary> インポート候補の一覧の要素名。テストから参照する。 </summary>
         internal const string IMPORT_LIST_NAME = "packager-import-candidates";
 
@@ -79,6 +82,7 @@ namespace SymphonyFramework.Editor
         private readonly List<DirectoryItem> _directoryItems = new();
         private readonly List<AssetStoreToolsPackagePipeline> _pipelines = new();
         private int _selectedPipelineIndex;
+        private string _lastExportPath = string.Empty;
 
         private PackagerTabEnum _tab = PackagerTabEnum.Export;
         private string _importDirectoryPath = string.Empty;
@@ -315,6 +319,53 @@ namespace SymphonyFramework.Editor
 
             exportCard.Add(SettingsPageUtility.CreateButtonRow(exportButton));
             RefreshExportButton();
+
+            // 出力した後だけ、出力先をOSのファイルブラウザーで開けるようにする。
+            if (Directory.Exists(_lastExportPath))
+            {
+                Button revealButton = SymphonyTheme.CreateButton("Open Export Folder", RevealLastExport);
+                revealButton.name = REVEAL_BUTTON_NAME;
+                revealButton.tooltip = _lastExportPath;
+                exportCard.Add(SettingsPageUtility.CreateButtonRow(revealButton));
+            }
+        }
+
+        /// <summary>
+        ///     承認された計画を出力し、出力先を画面から開けるようにする。
+        /// </summary>
+        /// <param name="plan"> 出力する計画。 </param>
+        private void ExportPlan(AssetStoreToolsPackagePlan plan)
+        {
+            AssetStoreToolsPackageExportContext context = Export(plan);
+            if (context != null) { SetLastExportPath(context.ExportFullPath); }
+        }
+
+        /// <summary>
+        ///     直前の出力先を記録し、画面へ反映する。
+        /// </summary>
+        /// <param name="exportPath"> 出力先フォルダの絶対パス。 </param>
+        internal void SetLastExportPath(string exportPath)
+        {
+            _lastExportPath = Path.GetFullPath(exportPath);
+
+            // 確認ウィンドウの承認より先に、このウィンドウが閉じられている場合がある。
+            if (this != null && _content != null) { RebuildContent(); }
+        }
+
+        /// <summary>
+        ///     直前の出力先を、OSのファイルブラウザーで表示する。
+        /// </summary>
+        private void RevealLastExport()
+        {
+            // 出力後に手で削除された場合は、開けないボタンを残さない。
+            if (!Directory.Exists(_lastExportPath))
+            {
+                Logger.LogDirect($"出力先が見つかりません: {_lastExportPath}", LogKindEnum.Warning);
+                RebuildContent();
+                return;
+            }
+
+            EditorUtility.RevealInFinder(_lastExportPath);
         }
 
         /// <summary>
@@ -334,7 +385,7 @@ namespace SymphonyFramework.Editor
             AssetStoreToolsPackagePlan plan = CreatePlan(selectedDirs, _pipelines[_selectedPipelineIndex]);
 
             // 有効な計画だけを確認画面へ渡し、承認された同一インスタンスを出力する。
-            if (plan != null) { AssetStoreToolsPackageConfirmWindow.Open(plan, () => Export(plan)); }
+            if (plan != null) { AssetStoreToolsPackageConfirmWindow.Open(plan, () => ExportPlan(plan)); }
         }
 
         /// <summary>

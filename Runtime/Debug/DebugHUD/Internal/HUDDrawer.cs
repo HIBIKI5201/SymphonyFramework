@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -15,16 +16,24 @@ namespace SymphonyFramework.Debugger
         #region 外部向けAPI
 
         /// <summary>
-        ///     HUDへ毎フレーム評価する文字列生成処理を追加する。
+        ///     表示の更新ごとに評価する文字列生成処理を追加する。次のフレームで表示へ反映する。
         /// </summary>
         /// <param name="func"> 表示文字列を返す処理。 </param>
-        public void Add(Func<string> func) => _extraTexts.Add(func);
+        public void Add(Func<string> func)
+        {
+            _extraTexts.Add(func);
+            _refreshWaitTime = 0f;
+        }
 
         /// <summary>
-        ///     HUDから文字列生成処理を削除する。
+        ///     HUDから文字列生成処理を削除する。次のフレームで表示へ反映する。
         /// </summary>
         /// <param name="func"> 削除する文字列生成処理。 </param>
-        public void Remove(Func<string> func) => _extraTexts.Remove(func);
+        public void Remove(Func<string> func)
+        {
+            _extraTexts.Remove(func);
+            _refreshWaitTime = 0f;
+        }
 
         /// <summary> 現在登録されている追加テキストの数。 </summary>
         internal int RegisteredTextCount => _extraTexts.Count;
@@ -33,10 +42,15 @@ namespace SymphonyFramework.Debugger
 
         #region 内部処理
 
-        private readonly List<Func<string>> _extraTexts = new();
-        private readonly StringBuilder _textToDisplay = new();
+        /// <summary> 表示を作り直す間隔（秒）。HUD自身の割り当てが、計測値を歪めないようにする。 </summary>
+        private const float REFRESH_INTERVAL = 0.1f;
 
-        private float _deltaTime = 0.0f;
+        private readonly List<Func<string>> _extraTexts = new();
+        private readonly StringBuilder _textBuilder = new();
+
+        private float _deltaTime;
+        private float _refreshWaitTime;
+        private string _displayText = string.Empty;
         private Rect _rect;
         private GUIStyle _style;
 
@@ -60,19 +74,18 @@ namespace SymphonyFramework.Debugger
         }
 
         /// <summary>
-        ///     フレーム統計と追加テキストの表示内容を更新する。
+        ///     フレーム時間を計測し、一定間隔で表示内容を更新する。
         /// </summary>
         private void Update()
         {
             // Pause中も計測を止めず、急なフレーム時間の揺れを平滑化する。
             _deltaTime += (Time.unscaledDeltaTime - _deltaTime) * 0.1f;
 
-            // 前フレームの内容を破棄し、現在の統計情報から表示文字列を組み立て直す。
-            _textToDisplay.Clear();
-            GetProfilingText(_textToDisplay);
+            _refreshWaitTime -= Time.unscaledDeltaTime;
+            if (0f < _refreshWaitTime) { return; }
 
-            // 登録処理は毎フレーム評価し、変化するデバッグ状態を最新値で表示する。
-            _textToDisplay.AppendLine(GetExtraText());
+            _refreshWaitTime = REFRESH_INTERVAL;
+            _displayText = BuildDisplayText();
         }
 
         /// <summary>
@@ -80,70 +93,29 @@ namespace SymphonyFramework.Debugger
         /// </summary>
         private void OnGUI()
         {
-            GUI.Label(_rect, _textToDisplay.ToString(), _style);
+            GUI.Label(_rect, _displayText, _style);
         }
 
-
         /// <summary>
-        ///     FPSとメモリ使用量を表示用文字列へ追加する。
+        ///     フレーム統計と、登録された文字列を登録順に並べた表示文字列を作る。
         /// </summary>
-        /// <param name="text"> 統計情報の追加先。 </param>
-        private void GetProfilingText(in StringBuilder text)
+        /// <returns> 表示文字列。 </returns>
+        private string BuildDisplayText()
         {
-            float msec;
-            float fps;
-
-            // 初回更新前など有効な経過時間が無い場合は、0除算を避けて未計測値を示す。
-            if (_deltaTime <= 0f)
-            {
-                msec = float.NaN;
-                fps = float.NaN;
-            }
-            else
-            {
-                msec = _deltaTime * 1000.0f;
-                fps = 1.0f / _deltaTime;
-            }
+            _textBuilder.Clear();
+            HUDTextWriter.AppendFrameRate(_textBuilder, _deltaTime);
 
             // managed領域とUnity全体の割当・予約量を並べ、メモリ増加の由来を比較できるようにする。
-            long monoMemory = Profiler.GetMonoUsedSizeLong();
-            long totalAllocated = Profiler.GetTotalAllocatedMemoryLong();
-            long totalReserved = Profiler.GetTotalReservedMemoryLong();
+            HUDTextWriter.AppendMemory(_textBuilder, "Mono Memory", Profiler.GetMonoUsedSizeLong());
+            HUDTextWriter.AppendMemory(_textBuilder, "Total Allocated", Profiler.GetTotalAllocatedMemoryLong());
+            HUDTextWriter.AppendMemory(_textBuilder, "Total Reserved", Profiler.GetTotalReservedMemoryLong());
 
-            text.AppendLine($"FPS: {fps.ToString("0.")} ({msec.ToString("0,0")} ms)");
-            text.AppendLine($"Mono Memory: {GetMemoryUsageString(monoMemory)}");
-            text.AppendLine($"Total Allocated: {GetMemoryUsageString(totalAllocated)}");
-            text.AppendLine($"Total Reserved: {GetMemoryUsageString(totalReserved)}");
-        }
+            foreach (Func<string> textFunc in _extraTexts) { _textBuilder.AppendLine(textFunc()); }
 
-        /// <summary>
-        ///     バイト数を読みやすい単位付き文字列へ変換する。
-        /// </summary>
-        /// <param name="bytes"> 変換するバイト数。 </param>
-        /// <returns> 適切な単位へ変換したメモリ量。 </returns>
-        private string GetMemoryUsageString(long bytes)
-        {
-            // 値の桁に応じた最大単位へ変換し、小さい値だけは整数のバイト数を保つ。
-            if (bytes < 1024) { return $"{bytes} B"; }
-            if (bytes < 1024 * 1024) { return $"{(bytes / 1024d):0.00} KB"; }
-            if (bytes < 1024 * 1024 * 1024) { return $"{(bytes / (1024d * 1024d)):0.00} MB"; }
-            return $"{(bytes / (1024d * 1024d * 1024d)):0.00} GB";
-        }
-
-        /// <summary>
-        ///     登録されたすべての文字列生成処理を評価して結合する。
-        /// </summary>
-        /// <returns> 改行で結合した追加テキスト。 </returns>
-        private string GetExtraText()
-        {
-            StringBuilder extraTextBuilder = new();
-
-            // 登録順を維持して各文字列を独立した行へ追加する。
-            foreach (Func<string> textFunc in _extraTexts) { extraTextBuilder.AppendLine(textFunc()); }
-
-            return extraTextBuilder.ToString();
+            return _textBuilder.ToString();
         }
 
         #endregion
     }
 }
+#endif

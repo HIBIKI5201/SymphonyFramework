@@ -33,7 +33,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     メニューから必須パッケージの確認を開始する。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + nameof(PackageLoader), priority = 100)]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + nameof(PackageLoader), priority = 100)]
         private static void MenuExecution()
         {
             // 利用者が明示的に実行した場合は、不足が無いこともダイアログで通知する。

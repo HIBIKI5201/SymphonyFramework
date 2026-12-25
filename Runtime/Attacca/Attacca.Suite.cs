@@ -229,12 +229,15 @@ namespace SymphonyFramework.AttaccaModule
         ///     起動時のSuiteを設定順にロードする。
         /// </summary>
         /// <param name="suites"> 起動時にロードするSuite。nullの要素は無視する。 </param>
+        /// <param name="token"> ロードを中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         /// <remarks>
-        ///     起動処理は同期入口から投げっぱなしで呼ばれるため、例外は呼び出し元へ返さずログへ出し、falseを返す。
+        ///     ロードの失敗は例外を呼び出し元へ返さずログへ出し、falseを返す。中断だけは例外として伝える。
         ///     1件でも失敗した時点で残りのSuiteはロードしない。
         /// </remarks>
-        internal static async Task<bool> LoadInitialSuitesAsync(IReadOnlyList<SuiteAsset> suites)
+        internal static async Task<bool> LoadInitialSuitesAsync(
+            IReadOnlyList<SuiteAsset> suites,
+            CancellationToken token = default)
         {
             if (suites == null) { return true; }
 
@@ -253,8 +256,12 @@ namespace SymphonyFramework.AttaccaModule
                         SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(suite),
                         suite.Entries,
                         null,
-                        CancellationToken.None);
+                        token);
                     if (!isLoaded) { return false; }
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception exception)
                 {

@@ -19,7 +19,7 @@ namespace SymphonyFramework.Config
         public AudioMixer AudioMixer => _audioMixer;
 
         /// <summary> AudioMixerグループごとの再生設定。 </summary>
-        public List<AudioGroupConfig> AudioGroupSettingList => _audioGroupSettingList;
+        public IReadOnlyList<AudioGroupConfig> AudioGroupSettingList => _audioGroupSettingList;
 
         #endregion
 

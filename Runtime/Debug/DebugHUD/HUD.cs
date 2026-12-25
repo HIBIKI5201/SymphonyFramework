@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 
 using SymphonyFramework.Core;
@@ -15,6 +16,10 @@ namespace SymphonyFramework.Debugger
     /// <summary>
     ///     画面上にデバッグ用のHUDを表示する。
     /// </summary>
+    /// <remarks>
+    ///     Editor、Development Build、<c>SymphonyDebug</c> シンボルを定義したビルドでだけ動く。
+    ///     それ以外のビルドには実装を含めず、戻り値の無いメソッドの呼び出しは引数の評価ごと取り除かれる。
+    /// </remarks>
     // 6.x の名前（SymphonyFrameWork.Debugger.HUD）を使う利用側スクリプトを、Unity の API Updater が書き換えるための対応。
     [MovedFrom(
         true,
@@ -28,41 +33,50 @@ namespace SymphonyFramework.Debugger
         /// <summary>
         ///     HUDを表示する。
         /// </summary>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
         public static void Show()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
             EnsureInitialized();
             if (!_isAvailable) { return; }
 
             // 明示操作またはShortcutが届いた時点でだけ、遅延Drawerを生成する。
             _ = _debugHUD.Value;
             PublishState();
+#endif
         }
 
         /// <summary>
         ///     HUDを非表示にする。
         /// </summary>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
         public static void Hide()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
             EnsureInitialized();
             if (!_isAvailable) { return; }
 
             // 登録内容はFacadeへ残し、描画用GameObjectだけを破棄する。
             _debugHUD.Destroy();
             PublishState();
+#endif
         }
 
         /// <summary>
         ///     HUDへ追加のテキストを登録する。
         /// </summary>
-        /// <param name="textFunc"> 毎フレーム表示文字列を返す処理。 </param>
+        /// <param name="textFunc"> 表示の更新ごとに評価する、表示文字列を返す処理。 </param>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
         public static void AddText(Func<string> textFunc)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
             EnsureInitialized();
             if (!_isAvailable) { return; }
 
             if (textFunc == null) { throw new ArgumentNullException(nameof(textFunc)); }
 
             RegisterText(textFunc);
+#endif
         }
 
         /// <summary>
@@ -70,14 +84,17 @@ namespace SymphonyFramework.Debugger
         /// </summary>
         /// <param name="textFunc"> 解除する文字列生成処理。 </param>
         /// <remarks> 未初期化の場合は何も登録されていないものとして扱い、何もしない。 </remarks>
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD"), Conditional(Constant.DEBUG_SYMBOL)]
         public static void RemoveText(Func<string> textFunc)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
             // Play Modeの終了では、シーンの破棄より先にFrameworkが終わる。その後の解除は失敗ではない。
             if (!_isInitialized || !_isAvailable) { return; }
 
             if (textFunc == null) { throw new ArgumentNullException(nameof(textFunc)); }
 
             UnregisterText(textFunc);
+#endif
         }
 
         /// <summary>
@@ -87,51 +104,24 @@ namespace SymphonyFramework.Debugger
         /// <param name="duration"> 表示を継続する秒数。 </param>
         /// <param name="color"> 文字へ適用する色。既定値の場合は色指定なし。 </param>
         /// <param name="token"> 表示待機を中断するためのトークン。 </param>
-        public static async Awaitable AddText(
+        public static Awaitable AddText(
             string text,
             float duration = 3,
             Color color = default,
             CancellationToken token = default)
         {
-            EnsureInitialized();
-            if (!_isAvailable) { return; }
-
-            if (text == null) { throw new ArgumentNullException(nameof(text)); }
-
-            if (duration < 0)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(duration),
-                    duration,
-                    "表示時間は0秒以上で指定してください。");
-            }
-
-            if (color != default)
-            {
-                string colorHex = ColorUtility.ToHtmlStringRGB(color);
-                text = $"<color=#{colorHex}>{text}</color>";
-            }
-
-            Func<string> textFunc = () => text;
-
-            // 待機中だけ表示対象に含める。登録だけではHUDを自動表示しない。
-            RegisterText(textFunc);
-
-            try
-            {
-                await Awaitable.WaitForSecondsAsync(duration, token);
-            }
-            finally
-            {
-                // Shutdownと競合しても、解除処理から遅延Drawerを再生成しない。
-                UnregisterText(textFunc);
-            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+            return ShowTemporaryTextAsync(text, duration, color, token);
+#else
+            return SymphonyFramework.Utility.Awaitable.Completed();
+#endif
         }
 
         #endregion
 
         #region 内部処理
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
         private static readonly List<Func<string>> _extraTexts = new();
 
         private static LazyObject<HUDDrawer> _debugHUD;
@@ -183,7 +173,7 @@ namespace SymphonyFramework.Debugger
         /// </summary>
         /// <param name="systemObjectFactory"> HUD用GameObjectの生成契約。 </param>
         /// <param name="toggleAction"> HUD表示を切り替えるInput Action。 </param>
-        /// <param name="isDebugBuild"> EditorまたはDevelopment Buildの場合はtrue。 </param>
+        /// <param name="isDebugBuild"> 開発環境の場合はtrue。 </param>
         internal static void Initialize(
             ISystemObjectFactory systemObjectFactory,
             InputAction toggleAction,
@@ -275,8 +265,54 @@ namespace SymphonyFramework.Debugger
             }
         }
 
+        /// <summary> 追加のテキストを登録し、指定時間の経過か中断で解除する。 </summary>
+        /// <param name="text"> 一時表示する文字列。 </param>
+        /// <param name="duration"> 表示を継続する秒数。 </param>
+        /// <param name="color"> 文字へ適用する色。既定値の場合は色指定なし。 </param>
+        /// <param name="token"> 表示待機を中断するためのトークン。 </param>
+        private static async Awaitable ShowTemporaryTextAsync(
+            string text,
+            float duration,
+            Color color,
+            CancellationToken token)
+        {
+            EnsureInitialized();
+            if (!_isAvailable) { return; }
+
+            if (text == null) { throw new ArgumentNullException(nameof(text)); }
+
+            if (duration < 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(duration),
+                    duration,
+                    "表示時間は0秒以上で指定してください。");
+            }
+
+            if (color != default)
+            {
+                string colorHex = ColorUtility.ToHtmlStringRGB(color);
+                text = $"<color=#{colorHex}>{text}</color>";
+            }
+
+            Func<string> textFunc = () => text;
+
+            // 待機中だけ表示対象に含める。登録だけではHUDを自動表示しない。
+            RegisterText(textFunc);
+
+            try
+            {
+                await Awaitable.WaitForSecondsAsync(duration, token);
+            }
+            finally
+            {
+                // Shutdownと競合しても、解除処理から遅延Drawerを再生成しない。
+                UnregisterText(textFunc);
+            }
+        }
+
         /// <summary> 追加テキストをFacadeと生成済みDrawerへ登録する。 </summary>
-        /// <param name="textFunc"> 毎フレーム表示文字列を返す処理。 </param>
+        /// <param name="textFunc"> 表示の更新ごとに評価する、表示文字列を返す処理。 </param>
         private static void RegisterText(Func<string> textFunc)
         {
             _extraTexts.Add(textFunc);
@@ -319,6 +355,7 @@ namespace SymphonyFramework.Debugger
 
             UnityEngine.Object.DestroyImmediate(target);
         }
+#endif
 
         #endregion
     }

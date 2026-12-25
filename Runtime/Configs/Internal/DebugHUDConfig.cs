@@ -13,8 +13,13 @@ namespace SymphonyFramework.Config
     {
         #region 外部向けAPI
 
-        /// <summary> HUDの表示と非表示を切り替えるInput Action。 </summary>
-        public InputAction ToggleAction => _toggleAction;
+        /// <summary>
+        ///     HUDの表示と非表示を切り替えるInput Actionの複製を生成する。
+        /// </summary>
+        /// <remarks> 設定アセットが持つ実体は渡さない。有効化や破棄で、共有の設定を汚さないためである。 </remarks>
+        /// <returns> 呼び出し側が所有し、破棄するInput Action。設定が無い場合はnull。 </returns>
+        internal InputAction CreateToggleAction() =>
+            _toggleAction == null ? null : Duplicate(_toggleAction);
 
         /// <summary>
         ///     Shift + D + Pを既定Bindingに持つInput Actionを生成する。
@@ -23,8 +28,8 @@ namespace SymphonyFramework.Config
         internal static InputAction CreateDefaultToggleAction()
         {
             // CompositeSyntax.With は内部で InputSystem.manager を参照するため、Input System の初期化前に呼ぶと
-            // NullReferenceException になる。このメソッドはフィールド初期化子からも呼ばれ、Domain Reload 直後の
-            // デシリアライズでは Input System より先に実行されることがあるため、Binding 構造体を直接追加する。
+            // NullReferenceException になる。このメソッドは設定アセットの OnEnable からも呼ばれ、Domain Reload 直後は
+            // Input System より先に実行されることがあるため、Binding 構造体を直接追加する。
             // 未有効化の新規 Action への AddBinding は InputSystem.manager を参照しない。
             InputAction action = new("Toggle Debug HUD", InputActionType.Button);
             action.AddBinding(new InputBinding
@@ -64,8 +69,7 @@ namespace SymphonyFramework.Config
         {
             if (_toggleAction == null) { return; }
 
-            string serializedAction = JsonUtility.ToJson(_toggleAction);
-            InputAction rebuiltAction = JsonUtility.FromJson<InputAction>(serializedAction);
+            InputAction rebuiltAction = Duplicate(_toggleAction);
             if (rebuiltAction == null)
             {
                 throw new global::System.InvalidOperationException(
@@ -104,8 +108,42 @@ namespace SymphonyFramework.Config
             });
         }
 
+        /// <summary>
+        ///     IDとBindingを保った、独立したInput Actionを生成する。
+        /// </summary>
+        /// <param name="action"> 複製元。 </param>
+        /// <returns> 複製したInput Action。 </returns>
+        private static InputAction Duplicate(InputAction action) =>
+            JsonUtility.FromJson<InputAction>(JsonUtility.ToJson(action));
+
         [SerializeField, Tooltip("Debug HUDの表示と非表示を切り替えるInput Action。")]
-        private InputAction _toggleAction = CreateDefaultToggleAction();
+        private InputAction _toggleAction;
+
+        /// <summary> 新しく作られた設定にだけ、既定のInput Actionを与える。 </summary>
+        /// <remarks>
+        ///     フィールド初期化子で作ると、既存のアセットを読み込むたびに使われないActionが生まれる。
+        ///     既定のActionは必ず名前を持つため、名前もBindingも無いものを未設定とみなす。
+        /// </remarks>
+        private void OnEnable()
+        {
+            if (_toggleAction != null
+                && (!string.IsNullOrEmpty(_toggleAction.name) || 0 < _toggleAction.bindings.Count))
+            {
+                return;
+            }
+
+            _toggleAction = CreateDefaultToggleAction();
+        }
+
+        /// <summary> Inspectorから初期値へ戻す操作で、既定のInput Actionへ戻す。 </summary>
+        private void Reset()
+        {
+            _toggleAction?.Dispose();
+            _toggleAction = CreateDefaultToggleAction();
+        }
+
+        /// <summary> 設定の破棄とアセンブリの再読み込みで、Input Actionが持つ実行時の状態を解放する。 </summary>
+        private void OnDisable() => _toggleAction?.Dispose();
 
         #endregion
     }

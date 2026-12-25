@@ -21,7 +21,7 @@ Game ViewのHUD、ログ、処理時間の計測、Runtime状態の読み取り�
 
 ## 仕組みの要点
 
-1. **HUDはUnity Editor、Development Build、`SymphonyDebug`を定義したビルドでだけ動きます。** それ以外のPlayerでは`Show`、`Hide`、`AddText`、`RemoveText`は何もせず、HUD用のGameObjectも作りません。
+1. **HUDはUnity Editor、Development Build、`SymphonyDebug`を定義したビルドでだけ動きます。** それ以外のPlayerにはHUDの実装を含めません。`Show`、`Hide`、`AddText(Func<string>)`、`RemoveText`は引数の評価ごと呼び出しが取り除かれ、一時表示の`AddText(string, ...)`は何もせず完了します。
 2. **Frameworkのログはすべて`Logger`を通ります。** Consoleに出たFrameworkのログは、Editorでは`Log.txt`にも残ります。
 3. **エラーログには`[SymphonyFramework v<版>]`が付きます。** 不具合の報告で、ログ1行から版が分かるようにするためです。通常ログと警告には付きません。
 4. **開発用のログは、リリースビルドから呼び出しごと取り除かれます。** `~ForDebug`のログと`StopWatch`は、Editor、Development Build、`SymphonyDebug`シンボルを定義したビルドでだけ動きます。Frameworkの通常ログと使い方の警告もこの条件で出ます。エラー、例外、セーブデータの復元失敗の警告は、どのビルドでも出ます。
@@ -74,7 +74,7 @@ if (_renderer.LogAndCheckComponentNull()) { return; }
 
 ### 動的HUDテキストと一時メッセージの併用
 
-`HUD.AddText(Func<string>)` はHUD表示中に毎フレーム文字列を更新するため、プレイヤー座標やフェーズ表示に向いています。一時的な通知には時間指定の `HUD.AddText(string, float, Color)` を使います。`UnityEngine.Logger` と名前が衝突するファイルでは `using Logger = SymphonyFramework.Debugger.Logger;` を付けます。
+`HUD.AddText(Func<string>)` はHUD表示中に0.1秒ごとに文字列を更新するため、プレイヤー座標やフェーズ表示に向いています。一時的な通知には時間指定の `HUD.AddText(string, float, Color)` を使います。`UnityEngine.Logger` と名前が衝突するファイルでは `using Logger = SymphonyFramework.Debugger.Logger;` を付けます。
 
 ```csharp
 using System;
@@ -145,6 +145,8 @@ public static class RuntimeSnapshotReader
 | `AddText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを登録する |
 | `RemoveText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを解除する。未初期化なら何もしない |
 | `AddText` | `string text, float duration = 3, Color color = default, CancellationToken token = default` | `UnityEngine.Awaitable` | 指定秒数だけHUDに1行表示する |
+
+戻り値が`void`の4つのメソッドは`[Conditional]`付きです。`Action show = HUD.Show;`のようにデリゲートへ変換するとコンパイルエラー（CS1618）になるため、`() => HUD.Show()`のように書きます。登録した処理は、表示中に0.1秒ごとに呼ばれます。登録や解除をした次のフレームでも呼ばれます。
 
 ### Logger / StopWatch / LogKindEnum (`SymphonyFramework.Debugger`)
 
