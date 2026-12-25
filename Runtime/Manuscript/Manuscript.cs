@@ -94,8 +94,8 @@ namespace SymphonyFramework.ManuscriptModule
             ValidateDataType(typeof(T));
             ManuscriptService service = EnsureInitialized();
 
-            // 読み込み後の同じキャッシュを型付きで返すTaskを、呼び出しごとのAwaitableへ変換する。
-            return SymphonyFramework.Utility.Awaitable.FromTask(LoadAndGetAsync<T>(service, token));
+            // 読み込みで差し替わったキャッシュを型付きで返すTaskを、呼び出しごとのAwaitableへ変換する。
+            return SymphonyFramework.Utility.Awaitable.FromTask(LoadDataAsync<T>(service, token));
         }
 
         /// <summary>
@@ -110,6 +110,44 @@ namespace SymphonyFramework.ManuscriptModule
 
             // 重複ロード中は同じTaskが返るが、FromTaskが呼び出しごとに新しい
             // Awaitableを作るため、Awaitableを共有できないという制約と両立する。
+            Task loadTask = EnsureInitialized().LoadAsync(dataType, token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(loadTask);
+        }
+
+        /// <summary>
+        ///     指定型の保存済みデータをキャッシュへ非同期に読み込み、読み込みの経路も返す。
+        /// </summary>
+        /// <remarks>
+        ///     保存値が無かったのか、壊れていたのかを区別したい場合に使う。
+        /// </remarks>
+        /// <typeparam name="T"> 対象のセーブデータ型。 </typeparam>
+        /// <param name="token"> この呼び出しの待機を中断するためのトークン。 </param>
+        /// <returns> 読み込んだインスタンスと読み込みの経路。 </returns>
+        /// <exception cref="OperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
+        public static Awaitable<LoadResult<T>> LoadWithResultAsync<T>(CancellationToken token = default)
+            where T : Content, new()
+        {
+            // Unity Awaitableへ変換する前に型と初期化状態を確定する。
+            ValidateDataType(typeof(T));
+            ManuscriptService service = EnsureInitialized();
+            return SymphonyFramework.Utility.Awaitable.FromTask(LoadResultAsync<T>(service, token));
+        }
+
+        /// <summary>
+        ///     指定型の保存済みデータをキャッシュへ非同期に読み込み、読み込みの経路も返す。
+        /// </summary>
+        /// <param name="dataType"> 対象のセーブデータ型。 </param>
+        /// <param name="token"> この呼び出しの待機を中断するためのトークン。 </param>
+        /// <returns> 読み込んだインスタンスと読み込みの経路。 </returns>
+        /// <exception cref="OperationException"> ローダーまたは保存先で読み込みに失敗した場合。 </exception>
+        /// <exception cref="OperationCanceledException"> 呼び出し側から処理が中断された場合。 </exception>
+        public static Awaitable<LoadResult<Content>> LoadWithResultAsync(
+            Type dataType,
+            CancellationToken token = default)
+        {
+            // 無効な型ではロードTaskや既定値キャッシュを生成しない。
+            ValidateDataType(dataType);
             return SymphonyFramework.Utility.Awaitable.FromTask(EnsureInitialized().LoadAsync(dataType, token));
         }
 
@@ -217,10 +255,11 @@ namespace SymphonyFramework.ManuscriptModule
 
             // 同じRegistryをCommand、Query、ViewModel、ViewStoreで共有し、状態と表示の参照先を揃える。
             EntryRegistry registry = new();
-            _service = new ManuscriptService(registry, loaderResolver);
+            LoaderOperationRunner runner = new(loaderResolver);
+            _service = new ManuscriptService(registry, runner);
             _query = new ManuscriptQuery(registry);
             _viewModel = new ManuscriptViewModel(_query, _service);
-            _viewStore = new ManuscriptViewStore(_query, _service);
+            _viewStore = new ManuscriptViewStore(_query, _service, new DetachedContentService(runner));
 
             // Editor表示が新しいViewModelとViewStoreを取得できるよう、Composition完了後に差し替えを通知する。
             OnCurrentViewModelChanged?.Invoke();
@@ -243,20 +282,37 @@ namespace SymphonyFramework.ManuscriptModule
         internal static LoaderStrategy GetCurrentLoader() => EnsureInitialized().GetCurrentLoader();
 
         /// <summary>
-        ///     読み込み完了後のインスタンスを返す。
+        ///     読み込んだインスタンスを型付きで返す。
         /// </summary>
         /// <typeparam name="T"> 対象のセーブデータ型。 </typeparam>
         /// <param name="service"> 処理を委譲するService。 </param>
         /// <param name="token"> 処理を中断するためのトークン。 </param>
         /// <returns> 読み込み後のインスタンス。 </returns>
-        private static async Task<T> LoadAndGetAsync<T>(
+        private static async Task<T> LoadDataAsync<T>(
             ManuscriptService service,
             CancellationToken token)
             where T : Content, new()
         {
-            // ロード完了を待ってから、Serviceが読み込み済みと確認した同じキャッシュを取得する。
-            await service.LoadAsync(typeof(T), token);
-            return (T)service.Get(typeof(T));
+            // 完了直後に別の操作が割り込んでも失敗しないよう、読み込みの結果が持つ内容を返す。
+            LoadResult<Content> result = await service.LoadAsync(typeof(T), token);
+            return (T)result.Data;
+        }
+
+        /// <summary>
+        ///     読み込んだインスタンスと経路を型付きで返す。
+        /// </summary>
+        /// <typeparam name="T"> 対象のセーブデータ型。 </typeparam>
+        /// <param name="service"> 処理を委譲するService。 </param>
+        /// <param name="token"> 処理を中断するためのトークン。 </param>
+        /// <returns> 読み込んだインスタンスと読み込みの経路。 </returns>
+        private static async Task<LoadResult<T>> LoadResultAsync<T>(
+            ManuscriptService service,
+            CancellationToken token)
+            where T : Content, new()
+        {
+            // 経路を保ったまま、内容だけを利用側の型へ変換する。
+            LoadResult<Content> result = await service.LoadAsync(typeof(T), token);
+            return new LoadResult<T>((T)result.Data, result.Status);
         }
 
         /// <summary>

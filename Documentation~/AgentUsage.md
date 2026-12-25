@@ -16,7 +16,7 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | Partitura | `SymphonyFramework.PartituraModule` | `Partitura`、`Component`、`PartituraReference<T>`、`IInjectable` | [Partitura](./Modules/Partitura.md) |
 | Attacca | `SymphonyFramework.AttaccaModule` | `Attacca`、`Movimento`、`LoadInfo`、`IInitializeAsync` | [Attacca](./Modules/Attacca.md) |
 | Suite | `SymphonyFramework.SuiteModule` | `SuiteAsset`、`SuiteInfo`（操作は`Attacca`） | [Suite](./Modules/Suite.md) |
-| Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`、`Content`、`LoaderStrategy`、`PlayerPrefsLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
+| Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`、`Content`、`LoadResult<T>`、`LoaderStrategy`、`PlayerPrefsLoaderStrategy`、`FileLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
 | Sonority | `SymphonyFramework.SonorityModule` | `Sonority` | [Sonority](./Modules/Sonority.md) |
 | Fermata | `SymphonyFramework.FermataModule` | `Fermata`、`IPausable`、`Info` | [Fermata](./Modules/Fermata.md) |
 

@@ -79,6 +79,8 @@ namespace SymphonyFramework.Samples.ManuscriptSample
             _isBusy = true;
             AddCommentary("永続化データと Registry 上の現在インスタンスを削除します。次回アクセス時は初期データが自動生成されます。");
             await Manuscript.DeleteAsync<ManuscriptSample_PlayerDataA>();
+            // 削除でインスタンスが差し替わるため、画面が参照する方も取り直す。
+            _PlayerDataA = Manuscript.Get<ManuscriptSample_PlayerDataA>();
             AddCommentary("削除完了。次のアクセスで Registry が新しい初期インスタンスを生成します。");
             Debug.Log("Deleted ManuscriptSample_PlayerData");
             _isBusy = false;
@@ -146,6 +148,8 @@ namespace SymphonyFramework.Samples.ManuscriptSample
             _isBusy = true;
             AddCommentary("DataB の永続化データと Registry 上の現在インスタンスを削除します。");
             await Manuscript.DeleteAsync<ManuscriptSample_PlayerDataB>();
+            // 削除でインスタンスが差し替わるため、画面が参照する方も取り直す。
+            _PlayerDataB = Manuscript.Get<ManuscriptSample_PlayerDataB>();
             AddCommentary("削除完了(B)。次のアクセスで Registry が新しい初期インスタンスを生成します。");
             Debug.Log("Deleted ManuscriptSample_PlayerDataB");
             _isBusy = false;

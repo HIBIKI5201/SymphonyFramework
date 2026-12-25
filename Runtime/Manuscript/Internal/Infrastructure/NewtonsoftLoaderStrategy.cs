@@ -30,8 +30,10 @@ namespace SymphonyFramework.ManuscriptModule
         /// </summary>
         protected override string SerializeToJson(Type dataType, Content data)
         {
-            // 保存内容を確認しやすい形式に保つため、インデント付きJSONを生成する。
-            return JsonConvert.SerializeObject(data, Formatting.Indented);
+            // 開発中だけ読みやすい形へ整形し、製品ビルドでは書き込む量を減らす。
+            return JsonConvert.SerializeObject(
+                data,
+                JsonFormat.IsIndented ? Formatting.Indented : Formatting.None);
         }
 
         /// <summary>

@@ -50,7 +50,7 @@ namespace SymphonyFramework.Editor
 
             _disposed = true;
 
-            // Windowより長生きするstatic eventとReactivePropertyの購読を対にして解除する。
+            // Windowより長生きするstatic eventとViewModelの購読を対にして解除する。
             SaveDataVisibilityConfig.instance.OnChanged -= SaveDataVisibilityChangedHandler;
             Manuscript.OnCurrentViewModelChanged -= ViewModelChangedHandler;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
@@ -118,7 +118,7 @@ namespace SymphonyFramework.Editor
         private Toggle _carryOverToggle;
         private IMGUIContainer _editorContainer;
         private ListView _cacheListView;
-        private IDisposable _entriesSubscription;
+        private ManuscriptViewModel _boundViewModel;
         private IReadOnlyList<ManuscriptDto> _cachedEntries = Array.Empty<ManuscriptDto>();
         private List<SaveDataEntryRow> _rows = new();
         private readonly Dictionary<Type, string> _savedDates = new();
@@ -264,7 +264,7 @@ namespace SymphonyFramework.Editor
             SaveDataVisibilityConfig.instance.OnChanged += SaveDataVisibilityChangedHandler;
             EnsureTypeListCurrent();
 
-            // ViewModelはCompositionが所有し、Windowは差し替え通知と購読ハンドルだけを所有する。
+            // ViewModelはCompositionが所有し、Windowは差し替え通知と一覧の購読だけを所有する。
             Manuscript.OnCurrentViewModelChanged += ViewModelChangedHandler;
             EditorApplication.playModeStateChanged += PlayModeStateChangedHandler;
             BindViewModel();
@@ -277,7 +277,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは購読先だけを置き換える。
             UnbindViewModel();
 
             ManuscriptViewModel viewModel = _disposed ? null : Manuscript.CurrentViewModel;
@@ -288,8 +288,12 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _entriesSubscription = viewModel.Entries.Subscribe(ApplyEntries);
+            // ViewModelはWindowより長生きするため、購読先を保持して後で解除する。
+            _boundViewModel = viewModel;
+            viewModel.OnEntriesChanged += ApplyEntries;
+
+            // 購読した時点では通知されないため、現在の一覧をここで反映する。
+            ApplyEntries(viewModel.Entries);
         }
 
         /// <summary>
@@ -298,8 +302,10 @@ namespace SymphonyFramework.Editor
         private void UnbindViewModel()
         {
             // 初期化時の購読とDisposeを対にし、古いCompositionへの参照を残さない。
-            _entriesSubscription?.Dispose();
-            _entriesSubscription = null;
+            if (_boundViewModel == null) { return; }
+
+            _boundViewModel.OnEntriesChanged -= ApplyEntries;
+            _boundViewModel = null;
         }
 
         /// <summary>

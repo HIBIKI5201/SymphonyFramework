@@ -258,52 +258,90 @@ namespace SymphonyFramework.Tests
 
         #endregion
 
-        #region 進行中ロードの重複排除
+        #region 進行中の読み込みの共有
 
-        /// <summary> 進行中の処理が無ければ取得できない。 </summary>
+        /// <summary> 進行中の読み込みが無ければ、新しく登録して呼び出し側に開始させる。 </summary>
         [Test]
-        public void Registry_TryGetLoadingTask_NotRegistered_ReturnsFalse()
+        public void Registry_JoinOrAddLoad_NoPendingLoad_AddsNewOperation()
         {
-            var registry = new EntryRegistry();
+            EntryRegistry registry = new();
 
-            Assert.That(registry.TryGetLoadingTask(typeof(TestSaveData), out _), Is.False);
+            LoadOperation operation = registry.JoinOrAddLoad(typeof(TestSaveData), out bool isAdded);
+
+            Assert.That(isAdded, Is.True);
+            Assert.That(operation, Is.Not.Null);
         }
 
-        /// <summary>
-        ///     **完了済みのタスクは登録しない。**
-        ///     同期的に完了するローダーで完了済みタスクが残ると、以降のロードが
-        ///     すべて重複扱いになって実行されなくなるため。
-        /// </summary>
+        /// <summary> 進行中の読み込みがあれば、同じ読み込みへ加わる。 </summary>
         [Test]
-        public void Registry_RegisterLoadingTaskIfPending_CompletedTask_IsNotRegistered()
+        public void Registry_JoinOrAddLoad_PendingLoad_ReturnsSameOperation()
         {
-            var registry = new EntryRegistry();
+            EntryRegistry registry = new();
+            LoadOperation first = registry.JoinOrAddLoad(typeof(TestSaveData), out _);
 
-            registry.RegisterLoadingTaskIfPending(
-                typeof(TestSaveData),
-                global::System.Threading.Tasks.Task.CompletedTask);
+            LoadOperation second = registry.JoinOrAddLoad(typeof(TestSaveData), out bool isAdded);
 
-            Assert.That(
-                registry.TryGetLoadingTask(typeof(TestSaveData), out _),
-                Is.False,
-                "完了済みタスクを登録すると以降のロードが二度と走らなくなる。");
+            Assert.That(isAdded, Is.False);
+            Assert.That(second, Is.SameAs(first));
         }
 
-        /// <summary> 未完了のタスクは重複排除用に登録される。 </summary>
+        /// <summary> 終わった読み込みを解除すると、次は新しい読み込みになる。 </summary>
         [Test]
-        public void Registry_RegisterLoadingTaskIfPending_PendingTask_IsRegistered()
+        public void Registry_RemoveLoad_CurrentOperation_AllowsNewLoad()
         {
-            var registry = new EntryRegistry();
-            var completionSource = new global::System.Threading.Tasks.TaskCompletionSource<bool>();
+            EntryRegistry registry = new();
+            LoadOperation first = registry.JoinOrAddLoad(typeof(TestSaveData), out _);
 
-            registry.RegisterLoadingTaskIfPending(typeof(TestSaveData), completionSource.Task);
+            registry.RemoveLoad(typeof(TestSaveData), first);
+            LoadOperation second = registry.JoinOrAddLoad(typeof(TestSaveData), out bool isAdded);
 
-            Assert.That(registry.TryGetLoadingTask(typeof(TestSaveData), out _), Is.True);
+            Assert.That(isAdded, Is.True);
+            Assert.That(second, Is.Not.SameAs(first));
+        }
 
-            registry.RemoveLoadingTask(typeof(TestSaveData));
-            Assert.That(registry.TryGetLoadingTask(typeof(TestSaveData), out _), Is.False);
+        /// <summary> 古い読み込みの終了で、後から始まった読み込みを解除しない。 </summary>
+        [Test]
+        public void Registry_RemoveLoad_StaleOperation_KeepsCurrentLoad()
+        {
+            EntryRegistry registry = new();
+            LoadOperation current = registry.JoinOrAddLoad(typeof(TestSaveData), out _);
 
-            completionSource.SetResult(true);
+            registry.RemoveLoad(typeof(TestSaveData), new LoadOperation());
+
+            Assert.That(registry.JoinOrAddLoad(typeof(TestSaveData), out _), Is.SameAs(current));
+        }
+
+        #endregion
+
+        #region 読み込んだ内容の差し替え
+
+        /// <summary> 差し替えると読み込み済みになり、前のインスタンスを返す。 </summary>
+        [Test]
+        public void Registry_TryReplaceLoaded_CurrentEntry_SwapsContent()
+        {
+            EntryRegistry registry = new();
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            Content before = entry.Content;
+            TestSaveData loaded = new();
+
+            bool replaced = registry.TryReplaceLoaded(entry, loaded, out Content previous);
+
+            Assert.That(replaced, Is.True);
+            Assert.That(previous, Is.SameAs(before));
+            Assert.That(registry.TryGetLoaded(typeof(TestSaveData), out Content current), Is.True);
+            Assert.That(current, Is.SameAs(loaded));
+        }
+
+        /// <summary> 全消去の後に届いた古い結果は反映しない。 </summary>
+        [Test]
+        public void Registry_TryReplaceLoaded_ClearedEntry_ReturnsFalse()
+        {
+            EntryRegistry registry = new();
+            EntryEntity entry = registry.GetOrCreate(typeof(TestSaveData));
+            registry.Clear();
+
+            Assert.That(registry.TryReplaceLoaded(entry, new TestSaveData(), out _), Is.False);
+            Assert.That(registry.TryGetLoaded(typeof(TestSaveData), out _), Is.False);
         }
 
         #endregion
