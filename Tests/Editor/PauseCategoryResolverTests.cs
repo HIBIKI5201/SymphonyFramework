@@ -59,6 +59,15 @@ namespace SymphonyFramework.Tests
             Assert.That(categories, Is.EquivalentTo(new[] { typeof(IGameplayCategory) }));
         }
 
+        /// <summary> 同じ型の2回目の解決では、新しい一覧を作らない。 </summary>
+        [Test]
+        public void Resolve_SameType_ReturnsCachedList()
+        {
+            IReadOnlyList<Type> first = CategoryResolver.Resolve(typeof(GameplayPausable));
+
+            Assert.That(CategoryResolver.Resolve(typeof(GameplayPausable)), Is.SameAs(first));
+        }
+
         /// <summary> 複数のカテゴリーを実装した対象は、そのすべてに属する。 </summary>
         [Test]
         public void Resolve_MultipleCategories_ReturnsAll()

@@ -1,8 +1,10 @@
 ﻿using System;
 
 using System.IO;
+using System.Linq;
 
 using SymphonyFramework.Editor.Debugger;
+using SymphonyFramework.FermataModule;
 
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -40,7 +42,29 @@ namespace SymphonyFramework.Tests
         [Test]
         public void GetPauseJson_WhenUninitialized_ReturnsValidJson()
         {
-            AssertUninitializedJson(McpTools.GetPauseJson);
+            JObject result = AssertUninitializedJson(McpTools.GetPauseJson);
+
+            Assert.That(result["categories"], Is.Empty);
+        }
+
+        /// <summary> カテゴリー別のポーズ状態と件数がJSONへ含まれる。 </summary>
+        [Test]
+        public void SerializePause_IncludesCategories()
+        {
+            FermataDto state = new(true, 3, new[]
+            {
+                new CategoryDto("IGameplayPausable", true, 2),
+                new CategoryDto("IUiPausable", false, 1),
+            });
+
+            JObject result = JObject.Parse(McpTools.SerializePause(state));
+
+            Assert.That(result.Value<bool>("paused"), Is.True);
+            Assert.That(result.Value<int>("pausableSubscriberCount"), Is.EqualTo(3));
+            Assert.That(result["categories"].Count(), Is.EqualTo(2));
+            Assert.That(result["categories"][0].Value<string>("name"), Is.EqualTo("IGameplayPausable"));
+            Assert.That(result["categories"][0].Value<bool>("paused"), Is.True);
+            Assert.That(result["categories"][1].Value<int>("pausableCount"), Is.EqualTo(1));
         }
 
         /// <summary>

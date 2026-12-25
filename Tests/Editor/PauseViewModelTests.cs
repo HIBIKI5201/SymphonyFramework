@@ -1,10 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
 using SymphonyFramework.FermataModule;
+
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace SymphonyFramework.Tests
 {
@@ -51,7 +55,7 @@ namespace SymphonyFramework.Tests
         {
             var state = new StateEntity();
             var registry = new PausableRegistry();
-            _service = new FermataService(state, registry);
+            _service = new FermataService(state, registry, static _ => true);
             _query = new FermataQuery(state, registry);
             _viewModel = new FermataViewModel(_query, _service);
         }
@@ -76,9 +80,9 @@ namespace SymphonyFramework.Tests
         [Test]
         public void InitialValue_MatchesQuery()
         {
-            Assert.That(_viewModel.State.Value, Is.EqualTo(_query.GetDto()));
-            Assert.That(_viewModel.State.Value.IsPaused, Is.False);
-            Assert.That(_viewModel.State.Value.PausableSubscriberCount, Is.Zero);
+            Assert.That(_viewModel.State, Is.EqualTo(_query.GetDto()));
+            Assert.That(_viewModel.State.IsPaused, Is.False);
+            Assert.That(_viewModel.State.PausableSubscriberCount, Is.Zero);
         }
 
         /// <summary> ポーズ状態の変更が表示値へ反映される。 </summary>
@@ -87,7 +91,7 @@ namespace SymphonyFramework.Tests
         {
             _service.SetPausedAll(true);
 
-            Assert.That(_viewModel.State.Value.IsPaused, Is.True);
+            Assert.That(_viewModel.State.IsPaused, Is.True);
         }
 
         /// <summary> 購読件数の変更が表示値へ反映される。 </summary>
@@ -97,10 +101,10 @@ namespace SymphonyFramework.Tests
             var pausable = new TestPausable();
 
             _service.Register(pausable);
-            Assert.That(_viewModel.State.Value.PausableSubscriberCount, Is.EqualTo(1));
+            Assert.That(_viewModel.State.PausableSubscriberCount, Is.EqualTo(1));
 
             _service.Unregister(pausable);
-            Assert.That(_viewModel.State.Value.PausableSubscriberCount, Is.Zero);
+            Assert.That(_viewModel.State.PausableSubscriberCount, Is.Zero);
         }
 
         /// <summary> 内容が変わらない場合は通知しない。 </summary>
@@ -110,8 +114,7 @@ namespace SymphonyFramework.Tests
             _service.SetPausedAll(true);
 
             int notifiedCount = 0;
-            using IDisposable subscription =
-                _viewModel.State.Subscribe(_ => notifiedCount++, notifyCurrent: false);
+            _viewModel.OnStateChanged += _ => notifiedCount++;
 
             _service.SetPausedAll(true);
 
@@ -130,7 +133,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.Register(new UiPausable());
 
-            IReadOnlyList<CategoryDto> categories = _viewModel.State.Value.Categories;
+            IReadOnlyList<CategoryDto> categories = _viewModel.State.Categories;
 
             Assert.That(
                 categories.Select(category => category.CategoryName),
@@ -151,7 +154,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.Register(new TestPausable());
 
-            IReadOnlyList<CategoryDto> categories = _viewModel.State.Value.Categories;
+            IReadOnlyList<CategoryDto> categories = _viewModel.State.Categories;
             List<string> names = categories.Select(category => category.CategoryName).ToList();
 
             Assert.That(names, Is.Ordered.Using((IComparer<string>)StringComparer.Ordinal));
@@ -164,7 +167,7 @@ namespace SymphonyFramework.Tests
             _service.Register(new GameplayPausable());
             _service.SetPaused(typeof(IGameplayCategory), true);
 
-            CategoryDto category = _viewModel.State.Value.Categories
+            CategoryDto category = _viewModel.State.Categories
                 .First(item => item.CategoryName == nameof(IGameplayCategory));
 
             Assert.That(category.IsPaused, Is.True);
@@ -185,24 +188,82 @@ namespace SymphonyFramework.Tests
             _service.SetPaused(typeof(IGameplayCategory), true);
 
             int notifiedCount = 0;
-            using IDisposable subscription =
-                _viewModel.State.Subscribe(_ => notifiedCount++, notifyCurrent: false);
+            _viewModel.OnStateChanged += _ => notifiedCount++;
 
             _service.SetPaused(typeof(IGameplayCategory), true);
 
             Assert.That(notifiedCount, Is.Zero);
         }
 
+        /// <summary> 購読した時点では通知せず、変化したときに新しい値を通知する。 </summary>
+        [Test]
+        public void OnStateChanged_NotifiesOnlyAfterChange()
+        {
+            List<FermataDto> received = new();
+            _viewModel.OnStateChanged += received.Add;
+            int countOnSubscribe = received.Count;
+
+            _service.SetPausedAll(true);
+
+            Assert.That(countOnSubscribe, Is.Zero);
+            Assert.That(received.Count, Is.EqualTo(1));
+            Assert.That(received[0].IsPaused, Is.True);
+            Assert.That(_viewModel.State, Is.EqualTo(received[0]));
+        }
+
+        /// <summary>
+        ///     購読者が居る間だけServiceへ接続する。
+        /// </summary>
+        /// <remarks> 接続したままだと、表示していないときも対象の登録のたびに表示値を組み立てる。 </remarks>
+        [Test]
+        public void OnStateChanged_ObservesServiceOnlyWhileSubscribed()
+        {
+            Action<FermataDto> first = _ => { };
+            Action<FermataDto> second = _ => { };
+            Assert.That(_viewModel.IsObserving, Is.False);
+
+            _viewModel.OnStateChanged += first;
+            _viewModel.OnStateChanged += second;
+            _viewModel.OnStateChanged -= first;
+            Assert.That(_viewModel.IsObserving, Is.True);
+
+            _viewModel.OnStateChanged -= second;
+            Assert.That(_viewModel.IsObserving, Is.False);
+
+            _service.SetPausedAll(true);
+            Assert.That(_viewModel.State.IsPaused, Is.True, "接続していなくても現在値は読める。");
+        }
+
+        /// <summary> 購読者の例外は、残りの購読者とServiceの処理へ波及しない。 </summary>
+        [Test]
+        public void OnStateChanged_SubscriberException_ContinuesToNextSubscriber()
+        {
+            LogAssert.Expect(LogType.Exception, new Regex("view failure"));
+            int notifiedCount = 0;
+            _viewModel.OnStateChanged += _ => throw new InvalidOperationException("view failure");
+            _viewModel.OnStateChanged += _ => notifiedCount++;
+
+            Assert.DoesNotThrow(() => _service.SetPausedAll(true));
+
+            Assert.That(notifiedCount, Is.EqualTo(1));
+        }
+
         /// <summary> 破棄後はServiceの変更を反映せず、多重破棄も無害である。 </summary>
         [Test]
         public void Dispose_StopsUpdatesAndIsIdempotent()
         {
+            int notifiedCount = 0;
+            _viewModel.OnStateChanged += _ => notifiedCount++;
+
             _viewModel.Dispose();
             _viewModel.Dispose();
 
             _service.SetPausedAll(true);
 
-            Assert.That(_viewModel.State.Value.IsPaused, Is.False);
+            Assert.That(notifiedCount, Is.Zero);
+            Assert.That(_viewModel.IsObserving, Is.False);
+
+            Assert.That(_viewModel.State.IsPaused, Is.False);
         }
     }
 }

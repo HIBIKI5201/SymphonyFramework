@@ -22,7 +22,7 @@ namespace SymphonyFramework.FermataModule
         ///     未登録の場合だけ対象を登録する。
         /// </summary>
         /// <param name="pausable"> ポーズ通知を受け取る対象。 </param>
-        /// <param name="categories"> 対象が属するカテゴリー。 </param>
+        /// <param name="categories"> 対象が属するカテゴリー。写さずに保持するため、登録後に書き換えてはいけない。 </param>
         /// <param name="pausedCategoryCount"> 登録時点でポーズ中のカテゴリーの数。 </param>
         /// <returns> 新たに登録した場合はtrue。登録済みの場合はfalse。 </returns>
         /// <exception cref="ArgumentNullException"> pausableまたはcategoriesがnullの場合。 </exception>
@@ -55,7 +55,20 @@ namespace SymphonyFramework.FermataModule
             // 二重購読によるPauseとResumeの重複通知を防ぐため、先の登録を維持する。
             if (_registrations.ContainsKey(pausable)) { return false; }
 
-            _registrations.Add(pausable, new Registration(categories, pausedCategoryCount));
+            Registration registration = new(pausable, categories, pausedCategoryCount);
+            _registrations.Add(pausable, registration);
+
+            for (int index = 0; index < categories.Count; index++)
+            {
+                if (!_membersByCategory.TryGetValue(categories[index], out HashSet<Registration> members))
+                {
+                    members = new HashSet<Registration>();
+                    _membersByCategory.Add(categories[index], members);
+                }
+
+                members.Add(registration);
+            }
+
             return true;
         }
 
@@ -70,7 +83,33 @@ namespace SymphonyFramework.FermataModule
             // nullは登録済みの対象になり得ないため、呼び出し元の解除誤りとして拒否する。
             if (pausable == null) { throw new ArgumentNullException(nameof(pausable)); }
 
-            return _registrations.Remove(pausable);
+            if (!_registrations.Remove(pausable, out Registration registration)) { return false; }
+
+            for (int index = 0; index < registration.Categories.Count; index++)
+            {
+                Type category = registration.Categories[index];
+                if (!_membersByCategory.TryGetValue(category, out HashSet<Registration> members)) { continue; }
+
+                members.Remove(registration);
+
+                // 対象が居なくなったカテゴリーを、登録済みカテゴリーの一覧へ残さない。
+                if (members.Count == 0) { _membersByCategory.Remove(category); }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     対象が登録済みかを返す。
+        /// </summary>
+        /// <param name="pausable"> 判定する対象。 </param>
+        /// <returns> 登録済みの場合はtrue。 </returns>
+        /// <exception cref="ArgumentNullException"> pausableがnullの場合。 </exception>
+        public bool Contains(IPausable pausable)
+        {
+            if (pausable == null) { throw new ArgumentNullException(nameof(pausable)); }
+
+            return _registrations.ContainsKey(pausable);
         }
 
         /// <summary>
@@ -87,13 +126,16 @@ namespace SymphonyFramework.FermataModule
         {
             if (category == null) { throw new ArgumentNullException(nameof(category)); }
 
-            List<IPausable> changed = new();
-            foreach (KeyValuePair<IPausable, Registration> entry in _registrations)
+            if (!_membersByCategory.TryGetValue(category, out HashSet<Registration> members))
             {
-                if (!entry.Value.BelongsTo(category)) { continue; }
+                return Array.Empty<IPausable>();
+            }
 
+            List<IPausable> changed = new();
+            foreach (Registration registration in members)
+            {
                 // 0件と1件の境目だけが停止・再開の切り替わりであり、それ以外は状態が続いている。
-                if (entry.Value.ApplyPausedCategory(isPaused)) { changed.Add(entry.Key); }
+                if (registration.ApplyPausedCategory(isPaused)) { changed.Add(registration.Pausable); }
             }
 
             return changed;
@@ -122,19 +164,7 @@ namespace SymphonyFramework.FermataModule
         ///     **一括操作の対象を決めるために要る。** 状態側は一度でも操作したカテゴリーしか
         ///     知らないため、まだ誰も止めていないカテゴリーの対象を取りこぼす。
         /// </remarks>
-        public IReadOnlyCollection<Type> GetAllCategories()
-        {
-            HashSet<Type> categories = new();
-            foreach (KeyValuePair<IPausable, Registration> entry in _registrations)
-            {
-                foreach (Type category in entry.Value.Categories)
-                {
-                    categories.Add(category);
-                }
-            }
-
-            return categories;
-        }
+        public IReadOnlyCollection<Type> GetAllCategories() => _membersByCategory.Keys;
 
         /// <summary>
         ///     カテゴリーに属する対象の件数を返す。
@@ -146,13 +176,9 @@ namespace SymphonyFramework.FermataModule
         {
             if (category == null) { throw new ArgumentNullException(nameof(category)); }
 
-            int count = 0;
-            foreach (KeyValuePair<IPausable, Registration> entry in _registrations)
-            {
-                if (entry.Value.BelongsTo(category)) { count++; }
-            }
-
-            return count;
+            return _membersByCategory.TryGetValue(category, out HashSet<Registration> members)
+                ? members.Count
+                : 0;
         }
 
         /// <summary>
@@ -161,6 +187,7 @@ namespace SymphonyFramework.FermataModule
         public void Clear()
         {
             _registrations.Clear();
+            _membersByCategory.Clear();
         }
 
         #endregion
@@ -169,46 +196,36 @@ namespace SymphonyFramework.FermataModule
 
         private readonly Dictionary<IPausable, Registration> _registrations = new();
 
+        /// <summary> カテゴリーごとの対象。 </summary>
+        /// <remarks> 件数の照会と状態の反映のたびに、全ての対象を走査しないために持つ。 </remarks>
+        private readonly Dictionary<Type, HashSet<Registration>> _membersByCategory = new();
+
         /// <summary>
         ///     1つの対象について、属するカテゴリーと現在の停止要因の数を保持する。
         /// </summary>
         private sealed class Registration
         {
             /// <summary>
-            ///     カテゴリーと初期の停止要因数を指定して生成する。
+            ///     対象、カテゴリー、初期の停止要因数を指定して生成する。
             /// </summary>
+            /// <param name="pausable"> ポーズ通知を受け取る対象。 </param>
             /// <param name="categories"> 対象が属するカテゴリー。 </param>
             /// <param name="pausedCategoryCount"> 登録時点でポーズ中のカテゴリーの数。 </param>
-            internal Registration(IReadOnlyList<Type> categories, int pausedCategoryCount)
+            internal Registration(
+                IPausable pausable,
+                IReadOnlyList<Type> categories,
+                int pausedCategoryCount)
             {
-                // 呼び出し側の配列を後から書き換えられても登録内容が変わらないよう写す。
-                Type[] snapshot = new Type[categories.Count];
-                for (int index = 0; index < categories.Count; index++)
-                {
-                    snapshot[index] = categories[index];
-                }
-
-                Categories = snapshot;
+                Pausable = pausable;
+                Categories = categories;
                 _pausedCategoryCount = pausedCategoryCount;
             }
 
+            /// <summary> ポーズ通知を受け取る対象。 </summary>
+            internal IPausable Pausable { get; }
+
             /// <summary> 対象が属するカテゴリー。 </summary>
             internal IReadOnlyList<Type> Categories { get; }
-
-            /// <summary>
-            ///     カテゴリーに属するかを判定する。
-            /// </summary>
-            /// <param name="category"> 判定するカテゴリー。 </param>
-            /// <returns> 属する場合はtrue。 </returns>
-            internal bool BelongsTo(Type category)
-            {
-                foreach (Type owned in Categories)
-                {
-                    if (owned == category) { return true; }
-                }
-
-                return false;
-            }
 
             /// <summary>
             ///     停止要因の数を更新し、停止と再開の切り替わりかを返す。

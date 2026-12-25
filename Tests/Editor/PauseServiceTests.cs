@@ -63,13 +63,36 @@ namespace SymphonyFramework.Tests
             public void Resume() => ResumeCount++;
         }
 
+        /// <summary> 通知を受けたときに、渡された処理を実行する検証用ポーズ対象。 </summary>
+        private sealed class CallbackPausable : IGameplayCategory
+        {
+            public CallbackPausable(Action onPause, Action onResume = null)
+            {
+                _onPause = onPause;
+                _onResume = onResume;
+            }
+
+            public void Pause() => _onPause?.Invoke();
+            public void Resume() => _onResume?.Invoke();
+
+            private readonly Action _onPause;
+            private readonly Action _onResume;
+        }
+
+        /// <summary> 破棄済みとして扱う対象。 </summary>
+        private readonly HashSet<IPausable> _destroyed = new();
+
         private FermataService _service;
 
         /// <summary> 各テストごとに独立したServiceを構築する。 </summary>
         [SetUp]
         public void SetUp()
         {
-            _service = new FermataService(new StateEntity(), new PausableRegistry());
+            _destroyed.Clear();
+            _service = new FermataService(
+                new StateEntity(),
+                new PausableRegistry(),
+                pausable => !_destroyed.Contains(pausable));
         }
 
         /// <summary> 引数を省略した生成は拒否される。 </summary>
@@ -77,9 +100,11 @@ namespace SymphonyFramework.Tests
         public void Constructor_NullArguments_Throw()
         {
             Assert.Throws<ArgumentNullException>(
-                () => new FermataService(null, new PausableRegistry()));
+                () => new FermataService(null, new PausableRegistry(), _ => true));
             Assert.Throws<ArgumentNullException>(
-                () => new FermataService(new StateEntity(), null));
+                () => new FermataService(new StateEntity(), null, _ => true));
+            Assert.Throws<ArgumentNullException>(
+                () => new FermataService(new StateEntity(), new PausableRegistry(), null));
         }
 
         /// <summary> ポーズ状態の変更が新しい値とともに1回通知される。 </summary>
@@ -435,6 +460,97 @@ namespace SymphonyFramework.Tests
             _service.AddPauseChangedHandler(_ => throw new InvalidOperationException("game failure"));
 
             Assert.Throws<InvalidOperationException>(() => _service.SetPausedAll(true));
+        }
+
+        /// <summary> 購読者が例外を投げても、残りの購読者へ届けてから伝播する。 </summary>
+        [Test]
+        public void CategoryHandler_Exception_NotifiesRestBeforePropagating()
+        {
+            List<string> received = new();
+            _service.AddPauseChangedHandler(
+                typeof(IGameplayCategory),
+                _ => throw new InvalidOperationException("game failure"));
+            _service.AddPauseChangedHandler(typeof(IGameplayCategory), _ => received.Add("category"));
+            _service.AddPauseChangedHandler(_ => received.Add("overall"));
+
+            Assert.Throws<InvalidOperationException>(
+                () => _service.SetPaused(typeof(IGameplayCategory), true));
+
+            Assert.That(received, Is.EqualTo(new[] { "category", "overall" }));
+        }
+
+        /// <summary>
+        ///     対象が例外を投げても、残りの対象と購読者へ通知が届く。
+        /// </summary>
+        /// <remarks> 途中で止まると、一部だけが停止した状態で残る。 </remarks>
+        [Test]
+        public void SetPaused_PausableException_ContinuesNotification()
+        {
+            LogAssert.Expect(LogType.Exception, new Regex("pause failure"));
+            GameplayPausable pausable = new();
+            List<bool> received = new();
+            _service.Register(new CallbackPausable(
+                () => throw new InvalidOperationException("pause failure")));
+            _service.Register(pausable);
+            _service.AddPauseChangedHandler(received.Add);
+
+            Assert.DoesNotThrow(() => _service.SetPaused(typeof(IGameplayCategory), true));
+
+            Assert.That(pausable.PauseCount, Is.EqualTo(1));
+            Assert.That(received, Is.EqualTo(new[] { true }));
+        }
+
+        /// <summary> 破棄済みの対象には通知せず、登録を解除する。 </summary>
+        [Test]
+        public void SetPaused_DestroyedPausable_IsSkippedAndUnregistered()
+        {
+            GameplayPausable destroyed = new();
+            GameplayPausable alive = new();
+            _service.Register(destroyed);
+            _service.Register(alive);
+            _destroyed.Add(destroyed);
+
+            _service.SetPaused(typeof(IGameplayCategory), true);
+
+            Assert.That(destroyed.PauseCount, Is.Zero);
+            Assert.That(alive.PauseCount, Is.EqualTo(1));
+            Assert.That(_service.PausableSubscriberCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 通知の途中で解除された対象には届かない。 </summary>
+        [Test]
+        public void SetPaused_UnregisteredDuringNotification_IsSkipped()
+        {
+            GameplayPausable pausable = new();
+            _service.Register(new CallbackPausable(() => _service.Unregister(pausable)));
+            _service.Register(pausable);
+
+            _service.SetPaused(typeof(IGameplayCategory), true);
+
+            Assert.That(pausable.PauseCount, Is.Zero);
+        }
+
+        /// <summary>
+        ///     通知の途中で解除しても、全ての対象へ停止、再開の順で届く。
+        /// </summary>
+        /// <remarks> 割り込ませると再開が先に届き、解除後も止まったままの対象が残る。 </remarks>
+        [Test]
+        public void SetPaused_ReentrantChange_KeepsNotificationOrder()
+        {
+            List<string> calls = new();
+            List<bool> received = new();
+            _service.Register(new CallbackPausable(
+                () => _service.SetPaused(typeof(IGameplayCategory), false)));
+            _service.Register(new CallbackPausable(
+                () => calls.Add("pause"),
+                () => calls.Add("resume")));
+            _service.AddPauseChangedHandler(received.Add);
+
+            _service.SetPaused(typeof(IGameplayCategory), true);
+
+            Assert.That(calls, Is.EqualTo(new[] { "pause", "resume" }));
+            Assert.That(received, Is.EqualTo(new[] { true, false }));
+            Assert.That(_service.IsPaused(typeof(IGameplayCategory)), Is.False);
         }
 
         /// <summary> nullのカテゴリーを渡した操作は拒否される。 </summary>

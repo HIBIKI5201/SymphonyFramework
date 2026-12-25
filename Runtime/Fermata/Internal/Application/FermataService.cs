@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 
 using SymphonyFramework.Debugger;
 
@@ -18,15 +19,20 @@ namespace SymphonyFramework.FermataModule
         /// </summary>
         /// <param name="state"> ポーズ状態を保持するEntity。 </param>
         /// <param name="registry"> ポーズ通知の購読を所有するレジストリ。 </param>
-        public FermataService(StateEntity state, PausableRegistry registry)
+        /// <param name="isAlive"> 対象へ通知できるかを判定する処理。破棄済みならfalseを返す。 </param>
+        public FermataService(
+            StateEntity state,
+            PausableRegistry registry,
+            Func<IPausable, bool> isAlive)
         {
             // 状態と購読のどちらが欠けても通知の整合を保てないため、生成時に拒否する。
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            _isAlive = isAlive ?? throw new ArgumentNullException(nameof(isAlive));
         }
 
         /// <summary> どれか1つでもポーズ中かが変化したときに新しい状態を通知する。 </summary>
-        /// <remarks> ゲームロジックの購読者例外はそのまま伝播する。 </remarks>
+        /// <remarks> 購読者の例外は、残りの通知を終えてから状態を設定した側へ伝播する。 </remarks>
         public event Action<bool> OnPauseChanged;
 
         /// <summary> ポーズ状態または購読件数が変化したときに通知する。 </summary>
@@ -155,9 +161,9 @@ namespace SymphonyFramework.FermataModule
             IReadOnlyList<Type> categories = CategoryResolver.Resolve(pausable.GetType());
 
             int pausedCategoryCount = 0;
-            foreach (Type category in categories)
+            for (int index = 0; index < categories.Count; index++)
             {
-                if (_state.IsPaused(category)) { pausedCategoryCount++; }
+                if (_state.IsPaused(categories[index])) { pausedCategoryCount++; }
             }
 
             // 同じ対象の二重購読はPauseとResumeを重複実行するため追加しない。
@@ -190,6 +196,7 @@ namespace SymphonyFramework.FermataModule
             _state.Reset();
             _registry.Clear();
             _categoryHandlers.Clear();
+            _pendingNotifications.Clear();
             OnPauseChanged = null;
             RaiseStateChanged();
         }
@@ -200,7 +207,11 @@ namespace SymphonyFramework.FermataModule
 
         private readonly StateEntity _state;
         private readonly PausableRegistry _registry;
+        private readonly Func<IPausable, bool> _isAlive;
         private readonly Dictionary<Type, Action<bool>> _categoryHandlers = new();
+        private readonly Queue<PauseNotification> _pendingNotifications = new();
+
+        private bool _isNotifying;
 
         /// <summary>
         ///     複数カテゴリーの状態をまとめて設定し、切り替わった対象と全体の変化を通知する。
@@ -230,29 +241,136 @@ namespace SymphonyFramework.FermataModule
 
             if (changedCategories.Count == 0) { return; }
 
-            // 表示状態を先に同期し、確定したポーズ状態をゲームロジックへ通知する。従来と同じ順序である。
-            RaiseStateChanged();
-
-            foreach (IPausable pausable in affected)
-            {
-                // 新しい状態に応じて、対象の停止と再開のどちらか一方だけを通知する。
-                if (isPaused) { pausable.Pause(); }
-                else { pausable.Resume(); }
-            }
-
-            // カテゴリー単位の購読者へは、実際に変化したカテゴリーの分だけ発行する。
-            foreach (Type category in changedCategories)
-            {
-                if (_categoryHandlers.TryGetValue(category, out Action<bool> handler))
-                {
-                    handler.Invoke(isPaused);
-                }
-            }
-
             // カテゴリーを指定しない AddPauseChangedHandler は「いずれかがポーズ中か」の変化を表す。
             // カテゴリー単位の変化で毎回発行すると、従来の購読者へ同じ値が連続して届く。
             bool isPausedAny = _state.IsPausedAny;
-            if (wasPausedAny != isPausedAny) { OnPauseChanged?.Invoke(isPausedAny); }
+            _pendingNotifications.Enqueue(new PauseNotification(
+                affected, changedCategories, isPaused, wasPausedAny != isPausedAny, isPausedAny));
+
+            // 表示状態を先に同期し、確定したポーズ状態をゲームロジックへ通知する。従来と同じ順序である。
+            RaiseStateChanged();
+            FlushNotifications();
+        }
+
+        /// <summary>
+        ///     溜まっている通知を、状態を変えた順に全て届ける。
+        /// </summary>
+        /// <remarks>
+        ///     **通知の中でポーズ状態を変えられても、割り込ませずに後ろへ並べる。** 割り込ませると、
+        ///     まだ停止を受け取っていない対象へ再開が先に届き、解除後に止まったまま残る。
+        ///     購読者の例外は全て届け終えてから最初の1件を投げ、残りはログへ出す。
+        /// </remarks>
+        private void FlushNotifications()
+        {
+            // 通知の中からの変更は、外側のループが続けて届ける。
+            if (_isNotifying) { return; }
+
+            Exception firstException = null;
+            _isNotifying = true;
+            try
+            {
+                while (_pendingNotifications.TryDequeue(out PauseNotification notification))
+                {
+                    NotifyPausables(notification);
+                    NotifyHandlers(notification, ref firstException);
+                }
+            }
+            finally
+            {
+                _isNotifying = false;
+            }
+
+            // 発生箇所のスタックトレースを保ったまま、状態を設定した側へ伝える。
+            if (firstException != null) { ExceptionDispatchInfo.Capture(firstException).Throw(); }
+        }
+
+        /// <summary>
+        ///     切り替わった対象へ停止または再開を通知する。
+        /// </summary>
+        /// <param name="notification"> 届ける通知。 </param>
+        /// <remarks> 1件の失敗や解除漏れで、残りの対象が違う状態のまま取り残されないようにする。 </remarks>
+        private void NotifyPausables(in PauseNotification notification)
+        {
+            bool hasRemoved = false;
+            foreach (IPausable pausable in notification.Affected)
+            {
+                // 先に通知を受けた対象の処理で解除された対象には届けない。
+                if (!_registry.Contains(pausable)) { continue; }
+
+                if (!_isAlive(pausable))
+                {
+                    _registry.TryUnregister(pausable);
+                    hasRemoved = true;
+                    Logger.LogDirectForDebug(
+                        $"[{nameof(Fermata)}] 破棄済みの {pausable.GetType().Name} の登録を解除しました。"
+                        + $" 無効化時に {nameof(Fermata.Unregister)} を呼んでください。",
+                        LogKindEnum.Warning);
+                    continue;
+                }
+
+                try
+                {
+                    // 新しい状態に応じて、対象の停止と再開のどちらか一方だけを通知する。
+                    if (notification.IsPaused) { pausable.Pause(); }
+                    else { pausable.Resume(); }
+                }
+                catch (Exception exception)
+                {
+                    Logger.LogException(exception);
+                }
+            }
+
+            if (hasRemoved) { RaiseStateChanged(); }
+        }
+
+        /// <summary>
+        ///     カテゴリー単位の購読者と、全体の購読者へ通知する。
+        /// </summary>
+        /// <param name="notification"> 届ける通知。 </param>
+        /// <param name="firstException"> 最初に発生した購読者の例外。 </param>
+        private void NotifyHandlers(in PauseNotification notification, ref Exception firstException)
+        {
+            // カテゴリー単位の購読者へは、実際に変化したカテゴリーの分だけ発行する。
+            foreach (Type category in notification.ChangedCategories)
+            {
+                if (_categoryHandlers.TryGetValue(category, out Action<bool> handler))
+                {
+                    InvokeHandlers(handler, notification.IsPaused, ref firstException);
+                }
+            }
+
+            if (notification.IsOverallChanged)
+            {
+                InvokeHandlers(OnPauseChanged, notification.IsPausedAny, ref firstException);
+            }
+        }
+
+        /// <summary>
+        ///     購読者を1件ずつ呼び、例外が出ても残りの購読者へ届ける。
+        /// </summary>
+        /// <param name="handlers"> 呼び出す購読者。null可。 </param>
+        /// <param name="isPaused"> 渡すポーズ状態。 </param>
+        /// <param name="firstException"> 最初に発生した購読者の例外。 </param>
+        private static void InvokeHandlers(
+            Action<bool> handlers,
+            bool isPaused,
+            ref Exception firstException)
+        {
+            if (handlers == null) { return; }
+
+            foreach (Delegate handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<bool>)handler).Invoke(isPaused);
+                }
+                catch (Exception exception)
+                {
+                    // 投げられるのは1件だけなので、2件目以降は消さずにログへ残す。
+                    if (firstException == null) { firstException = exception; }
+                    else { Logger.LogException(exception); }
+                }
+            }
         }
 
         /// <summary>
@@ -271,6 +389,50 @@ namespace SymphonyFramework.FermataModule
                 // 表示側の失敗はゲームロジックのポーズ処理へ逆流させず、診断ログだけを残す。
                 Logger.LogException(exception);
             }
+        }
+
+        /// <summary>
+        ///     1回の状態変更で届ける通知の内容。
+        /// </summary>
+        /// <remarks> 届ける時点では状態がさらに変わっていることがあるため、変更した時点の値を写して持つ。 </remarks>
+        private readonly struct PauseNotification
+        {
+            /// <summary>
+            ///     届ける相手と値を指定して生成する。
+            /// </summary>
+            /// <param name="affected"> 停止または再開へ切り替わった対象。 </param>
+            /// <param name="changedCategories"> 状態が変化したカテゴリー。 </param>
+            /// <param name="isPaused"> 設定したポーズ状態。 </param>
+            /// <param name="isOverallChanged"> 「いずれかがポーズ中か」が変化した場合はtrue。 </param>
+            /// <param name="isPausedAny"> 変更後に、いずれかがポーズ中かどうか。 </param>
+            internal PauseNotification(
+                List<IPausable> affected,
+                List<Type> changedCategories,
+                bool isPaused,
+                bool isOverallChanged,
+                bool isPausedAny)
+            {
+                Affected = affected;
+                ChangedCategories = changedCategories;
+                IsPaused = isPaused;
+                IsOverallChanged = isOverallChanged;
+                IsPausedAny = isPausedAny;
+            }
+
+            /// <summary> 停止または再開へ切り替わった対象。 </summary>
+            internal List<IPausable> Affected { get; }
+
+            /// <summary> 状態が変化したカテゴリー。 </summary>
+            internal List<Type> ChangedCategories { get; }
+
+            /// <summary> 設定したポーズ状態。 </summary>
+            internal bool IsPaused { get; }
+
+            /// <summary> 「いずれかがポーズ中か」が変化したかどうか。 </summary>
+            internal bool IsOverallChanged { get; }
+
+            /// <summary> 変更後に、いずれかがポーズ中かどうか。 </summary>
+            internal bool IsPausedAny { get; }
         }
 
         #endregion
