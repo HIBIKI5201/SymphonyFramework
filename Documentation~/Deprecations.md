@@ -15,6 +15,13 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 
 ## 削除予定の一覧
 
+### 次の版（Utility の改名）
+
+| 対象 | 移行先 | 非推奨にした版 | 削除予定 | 備考 |
+| --- | --- | --- | --- | --- |
+| `Utility.Awaitable.BackGroundThreadAction` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | `async void` のため、失敗を待機側へ伝えられない |
+| `Utility.Awaitable.BackGroundThreadActionAsync` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | 綴りの統一。動作は同じ |
+
 ### 7.10.0（Suite の Attacca への統合）
 
 置き場は `Runtime/Obsolete/SymphonyFramework.AttaccaModule/` と `Runtime/Obsolete/SymphonyFramework.SuiteModule/` です。

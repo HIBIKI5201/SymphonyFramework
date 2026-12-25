@@ -170,6 +170,60 @@ namespace SymphonyFramework.Tests
             Assert.That(target.transform.GetComponentInParents<BoxCollider>(), Is.Null);
         }
 
+        /// <summary> List版は前回の結果を消し、起点自身を除く子孫を全て集める。 </summary>
+        [Test]
+        public void GetComponentsInChildrenExcludeSelf_ReusedList_CollectsDescendantsOnly()
+        {
+            GameObject target = Create("target");
+            GameObject child = Create("child");
+            GameObject inactive = Create("inactive");
+            child.transform.SetParent(target.transform);
+            inactive.transform.SetParent(child.transform);
+            target.AddComponent<BoxCollider>();
+            BoxCollider self = target.AddComponent<BoxCollider>();
+            BoxCollider active = child.AddComponent<BoxCollider>();
+            BoxCollider hidden = inactive.AddComponent<BoxCollider>();
+            inactive.SetActive(false);
+            List<BoxCollider> results = new() { self };
+
+            target.transform.GetComponentsInChildrenExcludeSelf(results);
+            Assert.That(results, Is.EqualTo(new[] { active }));
+
+            target.transform.GetComponentsInChildrenExcludeSelf(results, true);
+            Assert.That(results, Is.EqualTo(new[] { active, hidden }));
+        }
+
+        /// <summary> List版は、近い親から順に全ての親を集める。 </summary>
+        [Test]
+        public void GetComponentsInParents_ReusedList_CollectsAncestorsFromNearest()
+        {
+            GameObject grandparent = Create("grandparent");
+            GameObject parent = Create("parent");
+            GameObject target = Create("target");
+            parent.transform.SetParent(grandparent.transform);
+            target.transform.SetParent(parent.transform);
+            BoxCollider far = grandparent.AddComponent<BoxCollider>();
+            BoxCollider near = parent.AddComponent<BoxCollider>();
+            BoxCollider self = target.AddComponent<BoxCollider>();
+            List<BoxCollider> results = new() { self };
+
+            target.transform.GetComponentsInParents(results);
+
+            Assert.That(results, Is.EqualTo(new[] { near, far }));
+        }
+
+        /// <summary> 親が無い場合は、前回の結果を消して空にする。 </summary>
+        [Test]
+        public void GetComponentsInParents_NoParent_ClearsList()
+        {
+            GameObject target = Create("target");
+            List<BoxCollider> results = new() { target.AddComponent<BoxCollider>() };
+
+            target.transform.GetComponentsInParents(results);
+
+            Assert.That(results, Is.Empty);
+        }
+
         /// <summary>
         ///     破棄対象として記録したGameObjectを生成する。
         /// </summary>

@@ -1,4 +1,6 @@
-﻿using NUnit.Framework;
+﻿using System.Text;
+
+using NUnit.Framework;
 
 using UnityEngine;
 
@@ -121,6 +123,21 @@ namespace SymphonyFramework.Tests
         public void RemoveRichTextBold_EmptyContent_ReturnsEmpty()
         {
             Assert.That("<b></b>".RemoveRichTextBold(), Is.EqualTo(string.Empty));
+        }
+
+        /// <summary> StringBuilder版は、文字列版と同じ結果を末尾へ追加する。 </summary>
+        [Test]
+        public void AppendRichText_Builder_MatchesStringVersion()
+        {
+            Color color = new(0.2f, 1.5f, -1f, 0.5f);
+            StringBuilder builder = new("先頭");
+
+            builder.AppendRichTextColor("色", color).AppendRichTextBold("太字").AppendRichTextUnderline("下線");
+
+            Assert.That(
+                builder.ToString(),
+                Is.EqualTo(
+                    "先頭" + "色".AddRichTextColor(color) + "太字".AddRichTextBold() + "下線".AddRichTextUnderline()));
         }
     }
 }
