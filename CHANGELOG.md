@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [7.10.2] - 2026-12-25
+Package Managerから導入したプロジェクトで、Symphony AdministratorのUXMLが出していた警告を無くしました。
+
+### Fix
+
+- **Package Managerから導入すると、`Asset reference to GUID '16c3f611…' was moved from 'Assets/SymphonyFramework/…' to 'Packages/symphonyframework/…'` という警告がConsoleに並ぶ問題を直しました。** UXMLがUSSの場所を `Assets` 配下のパスで書いていたため、置き場が `Packages` に変わると一致しませんでした。UXMLからの相対パスに変えます。表示への影響はありません。
+
 ## [7.10.1] - 2026-12-25
 Play Modeの終了時に、`OnDisable` や `OnDestroy` からの解除がエラーになる問題を直しました。
 
