@@ -5,7 +5,7 @@
 ## 先に結論
 
 1. 更新の前に、プロジェクトをコミットするかバックアップを取ります。
-2. パッケージを 7.0.0 へ上げて Unity を開きます。**多くの利用側コードは、そのまま警告（CS0618）付きでコンパイルできます。** 6.x の名前の Facade（`ServiceLocator`、`SceneLoader`、`SaveStore`、`AudioManager`、`PauseManager` など）は、新しい Facade へ転送する `[Obsolete]` 型として残しています。
+2. パッケージを 7.0.0 へ上げて Unity を開きます。**多くの利用側コードは、そのまま警告（CS0618）付きでコンパイルできます。** 6.x の名前の Facade（`ServiceLocator`、`SceneLoader`、`SaveStore`、`AudioManager`、`PauseManager` など）は、新しい Facade へ転送する `[Obsolete]` 型として残しています。**自前の asmdef を使うコードでは、参照へ `SymphonyFramework.Obsolete` を足してください**（[旧名の転送を持つアセンブリ](#旧名の転送を持つアセンブリ)）。
 3. 名前空間だけ移った型（属性、`SymphonyTween`、`SymphonyDebugLogger`、例外など）と、`SceneBlock*` から `Suite*` へ改名した型は、そのままではコンパイルエラーになります。**メニュー `Tools > SymphonyFramework > Migrate 6.x Names` で、`using` と型名を 7.0.0 の名前へまとめて書き換えてください**（[旧名の書き換えツール](#旧名の書き換えツール)）。Editor の起動時に、対象のスクリプトがあれば Console の警告で知らせます。
 4. 設定アセット、セーブデータ、Suite アセット、ポーズカテゴリーの生成物は、Editor の起動時にそのまま引き継がれるか、自動で移行されます（[自動で移行されるもの](#自動で移行されるもの)）。
 5. 警告を消すには、[名前空間の対応](#名前空間の対応)と[型とメンバーの対応](#型とメンバーの対応)に沿って書き換えます。**転送用の旧名は 8.0.0 で削除します。**
@@ -33,6 +33,18 @@
 | `SymphonyFrameWork.System`（Pause） | `SymphonyFramework.FermataModule` | `Fermata`（旧 `PauseManager`）、`IPausable`、`Info` |
 
 アセンブリ名も `SymphonyFramework` / `SymphonyFramework.Core` / `SymphonyFramework.Editor` になりました。**自前の asmdef から名前で参照している場合は書き換えてください。** GUID で参照している場合はそのまま動きます。
+
+### 旧名の転送を持つアセンブリ
+
+旧名の Facade は `SymphonyFramework.Obsolete` アセンブリにあります。
+
+| 利用側のコード | 必要な作業 |
+| --- | --- |
+| asmdef を使わない（`Assembly-CSharp`） | なし。自動で参照される |
+| 自前の asmdef で、旧名の Facade を使っている | その asmdef の参照へ `SymphonyFramework.Obsolete` を足す。足さないと `ServiceLocator` などが見つからずエラー（CS0246、CS0103 など）になる |
+| 自前の asmdef で、新しい名前だけを使っている | なし |
+
+書き換えが終わったら、足した参照を外してください。外してもコンパイルできれば、旧名の Facade は残っていません。このアセンブリは 8.0.0 で削除します。
 
 ## 型とメンバーの対応
 

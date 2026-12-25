@@ -5,6 +5,7 @@
         "SymphonyFramework",
         "SymphonyFramework.Core",
         "SymphonyFramework.Editor",
+        "SymphonyFramework.Obsolete",
         "Unity.InputSystem",
         "UnityEngine.TestRunner"
     ],

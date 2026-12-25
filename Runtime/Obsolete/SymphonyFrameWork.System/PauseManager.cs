@@ -23,6 +23,7 @@ namespace SymphonyFrameWork.System
         /// <summary>
         ///     6.x のポーズ通知の契約とカテゴリーの基底。新しい <see cref="SymphonyFramework.FermataModule.IPausable" /> を継承する。
         /// </summary>
+        [LegacyDefaultCategory]
         public interface IPausable : SymphonyFramework.FermataModule.IPausable
         {
             #region 外部向けAPI

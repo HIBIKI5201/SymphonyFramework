@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `SymphonyFramework` | Runtime API、Component、設定型、Utility | 参照する |
 | `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（`IPausable` 継承のため `SymphonyFramework` を片方向参照） | 生成物を使う場合だけ参照する |
+| `SymphonyFramework.Obsolete` | 旧名の Facade からの転送だけを持つ。8.0.0 で削除 | 旧名を使っている間だけ参照する |
 | `SymphonyFramework.Core` | RuntimeとEditorが共有する定数と基盤 | 通常は不要 |
 | `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない | Editor用asmdefから必要なときだけ |
 
@@ -28,7 +29,7 @@ SymphonyFramework/
 │  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
 │  ├─ Manuscript/          Manuscript（セーブ）
-│  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
+│  ├─ Obsolete/            旧名からの転送（SymphonyFramework.Obsolete アセンブリ）。8.0.0 で削除
 │  ├─ Partitura/           Partitura（Service Locator）
 │  ├─ Sonority/            Sonority（AudioSourceと音量）
 │  ├─ Suite/               Suiteの型と内部実装（操作の入口は Attacca）

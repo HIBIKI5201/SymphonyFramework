@@ -33,6 +33,21 @@ CHANGELOGだけでは、非推奨化した版まで遡らないと一覧でき�
 | `Utility.Awaitable.BackGroundThreadAction` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | `async void` のため、失敗を待機側へ伝えられない |
 | `Utility.Awaitable.BackGroundThreadActionAsync` | `Awaitable.BackgroundThreadActionAsync` | 次の版 | 8.0.0 | 綴りの統一。動作は同じ |
 
+### 旧名の転送を持つアセンブリ
+
+旧名の転送は `SymphonyFramework.Obsolete` アセンブリ（`Runtime/Obsolete/`）にまとめ、`SymphonyFramework` 本体から分けています。自前の asmdef で旧名を使う場合は、参照へ `SymphonyFramework.Obsolete` を足してください。asmdef を使わないコードでは自動で参照されます。
+
+| 段階 | すること |
+| --- | --- |
+| 7.x | 転送を警告付きで残す。新しく追加する転送も、技術的に可能なものはこのアセンブリへ置く |
+| 移行の確認 | 利用側の asmdef から `SymphonyFramework.Obsolete` の参照を外し、コンパイルできることを確かめる |
+| 8.0.0 | `Runtime/Obsolete/` をフォルダごと削除し、この一覧の行を[削除済み](#削除済み)へ移す |
+
+次の2つだけは `SymphonyFramework` 本体に残ります。参照の追加は要りません。
+
+- `LoadRequest` と、それを受け取る `Attacca.LoadAsync`（`Attacca` の `partial` のため）
+- 6.x の名前空間ごとの目印（`using` の行だけを通すため）
+
 ### 7.10.0（Suite の Attacca への統合）
 
 置き場は `Runtime/Obsolete/SymphonyFramework.AttaccaModule/` と `Runtime/Obsolete/SymphonyFramework.SuiteModule/` です。
