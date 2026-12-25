@@ -30,6 +30,20 @@ namespace SymphonyFramework.Tests
             await UtilityAwaitable.AsTask(second);
         }
 
+        /// <summary> バックグラウンド実行は、中断済みのトークンでは処理を始めない。 </summary>
+        [Test]
+        public void BackgroundThreadActionAsync_CanceledToken_DoesNotRunAction()
+        {
+            using CancellationTokenSource source = new();
+            source.Cancel();
+            bool isExecuted = false;
+
+            Assert.CatchAsync<OperationCanceledException>(
+                async () => await UtilityAwaitable.BackgroundThreadActionAsync(
+                    () => { isExecuted = true; }, source.Token));
+            Assert.That(isExecuted, Is.False);
+        }
+
         /// <summary> FromResultが呼び出しごとに新しいAwaitableと指定結果を返すことを検証する。 </summary>
         [Test]
         public async Task FromResult_ReturnsFreshAwaitableWithResult()

@@ -44,9 +44,9 @@ Unity標準のAPIだけでは書き方が長くなる処理を、短く安全に
 | ID | 型 | 機能 |
 | --- | --- | --- |
 | UTIL-01 | `Awaitable` | 完了済み生成（`Completed` / `FromResult`）、`WhenAll`、条件待機（`WaitUntil` / `WaitWhile`）、`WithTimeout`、`Task` 変換（`AsTask` / `FromTask`）、`OnComplete`、バックグラウンド実行 |
-| UTIL-02 | `Tween` | `Tweening` / `PausableTweening` により `int`, `float`, `Vector2`, `Vector3`, `Color`（線形補間は `Quaternion` も対応）を毎フレーム補間する |
-| UTIL-03 | `StringUtil` | リッチテキストの `<color>` / `<b>` / `<u>` タグの挿入・削除拡張メソッド |
-| UTIL-04 | `ComponentUtil` | `GetOrAddComponent`、`GetComponentInChildrenExcludeSelf`、`GetComponentInParents` 拡張メソッド |
+| UTIL-02 | `Tween` | `Tweening` / `PausableTweening` により `int`, `float`, `Vector2`, `Vector3`, `Quaternion`, `Color` を毎フレーム補間する |
+| UTIL-03 | `StringUtil` | リッチテキストの `<color>` / `<b>` / `<u>` タグの挿入・削除拡張メソッドと、`StringBuilder` へ直接追加する拡張メソッド |
+| UTIL-04 | `ComponentUtil` | `GetOrAddComponent`、`GetComponentInChildrenExcludeSelf`、`GetComponentInParents` と、全件をListへ集める `GetComponentsInChildrenExcludeSelf`、`GetComponentsInParents` 拡張メソッド |
 | UTIL-05 | `VisualElement` | UXMLテンプレートをパス指定で非同期読込・初期化するUI Toolkit基底class |
 | UTIL-06 | `SymphonyTask` | asyncメソッドの戻り値、`WhenAll` / `WhenAny`、共有（`Preserve`）、待たない実行（`Forget`）、`Task` と `UnityEngine.Awaitable` との相互変換、手動の完了（`SymphonyTaskCompletionSource`） |
 
@@ -162,24 +162,53 @@ public sealed partial class PauseBannerElement : SymphonyFramework.Utility.Visua
 }
 ```
 
+`Resources` のように同期で読める方式では、派生型のコンストラクタ本体より先に `Initialize_S` が呼ばれます。コンストラクタ本体で用意した値を使う場合は、`startsImmediately` に `false` を渡して開始を遅らせ、`CreateAsync` で生成します。
+
+```csharp
+using SymphonyFramework.Utility;
+using UnityEngine.UIElements;
+
+public sealed class ScoreElement : SymphonyFramework.Utility.VisualElement
+{
+    private readonly string _title;
+
+    public ScoreElement() : base("UI/Score", InitializeTypeEnum.All, LoadTypeEnum.Resources, startsImmediately: false)
+    {
+        _title = "SCORE";
+    }
+
+    protected override UnityEngine.Awaitable Initialize_S(UnityEngine.UIElements.VisualElement root)
+    {
+        root.Q<Label>("title").text = _title;
+        return Awaitable.Completed();
+    }
+}
+
+// 利用側: 初期化が終わった要素だけを画面へ足す
+// ScoreElement score = await SymphonyFramework.Utility.VisualElement.CreateAsync<ScoreElement>();
+```
+
 ### Component検索とリッチテキスト整形
 
 ```csharp
+using System.Collections.Generic;
 using SymphonyFramework.Utility;
 using UnityEngine;
 
 public sealed class LabelHelper : MonoBehaviour
 {
+    private readonly List<Collider> _childColliders = new();
+
     private void Awake()
     {
         CanvasGroup group = gameObject.GetOrAddComponent<CanvasGroup>();
         group.alpha = 1f;
 
         // 自身に付いたコンポーネントを除外して子階層を検索
-        Collider[] childColliders = transform.GetComponentInChildrenExcludeSelf<Collider>();
+        transform.GetComponentsInChildrenExcludeSelf(_childColliders);
 
         string alert = "Warning".AddRichTextColor(Color.yellow).AddRichTextBold();
-        Debug.Log($"{alert} (colliders: {childColliders.Length})");
+        Debug.Log($"{alert} (colliders: {_childColliders.Count})");
     }
 }
 ```
@@ -213,13 +242,14 @@ public sealed class LabelHelper : MonoBehaviour
 | `AsTask` / `AsTask<T>` | `UnityEngine.Awaitable` / `<T>`, `CancellationToken token = default` | `Task` / `Task<T>` | nullで `ArgumentNullException`。`token` は返却 `Task` の待機だけを中止 |
 | `FromTask` / `FromTask<T>` | `Task` / `Task<T>`, `CancellationToken token = default` | `UnityEngine.Awaitable` / `<T>` | nullで `ArgumentNullException`。再開時はメインスレッドへ戻る |
 | `OnComplete` | `this UnityEngine.Awaitable, Action action, CancellationToken token = default` | `UnityEngine.Awaitable` | 完了後に `action` を実行（キャンセル時はスキップ） |
-| `BackGroundThreadAction` / `BackGroundThreadActionAsync` | `Action action` | `void` / `UnityEngine.Awaitable` | バックグラウンドスレッドで実行後にメインスレッドへ復帰（nullで `ArgumentNullException`） |
+| `BackgroundThreadActionAsync` | `Action action, CancellationToken token = default` / `Action<CancellationToken> action, CancellationToken token` | `UnityEngine.Awaitable` | バックグラウンドスレッドで実行後にメインスレッドへ復帰（nullで `ArgumentNullException`）。始まった処理を途中で止める場合は、トークンを受け取る版の中で確認する |
+| `BackGroundThreadAction` / `BackGroundThreadActionAsync` | `Action action` | `void` / `UnityEngine.Awaitable` | 非推奨。`BackgroundThreadActionAsync` を使う |
 
 ### Tween (`SymphonyFramework.Utility.Tween`, `static class`)
 
 | メソッド | 型制約・引数 | 戻り値 | 説明 |
 | --- | --- | --- | --- |
-| `Tweening<T>` | `where T : struct` / `(T s, Action<T> action, T e, float d, AnimationCurve curve = null, CancellationToken token = default)` | `UnityEngine.Awaitable` | ポーズに依存せず `d` 秒かけて `s` から `e` へ補間（`curve` 指定時は `Quaternion` 非対応） |
+| `Tweening<T>` | `where T : struct` / `(T s, Action<T> action, T e, float d, AnimationCurve curve = null, CancellationToken token = default)` | `UnityEngine.Awaitable` | ポーズに依存せず `d` 秒かけて `s` から `e` へ補間。`curve` の値は `s` から `e` までの割合として扱い、0〜1の外の値も反映する。`d` が0以下なら `e` を1回通知して終わる |
 | `PausableTweening<T>` | 同上 | `UnityEngine.Awaitable` | いずれかのカテゴリーがポーズ中の時間を除外して補間 |
 | `PausableTweening<T, TCategory>` | `where T : struct where TCategory : IPausable` | `UnityEngine.Awaitable` | 指定カテゴリー `TCategory` がポーズ中の時間を除外して補間 |
 
@@ -230,10 +260,15 @@ public sealed class LabelHelper : MonoBehaviour
 | `StringUtil` | `AddRichTextColor(Color)` / `RemoveRichTextColor()` | `<color=#RRGGBB>` タグの付与・除去 |
 | `StringUtil` | `AddRichTextBold()` / `RemoveRichTextBold()` | `<b>` タグの付与・除去 |
 | `StringUtil` | `AddRichTextUnderline()` / `RemoveRichTextUnderline()` | `<u>` タグの付与・除去 |
+| `StringUtil` | `AppendRichTextColor(this StringBuilder, string, Color)` / `AppendRichTextBold(this StringBuilder, string)` / `AppendRichTextUnderline(this StringBuilder, string)` | タグで囲んだ文字列を、途中の文字列を作らずに追加 |
 | `ComponentUtil` | `GetOrAddComponent<T>(this GameObject)` | 既存Componentを返すか無ければ `AddComponent<T>()` |
-| `ComponentUtil` | `GetComponentInChildrenExcludeSelf<T>(this Transform, bool includeInactive = false)` | 自身を除外して子階層から全件配列取得 |
-| `ComponentUtil` | `GetComponentInParents<T>(this Transform)` | 親方向すべてから全件配列取得 |
-| `VisualElement` | コンストラクタ `(string path, InitializeTypeEnum initializeType = InitializeTypeEnum.All, LoadTypeEnum loadType = LoadTypeEnum.Addressable)` | UXML非同期ロード（`InitializeTask`）と初期スタイル適用。`InitializeTypeEnum` (`None`, `Absolute`, `FullRangth`, `PickModeIgnore`, `All`) / `LoadTypeEnum` (`Resources`, `Addressable`, `AssetDataBase`) |
+| `ComponentUtil` | `GetComponentInChildrenExcludeSelf<T>(this Transform, bool includeInactive = false)` | 自身を除外して子階層から最初の1件を取得。無ければ `null` |
+| `ComponentUtil` | `GetComponentInParents<T>(this Transform)` | 自身を除外して最も近い親から1件を取得。無ければ `null` |
+| `ComponentUtil` | `GetComponentsInChildrenExcludeSelf<T>(this Transform, List<T> results, bool includeInactive = false)` | 自身を除外して子階層の全件を `results` へ集める |
+| `ComponentUtil` | `GetComponentsInParents<T>(this Transform, List<T> results)` | 自身を除外して全ての親から、近い順に `results` へ集める |
+| `VisualElement` | コンストラクタ `(string path, InitializeTypeEnum initializeType = InitializeTypeEnum.All, LoadTypeEnum loadType = LoadTypeEnum.Addressable)` | UXML非同期ロード（`InitializeTask`）と初期スタイル適用。`InitializeTypeEnum` (`None`, `Absolute`, `FullRangth`, `PickModeIgnore`, `All`) / `LoadTypeEnum` (`Resources`, `Addressable`, `AssetDataBase`)。AddressablesのUXMLは展開後に解放する |
+| `VisualElement` | `protected` コンストラクタ `(string path, InitializeTypeEnum, LoadTypeEnum, bool startsImmediately)` | `false` で、初期化の開始を `InitializeAsync` まで遅らせる |
+| `VisualElement` | `InitializeAsync()` / `static CreateAsync<T>()` | 初期化を始めて待つ（開始済みなら同じ `Task`） / 生成して初期化が終わった要素を返す |
 
 ## うまくいかないとき
 
@@ -241,7 +276,8 @@ public sealed class LabelHelper : MonoBehaviour
 | --- | --- | --- |
 | `Awaitable` や `VisualElement` で曖昧参照エラーが出る | `UnityEngine.Awaitable` / `UnityEngine.UIElements.VisualElement` と同名 | ファイル先頭に `using Awaitable = SymphonyFramework.Utility.Awaitable;` などのエイリアスを書く |
 | `WhenAll` に同じ `Awaitable` を2回渡したら止まる | `UnityEngine.Awaitable` は1回しか `await` できない | 各処理を毎回新しい `Awaitable` として生成して渡す |
-| `Tween` で `Quaternion` と `AnimationCurve` を併用できない | `CurveValue` は `int` / `float` / `Vector2` / `Vector3` / `Color` のみ対応 | `Quaternion` には `curve: null` で線形補間を使うか `Vector3` のオイラー角で補間する |
+| `Tween` が何も動かさずに終わる | 対応する型は `int` / `float` / `Vector2` / `Vector3` / `Quaternion` / `Color` だけで、他の型は開発環境のログを残して終わる | 対応する型で補間し、`action` の中で変換する |
+| `Initialize_S` の中で、派生型のフィールドがまだ初期値になっている | 同期で読める方式では、派生型のコンストラクタ本体より先に `Initialize_S` が呼ばれる | `startsImmediately: false` で生成し、`CreateAsync` か `InitializeAsync` を使う |
 
 ## 守ること
 
