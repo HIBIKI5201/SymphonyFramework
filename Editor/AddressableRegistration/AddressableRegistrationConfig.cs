@@ -14,7 +14,7 @@ namespace SymphonyFramework.Editor
     ///     Addressablesへ自動登録するフォルダを保持する。
     /// </summary>
     [FilePath(
-        EditorConstant.PROJCET_SETTING_FILE_PATH + nameof(AddressableRegistrationConfig) + ".asset",
+        EditorConstant.PROJECT_SETTING_FILE_PATH + nameof(AddressableRegistrationConfig) + ".asset",
         FilePathAttribute.Location.ProjectFolder)]
     internal sealed class AddressableRegistrationConfig : ScriptableSingleton<AddressableRegistrationConfig>
     {

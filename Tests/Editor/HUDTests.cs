@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 using NUnit.Framework;
@@ -137,14 +138,14 @@ namespace SymphonyFramework.Tests
         {
             InitializeDevelopmentBuild();
 
-            HUDDto initialized = HUD.CurrentViewModel.State.Value;
+            HUDDto initialized = HUD.CurrentViewModel.State;
             Assert.That(initialized.IsInitialized, Is.True);
             Assert.That(initialized.IsAvailable, Is.True);
             Assert.That(initialized.IsVisible, Is.False);
 
             HUD.Show();
 
-            Assert.That(HUD.CurrentViewModel.State.Value.IsVisible, Is.True);
+            Assert.That(HUD.CurrentViewModel.State.IsVisible, Is.True);
         }
 
         /// <summary> AddTextとRemoveTextをViewModelの登録数へ反映する。 </summary>
@@ -155,10 +156,10 @@ namespace SymphonyFramework.Tests
             Func<string> textFunc = () => "state";
 
             HUD.AddText(textFunc);
-            Assert.That(HUD.CurrentViewModel.State.Value.RegisteredTextCount, Is.EqualTo(1));
+            Assert.That(HUD.CurrentViewModel.State.RegisteredTextCount, Is.EqualTo(1));
 
             HUD.RemoveText(textFunc);
-            Assert.That(HUD.CurrentViewModel.State.Value.RegisteredTextCount, Is.Zero);
+            Assert.That(HUD.CurrentViewModel.State.RegisteredTextCount, Is.Zero);
         }
 
         /// <summary> 終了処理から呼べるよう、終了後のテキスト解除は何もしない。 </summary>
@@ -188,6 +189,30 @@ namespace SymphonyFramework.Tests
             Assert.That(HUD.IsVisible, Is.False);
             Assert.That(HUD.RegisteredTextCount, Is.Zero);
             Assert.That(_factory.AliveObjectCount, Is.Zero);
+        }
+
+        /// <summary> 戻り値の無い公開メソッドは、開発環境以外のビルドで呼び出しごと取り除かれる。 </summary>
+        /// <param name="methodName"> 対象のメソッド名。 </param>
+        /// <param name="hasTextFunc"> 文字列生成処理を引数に取る場合はtrue。 </param>
+        [TestCase(nameof(HUD.Show), false)]
+        [TestCase(nameof(HUD.Hide), false)]
+        [TestCase(nameof(HUD.AddText), true)]
+        [TestCase(nameof(HUD.RemoveText), true)]
+        public void PublicMethod_ReturnsVoid_IsConditionalOnDebugEnvironment(
+            string methodName,
+            bool hasTextFunc)
+        {
+            Type[] parameterTypes = hasTextFunc ? new[] { typeof(Func<string>) } : Type.EmptyTypes;
+            string[] conditions = typeof(HUD)
+                .GetMethod(methodName, parameterTypes)
+                .GetCustomAttributes(typeof(ConditionalAttribute), false)
+                .Cast<ConditionalAttribute>()
+                .Select(attribute => attribute.ConditionString)
+                .ToArray();
+
+            Assert.That(
+                conditions,
+                Is.EquivalentTo(new[] { "UNITY_EDITOR", "DEVELOPMENT_BUILD", Constant.DEBUG_SYMBOL }));
         }
 
         /// <summary> 既定ActionでDevelopment Build条件を初期化する。 </summary>

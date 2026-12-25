@@ -401,20 +401,21 @@ namespace SymphonyFramework.AttaccaModule
         ///     初期Sceneロード後に起動時設定を適用する。
         /// </summary>
         /// <param name="config"> 起動時のScene整理とロード設定。 </param>
+        /// <param name="token"> 起動時処理を中断するトークン。 </param>
         /// <returns> 起動時処理を表すTask。 </returns>
-        internal static Task AfterSceneLoad(SceneLoadConfig config)
+        internal static Task AfterSceneLoad(SceneLoadConfig config, CancellationToken token = default)
         {
             // Orchestratorの起動処理をServiceへ委譲し、設定値をそのまま渡す。
             EnsureInitialized();
 
             // 起動時のSuiteは初期シーンの後でロードし、そのシーンは起動時の整理で残す。
-            SuiteAsset[] initializeSuites = config?.InitializeSuiteList;
+            IReadOnlyList<SuiteAsset> initializeSuites = config?.InitializeSuiteList;
             IReadOnlyCollection<string> suiteSceneNames = null;
             Func<Task<bool>> loadSuitesAsync = null;
-            if (initializeSuites != null && 0 < initializeSuites.Length)
+            if (initializeSuites != null && 0 < initializeSuites.Count)
             {
                 suiteSceneNames = CollectSuiteSceneNames(initializeSuites);
-                loadSuitesAsync = () => LoadInitialSuitesAsync(initializeSuites);
+                loadSuitesAsync = () => LoadInitialSuitesAsync(initializeSuites, token);
             }
 
             return _service.InitializeAfterSceneLoad(
@@ -422,7 +423,8 @@ namespace SymphonyFramework.AttaccaModule
                 config?.InitializeSceneList,
                 config?.ResetIgnoreSceneList,
                 suiteSceneNames,
-                loadSuitesAsync);
+                loadSuitesAsync,
+                token);
         }
 
         /// <summary>

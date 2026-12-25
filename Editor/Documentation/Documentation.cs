@@ -48,7 +48,7 @@ namespace SymphonyFramework.Editor
             }
 
             // Package導入とAssets直置きのどちらでも、実際に検出したFrameworkルートから探す。
-            string frameworkRoot = Constant.GetFrameworkAbsolutePath();
+            string frameworkRoot = EditorConstant.GetFrameworkAbsolutePath();
 
             // オフラインでも参照できる同梱HTMLを優先し、存在する場合はそこで完了する。
             if (DocumentPathResolver.TryResolveLocalPath(frameworkRoot, page, out string localPath))
@@ -74,7 +74,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     ドキュメントの索引をブラウザで開く。
         /// </summary>
-        [MenuItem(Constant.WINDOW_MENU_PATH + MENU_NAME, priority = 1)]
+        [MenuItem(EditorConstant.WINDOW_MENU_PATH + MENU_NAME, priority = 1)]
         private static void OpenIndex()
         {
             Open(DocumentPageEnum.Index);

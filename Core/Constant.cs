@@ -1,4 +1,6 @@
-﻿using UnityEngine.Scripting.APIUpdating;
+﻿using System;
+
+using UnityEngine.Scripting.APIUpdating;
 
 namespace SymphonyFramework.Core
 {
@@ -37,40 +39,32 @@ namespace SymphonyFramework.Core
         /// </remarks>
         public const string VERSION = "7.10.2";
 
-#if UNITY_EDITOR
-        /// <summary>
-        ///     Frameworkの絶対パスを取得する。
-        /// </summary>
-        /// <remarks> UPM経由とAssets直置きの両方に対応する。 </remarks>
-        /// <returns> Frameworkルートフォルダの絶対パス。 </returns>
-        public static string GetFrameworkAbsolutePath()
-        {
-            // UPMが解決した配置先を優先し、PackageCache内の実ファイルへ到達できるようにする。
-            UnityEditor.PackageManager.PackageInfo packageInfo = UnityEditor.PackageManager.PackageInfo
-                .FindForAssembly(typeof(Constant).Assembly);
-
-            // 対象アセンブリがUPMパッケージとして認識されている場合は解決済みパスを使用する。
-            if (packageInfo != null) { return packageInfo.resolvedPath; }
-
-            // UPMで解決できない場合は、開発用にAssets直下へ配置されているとみなす。
-            return System.IO.Path.Combine(UnityEngine.Application.dataPath, SYMPHONY_FRAMEWORK);
-        }
-#endif
-
         /// <summary> Runtime設定アセットを新しく作るディレクトリ。ビルドへはPreloaded Assetsとして同梱する。 </summary>
         public const string SETTINGS_RUNTIME_PATH = "Assets/Settings/" + SYMPHONY_FRAMEWORK;
 
         /// <summary> 7.5以前にRuntime設定アセットを配置していたResourcesディレクトリ。既にある設定は今もここから読む。 </summary>
         public const string RESOURCES_RUNTIME_PATH = "Assets/Resources/" + SYMPHONY_FRAMEWORK;
 
-        /// <summary> FrameworkのToolsメニュー基準パス。 </summary>
+        // Editorのメニューとパスは EditorConstant が正本。Playerビルドに含まれる利用側コードを壊さないよう、値は直接書く。
+
+        /// <summary> 旧位置のToolsメニュー基準パス。 </summary>
+        [Obsolete("EditorConstant.TOOL_MENU_PATHを使用してください。8.0.0で削除します。")]
         public const string TOOL_MENU_PATH = "Tools/" + SYMPHONY_FRAMEWORK + "/";
 
-        /// <summary> Framework設定用Toolsメニューの基準パス。 </summary>
-        public const string TOOL_MENU_SETTING_PATH = TOOL_MENU_PATH + "Settings/";
+        /// <summary> 旧位置の設定用Toolsメニュー基準パス。 </summary>
+        [Obsolete("EditorConstant.TOOL_MENU_SETTING_PATHを使用してください。8.0.0で削除します。")]
+        public const string TOOL_MENU_SETTING_PATH = "Tools/" + SYMPHONY_FRAMEWORK + "/Settings/";
 
-        /// <summary> FrameworkのEditorWindowメニュー基準パス。 </summary>
+        /// <summary> 旧位置のEditorWindowメニュー基準パス。 </summary>
+        [Obsolete("EditorConstant.WINDOW_MENU_PATHを使用してください。8.0.0で削除します。")]
         public const string WINDOW_MENU_PATH = "Window/" + SYMPHONY_FRAMEWORK + "/";
+
+#if UNITY_EDITOR
+        /// <summary> 旧位置のFramework絶対パスの取得。 </summary>
+        /// <returns> Frameworkルートフォルダの絶対パス。 </returns>
+        [Obsolete("EditorConstant.GetFrameworkAbsolutePathを使用してください。8.0.0で削除します。")]
+        public static string GetFrameworkAbsolutePath() => EditorConstant.GetFrameworkAbsolutePath();
+#endif
 
         #endregion
     }

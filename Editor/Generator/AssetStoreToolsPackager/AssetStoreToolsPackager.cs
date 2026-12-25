@@ -27,7 +27,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     AssetStoreToolsのパッケージ出力ウィンドウを開く。
         /// </summary>
-        [MenuItem(Constant.TOOL_MENU_PATH + nameof(ExportAssetStoreToolsFolder), priority = 100)]
+        [MenuItem(EditorConstant.TOOL_MENU_PATH + nameof(ExportAssetStoreToolsFolder), priority = 100)]
         public static void ExportAssetStoreToolsFolder()
         {
             // 設定検証とウィンドウの再利用は表示側へ集約する。

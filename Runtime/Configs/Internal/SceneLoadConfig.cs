@@ -18,13 +18,13 @@ namespace SymphonyFramework.Config
         public bool IsResetAndLoadOnPlay => _isResetAndLoadOnPlay;
 
         /// <summary> 起動時にロードするシーン名の一覧。 </summary>
-        public string[] InitializeSceneList => _initializeSceneList;
+        public IReadOnlyList<string> InitializeSceneList => _initializeSceneList;
 
         /// <summary> 起動時のシーン整理でアンロードしないシーン名の一覧。 </summary>
-        public string[] ResetIgnoreSceneList => _resetIgnoreSceneList;
+        public IReadOnlyList<string> ResetIgnoreSceneList => _resetIgnoreSceneList;
 
         /// <summary> 起動時に初期シーンの後でロードするSuiteの一覧。 </summary>
-        public SuiteAsset[] InitializeSuiteList => _initializeSuiteList;
+        public IReadOnlyList<SuiteAsset> InitializeSuiteList => _initializeSuiteList;
 
         #endregion
 

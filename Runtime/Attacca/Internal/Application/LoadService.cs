@@ -448,18 +448,20 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="resetIgnoreSceneNames"> 整理時に残すScene名。 </param>
         /// <param name="extraKeepSceneNames"> 初期Sceneの後でロードするSuiteのScene名。整理時に残す。 </param>
         /// <param name="loadExtraAsync"> 初期Sceneのロード後、整理の前に実行する追加ロード。 </param>
+        /// <param name="token"> 起動時処理を中断するトークン。 </param>
         /// <returns> 起動時処理を表すTask。 </returns>
         internal async Task InitializeAfterSceneLoad(
             bool isResetAndLoadOnPlay,
-            string[] initializeSceneNames,
-            string[] resetIgnoreSceneNames,
+            IReadOnlyList<string> initializeSceneNames,
+            IReadOnlyList<string> resetIgnoreSceneNames,
             IReadOnlyCollection<string> extraKeepSceneNames = null,
-            Func<Task<bool>> loadExtraAsync = null)
+            Func<Task<bool>> loadExtraAsync = null,
+            CancellationToken token = default)
         {
             // 起動時点のUnity状態を先に取り込み、以後の整理対象を正しい一覧から決める。
             SynchronizeLoadedScenes();
 
-            bool hasInitializeScenes = initializeSceneNames != null && 0 < initializeSceneNames.Length;
+            bool hasInitializeScenes = initializeSceneNames != null && 0 < initializeSceneNames.Count;
             bool hasExtraLoad = loadExtraAsync != null;
 
             // リセット無効、または初期SceneもSuiteも未指定なら、同期だけで起動時処理を終える。
@@ -486,7 +488,7 @@ namespace SymphonyFramework.AttaccaModule
             // 無効な除外名は無視し、有効なSceneだけを保持対象へ追加する。
             if (resetIgnoreSceneNames != null)
             {
-                for (int i = 0; i < resetIgnoreSceneNames.Length; i++)
+                for (int i = 0; i < resetIgnoreSceneNames.Count; i++)
                 {
                     if (!string.IsNullOrWhiteSpace(resetIgnoreSceneNames[i]))
                     {
@@ -503,7 +505,7 @@ namespace SymphonyFramework.AttaccaModule
             }
 
             // 設定順を維持して初期SceneのRequestへ変換する。
-            int initializeCount = hasInitializeScenes ? initializeSceneNames.Length : 0;
+            int initializeCount = hasInitializeScenes ? initializeSceneNames.Count : 0;
             Movimento[] requests = new Movimento[initializeCount];
             for (int i = 0; i < initializeCount; i++)
             {
@@ -517,13 +519,16 @@ namespace SymphonyFramework.AttaccaModule
 
             // 置き換え先が用意できていない状態で現在のシーンを捨てない。
             // ロード失敗自体はUnitySceneLoaderがエラーログで通知済み。
-            if (0 < requests.Length && !await LoadScenes(requests)) { return; }
+            if (0 < requests.Length && !await LoadScenes(requests, token: token)) { return; }
 
             // 初期シーンの後でSuiteをロードする。失敗した場合も置き換え先が揃っていないため整理しない。
             if (hasExtraLoad && !await loadExtraAsync()) { return; }
 
+            // 終了処理が始まった後に、残っているシーンへ触れない。
+            token.ThrowIfCancellationRequested();
+
             // 整理対象がある場合だけ、置き換え先のロード完了後にアンロードする。
-            if (0 < unloadSceneNames.Count) { await UnloadScenes(unloadSceneNames.ToArray()); }
+            if (0 < unloadSceneNames.Count) { await UnloadScenes(unloadSceneNames.ToArray(), token: token); }
         }
 
         #endregion
@@ -669,14 +674,14 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="sceneNames"> 検証するScene名一覧。 </param>
         /// <param name="parameterName"> 例外へ設定する引数名。 </param>
         private static void ValidateSceneNames(
-            string[] sceneNames,
+            IReadOnlyList<string> sceneNames,
             string parameterName)
         {
             // nullの一覧は空配列と区別し、呼び出し契約違反として通知する。
             if (sceneNames == null) { throw new ArgumentNullException(parameterName); }
 
             // 処理対象が無い呼び出しを成功として扱わない。
-            if (sceneNames.Length == 0)
+            if (sceneNames.Count == 0)
             {
                 throw new ArgumentException(
                     "シーン名を1件以上指定してください。",
@@ -684,7 +689,7 @@ namespace SymphonyFramework.AttaccaModule
             }
 
             // 一部だけ処理を開始しないよう、全Scene名を開始前に検証する。
-            for (int i = 0; i < sceneNames.Length; i++)
+            for (int i = 0; i < sceneNames.Count; i++)
             {
                 if (string.IsNullOrWhiteSpace(sceneNames[i]))
                 {

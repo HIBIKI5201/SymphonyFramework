@@ -59,7 +59,6 @@ namespace SymphonyFramework.Tests
             "AutoEnumGeneratorConfig",
             "AutoEnumGeneratorWindow",
             "DisplayTextAttribute",
-            "EditorConstant",
             "EnumGenerator",
             "FolderGenerator",
             "IGameObject",

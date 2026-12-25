@@ -30,12 +30,12 @@ namespace SymphonyFramework.Editor
 
         /// <summary> 管理パネルを構成するUXMLファイルの基準パス。 </summary>
         // パッケージ導入とAssets直置きのどちらでも同じUXMLを解決できる基準パスを使用する。
-        public static string UITK_UXML_PATH = EditorConstant.UITK_PATH + "UXML/";
+        public static string UITK_UXML_PATH => EditorConstant.UITK_PATH + "UXML/";
 
         /// <summary>
         ///     管理パネルを表示する。
         /// </summary>
-        [MenuItem(Constant.WINDOW_MENU_PATH + WINDOW_NAME, priority = 0)]
+        [MenuItem(EditorConstant.WINDOW_MENU_PATH + WINDOW_NAME, priority = 0)]
         public static void ShowWindow()
         {
             // 同じ種類のEditorWindowを再利用し、メニュー名とタイトルを一致させる。

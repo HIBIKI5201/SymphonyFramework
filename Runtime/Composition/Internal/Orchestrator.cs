@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 
 using SymphonyFramework.SonorityModule;
 using SymphonyFramework.Config;
@@ -12,7 +13,7 @@ using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.PartituraModule;
 
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 
 using Logger = SymphonyFramework.Debugger.Logger;
 
@@ -39,8 +40,6 @@ namespace SymphonyFramework.Composition
             DestroySystemObject();
             _isShuttingDown = false;
 
-            ISystemObjectFactory systemObjectFactory = new SystemObjectFactory();
-
             // Coreは下位アセンブリにありRuntimeのロガーを参照できない。中継口へ出力先を注入し、
             // Core層のログもフレームワーク共通の集約先（Editorのファイル出力）へ載せる。
             // **Shutdownでは解除しない。** Editor側も同じ中継口へ注入しており、Play Mode終了で
@@ -50,67 +49,13 @@ namespace SymphonyFramework.Composition
 
             try
             {
-                // 全サブシステムの終了を1つのUnityライフタイムへ集約する。
-                GameObject systemGameObject = new(nameof(Orchestrator));
-                _systemObject = systemGameObject.AddComponent<LifetimeComponent>();
-                UnityEngine.Object.DontDestroyOnLoad(systemGameObject);
+                ISystemObjectFactory systemObjectFactory = CreateSystemObject();
 
                 // OnEnableとStartの間で実行するフレームワークの同期フェーズをPlayerLoopへ挿入する。
                 // ここへ登録した処理は、その回のUpdate.ScriptRunBehaviourUpdate（Start呼び出しを含む）より必ず先に走る。
                 LifecycleLoop.Install(RunFrameworkLifecycleTick);
 
-                // セットアップで選択したモジュールだけを初期化する。設定が無い場合は全モジュールを有効として扱う。
-                FeatureSelection features =
-                    FeatureSelection.FromConfig(ConfigProvider.GetConfig<FeatureConfig>());
-
-                // Save → Pause → Service → Scene → Audio → HUDの起動契約を保ち、途中失敗時も成功済み処理を逆順で戻せるようにする。
-                if (features.IsEnabled(FeatureKindEnum.Manuscript))
-                {
-                    ManuscriptInitializer.Initialize(ResolveSaveDataLoader);
-                    RecordInitializedSubsystem(Manuscript.ResetRuntimeState);
-                }
-
-                if (features.IsEnabled(FeatureKindEnum.Fermata))
-                {
-                    Fermata.Initialize();
-                    RecordInitializedSubsystem(Fermata.ResetRuntimeState);
-                }
-
-                if (features.IsEnabled(FeatureKindEnum.Partitura))
-                {
-                    HostComponent serviceHost =
-                        systemObjectFactory.CreateComponent<HostComponent>(
-                            nameof(HostComponent));
-                    Partitura.Initialize(serviceHost);
-                    RecordInitializedSubsystem(Partitura.ResetRuntimeState);
-                    RecordFrameworkTick(Partitura.FlushPendingRegistrations);
-                }
-
-                if (features.IsEnabled(FeatureKindEnum.Attacca))
-                {
-                    Attacca.Initialize();
-                    RecordInitializedSubsystem(Attacca.ResetRuntimeState);
-                }
-
-                if (features.IsEnabled(FeatureKindEnum.Sonority))
-                {
-                    Sonority.Initialize(
-                        ConfigProvider.GetConfig<AudioConfig>(),
-                        systemObjectFactory);
-                    RecordInitializedSubsystem(Sonority.ResetRuntimeState);
-                }
-
-                if (features.IsEnabled(FeatureKindEnum.DebugHUD))
-                {
-                    DebugHUDConfig debugHUDConfig =
-                        ConfigProvider.GetConfig<DebugHUDConfig>();
-                    HUD.Initialize(
-                        systemObjectFactory,
-                        debugHUDConfig?.ToggleAction,
-                        Debug.isDebugBuild || Logger.IsDebugEnvironment,
-                        new HUDViewModel());
-                    RecordInitializedSubsystem(HUD.ResetRuntimeState);
-                }
+                InitializeSubsystems(systemObjectFactory);
 
                 // package-wideな終了通知をOrchestratorだけが購読し、全サブシステムを一括して逆順に終了する。
                 _destroyRegistration =
@@ -144,8 +89,8 @@ namespace SymphonyFramework.Composition
             SceneLoadConfig config =
                 ConfigProvider.GetConfig<SceneLoadConfig>();
 
-            // Runtime初期化コールバックは同期入口のため、以後の非同期処理をAttaccaへ引き渡す。
-            _ = Attacca.AfterSceneLoad(config);
+            // Runtime初期化コールバックは同期入口のため待てない。失敗の記録と中断は渡した先で完結する。
+            _ = RunInitialSceneLoadAsync(config, _systemObject.destroyCancellationToken);
         }
 
         #endregion
@@ -158,6 +103,119 @@ namespace SymphonyFramework.Composition
         private static CancellationTokenRegistration _destroyRegistration;
         private static bool _isShuttingDown;
         private static LifetimeComponent _systemObject;
+
+        /// <summary>
+        ///     全サブシステムの寿命を担う永続オブジェクトを生成する。
+        /// </summary>
+        /// <returns> 永続オブジェクトの子としてシステムオブジェクトを生成するFactory。 </returns>
+        private static ISystemObjectFactory CreateSystemObject()
+        {
+            // 全サブシステムの終了を1つのUnityライフタイムへ集約する。
+            GameObject systemGameObject = new(nameof(Orchestrator));
+            _systemObject = systemGameObject.AddComponent<LifetimeComponent>();
+            UnityEngine.Object.DontDestroyOnLoad(systemGameObject);
+            return new SystemObjectFactory(systemGameObject.transform);
+        }
+
+        /// <summary>
+        ///     セットアップで選択したモジュールを、起動契約の順に初期化する。
+        /// </summary>
+        /// <param name="systemObjectFactory"> システムオブジェクトの生成契約。 </param>
+        private static void InitializeSubsystems(ISystemObjectFactory systemObjectFactory)
+        {
+            // 設定が無い場合は全モジュールを有効として扱う。
+            FeatureSelection features =
+                FeatureSelection.FromConfig(ConfigProvider.GetConfig<FeatureConfig>());
+
+            // Save → Pause → Service → Scene → Audio → HUDの起動契約を保ち、途中失敗時も成功済み処理を逆順で戻せるようにする。
+            if (features.IsEnabled(FeatureKindEnum.Manuscript))
+            {
+                ManuscriptInitializer.Initialize(ResolveSaveDataLoader);
+                RecordInitializedSubsystem(Manuscript.ResetRuntimeState);
+            }
+
+            if (features.IsEnabled(FeatureKindEnum.Fermata))
+            {
+                Fermata.Initialize();
+                RecordInitializedSubsystem(Fermata.ResetRuntimeState);
+            }
+
+            if (features.IsEnabled(FeatureKindEnum.Partitura)) { InitializePartitura(systemObjectFactory); }
+
+            if (features.IsEnabled(FeatureKindEnum.Attacca))
+            {
+                Attacca.Initialize();
+                RecordInitializedSubsystem(Attacca.ResetRuntimeState);
+            }
+
+            if (features.IsEnabled(FeatureKindEnum.Sonority))
+            {
+                Sonority.Initialize(
+                    ConfigProvider.GetConfig<AudioConfig>(),
+                    systemObjectFactory);
+                RecordInitializedSubsystem(Sonority.ResetRuntimeState);
+            }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+            if (features.IsEnabled(FeatureKindEnum.DebugHUD)) { InitializeDebugHUD(systemObjectFactory); }
+#endif
+        }
+
+        /// <summary>
+        ///     Partituraと、Startの直前に行う登録の反映を初期化する。
+        /// </summary>
+        /// <param name="systemObjectFactory"> システムオブジェクトの生成契約。 </param>
+        private static void InitializePartitura(ISystemObjectFactory systemObjectFactory)
+        {
+            HostComponent serviceHost =
+                systemObjectFactory.CreateComponent<HostComponent>(nameof(HostComponent));
+            Partitura.Initialize(serviceHost);
+            RecordInitializedSubsystem(Partitura.ResetRuntimeState);
+            RecordFrameworkTick(Partitura.FlushPendingRegistrations);
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+        /// <summary>
+        ///     Debug HUDを初期化する。
+        /// </summary>
+        /// <param name="systemObjectFactory"> システムオブジェクトの生成契約。 </param>
+        private static void InitializeDebugHUD(ISystemObjectFactory systemObjectFactory)
+        {
+            // Configから受け取る複製は、HUDが自分用に複製し終えるまでここで所有する。
+            DebugHUDConfig config = ConfigProvider.GetConfig<DebugHUDConfig>();
+            using InputAction toggleAction = config ? config.CreateToggleAction() : null;
+
+            HUD.Initialize(
+                systemObjectFactory,
+                toggleAction,
+                Debug.isDebugBuild || Logger.IsDebugEnvironment,
+                new HUDViewModel());
+            RecordInitializedSubsystem(HUD.ResetRuntimeState);
+        }
+#endif
+
+        /// <summary>
+        ///     初期シーンの処理を完了まで見届け、失敗を記録する。
+        /// </summary>
+        /// <param name="config"> 起動時のシーン整理とロードの設定。 </param>
+        /// <param name="token"> Frameworkの終了で中断するトークン。 </param>
+        private static async Task RunInitialSceneLoadAsync(
+            SceneLoadConfig config,
+            CancellationToken token)
+        {
+            try
+            {
+                await Attacca.AfterSceneLoad(config, token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                // Play Modeやアプリの終了による中断は失敗ではない。
+            }
+            catch (Exception exception)
+            {
+                Logger.LogException(exception);
+            }
+        }
 
         /// <summary>
         ///     現在のConfigからセーブデータローダーを解決する。
@@ -223,28 +281,12 @@ namespace SymphonyFramework.Composition
             if (_isShuttingDown) { return; }
 
             _isShuttingDown = true;
-            List<Exception> exceptions = null;
 
             // 同期フェーズを先に取り除き、解放処理の途中でフレームワークのtickが割り込まないようにする。
-            LifecycleLoop.Uninstall();
+            List<Exception> exceptions = RunShutdownActions(LifecycleLoop.Uninstall, _resetActions);
             _frameworkTickActions.Clear();
-
-            // 構築時の依存関係を壊さないよう、初期化に成功した順序の逆から解放する。
-            for (int i = _resetActions.Count - 1; i >= 0; i--)
-            {
-                try
-                {
-                    _resetActions[i]();
-                }
-                catch (Exception exception)
-                {
-                    // 1つの終了失敗で残りの解放を止めず、全処理後にまとめて記録する。
-                    exceptions ??= new List<Exception>();
-                    exceptions.Add(exception);
-                }
-            }
-
             _resetActions.Clear();
+            ConfigProvider.ClearCache();
 
             // 終了通知の購読を解除し、Domain Reload無効でも次回Play Modeへ登録を持ち越さない。
             try
@@ -271,6 +313,43 @@ namespace SymphonyFramework.Composition
                     exceptions));
             }
 
+        }
+
+        /// <summary>
+        ///     同期フェーズの取り外しと、構築順の逆順での解放を、途中の失敗で止めずに実行する。
+        /// </summary>
+        /// <param name="uninstallLoop"> 最初に実行する、同期フェーズの取り外し。 </param>
+        /// <param name="resetActions"> 構築順に並んだ解放処理。 </param>
+        /// <returns> 発生した例外。無ければnull。 </returns>
+        internal static List<Exception> RunShutdownActions(
+            Action uninstallLoop,
+            IReadOnlyList<Action> resetActions)
+        {
+            List<Exception> exceptions = null;
+            RunAndCollect(uninstallLoop, ref exceptions);
+
+            // 構築時の依存関係を壊さないよう、初期化に成功した順序の逆から解放する。
+            for (int i = resetActions.Count - 1; i >= 0; i--) { RunAndCollect(resetActions[i], ref exceptions); }
+
+            return exceptions;
+        }
+
+        /// <summary>
+        ///     処理を実行し、送出された例外を一覧へ加える。
+        /// </summary>
+        /// <param name="action"> 実行する処理。 </param>
+        /// <param name="exceptions"> 例外の追加先。最初の例外で生成する。 </param>
+        private static void RunAndCollect(Action action, ref List<Exception> exceptions)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception exception)
+            {
+                exceptions ??= new List<Exception>();
+                exceptions.Add(exception);
+            }
         }
 
         /// <summary>

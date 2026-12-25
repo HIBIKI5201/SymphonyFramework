@@ -179,7 +179,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 | Features | 有効なRuntimeモジュールの一覧と、セットアップを開くボタン |
 | Asset Protection Mode | Framework配下のアセット移動に対する保護の強さ。`Enabled` / `Warning` / `Disabled` |
 | Partitura Logs | 登録、取得、破棄のEditorログを開発者ごとに切り替える |
-| Debug HUD Shortcut | EditorとDevelopment BuildでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
+| Debug HUD Shortcut | Editor、Development Build、`SymphonyDebug`を定義したビルドでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
 
 **保存先**:
 

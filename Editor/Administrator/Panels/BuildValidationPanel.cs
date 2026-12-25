@@ -13,10 +13,10 @@ namespace SymphonyFramework.Editor
         #region 外部向けAPI
 
         /// <summary> UXML検証のメニューパス。 </summary>
-        internal const string VALIDATE_UXML_MENU = Constant.TOOL_MENU_PATH + "Build Validation/Validate UXML Dependencies";
+        internal const string VALIDATE_UXML_MENU = EditorConstant.TOOL_MENU_PATH + "Build Validation/Validate UXML Dependencies";
 
         /// <summary> フォント検証のメニューパス。 </summary>
-        internal const string VALIDATE_FONTS_MENU = Constant.TOOL_MENU_PATH + "Build Validation/Validate Fonts";
+        internal const string VALIDATE_FONTS_MENU = EditorConstant.TOOL_MENU_PATH + "Build Validation/Validate Fonts";
 
         /// <summary>
         ///     パネルを構築し、表示中は設定の変化を追う。

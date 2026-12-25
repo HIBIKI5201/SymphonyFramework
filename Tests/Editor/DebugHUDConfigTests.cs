@@ -22,7 +22,7 @@ namespace SymphonyFramework.Tests
 
             try
             {
-                InputAction action = config.ToggleAction;
+                using InputAction action = config.CreateToggleAction();
                 InputBinding composite = action.bindings.Single(binding => binding.isComposite);
 
                 Assert.That(composite.path, Is.EqualTo("ButtonWithTwoModifiers"));
@@ -32,7 +32,6 @@ namespace SymphonyFramework.Tests
             }
             finally
             {
-                config.ToggleAction?.Dispose();
                 UnityEngine.Object.DestroyImmediate(config);
             }
         }
@@ -46,15 +45,16 @@ namespace SymphonyFramework.Tests
 
             try
             {
-                Assert.That(second.ToggleAction.id, Is.EqualTo(first.ToggleAction.id));
+                using InputAction firstAction = first.CreateToggleAction();
+                using InputAction secondAction = second.CreateToggleAction();
+
+                Assert.That(secondAction.id, Is.EqualTo(firstAction.id));
                 Assert.That(
-                    second.ToggleAction.bindings.Select(binding => binding.id).ToArray(),
-                    Is.EqualTo(first.ToggleAction.bindings.Select(binding => binding.id).ToArray()));
+                    secondAction.bindings.Select(binding => binding.id).ToArray(),
+                    Is.EqualTo(firstAction.bindings.Select(binding => binding.id).ToArray()));
             }
             finally
             {
-                first.ToggleAction?.Dispose();
-                second.ToggleAction?.Dispose();
                 UnityEngine.Object.DestroyImmediate(first);
                 UnityEngine.Object.DestroyImmediate(second);
             }
@@ -68,10 +68,7 @@ namespace SymphonyFramework.Tests
 
             try
             {
-                InputAction originalAction = config.ToggleAction;
-                Guid originalId = originalAction.id;
-
-                // Runtime Listenerと同じくbindingsを読み、singleton用ActionMapを生成済みにする。
+                using InputAction originalAction = config.CreateToggleAction();
                 Assert.That(originalAction.bindings.Count, Is.EqualTo(4));
 
                 SerializedObject serializedObject = new(config);
@@ -85,14 +82,13 @@ namespace SymphonyFramework.Tests
 
                 config.RebuildToggleActionSerializationState();
 
-                Assert.That(config.ToggleAction, Is.Not.SameAs(originalAction));
-                Assert.That(config.ToggleAction.id, Is.EqualTo(originalId));
-                Assert.That(config.ToggleAction.bindings.Count, Is.EqualTo(4));
-                Assert.That(config.ToggleAction.bindings[3].path, Is.EqualTo("<Gamepad>/buttonSouth"));
+                using InputAction rebuiltAction = config.CreateToggleAction();
+                Assert.That(rebuiltAction.id, Is.EqualTo(originalAction.id));
+                Assert.That(rebuiltAction.bindings.Count, Is.EqualTo(4));
+                Assert.That(rebuiltAction.bindings[3].path, Is.EqualTo("<Gamepad>/buttonSouth"));
             }
             finally
             {
-                config.ToggleAction?.Dispose();
                 UnityEngine.Object.DestroyImmediate(config);
             }
         }
@@ -107,7 +103,7 @@ namespace SymphonyFramework.Tests
             {
                 config.RebuildToggleActionSerializationState();
 
-                InputAction action = config.ToggleAction;
+                using InputAction action = config.CreateToggleAction();
                 Assert.That(action.bindings.Single(binding => binding.isComposite).path,
                     Is.EqualTo("ButtonWithTwoModifiers"));
                 AssertPartPath(action, "Modifier1", "<Keyboard>/shift");
@@ -116,7 +112,30 @@ namespace SymphonyFramework.Tests
             }
             finally
             {
-                config.ToggleAction?.Dispose();
+                UnityEngine.Object.DestroyImmediate(config);
+            }
+        }
+
+        /// <summary> 受け取った複製を変更や破棄しても、設定が持つActionは変わらない。 </summary>
+        [Test]
+        public void CreateToggleAction_ModifiedCopy_DoesNotChangeConfig()
+        {
+            DebugHUDConfig config = ScriptableObject.CreateInstance<DebugHUDConfig>();
+
+            try
+            {
+                using (InputAction modified = config.CreateToggleAction())
+                {
+                    modified.AddBinding("<Gamepad>/buttonSouth");
+                    modified.Enable();
+                }
+
+                using InputAction action = config.CreateToggleAction();
+                Assert.That(action.bindings.Count, Is.EqualTo(4));
+                Assert.That(action.enabled, Is.False);
+            }
+            finally
+            {
                 UnityEngine.Object.DestroyImmediate(config);
             }
         }

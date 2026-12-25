@@ -1,32 +1,50 @@
-﻿using SymphonyFramework.Core;
+﻿using System;
+
+using SymphonyFramework.Core;
 
 using UnityEngine;
 
 namespace SymphonyFramework.Composition
 {
     /// <summary>
-    ///     シーン遷移をまたいで保持するシステムオブジェクトを生成する。
+    ///     システムオブジェクトを、永続オブジェクトの子として生成する。
     /// </summary>
+    /// <remarks>
+    ///     シーン遷移での保持と破棄は親のルートが担う。ルートを破棄すれば、生成物も一緒に破棄される。
+    /// </remarks>
     internal sealed class SystemObjectFactory : ISystemObjectFactory
     {
         #region 外部向けAPI
 
+        /// <summary>
+        ///     生成物の親を指定して生成する。
+        /// </summary>
+        /// <param name="root"> シーン遷移をまたいで保持されるルート。 </param>
+        /// <exception cref="ArgumentNullException"> <paramref name="root"/>がnullか破棄済みの場合。 </exception>
+        internal SystemObjectFactory(Transform root)
+        {
+            if (!root) { throw new ArgumentNullException(nameof(root)); }
+
+            _root = root;
+        }
+
         /// <inheritdoc />
         public GameObject CreateObject(string name)
         {
-            // シーン遷移で破棄されない共通の所有先として生成する。
             GameObject gameObject = new(name);
-            Object.DontDestroyOnLoad(gameObject);
+            gameObject.transform.SetParent(_root, false);
             return gameObject;
         }
 
         /// <inheritdoc />
-        public T CreateComponent<T>(string name) where T : Component
-        {
-            // 永続GameObjectへComponentを追加し、生成規則を全サブシステムで統一する。
-            GameObject gameObject = CreateObject(name);
-            return gameObject.AddComponent<T>();
-        }
+        public T CreateComponent<T>(string name) where T : Component =>
+            CreateObject(name).AddComponent<T>();
+
+        #endregion
+
+        #region 内部処理
+
+        private readonly Transform _root;
 
         #endregion
     }
