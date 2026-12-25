@@ -35,7 +35,7 @@ namespace SymphonyFramework.SonorityModule
             // グループ名へアクセスできない不完全なEntityを登録させない。
             if (entity == null) { throw new ArgumentNullException(nameof(entity)); }
 
-            // 同名グループは先に構築したAudioSourceとの対応を維持するため上書きしない。
+            // 同名グループは先に構築した出力先との対応を維持するため上書きしない。
             if (_groups.ContainsKey(entity.GroupName)) { return false; }
 
             // グループ名をAudioMixer設定と同じ検索キーとして保持する。

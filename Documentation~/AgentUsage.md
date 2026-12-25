@@ -17,7 +17,7 @@ APIの説明、コード例、実装時に誤りやすい判断は各モジュ�
 | Attacca | `SymphonyFramework.AttaccaModule` | `Attacca`、`Movimento`、`Stretto`、`StrettoInfo`、`LoadInfo`、`IInitializeAsync` | [Attacca](./Modules/Attacca.md) |
 | Suite | `SymphonyFramework.SuiteModule` | `SuiteAsset`、`SuiteInfo`（操作は`Attacca`） | [Suite](./Modules/Suite.md) |
 | Manuscript | `SymphonyFramework.ManuscriptModule` | `Manuscript`、`Content`、`LoadResult<T>`、`LoaderStrategy`、`PlayerPrefsLoaderStrategy`、`FileLoaderStrategy` | [Manuscript](./Modules/Manuscript.md) |
-| Sonority | `SymphonyFramework.SonorityModule` | `Sonority` | [Sonority](./Modules/Sonority.md) |
+| Sonority | `SymphonyFramework.SonorityModule` | `Sonority`、`SoundRequest`、`SoundHandle`、`IAudioOutputPort` | [Sonority](./Modules/Sonority.md) |
 | Fermata | `SymphonyFramework.FermataModule` | `Fermata`、`IPausable`、`Info` | [Fermata](./Modules/Fermata.md) |
 
 ### 補助・横断・Inspector属性
