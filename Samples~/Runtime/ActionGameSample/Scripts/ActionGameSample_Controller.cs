@@ -103,7 +103,12 @@ namespace SymphonyFramework.Samples.ActionGameSample
             if (_session != null)
             {
                 Partitura.Unregister(_session);
-                SetPaused(false);
+
+                try { SetPaused(false); }
+                catch (NotInitializedException)
+                {
+                    // Play Modeの終了では先にFrameworkが終わる。ポーズの状態も一緒に消えている。
+                }
             }
         }
 

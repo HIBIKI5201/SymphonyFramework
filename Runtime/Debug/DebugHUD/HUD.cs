@@ -69,10 +69,11 @@ namespace SymphonyFramework.Debugger
         ///     HUDから追加のテキストを解除する。
         /// </summary>
         /// <param name="textFunc"> 解除する文字列生成処理。 </param>
+        /// <remarks> 未初期化の場合は何も登録されていないものとして扱い、何もしない。 </remarks>
         public static void RemoveText(Func<string> textFunc)
         {
-            EnsureInitialized();
-            if (!_isAvailable) { return; }
+            // Play Modeの終了では、シーンの破棄より先にFrameworkが終わる。その後の解除は失敗ではない。
+            if (!_isInitialized || !_isAvailable) { return; }
 
             if (textFunc == null) { throw new ArgumentNullException(nameof(textFunc)); }
 

@@ -143,7 +143,7 @@ public static class RuntimeSnapshotReader
 | `Show` | なし | `void` | HUDを表示する（Editor / Development Buildのみ） |
 | `Hide` | なし | `void` | HUDを非表示にする（登録したテキストは維持） |
 | `AddText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを登録する |
-| `RemoveText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを解除する |
+| `RemoveText` | `Func<string> func` | `void` | 動的テキスト取得デリゲートを解除する。未初期化なら何もしない |
 | `AddText` | `string text, float duration = 3, Color color = default, CancellationToken token = default` | `UnityEngine.Awaitable` | 指定秒数だけHUDに1行表示する |
 
 ### Logger / StopWatch / LogKindEnum (`SymphonyFramework.Debugger`)

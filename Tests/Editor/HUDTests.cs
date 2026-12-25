@@ -161,6 +161,19 @@ namespace SymphonyFramework.Tests
             Assert.That(HUD.CurrentViewModel.State.Value.RegisteredTextCount, Is.Zero);
         }
 
+        /// <summary> 終了処理から呼べるよう、終了後のテキスト解除は何もしない。 </summary>
+        [Test]
+        public void RemoveText_AfterReset_DoesNothing()
+        {
+            InitializeDevelopmentBuild();
+            Func<string> textFunc = () => "state";
+            HUD.AddText(textFunc);
+
+            HUD.ResetRuntimeState();
+
+            Assert.DoesNotThrow(() => HUD.RemoveText(textFunc));
+        }
+
         /// <summary> ResetはListener、Drawer、登録内容をすべて解放する。 </summary>
         [Test]
         public void ResetRuntimeState_AfterInitialization_ReleasesOwnedState()

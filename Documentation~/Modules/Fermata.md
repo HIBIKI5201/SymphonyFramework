@@ -139,13 +139,13 @@ public sealed class Projectile : MonoBehaviour, IEnemyPausable
 | メソッド | 引数 | 戻り値 | 説明・主な例外 |
 | --- | --- | --- | --- |
 | `Register` | `IPausable pausable` | `void` | 実装する全カテゴリーへ登録（未初期化で `NotInitializedException`） |
-| `Unregister` | `IPausable pausable` | `void` | 全カテゴリーから登録解除（未初期化で `NotInitializedException`） |
+| `Unregister` | `IPausable pausable` | `void` | 全カテゴリーから登録解除（未初期化なら何もしない） |
 | `SetPause<TCategory>` | `bool isPaused` | `void` | カテゴリーをポーズ/解除（`TCategory` 非interfaceで `ArgumentException`） |
 | `IsPaused<TCategory>` | なし | `bool` | カテゴリーの現在状態を取得 |
 | `SetPauseAll` | `bool isPaused` | `void` | 登録済み全カテゴリーをポーズ/解除 |
 | `IsPausedAny` | なし | `bool` | 1つでもポーズ中なら `true` |
-| `AddPauseChangedHandler` / `RemovePauseChangedHandler` | `Action<bool> handler` | `void` | 全体状態の購読/解除（`handler` nullで `ArgumentNullException`） |
-| `AddPauseChangedHandler<TCategory>` / `RemovePauseChangedHandler<TCategory>` | `Action<bool> handler` | `void` | カテゴリー状態の購読/解除 |
+| `AddPauseChangedHandler` / `RemovePauseChangedHandler` | `Action<bool> handler` | `void` | 全体状態の購読/解除（`handler` nullで `ArgumentNullException`。未初期化での解除は何もしない） |
+| `AddPauseChangedHandler<TCategory>` / `RemovePauseChangedHandler<TCategory>` | `Action<bool> handler` | `void` | カテゴリー状態の購読/解除（未初期化での解除は何もしない） |
 | `GetPauseInfo()` / `GetPauseInfo<TCategory>()` | なし | `Info` | 状態と購読件数のスナップショット取得 |
 | `NextFrameAsync` / `NextFrameAsync<TCategory>` | `CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ解除後に次フレームまで待機 |
 | `WaitForSeconds` / `WaitForSeconds<TCategory>` | `float seconds` | `IEnumerator` | Coroutine向けのポーズ考慮待機（負数で `ArgumentOutOfRangeException`） |
