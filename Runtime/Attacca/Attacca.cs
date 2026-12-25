@@ -375,8 +375,8 @@ namespace SymphonyFramework.AttaccaModule
             && _registry != null
             && _query != null
             && _viewModel != null
-            && _crossLoadService != null
-            && IsSuiteInitialized;
+            && IsSuiteInitialized
+            && IsCrossLoadInitialized;
 
         /// <summary> Compositionが所有する現在のScene Load ViewModel。 </summary>
         internal static LoadViewModel CurrentViewModel => _viewModel;
@@ -393,10 +393,10 @@ namespace SymphonyFramework.AttaccaModule
             _registry = new LoadRegistry();
             _loader = new UnityLoader();
             _service = new LoadService(_registry, _loader);
-            _crossLoadService = new CrossLoadService(_registry, _service, _loader);
             _query = new LoadQuery(_registry);
             _viewModel = new LoadViewModel(_query, _service);
             InitializeSuite();
+            InitializeCrossLoad();
         }
 
         /// <summary>
@@ -405,13 +405,13 @@ namespace SymphonyFramework.AttaccaModule
         internal static void ResetRuntimeState()
         {
             // Suiteはシーン操作を土台にするため、先に解放する。
+            ResetCrossLoadState();
             ResetSuiteState();
 
             // 購読を先に解除してから追跡状態を消し、Compositionの参照をすべて切る。
             _viewModel?.Dispose();
             _registry?.Clear();
             _loader?.Dispose();
-            _crossLoadService = null;
             _loader = null;
             _viewModel = null;
             _query = null;

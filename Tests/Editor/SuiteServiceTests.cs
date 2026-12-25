@@ -649,6 +649,20 @@ namespace SymphonyFramework.Tests
                 return true;
             }
 
+            /// <inheritdoc />
+            public Task<bool> LoadHeldScenesAsync(
+                IReadOnlyList<Movimento> requests,
+                IProgress<float> progress) =>
+                LoadScenesAsync(requests, progress, CancellationToken.None);
+
+            /// <inheritdoc />
+            public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests) => Task.CompletedTask;
+
+            /// <inheritdoc />
+            public void WakeScene(string sceneName)
+            {
+            }
+
             /// <summary>
             ///     指定したシーン名が要求へ含まれるか判定する。
             /// </summary>

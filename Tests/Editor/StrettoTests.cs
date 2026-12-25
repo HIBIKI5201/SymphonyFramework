@@ -3,6 +3,9 @@
 using NUnit.Framework;
 
 using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
+
+using UnityEngine;
 
 namespace SymphonyFramework.Tests
 {
@@ -36,8 +39,8 @@ namespace SymphonyFramework.Tests
         [Test]
         public void Constructor_DefaultMovimento_Throws()
         {
-            Assert.Throws<ArgumentException>(() => new Stretto(default, new Movimento("Stage2")));
-            Assert.Throws<ArgumentException>(() => new Stretto(new Movimento("Stage1"), default));
+            Assert.Throws<ArgumentException>(() => new Stretto(default(Movimento), new Movimento("Stage2")));
+            Assert.Throws<ArgumentException>(() => new Stretto(new Movimento("Stage1"), default(Movimento)));
         }
 
         /// <summary> 優先度だけが違っても、同じシーンへの切り替えは拒否する。 </summary>
@@ -84,5 +87,59 @@ namespace SymphonyFramework.Tests
 
             Assert.That(left != right, Is.True);
         }
+
+        /// <summary> どのコンストラクタで作ったかを、前後それぞれ記録する。 </summary>
+        [Test]
+        public void Constructor_SuiteCombinations_RecordsKind()
+        {
+            Movimento scene = new("Title");
+
+            Stretto suites = new(_town, _dungeon);
+            Assert.That(suites.HasFromSuite && suites.HasToSuite, Is.True);
+            Assert.That(suites.FromSuite, Is.SameAs(_town));
+            Assert.That(suites.ToSuite, Is.SameAs(_dungeon));
+
+            Stretto toSuite = new(scene, _town);
+            Assert.That(toSuite.HasFromSuite, Is.False);
+            Assert.That(toSuite.HasToSuite, Is.True);
+            Assert.That(toSuite.FromMovimento, Is.EqualTo(scene));
+            Assert.That(toSuite.ToMovimento, Is.EqualTo(default(Movimento)));
+
+            Stretto fromSuite = new(_town, scene, CrossLoadOrderEnum.Parallel);
+            Assert.That(fromSuite.HasFromSuite, Is.True);
+            Assert.That(fromSuite.HasToSuite, Is.False);
+            Assert.That(fromSuite.ToMovimento, Is.EqualTo(scene));
+            Assert.That(fromSuite.Order, Is.EqualTo(CrossLoadOrderEnum.Parallel));
+            Assert.That(fromSuite != toSuite, Is.True);
+        }
+
+        /// <summary> nullのSuiteと、同じアセットへの切り替えを拒否する。 </summary>
+        [Test]
+        public void Constructor_InvalidSuite_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => new Stretto((SuiteAsset)null, _town));
+            Assert.Throws<ArgumentNullException>(() => new Stretto(new Movimento("Title"), (SuiteAsset)null));
+            Assert.Throws<ArgumentNullException>(() => new Stretto((SuiteAsset)null, new Movimento("Title")));
+            Assert.Throws<ArgumentException>(() => new Stretto(_town, _town));
+        }
+
+        /// <summary> テストで使うSuiteを作る。 </summary>
+        [SetUp]
+        public void SetUp()
+        {
+            _town = ScriptableObject.CreateInstance<SuiteAsset>();
+            _dungeon = ScriptableObject.CreateInstance<SuiteAsset>();
+        }
+
+        /// <summary> テストで作ったSuiteを破棄する。 </summary>
+        [TearDown]
+        public void TearDown()
+        {
+            UnityEngine.Object.DestroyImmediate(_town);
+            UnityEngine.Object.DestroyImmediate(_dungeon);
+        }
+
+        private SuiteAsset _town;
+        private SuiteAsset _dungeon;
     }
 }

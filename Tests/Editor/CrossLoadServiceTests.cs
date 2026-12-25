@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.SuiteModule;
 
 using UnityEngine.SceneManagement;
 
@@ -132,7 +133,9 @@ namespace SymphonyFramework.Tests
             Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { FakeLoader.BRIDGE }));
 
             bool succeeded = await _service.CrossLoad(
-                new Stretto(new Movimento("Stage1"), new Movimento("Title")),
+                Scene("Stage1"),
+                Scene("Title"),
+                CrossLoadOrderEnum.LoadFirst,
                 null,
                 CancellationToken.None);
 
@@ -244,7 +247,9 @@ namespace SymphonyFramework.Tests
             Assert.That(_service.IsTarget("Stage2"), Is.True);
             Assert.That(_service.IsTarget("Title"), Is.False);
             Task<bool> second = _service.CrossLoad(
-                new Stretto(new Movimento("Title"), new Movimento("Stage3")),
+                Scene("Title"),
+                Scene("Stage3"),
+                CrossLoadOrderEnum.LoadFirst,
                 null,
                 CancellationToken.None);
             Assert.That(await Catch(second), Is.InstanceOf<InvalidOperationException>());
@@ -370,6 +375,270 @@ namespace SymphonyFramework.Tests
             AssertPreviousContinues();
         }
 
+        /// <summary> Suite同士の切り替えでは、どの順序でも共通のシーンを落とさず、眠らせない。 </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.LoadFirst)]
+        [TestCase(CrossLoadOrderEnum.UnloadFirst)]
+        [TestCase(CrossLoadOrderEnum.Parallel)]
+        [TestCase(CrossLoadOrderEnum.Overlap)]
+        public async Task CrossLoad_SuiteToSuite_KeepsSharedScene(CrossLoadOrderEnum order)
+        {
+            await ArrangeSuite(Town());
+
+            bool succeeded = await _service.CrossLoad(Town(), Dungeon(), order, null, CancellationToken.None);
+
+            Assert.That(succeeded, Is.True);
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { "Hud", "DungeonBase", "DungeonNpc" }));
+            Assert.That(_loader.Operations, Has.No.Member("Unload:Hud"));
+            Assert.That(_loader.Operations, Has.No.Member("Sleep:Hud"));
+            Assert.That(_loader.IsDormant("DungeonNpc"), Is.False);
+            Assert.That(_registry.ActiveSceneName, Is.EqualTo("DungeonBase"));
+            Assert.That(_suiteRegistry.TryGet("Town", out _), Is.False);
+            Assert.That(_suiteRegistry.TryGet("Dungeon", out SuiteLoadEntity dungeon), Is.True);
+            Assert.That(dungeon.State, Is.EqualTo(SuiteLoadStateEnum.Complete));
+
+            // 共通のシーンは、次のSuiteだけが持ち主になっている。
+            Assert.That(_suiteRegistry.IsHeldOnlyBy("Hud", "Dungeon"), Is.True);
+            Assert.That(_suiteRegistry.IsExternallyHeld("Hud"), Is.False);
+        }
+
+        /// <summary> Suiteは、先の段階の初期化が終わってから次の段階を起こす。 </summary>
+        [Test]
+        public async Task CrossLoad_ToSuite_WakesInDependencyOrder()
+        {
+            await Arrange("Stage1");
+
+            await _service.CrossLoad(
+                Scene("Stage1"), Dungeon(), CrossLoadOrderEnum.LoadFirst, null, CancellationToken.None);
+
+            Assert.That(IndexOf("LoadDormant:DungeonNpc"), Is.LessThan(IndexOf("Sleep:Stage1")));
+            Assert.That(IndexOf("Sleep:Stage1"), Is.LessThan(IndexOf("Wake:DungeonBase")));
+            Assert.That(IndexOf("Initialize:DungeonBase"), Is.LessThan(IndexOf("Wake:DungeonNpc")));
+        }
+
+        /// <summary> Suiteの一部が初期化に失敗すると、前のSuiteを起こし直し、次のSuiteの差分だけを片付ける。 </summary>
+        [Test]
+        public async Task CrossLoad_SuiteInitializationFails_RestoresPreviousSuite()
+        {
+            await ArrangeSuite(Town());
+            string previousActive = _registry.ActiveSceneName;
+            _loader.FailInitialize("DungeonNpc");
+
+            Exception exception = await Catch(_service.CrossLoad(
+                Town(), Dungeon(), CrossLoadOrderEnum.LoadFirst, null, CancellationToken.None));
+
+            Assert.That(exception, Is.InstanceOf<ApplicationException>());
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { "Hud", "TownBase", "TownNpc" }));
+            Assert.That(_loader.IsDormant("TownBase"), Is.False);
+            Assert.That(_registry.ActiveSceneName, Is.EqualTo(previousActive));
+            Assert.That(_suiteRegistry.TryGet("Dungeon", out _), Is.False);
+            Assert.That(_suiteRegistry.IsHeldOnlyBy("Hud", "Town"), Is.True);
+        }
+
+        /// <summary> 途中の段階で失敗しても、利用側がロードした後の段階のシーンを消さない。 </summary>
+        [Test]
+        public async Task CrossLoad_SuiteLoadFails_KeepsUserLoadedSceneInLaterLayer()
+        {
+            await Arrange("DungeonNpc", "Stage1");
+            _loader.FailLoad("DungeonBase");
+
+            bool succeeded = await _service.CrossLoad(
+                Scene("Stage1"), Dungeon(), CrossLoadOrderEnum.LoadFirst, null, CancellationToken.None);
+
+            Assert.That(succeeded, Is.False);
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { "DungeonNpc", "Stage1" }));
+        }
+
+        /// <summary> 先に消す順序で次のSuiteに失敗すると、持ち主のいない共通シーンも残さない。 </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.UnloadFirst)]
+        [TestCase(CrossLoadOrderEnum.Parallel)]
+        public async Task CrossLoad_SuiteLoadFailsWithoutPrevious_LeavesOnlyBridge(CrossLoadOrderEnum order)
+        {
+            await ArrangeSuite(Town());
+            _loader.FailLoad("DungeonBase");
+
+            bool succeeded = await _service.CrossLoad(Town(), Dungeon(), order, null, CancellationToken.None);
+
+            Assert.That(succeeded, Is.False);
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { FakeLoader.BRIDGE }));
+            Assert.That(_suiteRegistry.Entities, Is.Empty);
+        }
+
+        /// <summary> Suiteからその中の1シーンへ替えると、そのシーンだけが残る。 </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.LoadFirst)]
+        [TestCase(CrossLoadOrderEnum.UnloadFirst)]
+        public async Task CrossLoad_SuiteToOwnScene_KeepsOnlyThatScene(CrossLoadOrderEnum order)
+        {
+            await ArrangeSuite(Town());
+
+            bool succeeded = await _service.CrossLoad(
+                Town(), Scene("Hud"), order, null, CancellationToken.None);
+
+            Assert.That(succeeded, Is.True);
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { "Hud" }));
+            Assert.That(_suiteRegistry.IsHeldByAnyBlock("Hud"), Is.False);
+        }
+
+        /// <summary> 永続指定のシーンと、他のSuiteが保持するシーンは、眠らせず消さない。 </summary>
+        [Test]
+        public async Task CrossLoad_FromSuiteWithPersistentAndSharedScenes_LeavesThemAwake()
+        {
+            CrossLoadTarget field = Suite(
+                "Field", new SuiteEntry("Base", isPersistent: true), new SuiteEntry("Shop"), new SuiteEntry("Grass"));
+            await ArrangeSuite(field);
+            await ArrangeSuite(Suite("ShopOnly", new SuiteEntry("Shop")));
+
+            await _service.CrossLoad(
+                field, Scene("Stage2"), CrossLoadOrderEnum.LoadFirst, null, CancellationToken.None);
+
+            Assert.That(_loader.GetLoadedSceneNames(), Is.EquivalentTo(new[] { "Base", "Shop", "Stage2" }));
+            Assert.That(_loader.Operations, Has.No.Member("Sleep:Base"));
+            Assert.That(_loader.Operations, Has.No.Member("Sleep:Shop"));
+        }
+
+        /// <summary> 依存を解決できないSuiteは、前のシーンを消す前に拒否する。 </summary>
+        [Test]
+        public async Task CrossLoad_InvalidSuitePlan_ThrowsBeforeUnload()
+        {
+            await Arrange("Stage1");
+            CrossLoadTarget broken = Suite("Broken", new SuiteEntry("A", new[] { "Missing" }));
+
+            Exception exception = await Catch(_service.CrossLoad(
+                Scene("Stage1"), broken, CrossLoadOrderEnum.UnloadFirst, null, CancellationToken.None));
+
+            Assert.That(exception, Is.InstanceOf<SuitePlanException>());
+            Assert.That(_loader.Operations, Is.Empty);
+            AssertPreviousContinues();
+        }
+
+        /// <summary> 用意の後は合図まで替わらず、入れ替え、完了の順に進む。 </summary>
+        [Test]
+        public async Task Prepare_LoadFirst_WaitsForEnterAndComplete()
+        {
+            await Arrange("Stage1");
+
+            Assert.That(await PrepareStages(CrossLoadOrderEnum.LoadFirst), Is.True);
+            Assert.That(_service.Current.State, Is.EqualTo(StrettoStateEnum.Ready));
+            Assert.That(_loader.IsDormant("Stage2"), Is.True);
+            Assert.That(_loader.IsDormant("Stage1"), Is.False);
+            Assert.That(_registry.ActiveSceneName, Is.EqualTo("Stage1"));
+            Assert.That(_registry.TryGet("Stage2", out LoadEntity next), Is.True);
+            Assert.That(next.State, Is.EqualTo(LoadStateEnum.Loading));
+
+            Assert.That(await _service.Enter(), Is.True);
+            Assert.That(await _service.Enter(), Is.True);
+            Assert.That(_service.Current.State, Is.EqualTo(StrettoStateEnum.Entered));
+            Assert.That(_loader.IsDormant("Stage1"), Is.True);
+
+            Assert.That(await _service.Complete(), Is.True);
+            AssertSwitched();
+        }
+
+        /// <summary> Enterを省いてCompleteを呼ぶと、入れ替えから行う。 </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.LoadFirst)]
+        [TestCase(CrossLoadOrderEnum.Overlap)]
+        public async Task Complete_WhileReady_EntersFirst(CrossLoadOrderEnum order)
+        {
+            await Arrange("Stage1");
+            await PrepareStages(order);
+
+            Assert.That(await _service.Complete(), Is.True);
+
+            AssertSwitched();
+        }
+
+        /// <summary> 用意の後でも入れ替えの後でも、取り消すと前のシーンが続く。 </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        /// <param name="isEntered"> 入れ替えてから取り消す場合はtrue。 </param>
+        [TestCase(CrossLoadOrderEnum.LoadFirst, false)]
+        [TestCase(CrossLoadOrderEnum.LoadFirst, true)]
+        [TestCase(CrossLoadOrderEnum.Overlap, false)]
+        [TestCase(CrossLoadOrderEnum.Overlap, true)]
+        public async Task Cancel_AfterPrepare_RestoresPreviousScene(CrossLoadOrderEnum order, bool isEntered)
+        {
+            await Arrange("Stage1");
+            await PrepareStages(order);
+            if (isEntered) { await _service.Enter(); }
+
+            Assert.That(await _service.Cancel(), Is.True);
+
+            AssertPreviousContinues();
+        }
+
+        /// <summary> 用意の途中で取り消すと、ロードの終了を待って片付け、Prepareはfalseを返す。 </summary>
+        [Test]
+        public async Task Cancel_WhilePreparing_WaitsForLoad()
+        {
+            await Arrange("Stage1");
+            TaskCompletionSource<bool> loading = _loader.HoldLoad("Stage2");
+            Task<bool> prepare = PrepareStages(CrossLoadOrderEnum.LoadFirst);
+
+            Task<bool> cancel = _service.Cancel();
+            Assert.That(cancel.IsCompleted, Is.False);
+
+            loading.SetResult(true);
+            Assert.That(await cancel, Is.True);
+            Assert.That(await prepare, Is.False);
+            AssertPreviousContinues();
+        }
+
+        /// <summary> 入れ替えの初期化に失敗すると、前のシーンへ戻して切り替えを終える。 </summary>
+        [Test]
+        public async Task Enter_InitializationFails_EndsCrossLoad()
+        {
+            await Arrange("Stage1");
+            _loader.FailInitialize("Stage2");
+            await PrepareStages(CrossLoadOrderEnum.LoadFirst);
+
+            Assert.That(await Catch(_service.Enter()), Is.InstanceOf<ApplicationException>());
+
+            AssertPreviousContinues();
+        }
+
+        /// <summary> 用意していない場合と、一括の切り替えの途中では、段階操作を拒否する。 </summary>
+        [Test]
+        public async Task StagedOperations_WithoutPrepare_Throw()
+        {
+            await Arrange("Stage1");
+            Assert.That(await Catch(_service.Enter()), Is.InstanceOf<InvalidOperationException>());
+
+            TaskCompletionSource<bool> loading = _loader.HoldLoad("Stage2");
+            Task<bool> crossLoad = Run(CrossLoadOrderEnum.LoadFirst);
+            Assert.That(await Catch(_service.Enter()), Is.InstanceOf<InvalidOperationException>());
+            Assert.That(await Catch(_service.Complete()), Is.InstanceOf<InvalidOperationException>());
+            Assert.That(await Catch(_service.Cancel()), Is.InstanceOf<InvalidOperationException>());
+
+            loading.SetResult(true);
+            Assert.That(await crossLoad, Is.True);
+        }
+
+        /// <summary> 段階の変化を、開始から終了まで順に通知する。 </summary>
+        [Test]
+        public async Task OnStateChanged_LoadFirst_ReportsEveryState()
+        {
+            await Arrange("Stage1");
+            List<StrettoStateEnum?> states = new();
+            _service.OnStateChanged += () =>
+            {
+                StrettoStateEnum? state = _service.Current?.State;
+                if (states.Count == 0 || states[states.Count - 1] != state) { states.Add(state); }
+            };
+
+            await Run(CrossLoadOrderEnum.LoadFirst);
+
+            Assert.That(states, Is.EqualTo(new StrettoStateEnum?[]
+            {
+                StrettoStateEnum.Preparing,
+                StrettoStateEnum.Entering,
+                StrettoStateEnum.Entered,
+                StrettoStateEnum.Completing,
+                null,
+            }));
+        }
+
         /// <summary> テストごとに、空の追跡状態から始める。 </summary>
         [SetUp]
         public void SetUp()
@@ -377,13 +646,54 @@ namespace SymphonyFramework.Tests
             _registry = new LoadRegistry();
             _loader = new FakeLoader();
             _loadService = new LoadService(_registry, _loader);
-            _service = new CrossLoadService(_registry, _loadService, _loader);
+            _suiteRegistry = new SuiteRegistry();
+            _suiteService = new SuiteService(_suiteRegistry, new LoadServiceLoader(_loadService));
+            _service = new CrossLoadService(_registry, _loadService, _loader, _suiteRegistry, _suiteService);
         }
 
         private LoadRegistry _registry;
         private FakeLoader _loader;
         private LoadService _loadService;
+        private SuiteRegistry _suiteRegistry;
+        private SuiteService _suiteService;
         private CrossLoadService _service;
+
+        /// <summary> シーン1つを切り替えの対象にする。 </summary>
+        /// <param name="sceneName"> シーン名。 </param>
+        private static CrossLoadTarget Scene(string sceneName) => new(new Movimento(sceneName));
+
+        /// <summary> Suite1つを切り替えの対象にする。 </summary>
+        /// <param name="suiteName"> Suite名。 </param>
+        /// <param name="entries"> エントリ一覧。 </param>
+        private static CrossLoadTarget Suite(string suiteName, params SuiteEntry[] entries) =>
+            new(suiteName, (ulong)suiteName.Length, entries);
+
+        /// <summary> 町のSuite。HudをDungeonと共有する。 </summary>
+        private static CrossLoadTarget Town() =>
+            Suite("Town", new SuiteEntry("Hud"), new SuiteEntry("TownBase"), new SuiteEntry("TownNpc", new[] { "TownBase" }));
+
+        /// <summary> ダンジョンのSuite。HudをTownと共有する。 </summary>
+        private static CrossLoadTarget Dungeon() =>
+            Suite(
+                "Dungeon",
+                new SuiteEntry("Hud"),
+                new SuiteEntry("DungeonBase", priority: 5),
+                new SuiteEntry("DungeonNpc", new[] { "DungeonBase" }));
+
+        /// <summary> Suiteを通常の手順でロードし、準備で積まれた呼び出しの記録を消す。 </summary>
+        /// <param name="suite"> ロードするSuite。 </param>
+        private async Task ArrangeSuite(CrossLoadTarget suite)
+        {
+            await _suiteService.LoadBlock(
+                suite.SuiteName, suite.AssetInstanceId, suite.Entries, null, CancellationToken.None);
+            _loader.ClearOperations();
+        }
+
+        /// <summary> Stage1からStage2への切り替えを用意する。 </summary>
+        /// <param name="order"> 切り替えの順序。 </param>
+        /// <param name="token"> 渡すトークン。 </param>
+        private Task<bool> PrepareStages(CrossLoadOrderEnum order, CancellationToken token = default) =>
+            _service.Prepare(Scene("Stage1"), Scene("Stage2"), order, null, token);
 
         /// <summary> 指定順にシーンをロードし、準備で積まれた呼び出しの記録を消す。 </summary>
         /// <param name="sceneNames"> ロードするシーン名。最後のものがActiveになる。 </param>
@@ -402,7 +712,9 @@ namespace SymphonyFramework.Tests
         /// <param name="token"> 渡すトークン。 </param>
         private Task<bool> Run(CrossLoadOrderEnum order, CancellationToken token = default) =>
             _service.CrossLoad(
-                new Stretto(new Movimento("Stage1"), new Movimento("Stage2"), order),
+                Scene("Stage1"),
+                Scene("Stage2"),
+                order,
                 null,
                 token);
 

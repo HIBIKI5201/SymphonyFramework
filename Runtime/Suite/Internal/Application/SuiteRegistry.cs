@@ -71,26 +71,55 @@ namespace SymphonyFramework.SuiteModule
         /// </summary>
         /// <param name="sceneName"> 保持を解くシーン名。 </param>
         /// <param name="suiteName"> 保持を解くブロック名。 </param>
-        /// <returns> どのブロックも保持しなくなった場合はtrue。 </returns>
+        /// <returns> どのブロックも保持しなくなり、一時保持も無い場合はtrue。 </returns>
         internal bool ReleaseHolder(string sceneName, string suiteName)
         {
-            if (!_sceneHolders.TryGetValue(sceneName, out HashSet<string> holders)) { return true; }
+            if (!_sceneHolders.TryGetValue(sceneName, out HashSet<string> holders))
+            {
+                return !_temporarilyHeldScenes.Contains(sceneName);
+            }
 
             holders.Remove(suiteName);
             if (holders.Count > 0) { return false; }
 
             // 保持元が0件になった対応は残さず、辞書を膨らませない。
             _sceneHolders.Remove(sceneName);
-            return true;
+            return !_temporarilyHeldScenes.Contains(sceneName);
         }
+
+        /// <summary>
+        ///     シーンの切り替えが終わるまで、指定したシーンを保持する。
+        /// </summary>
+        /// <param name="sceneName"> 保持するシーン名。 </param>
+        /// <remarks>
+        ///     前後の両方にあるシーンは、前のブロックを先に解くと保持が一度空になる。その間の保持者になる。
+        /// </remarks>
+        internal void AddTemporaryHold(string sceneName) =>
+            _temporarilyHeldScenes.Add(sceneName);
+
+        /// <summary>
+        ///     切り替えのための一時保持をすべて解く。
+        /// </summary>
+        internal void ClearTemporaryHolds() => _temporarilyHeldScenes.Clear();
+
+        /// <summary>
+        ///     指定したブロックだけがシーンを保持しているか確認する。
+        /// </summary>
+        /// <param name="sceneName"> 確認するシーン名。 </param>
+        /// <param name="suiteName"> 確認するブロック名。 </param>
+        /// <returns> 保持元がそのブロックだけの場合はtrue。 </returns>
+        internal bool IsHeldOnlyBy(string sceneName, string suiteName) =>
+            _sceneHolders.TryGetValue(sceneName, out HashSet<string> holders)
+            && holders.Count == 1
+            && holders.Contains(suiteName);
 
         /// <summary>
         ///     いずれかのブロックがシーンを保持しているか確認する。
         /// </summary>
         /// <param name="sceneName"> 確認するシーン名。 </param>
-        /// <returns> 保持しているブロックがある場合はtrue。 </returns>
+        /// <returns> 保持しているブロックか、切り替えの一時保持がある場合はtrue。 </returns>
         internal bool IsHeldByAnyBlock(string sceneName) =>
-            _sceneHolders.ContainsKey(sceneName);
+            _sceneHolders.ContainsKey(sceneName) || _temporarilyHeldScenes.Contains(sceneName);
 
         /// <summary>
         ///     ブロック以外の経路でロードされたシーンとして記録する。
@@ -138,6 +167,7 @@ namespace SymphonyFramework.SuiteModule
             _entities.Clear();
             _sceneHolders.Clear();
             _externallyHeldScenes.Clear();
+            _temporarilyHeldScenes.Clear();
         }
 
         #endregion
@@ -151,6 +181,9 @@ namespace SymphonyFramework.SuiteModule
             new(StringComparer.Ordinal);
 
         private readonly HashSet<string> _externallyHeldScenes =
+            new(StringComparer.Ordinal);
+
+        private readonly HashSet<string> _temporarilyHeldScenes =
             new(StringComparer.Ordinal);
 
         #endregion

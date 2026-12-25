@@ -68,11 +68,61 @@ namespace SymphonyFramework.SuiteModule
             return _service.UnloadScenes(ToArray(sceneNames), progress, token);
         }
 
+        /// <inheritdoc />
+        public async Task<bool> LoadHeldScenesAsync(
+            IReadOnlyList<Movimento> requests,
+            IProgress<float> progress)
+        {
+            float[] progresses = new float[requests.Count];
+            Task<bool>[] loadTasks = new Task<bool>[requests.Count];
+            for (int i = 0; i < requests.Count; i++)
+            {
+                int index = i;
+                loadTasks[i] = _service.LoadHeldScene(
+                    requests[i],
+                    true,
+                    new CallbackProgress(value =>
+                    {
+                        progresses[index] = value;
+                        progress?.Report(Average(progresses));
+                    }));
+            }
+
+            // 後から現れるシーンを残さないよう、失敗があっても全件の終了を待つ。
+            bool[] results = await Task.WhenAll(loadTasks);
+            return Array.TrueForAll(results, isLoaded => isLoaded);
+        }
+
+        /// <inheritdoc />
+        public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests)
+        {
+            Task[] finishTasks = new Task[requests.Count];
+            for (int i = 0; i < requests.Count; i++) { finishTasks[i] = _service.FinishHeldScene(requests[i]); }
+
+            return Task.WhenAll(finishTasks);
+        }
+
+        /// <inheritdoc />
+        public void WakeScene(string sceneName) => _service.WakeScene(sceneName);
+
         #endregion
 
         #region 内部処理
 
         private readonly LoadService _service;
+
+        /// <summary>
+        ///     進捗の平均を求める。
+        /// </summary>
+        /// <param name="values"> 1件以上の進捗。 </param>
+        /// <returns> 平均値。 </returns>
+        private static float Average(float[] values)
+        {
+            float sum = 0f;
+            foreach (float value in values) { sum += value; }
+
+            return sum / values.Length;
+        }
 
         /// <summary>
         ///     読み取り専用の一覧を配列へ写す。

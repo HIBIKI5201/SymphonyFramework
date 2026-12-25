@@ -240,6 +240,13 @@ namespace SymphonyFramework.AttaccaModule
         }
 
         /// <summary>
+        ///     眠っているSceneを起こす。
+        /// </summary>
+        /// <param name="sceneName"> シーン名。 </param>
+        /// <remarks> 眠っていない場合は何もしない。 </remarks>
+        internal void WakeScene(string sceneName) => _loader.WakeScene(sceneName);
+
+        /// <summary>
         ///     指定した複数Sceneをロードする。
         /// </summary>
         /// <param name="requests"> ロード対象と優先度の一覧。 </param>

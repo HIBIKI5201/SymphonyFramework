@@ -184,6 +184,20 @@ namespace SymphonyFramework.Tests
                 return Task.FromResult(true);
             }
 
+            /// <inheritdoc />
+            public Task<bool> LoadHeldScenesAsync(
+                IReadOnlyList<Movimento> requests,
+                IProgress<float> progress) =>
+                LoadScenesAsync(requests, progress, CancellationToken.None);
+
+            /// <inheritdoc />
+            public Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests) => Task.CompletedTask;
+
+            /// <inheritdoc />
+            public void WakeScene(string sceneName)
+            {
+            }
+
             private readonly HashSet<string> _loadedScenes = new(StringComparer.Ordinal);
         }
     }

@@ -33,7 +33,7 @@
     },
     {
       "displayName": "Attacca Sample",
-      "description": "Attacca を使用した追加ロード、優先度によるActive Scene切り替え、ロード完了待機のサンプルが含まれています。",
+      "description": "Attacca を使用した追加ロード、優先度によるActive Scene切り替え、ロード完了待機、順序を選べるシーンの切り替えのサンプルが含まれています。",
       "path": "Samples~/Runtime/AttaccaSample"
     },
     {

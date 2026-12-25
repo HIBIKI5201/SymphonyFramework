@@ -7,7 +7,11 @@
 
 - **`Attacca.CrossLoadAsync` を追加しました。** シーンAからBへの切り替えを1回の呼び出しで行います。`LoadAsync` と `UnloadAsync` を並べる書き方では、両方のシーンが同じ型を `Partitura` へ登録していると、切り替えの後にどちらも登録されていない状態になっていました。`CrossLoadAsync` は、前のシーンを止めてから次のシーンを動かすため、登録が正しく入れ替わります。
 - **切り替えの順序を `CrossLoadOrderEnum` で選べます。** `LoadFirst`（既定。用意ができてから替える）、`UnloadFirst`（2つを同時にメモリへ載せない）、`Parallel`（同時に進める）、`Overlap`（しばらく両方を動かす）の4つです。`LoadFirst` と `Overlap` は、次のシーンのロードや初期化に失敗しても、前のシーンがそのまま続きます。
-- 前後のシーンと順序をまとめて持つ `Stretto` を追加しました。フーガで、主題が終わる前に次の声部が入る手法の名前です。`Movimento` 2つか、シーン名2つを直接渡すこともできます。`SuiteAsset` はまだ渡せません。
+- 前後の対象と順序をまとめて持つ `Stretto` を追加しました。フーガで、主題が終わる前に次の声部が入る手法の名前です。前後には `Movimento` と `SuiteAsset` をどの組み合わせでも渡せます。シーン名2つでも呼べます。
+- **`SuiteAsset` 同士の切り替えでは、両方にあるシーンを落とさず、差分だけを入れ替えます。** `UnloadFirst` のように先に消す順序でも、共通のシーンは残ります。次のSuiteは依存の段階順に起こして初期化します。
+- **切り替えを段階に分ける `PrepareCrossLoadAsync` / `EnterCrossLoadAsync` / `CompleteCrossLoadAsync` / `CancelCrossLoadAsync` を追加しました。** 次のシーンを裏で用意しておき、ボタンや暗転に合わせて替えられます。途中で取り消すと、前のシーンがそのまま続きます。使える順序は `LoadFirst` と `Overlap` です。
+- 進行中の切り替えの段階、進捗、前後のシーン名を返す `Attacca.TryGetStrettoInfo` を追加しました。Symphony Administrator の Attacca パネルにも同じ内容を表示します。
+- Attacca Sample に、順序を選んで切り替えるボタンと、段階ごとに進めるボタンを追加しました。
 - 切り替えの間は、対象のシーンへの `LoadAsync` / `UnloadAsync` / `RegisterLoadedScene` と、`LoadSceneMode.Single` のロードを、警告を出して `false` で断ります。`CrossLoadAsync` を使わない場合の動きは変わりません。
 
 ## [7.10.2] - 2026-12-25

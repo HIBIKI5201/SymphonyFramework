@@ -14,7 +14,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | namespace | `SymphonyFramework.AttaccaModule`（`SuiteAsset`などSuiteの型は`SymphonyFramework.SuiteModule`） |
-| 主な公開型 | `Attacca` / `Movimento` / `Stretto` / `CrossLoadOrderEnum` / `LoadInfo` / `LoadStateEnum` / `IInitializeAsync` / `InitializationException` / `SuiteAsset` / `SuiteInfo` |
+| 主な公開型 | `Attacca` / `Movimento` / `Stretto` / `StrettoInfo` / `CrossLoadOrderEnum` / `StrettoStateEnum` / `LoadInfo` / `LoadStateEnum` / `IInitializeAsync` / `InitializationException` / `SuiteAsset` / `SuiteInfo` |
 | メニューパス | `Window > SymphonyFramework > Symphony Administrator` の `Attacca` パネル |
 | 設定の保存先 | `Assets/Settings/SymphonyFramework/SceneLoadConfig.asset`（7.5以前から使うプロジェクトでは `Assets/Resources/SymphonyFramework/`） |
 
@@ -49,7 +49,9 @@
 | SCN-08 | Play開始時の初期シーン処理 | `SceneLoadConfig`、Main Toolbarの`Symphony Framework > Scene Init` | 初期シーン、続いて初期Suiteをロードし、それ以外の追跡シーンをアンロードする |
 | SCN-09 | Suiteのロードとアンロード | `LoadAsync` / `UnloadAsync`（`SuiteAsset`） | 依存順にロードし、保持が残らないシーンだけをアンロードする。詳細は[Suite](./Suite.md) |
 | SCN-10 | Suiteの状態の照会 | `GetSuiteInfos` / `TryGetSuiteInfo` / `IsLoaded`（`SuiteAsset`） | 名前、状態、進捗、保持シーン、段階数を返す |
-| SCN-11 | シーンの切り替え | `CrossLoadAsync`（`Stretto` / `Movimento`2つ / シーン名2つ） | 選んだ順序で次のシーンへ替える。成功で`true` |
+| SCN-11 | シーンの切り替え | `CrossLoadAsync`（`Stretto` / `Movimento`と`SuiteAsset`の組み合わせ / シーン名2つ） | 選んだ順序で次のシーンへ替える。成功で`true` |
+| SCN-12 | 段階を分けた切り替え | `PrepareCrossLoadAsync` / `EnterCrossLoadAsync` / `CompleteCrossLoadAsync` / `CancelCrossLoadAsync` | 裏で用意しておき、合図で替える。途中で取り消せる |
+| SCN-13 | 切り替えの状態の照会 | `TryGetStrettoInfo` | 段階、進捗、順序、前後のシーン名を返す |
 
 ## クイックスタート
 
@@ -125,6 +127,53 @@ public sealed class StageSwitcher : MonoBehaviour
 
 進捗は、次のシーンのロードの進み具合です。前のシーンにサービスを`OnEnable`で登録し`OnDisable`で解除するComponentがあれば、`Overlap`以外では同じ型の登録が次のシーンのものへ入れ替わります。
 
+`SuiteAsset`も前後のどちらにでも渡せます。前後の両方にあるシーンは、どの順序でも落とさず、眠らせません。次のSuiteは、依存の段階順に起こして初期化します（[Suite](./Suite.md#suiteを切り替える)）。
+
+### 裏で用意し、合図で切り替える
+
+切り替えを「用意」「入れ替え」「完了」に分けると、その間に暗転や演出を挟めます。使える順序は`LoadFirst`と`Overlap`です。
+
+```csharp
+using SymphonyFramework.AttaccaModule;
+using UnityEngine;
+
+public sealed class TitleMenu : MonoBehaviour
+{
+    [SerializeField] private CanvasGroup _curtain;
+
+    private bool _isReady;
+
+    private async void Start()
+    {
+        // タイトルを動かしたまま、ゲームを眠らせて用意する。
+        Stretto stretto = new(new Movimento("Title"), new Movimento("Game"));
+        _isReady = await Attacca.PrepareCrossLoadAsync(stretto);
+    }
+
+    public async void OnStartButton()
+    {
+        if (!_isReady) { return; }
+
+        _isReady = false;
+        _curtain.alpha = 1f;
+        await Attacca.EnterCrossLoadAsync();    // タイトルを眠らせ、ゲームを起こして初期化する
+        _curtain.alpha = 0f;
+        await Attacca.CompleteCrossLoadAsync(); // タイトルをアンロードする
+    }
+}
+```
+
+このスクリプトと幕のUIも、切り替えで消えないシーンに置きます。
+
+| 今の段階 | `Enter` | `Complete` | `Cancel` |
+| --- | --- | --- | --- |
+| `Preparing`（用意の途中） | 例外 | 例外 | ロードの終了を待って次のシーンを片付ける。`Prepare`は`false`を返す |
+| `Ready`（用意が済んだ） | 次のシーンへ替える。`Overlap`ではActive Sceneだけを替える | 入れ替えてから前をアンロードする | 次のシーンを片付け、前のシーンを続ける |
+| `Entered`（入れ替えた） | 何もせず`true` | 前をアンロードする | 前のシーンを起こし直し、次のシーンを片付ける |
+| それ以外 | 例外 | 例外 | 例外 |
+
+例外は`InvalidOperationException`です。一括の`CrossLoadAsync`の途中でも、段階操作は使えません。
+
 ### 複数シーンを優先度付きでまとめてロードする
 
 `Movimento[]`を渡すと、各シーンの優先度を保ったまま並列ロードし、初期化完了後に最も優先度が高いシーンをActive Sceneへ設定します。
@@ -192,6 +241,12 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | `CrossLoadAsync(Stretto stretto, IProgress<float> = null, CancellationToken = default)` | `Awaitable<bool>` | 前後のシーンと順序を指定して切り替え |
 | `CrossLoadAsync(Movimento from, Movimento to, CrossLoadOrderEnum order = LoadFirst, IProgress<float> = null, CancellationToken = default)` | `Awaitable<bool>` | 同上。`from`の優先度は使わない |
 | `CrossLoadAsync(string fromSceneName, string toSceneName, CrossLoadOrderEnum order = LoadFirst, IProgress<float> = null, CancellationToken = default)` | `Awaitable<bool>` | 同上。シーン名だけで指定する |
+| `CrossLoadAsync(SuiteAsset from, SuiteAsset to, …)` / `(Movimento from, SuiteAsset to, …)` / `(SuiteAsset from, Movimento to, …)` | `Awaitable<bool>` | 同上。Suiteを含む切り替え。残りの引数は同じ |
+| `PrepareCrossLoadAsync(Stretto stretto, IProgress<float> = null, CancellationToken = default)` | `Awaitable<bool>` | 次のシーンを用意して止める |
+| `EnterCrossLoadAsync()` | `Awaitable<bool>` | 用意したシーンへ入れ替える |
+| `CompleteCrossLoadAsync()` | `Awaitable<bool>` | 前のシーンをアンロードして終える。まだなら入れ替えから行う |
+| `CancelCrossLoadAsync()` | `Awaitable<bool>` | 次のシーンを片付け、前のシーンを続ける |
+| `TryGetStrettoInfo(out StrettoInfo info)` | `bool` | 進行中の切り替えの状態を取得 |
 | `SetActiveScene(string sceneName)` | `bool` | 追跡済みシーンをActive Sceneへ切り替え |
 | `RegisterLoadedScene(string sceneName, int priority)` | `bool` | 外部でロード済みのシーンを追跡へ追加 |
 | `WaitForLoadAsync(string sceneName, CancellationToken = default)` | `Awaitable` | 対象シーンがロード完了するまで待機 |
@@ -211,7 +266,9 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | 型 | 種別 | メンバー / 説明 |
 | --- | --- | --- |
 | `Movimento` | `readonly struct` | `Movimento(string sceneName, int priority = 0)`、`string SceneName`、`int Priority` |
-| `Stretto` | `readonly struct` | `Stretto(Movimento from, Movimento to, CrossLoadOrderEnum order = LoadFirst)`、`Movimento FromMovimento`、`Movimento ToMovimento`、`CrossLoadOrderEnum Order` |
+| `Stretto` | `readonly struct` | `Stretto(from, to, CrossLoadOrderEnum order = LoadFirst)`（`from`と`to`は`Movimento`か`SuiteAsset`）、`bool HasFromSuite` / `HasToSuite`、`Movimento FromMovimento` / `ToMovimento`、`SuiteAsset FromSuite` / `ToSuite`、`CrossLoadOrderEnum Order` |
+| `StrettoInfo` | `readonly struct` | `StrettoStateEnum State`、`float Progress`、`CrossLoadOrderEnum Order`、`IReadOnlyList<string> FromSceneNames` / `ToSceneNames` |
+| `StrettoStateEnum` | `enum : int` | `Preparing` / `Ready` / `Entering` / `Entered` / `Completing` / `Canceling` |
 | `CrossLoadOrderEnum` | `enum : int` | `LoadFirst` / `UnloadFirst` / `Parallel` / `Overlap` |
 | `LoadInfo` | `readonly struct` | `string SceneName`, `LoadStateEnum State`, `int Priority`, `float Progress`, `bool IsActive` |
 | `IInitializeAsync` | `interface` | `Task InitializeTask`, `Task DoInitialize()` |
@@ -251,7 +308,8 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | 前のシーンのアンロードに失敗した | `false`を返す。`UnloadFirst`は前のシーンのまま、それ以外は次のシーンで続ける | `UnloadAsync`で前のシーンをもう一度アンロードする |
 | 切り替え中に、対象のシーンをロード・アンロードした、または`LoadSceneMode.Single`でロードした | 警告をログへ出し、何もせず`false`を返す | `CrossLoadAsync`の完了を待つ |
 | 切り替え中に、別の切り替えを始めた | `InvalidOperationException`を投げる | `CrossLoadAsync`の完了を待つ |
-| 同じシーンへ切り替えた | `ArgumentException`を投げる。優先度だけを変えても同じ | アンロードしてからロードし直す |
+| 段階操作へ`UnloadFirst`か`Parallel`を渡した | `ArgumentException`を投げる | `CrossLoadAsync`を使う |
+| 同じシーンか同じSuiteへ切り替えた | `ArgumentException`を投げる。優先度だけを変えても同じ | アンロードしてからロードし直す |
 | `SceneManager.LoadScene`で遷移した | 優先度、依存注入、`IInitializeAsync`が働かない | `Attacca`を使う。既にロード済みのシーンは`RegisterLoadedScene`で追跡へ加える |
 
 ## 守ること
@@ -261,6 +319,7 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 - 今のシーンを残したい場合は`LoadSceneMode.Additive`を使う。
 - `CrossLoadAsync`を呼ぶスクリプトとフェード用のUIは、切り替えで消えないシーンに置く。前のシーンに置くと、完了した時点で自身が破棄されている。
 - `CrossLoadAsync`で切り替えるシーンのサービスは、`OnEnable`で登録し`OnDisable`で解除する。`Awake`と`OnDestroy`で行うと、前のシーンが残っている間の登録が拒まれる。
+- `PrepareCrossLoadAsync`が`true`を返したら、`CompleteCrossLoadAsync`か`CancelCrossLoadAsync`で必ず終える。終えるまで別の切り替えは始められない。
 - `Overlap`では、前後のシーンで同じ型を登録しない。カメラと`AudioListener`は、切り替えで消えないシーンに置く。
 - `Awake`で`DontDestroyOnLoad`へ移したオブジェクトは眠らない。
 - アンロードだけではアセットのメモリは空かない。必要なら`Resources.UnloadUnusedAssets`を呼ぶ。
@@ -272,7 +331,7 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 
 | パネル・メニュー | 内容 |
 | --- | --- |
-| Attacca | ロード済みシーンと進行中のロード。下の`Suite`欄に、追跡中のSuiteの状態、進捗、保持しているシーン |
+| Attacca | 進行中のシーンの切り替え（段階、順序、進捗、前後のシーン）と、ロード済みシーン、進行中のロード。下の`Suite`欄に、追跡中のSuiteの状態、進捗、保持しているシーン |
 | `SceneLoadConfig`のInspector | 初期シーン、初期Suite、アンロードしないシーンを設定する |
 | Main Toolbar の `Symphony Framework > Scene Init` | 次回のPlay Mode開始時に初期シーン処理を実行するか切り替える |
 

@@ -72,6 +72,31 @@ namespace SymphonyFramework.Tests
         }
 
         /// <summary>
+        ///     段階を分けられない順序を、処理の開始前に拒否する。
+        /// </summary>
+        /// <param name="order"> 検証する順序。 </param>
+        [TestCase(CrossLoadOrderEnum.UnloadFirst)]
+        [TestCase(CrossLoadOrderEnum.Parallel)]
+        public void PrepareCrossLoadAsync_OrderWithoutStages_Throws(CrossLoadOrderEnum order)
+        {
+            Attacca.Initialize();
+
+            Assert.Throws<ArgumentException>(() => Attacca.PrepareCrossLoadAsync(
+                new Stretto(new Movimento("Title"), new Movimento("Field"), order)));
+        }
+
+        /// <summary>
+        ///     切り替えが無い間は、状態を取得できない。
+        /// </summary>
+        [Test]
+        public void TryGetStrettoInfo_NotRunning_ReturnsFalse()
+        {
+            Attacca.Initialize();
+
+            Assert.That(Attacca.TryGetStrettoInfo(out _), Is.False);
+        }
+
+        /// <summary>
         ///     未初期化のAttaccaでは切り替えられない。
         /// </summary>
         [Test]

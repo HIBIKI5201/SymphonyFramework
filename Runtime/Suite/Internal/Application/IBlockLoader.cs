@@ -49,6 +49,30 @@ namespace SymphonyFramework.SuiteModule
             IProgress<float> progress,
             CancellationToken token);
 
+        /// <summary>
+        ///     指定した複数シーンを眠らせてロードし、完了状態へ進めずに止める。
+        /// </summary>
+        /// <param name="requests"> ロードするシーン名と優先度の一覧。すべて未ロードであること。 </param>
+        /// <param name="progress"> 平均進捗の通知先。 </param>
+        /// <returns> すべてロードできた場合はtrue。 </returns>
+        /// <remarks> 一部が失敗しても、残りのロードの終了まで待つ。 </remarks>
+        Task<bool> LoadHeldScenesAsync(
+            IReadOnlyList<Movimento> requests,
+            IProgress<float> progress);
+
+        /// <summary>
+        ///     止めておいた複数シーンを起こし、初期化まで進める。
+        /// </summary>
+        /// <param name="requests"> <see cref="LoadHeldScenesAsync" /> へ渡したシーン名と優先度。 </param>
+        /// <returns> すべての初期化の完了までを表すTask。 </returns>
+        Task FinishHeldScenesAsync(IReadOnlyList<Movimento> requests);
+
+        /// <summary>
+        ///     眠っているシーンを起こす。
+        /// </summary>
+        /// <param name="sceneName"> 起こすシーン名。眠っていない場合は何もしない。 </param>
+        void WakeScene(string sceneName);
+
         #endregion
     }
 }
