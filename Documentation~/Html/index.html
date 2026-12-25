@@ -754,7 +754,14 @@ tbody tr:hover td { background: var(--surface-hover); }
     &quot;symphonyframework&quot;: &quot;https://github.com/HIBIKI5201/SymphonyFramework.git&quot;
   }
 }</code></pre></div>
-<p>特定バージョンに固定する場合は、リポジトリに存在するタグまたはコミットをURL末尾の<code>#</code>以降へ指定してください。</p>
+<h4 id="バージョンを固定する">バージョンを固定する</h4>
+<p>URLの末尾へ<code>#v&lt;バージョン&gt;</code>を付けると、そのバージョンに固定できます。Package Managerへ入力するURLでも、<code>Packages/manifest.json</code>でも同じです。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">json</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-json">{
+  &quot;dependencies&quot;: {
+    &quot;symphonyframework&quot;: &quot;https://github.com/HIBIKI5201/SymphonyFramework.git#v7.10.1&quot;
+  }
+}</code></pre></div>
+<ul><li>指定できるバージョンは<a href="https://github.com/HIBIKI5201/SymphonyFramework/tags">タグの一覧</a>で確認できます。</li><li><code>#</code>以降を省くと、<code>main</code>ブランチの内容が入ります。タグは<code>main</code>へのリリース前に<code>develop</code>へ入った時点で付くため、一覧の最新版が<code>main</code>より新しいことがあります。</li><li>更新するときは、<code>#</code>以降を新しいバージョンへ書き換えます。</li></ul>
 <h3 id="assetsとして導入する">Assetsとして導入する<a class="heading-anchor" href="#assetsとして導入する" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p>ソースを直接配置する場合は、フレームワークのルートを次のパスにします。</p>
 <div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-text">Assets/SymphonyFramework</code></pre></div>

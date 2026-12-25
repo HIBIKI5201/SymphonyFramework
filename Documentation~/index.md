@@ -52,7 +52,21 @@ https://github.com/HIBIKI5201/SymphonyFramework.git
 }
 ```
 
-特定バージョンに固定する場合は、リポジトリに存在するタグまたはコミットをURL末尾の`#`以降へ指定してください。
+#### バージョンを固定する
+
+URLの末尾へ`#v<バージョン>`を付けると、そのバージョンに固定できます。Package Managerへ入力するURLでも、`Packages/manifest.json`でも同じです。
+
+```json
+{
+  "dependencies": {
+    "symphonyframework": "https://github.com/HIBIKI5201/SymphonyFramework.git#v7.10.1"
+  }
+}
+```
+
+- 指定できるバージョンは[タグの一覧](https://github.com/HIBIKI5201/SymphonyFramework/tags)で確認できます。
+- `#`以降を省くと、`main`ブランチの内容が入ります。タグは`main`へのリリース前に`develop`へ入った時点で付くため、一覧の最新版が`main`より新しいことがあります。
+- 更新するときは、`#`以降を新しいバージョンへ書き換えます。
 
 ### Assetsとして導入する
 
