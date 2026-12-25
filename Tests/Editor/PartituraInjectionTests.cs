@@ -83,6 +83,8 @@ namespace SymphonyFramework.Tests
                 Throws.TypeOf<ArgumentNullException>());
         }
 
+        // 生成できない型を渡したときの例外を確かめるため、コンパイル時の警告をここだけ止める。
+#pragma warning disable SYMPHONY0001
         /// <summary>
         ///     抽象型は生成できない。
         /// </summary>
@@ -104,6 +106,7 @@ namespace SymphonyFramework.Tests
                 () => Partitura.CreateInstance(typeof(IDisposable)),
                 Throws.TypeOf<ArgumentException>());
         }
+#pragma warning restore SYMPHONY0001
 
         /// <summary>
         ///     コンストラクタが投げた例外を、包まずそのまま伝播する。
