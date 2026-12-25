@@ -45,6 +45,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
         private string _message;
         private string _setupProblem;
         private float _cover = 1f;
+        private Color _titleSkyColor;
 
         /// <summary> 全体の流れを始める。途中の失敗は画面とConsoleの両方へ出す。 </summary>
         private async void Start()
@@ -123,6 +124,7 @@ namespace SymphonyFramework.Samples.ActionGameSample
             _audio.PlayBgm(_catalog.Bgm);
 
             HUD.AddText(GetDebugText);
+            _titleSkyColor = Camera.main.backgroundColor;
 
             while (true)
             {
@@ -135,6 +137,9 @@ namespace SymphonyFramework.Samples.ActionGameSample
         /// <param name="token"> 中断用のトークン。 </param>
         private async SymphonyTask ShowTitleAsync(CancellationToken token)
         {
+            // ステージが変えた背景色を戻す。
+            Camera.main.backgroundColor = _titleSkyColor;
+
             await Attacca.LoadAsync(TITLE_SCENE, token: token);
             await FadeAsync(0f, token);
 
