@@ -52,7 +52,7 @@ namespace SymphonyFramework.Tests
 
             cancellation.Cancel();
 
-            Assert.CatchAsync<OperationCanceledException>(async () => await canceled);
+            Assert.That(await CatchAsync(canceled), Is.InstanceOf<OperationCanceledException>());
             Assert.That(_loader.LastLoadToken.IsCancellationRequested, Is.False);
 
             _loader.CompleteNextLoad("{\"Value\":4}");
@@ -61,14 +61,14 @@ namespace SymphonyFramework.Tests
 
         /// <summary> 待つ呼び出しが無くなったら、読み込み自体を中断して結果を反映しない。 </summary>
         [Test]
-        public void LoadAsync_AllCallersCanceled_CancelsSharedLoad()
+        public async Task LoadAsync_AllCallersCanceled_CancelsSharedLoad()
         {
             using CancellationTokenSource cancellation = new();
             Task<LoadResult<Content>> canceled = _service.LoadAsync(typeof(TestSaveData), cancellation.Token);
 
             cancellation.Cancel();
 
-            Assert.CatchAsync<OperationCanceledException>(async () => await canceled);
+            Assert.That(await CatchAsync(canceled), Is.InstanceOf<OperationCanceledException>());
             Assert.That(_loader.LastLoadToken.IsCancellationRequested, Is.True);
 
             _loader.CompleteNextLoad("{\"Value\":4}");
@@ -101,7 +101,7 @@ namespace SymphonyFramework.Tests
             Task nextSave = _service.SaveAsync(typeof(TestSaveData));
 
             cancellation.Cancel();
-            Assert.CatchAsync<OperationCanceledException>(async () => await canceledSave);
+            Assert.That(await CatchAsync(canceledSave), Is.InstanceOf<OperationCanceledException>());
 
             _loader.CompleteNextLoad(string.Empty);
             await load;
@@ -138,11 +138,32 @@ namespace SymphonyFramework.Tests
             int notifiedCount = 0;
             _service.OnStateChanged += () => notifiedCount++;
 
-            Assert.ThrowsAsync<OperationException>(
-                async () => await _service.DeleteAsync(typeof(TestSaveData)));
+            Assert.That(
+                await CatchAsync(_service.DeleteAsync(typeof(TestSaveData))),
+                Is.InstanceOf<OperationException>());
 
             Assert.That(_service.IsLoaded(typeof(TestSaveData)), Is.False);
             Assert.That(notifiedCount, Is.EqualTo(1));
+        }
+
+        /// <summary> Taskの終了を待ち、送出した例外を返す。 </summary>
+        /// <remarks>
+        ///     <c>Assert.CatchAsync</c>はメインスレッドを止めて待つ。
+        ///     待機の再開がメインスレッドへ積まれるTaskに使うと、互いに待ち合って終わらない。
+        /// </remarks>
+        /// <param name="task"> 終了を待つTask。 </param>
+        /// <returns> 送出した例外。成功した場合はnull。 </returns>
+        private static async Task<Exception> CatchAsync(Task task)
+        {
+            try
+            {
+                await task;
+                return null;
+            }
+            catch (Exception exception)
+            {
+                return exception;
+            }
         }
 
         /// <summary> 検証用のセーブデータ。 </summary>

@@ -341,6 +341,19 @@ namespace SymphonyFramework.Editor
         }
 
         /// <summary>
+        ///     選択できるパイプラインを、Project Settingsを読まずに差し替える。
+        /// </summary>
+        /// <remarks> 利用者の設定を書き換えずに画面を検証するため、テストから使う。 </remarks>
+        /// <param name="pipelines"> 表示するパイプライン。 </param>
+        internal void SetPipelines(IEnumerable<AssetStoreToolsPackagePipeline> pipelines)
+        {
+            _pipelines.Clear();
+            _pipelines.AddRange(pipelines);
+            _selectedPipelineIndex = 0;
+            RebuildContent();
+        }
+
+        /// <summary>
         ///     直前の出力先を記録し、画面へ反映する。
         /// </summary>
         /// <param name="exportPath"> 出力先フォルダの絶対パス。 </param>
