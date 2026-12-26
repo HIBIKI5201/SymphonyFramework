@@ -37,6 +37,20 @@ namespace SymphonyFramework.Tests
         private static readonly Regex EnvironmentDirectivePattern =
             new(@"^\s*#\s*(if|elif)\b.*\b(UNITY_EDITOR|DEVELOPMENT_BUILD|SymphonyDebug)\b", RegexOptions.Compiled);
 
+        /// <summary> Debug HUDをリリースビルドから取り除くための条件。 </summary>
+        private const string DEBUG_HUD_DIRECTIVE = "#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug";
+
+        /// <summary> <see cref="DEBUG_HUD_DIRECTIVE" /> を使ってよい場所。 </summary>
+        /// <remarks>
+        ///     条件付きメソッドは呼び出しを消すだけで、型と描画処理はリリースビルドに残る。
+        ///     HUDは実装ごと含めないため、HUD自身と、それを初期化する箇所に限って認める。
+        /// </remarks>
+        private static readonly string[] DebugHudSources =
+        {
+            "Runtime/Debug/DebugHUD/",
+            "Runtime/Composition/Internal/Orchestrator.cs",
+        };
+
         /// <summary> コメント行は対象外。規約の説明としてAPI名が出るため。 </summary>
         private static readonly Regex CommentLinePattern = new(@"^\s*(//|/\*|\*)", RegexOptions.Compiled);
 
@@ -63,6 +77,7 @@ namespace SymphonyFramework.Tests
         /// <remarks>
         ///     開発環境だけの処理は、条件付きメソッド（<c>~ForDebug</c>）の呼び出しへ統一する。
         ///     Unityのバージョン差を吸収する <c>#if UNITY_6000_4_OR_NEWER</c> などは対象外。
+        ///     Debug HUDを取り除く条件だけは、<see cref="DebugHudSources" /> の中で認める。
         /// </remarks>
         [Test]
         public void RuntimeSource_Environment_DoesNotUsePreprocessor()
@@ -73,10 +88,18 @@ namespace SymphonyFramework.Tests
             List<string> violations = new();
             foreach (string path in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
             {
+                string relative = Path
+                    .GetRelativePath(EditorConstant.FRAMEWORK_PATH, path)
+                    .Replace("\\", "/");
+                bool isDebugHudSource = Array.Exists(
+                    DebugHudSources,
+                    source => relative.StartsWith(source, StringComparison.Ordinal));
+
                 string[] lines = File.ReadAllLines(path);
                 for (int index = 0; index < lines.Length; index++)
                 {
                     if (!EnvironmentDirectivePattern.IsMatch(lines[index])) { continue; }
+                    if (isDebugHudSource && lines[index].Trim() == DEBUG_HUD_DIRECTIVE) { continue; }
 
                     violations.Add($"{path}:{index + 1} {lines[index].Trim()}");
                 }

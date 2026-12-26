@@ -252,13 +252,11 @@ namespace SymphonyFramework.ManuscriptModule
         /// <returns> 処理の結果。 </returns>
         private static Task<TResult> RunIoAsync<TResult>(Func<TResult> operation, CancellationToken token)
         {
-#if UNITY_WEBGL && !UNITY_EDITOR
+            if (Application.platform != RuntimePlatform.WebGLPlayer) { return Task.Run(operation, token); }
+
             // WebGLはスレッドプールを使えないため、呼び出したフレームの中で終える。
             token.ThrowIfCancellationRequested();
             return Task.FromResult(operation());
-#else
-            return Task.Run(operation, token);
-#endif
         }
 
         /// <summary>
