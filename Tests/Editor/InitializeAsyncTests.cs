@@ -41,7 +41,13 @@ namespace SymphonyFramework.Tests
             if (isCanceled) { initializer.Hold.SetCanceled(); }
             else { initializer.Hold.SetException(new ApplicationException()); }
 
-            Assert.That(async () => await target.DoInitialize(), Throws.Exception);
+            Exception failure = null;
+            try { await target.DoInitialize(); }
+            catch (Exception exception) { failure = exception; }
+
+            Assert.That(failure, isCanceled
+                ? Is.InstanceOf<OperationCanceledException>()
+                : Is.InstanceOf<ApplicationException>());
             Assert.That(target.IsDone, Is.False);
 
             initializer.Hold = new TaskCompletionSource<bool>();
