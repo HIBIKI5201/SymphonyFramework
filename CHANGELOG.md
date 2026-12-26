@@ -5,7 +5,7 @@
 
 ### Fix
 
-- **ビルドしたPlayerの最初のシーンで、`Component` の `Auto Register` による登録が `Start` に間に合わない問題を直しました。** `Start` の中で `Partitura.TryGet` を呼ぶと、同じフレームでも未登録になっていました。`FixedUpdate` や `LateUpdate` の中で有効化したオブジェクトも、`Start` より前に登録されます。公開APIの変更はありません。
+- **ビルドしたPlayerの最初のシーンで、`Component` の `Auto Register` による登録が `Start` に間に合わない問題を直しました。** `Start` の中で `Partitura.TryGet` を呼ぶと、同じフレームでも未登録になっていました。実行中に `Update`、`FixedUpdate`、`LateUpdate`、コルーチンの中で有効化したオブジェクトも、`Start` より前に登録されます。公開APIの変更はありません。
 
 ## [7.11.1] - 2026-12-25
 シーンロード、ポーズ、サービス登録、Tweenなどで、並行処理や例外の後に状態が崩れる問題をまとめて直しました。

@@ -102,6 +102,7 @@ namespace SymphonyFramework.Tests
             FixedUpdate,
             Update,
             LateUpdate,
+            Coroutine,
         }
 
         /// <summary> 指定した段階で対象を1回だけ有効化する。 </summary>
@@ -110,6 +111,12 @@ namespace SymphonyFramework.Tests
             internal SpawnPhaseEnum Phase { get; set; }
 
             internal GameObject Subject { get; set; }
+
+            private IEnumerator Start()
+            {
+                yield return null;
+                ActivateIf(SpawnPhaseEnum.Coroutine);
+            }
 
             private void FixedUpdate() => ActivateIf(SpawnPhaseEnum.FixedUpdate);
 

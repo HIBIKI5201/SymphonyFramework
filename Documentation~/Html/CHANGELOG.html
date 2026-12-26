@@ -738,7 +738,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h2 id="7112---2026-12-26">[7.11.2] - 2026-12-26<a class="heading-anchor" href="#7112---2026-12-26" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>ビルドしたPlayerの最初のシーンで、<code>Component</code> の自動登録が <code>Start</code> に間に合わない問題を直しました。</p>
 <h3 id="fix">Fix<a class="heading-anchor" href="#fix" aria-label="このセクションへのリンクをコピー">#</a></h3>
-<ul><li><strong>ビルドしたPlayerの最初のシーンで、<code>Component</code> の <code>Auto Register</code> による登録が <code>Start</code> に間に合わない問題を直しました。</strong> <code>Start</code> の中で <code>Partitura.TryGet</code> を呼ぶと、同じフレームでも未登録になっていました。<code>FixedUpdate</code> や <code>LateUpdate</code> の中で有効化したオブジェクトも、<code>Start</code> より前に登録されます。公開APIの変更はありません。</li></ul>
+<ul><li><strong>ビルドしたPlayerの最初のシーンで、<code>Component</code> の <code>Auto Register</code> による登録が <code>Start</code> に間に合わない問題を直しました。</strong> <code>Start</code> の中で <code>Partitura.TryGet</code> を呼ぶと、同じフレームでも未登録になっていました。実行中に <code>Update</code>、<code>FixedUpdate</code>、<code>LateUpdate</code>、コルーチンの中で有効化したオブジェクトも、<code>Start</code> より前に登録されます。公開APIの変更はありません。</li></ul>
 <h2 id="7111---2026-12-25">[7.11.1] - 2026-12-25<a class="heading-anchor" href="#7111---2026-12-25" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>シーンロード、ポーズ、サービス登録、Tweenなどで、並行処理や例外の後に状態が崩れる問題をまとめて直しました。</p>
 <h3 id="fix-1">Fix<a class="heading-anchor" href="#fix-1" aria-label="このセクションへのリンクをコピー">#</a></h3>

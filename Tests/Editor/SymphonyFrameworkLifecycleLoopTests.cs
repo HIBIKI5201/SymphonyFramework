@@ -23,8 +23,11 @@ namespace SymphonyFramework.Tests
         /// <summary> Startを呼びうるすべての段階の直前に、挿入したノードが位置する。 </summary>
         [TestCase(typeof(EarlyUpdate), typeof(EarlyUpdate.ScriptRunDelayedStartupFrame))]
         [TestCase(typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunBehaviourFixedUpdate))]
+        [TestCase(typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunDelayedFixedFrameRate))]
         [TestCase(typeof(Update), typeof(Update.ScriptRunBehaviourUpdate))]
+        [TestCase(typeof(Update), typeof(Update.ScriptRunDelayedDynamicFrameRate))]
         [TestCase(typeof(PreLateUpdate), typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate))]
+        [TestCase(typeof(PostLateUpdate), typeof(PostLateUpdate.ScriptRunDelayedDynamicFrameRate))]
         public void Install_InsertsSystemImmediatelyBeforeStartRunner(Type phase, Type runner)
         {
             LifecycleLoop.Install(() => { });
@@ -77,7 +80,7 @@ namespace SymphonyFramework.Tests
             Assert.That(callCount, Is.EqualTo(START_RUNNER_COUNT));
         }
 
-        private const int START_RUNNER_COUNT = 4;
+        private const int START_RUNNER_COUNT = 7;
 
         private static PlayerLoopSystem[] FindInsertedSystems() =>
             PlayerLoop.GetCurrentPlayerLoop().subSystemList

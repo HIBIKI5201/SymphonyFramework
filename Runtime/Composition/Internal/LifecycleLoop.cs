@@ -11,8 +11,9 @@ namespace SymphonyFramework.Composition
     /// </summary>
     /// <remarks>
     ///     <see cref="Orchestrator"/>だけが呼び出す。Unityは各オブジェクトの<c>Start</c>を、最初に訪れた
-    ///     スクリプト実行の段階で呼ぶ。Playerの最初のシーンでは<see cref="Update"/>より前になるため、
-    ///     <c>Start</c>を呼びうるすべての段階の直前へ挿入する。
+    ///     スクリプト実行の段階で呼ぶ。Playerの最初のシーンでは<see cref="Update"/>より前に、
+    ///     Updateなどの中で有効化した場合は、その直後の遅延実行の段階になる。
+    ///     そのため、<c>Start</c>を呼びうるすべての段階の直前へ挿入する。
     /// </remarks>
     internal static class LifecycleLoop
     {
@@ -80,8 +81,11 @@ namespace SymphonyFramework.Composition
         {
             (typeof(EarlyUpdate), typeof(EarlyUpdate.ScriptRunDelayedStartupFrame)),
             (typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunBehaviourFixedUpdate)),
+            (typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunDelayedFixedFrameRate)),
             (typeof(Update), typeof(Update.ScriptRunBehaviourUpdate)),
+            (typeof(Update), typeof(Update.ScriptRunDelayedDynamicFrameRate)),
             (typeof(PreLateUpdate), typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate)),
+            (typeof(PostLateUpdate), typeof(PostLateUpdate.ScriptRunDelayedDynamicFrameRate)),
         };
 
         /// <summary> 挿入したノードを識別するためだけのマーカー型。 </summary>
