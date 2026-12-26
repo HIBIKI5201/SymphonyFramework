@@ -10,8 +10,9 @@ namespace SymphonyFramework.Composition
     ///     UnityのPlayerLoopへ、OnEnableとStartの間で実行されるフレームワークの同期フェーズを挿入する。
     /// </summary>
     /// <remarks>
-    ///     <see cref="Orchestrator"/>だけが呼び出す。挿入位置は<see cref="Update.ScriptRunBehaviourUpdate"/>の
-    ///     直前で、Unityが保留中の<c>Start</c>をまとめて実行してから<c>Update</c>へ進む直前にあたる。
+    ///     <see cref="Orchestrator"/>だけが呼び出す。Unityは各オブジェクトの<c>Start</c>を、最初に訪れた
+    ///     スクリプト実行の段階で呼ぶ。Playerの最初のシーンでは<see cref="Update"/>より前になるため、
+    ///     <c>Start</c>を呼びうるすべての段階の直前へ挿入する。
     /// </remarks>
     internal static class LifecycleLoop
     {
@@ -21,12 +22,13 @@ namespace SymphonyFramework.Composition
         internal static bool IsInstalled { get; private set; }
 
         /// <summary>
-        ///     <paramref name="tick"/>を<see cref="Update.ScriptRunBehaviourUpdate"/>の直前へ挿入する。
+        ///     <paramref name="tick"/>を、<c>Start</c>を呼びうる各段階の直前へ挿入する。
         /// </summary>
-        /// <param name="tick"> 毎フレームStart呼び出しの直前に実行するcallback。 </param>
+        /// <param name="tick"> Start呼び出しの直前に実行するcallback。1フレームに複数回呼ばれる。 </param>
         /// <exception cref="ArgumentNullException"> <paramref name="tick"/>がnullの場合。 </exception>
         /// <exception cref="InvalidOperationException">
         ///     <see cref="Update.ScriptRunBehaviourUpdate"/>がPlayerLoopから見つからない場合。
+        ///     ほかの段階は、利用側がPlayerLoopから外していれば<c>Start</c>も呼ばれないため、無くても続ける。
         /// </exception>
         /// <remarks> Domain Reload無効での再初期化に備え、多重挿入を避けるため必ず一度<see cref="Uninstall"/>してから積み直す。 </remarks>
         internal static void Install(PlayerLoopSystem.UpdateFunction tick)
@@ -37,7 +39,14 @@ namespace SymphonyFramework.Composition
             Uninstall();
 
             PlayerLoopSystem rootLoop = PlayerLoop.GetCurrentPlayerLoop();
-            if (!TryInsertBeforeScriptRunBehaviourUpdate(ref rootLoop, tick))
+            bool isInsertedBeforeUpdate = false;
+            foreach ((Type phase, Type runner) in _startRunners)
+            {
+                bool isInserted = TryInsertBefore(ref rootLoop, phase, runner, tick);
+                if (runner == typeof(Update.ScriptRunBehaviourUpdate)) { isInsertedBeforeUpdate = isInserted; }
+            }
+
+            if (!isInsertedBeforeUpdate)
             {
                 throw new InvalidOperationException(
                     $"{nameof(Update)}.{nameof(Update.ScriptRunBehaviourUpdate)}が見つからず、"
@@ -66,61 +75,52 @@ namespace SymphonyFramework.Composition
 
         #region 内部処理
 
+        /// <summary> Startを呼びうる段階と、それが属するPlayerLoopの最上位の区分。 </summary>
+        private static readonly (Type Phase, Type Runner)[] _startRunners =
+        {
+            (typeof(EarlyUpdate), typeof(EarlyUpdate.ScriptRunDelayedStartupFrame)),
+            (typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunBehaviourFixedUpdate)),
+            (typeof(Update), typeof(Update.ScriptRunBehaviourUpdate)),
+            (typeof(PreLateUpdate), typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate)),
+        };
+
         /// <summary> 挿入したノードを識別するためだけのマーカー型。 </summary>
         private struct LifecycleSystem
         {
         }
 
         /// <summary>
-        ///     PlayerLoopの<see cref="Update"/>ノード配下を探し、<see cref="Update.ScriptRunBehaviourUpdate"/>の
-        ///     直前へ<paramref name="tick"/>を持つノードを挿入する。
+        ///     <paramref name="phase"/>の配下を探し、<paramref name="runner"/>の直前へ
+        ///     <paramref name="tick"/>を持つノードを挿入する。
         /// </summary>
         /// <returns> 挿入できた場合はtrue。 </returns>
-        private static bool TryInsertBeforeScriptRunBehaviourUpdate(
+        private static bool TryInsertBefore(
             ref PlayerLoopSystem rootLoop,
+            Type phase,
+            Type runner,
             PlayerLoopSystem.UpdateFunction tick)
         {
             PlayerLoopSystem[] topSystems = rootLoop.subSystemList;
             if (topSystems == null) { return false; }
 
-            for (int i = 0; i < topSystems.Length; i++)
+            int phaseIndex = Array.FindIndex(topSystems, system => system.type == phase);
+            if (phaseIndex < 0 || topSystems[phaseIndex].subSystemList == null) { return false; }
+
+            List<PlayerLoopSystem> children = new(topSystems[phaseIndex].subSystemList);
+            int runnerIndex = children.FindIndex(system => system.type == runner);
+            if (runnerIndex < 0) { return false; }
+
+            children.Insert(runnerIndex, new PlayerLoopSystem
             {
-                if (topSystems[i].type != typeof(Update)) { continue; }
-
-                PlayerLoopSystem updatePhase = topSystems[i];
-                PlayerLoopSystem[] children = updatePhase.subSystemList;
-                if (children == null) { return false; }
-
-                int insertIndex = -1;
-                for (int j = 0; j < children.Length; j++)
-                {
-                    if (children[j].type != typeof(Update.ScriptRunBehaviourUpdate)) { continue; }
-
-                    insertIndex = j;
-                    break;
-                }
-                if (insertIndex < 0) { return false; }
-
-                PlayerLoopSystem[] newChildren = new PlayerLoopSystem[children.Length + 1];
-                Array.Copy(children, 0, newChildren, 0, insertIndex);
-                newChildren[insertIndex] = new PlayerLoopSystem
-                {
-                    type = typeof(LifecycleSystem),
-                    updateDelegate = tick,
-                };
-                Array.Copy(children, insertIndex, newChildren, insertIndex + 1, children.Length - insertIndex);
-
-                updatePhase.subSystemList = newChildren;
-                topSystems[i] = updatePhase;
-                rootLoop.subSystemList = topSystems;
-                return true;
-            }
-
-            return false;
+                type = typeof(LifecycleSystem),
+                updateDelegate = tick,
+            });
+            topSystems[phaseIndex].subSystemList = children.ToArray();
+            return true;
         }
 
         /// <summary>
-        ///     PlayerLoopの<see cref="Update"/>ノード配下から、挿入済みのマーカー型を持つノードを取り除く。
+        ///     PlayerLoopの各区分の配下から、挿入済みのマーカー型を持つノードをすべて取り除く。
         /// </summary>
         private static void RemoveInsertedSystem(ref PlayerLoopSystem rootLoop)
         {
@@ -129,22 +129,11 @@ namespace SymphonyFramework.Composition
 
             for (int i = 0; i < topSystems.Length; i++)
             {
-                if (topSystems[i].type != typeof(Update)) { continue; }
+                PlayerLoopSystem[] children = topSystems[i].subSystemList;
+                if (children == null) { continue; }
 
-                PlayerLoopSystem updatePhase = topSystems[i];
-                PlayerLoopSystem[] children = updatePhase.subSystemList;
-                if (children == null) { return; }
-
-                List<PlayerLoopSystem> filtered = new(children.Length);
-                foreach (PlayerLoopSystem child in children)
-                {
-                    if (child.type != typeof(LifecycleSystem)) { filtered.Add(child); }
-                }
-
-                updatePhase.subSystemList = filtered.ToArray();
-                topSystems[i] = updatePhase;
-                rootLoop.subSystemList = topSystems;
-                return;
+                topSystems[i].subSystemList =
+                    Array.FindAll(children, child => child.type != typeof(LifecycleSystem));
             }
         }
 

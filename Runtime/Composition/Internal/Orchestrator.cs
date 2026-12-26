@@ -52,7 +52,7 @@ namespace SymphonyFramework.Composition
                 ISystemObjectFactory systemObjectFactory = CreateSystemObject();
 
                 // OnEnableとStartの間で実行するフレームワークの同期フェーズをPlayerLoopへ挿入する。
-                // ここへ登録した処理は、その回のUpdate.ScriptRunBehaviourUpdate（Start呼び出しを含む）より必ず先に走る。
+                // ここへ登録した処理は、Startを呼びうるどの段階よりも先に走る。1フレームに複数回呼ばれる。
                 LifecycleLoop.Install(RunFrameworkLifecycleTick);
 
                 InitializeSubsystems(systemObjectFactory);
@@ -254,7 +254,7 @@ namespace SymphonyFramework.Composition
         ///     登録済みの同期フェーズ処理を順に実行する。
         /// </summary>
         /// <remarks>
-        ///     <see cref="LifecycleLoop"/>からUpdate.ScriptRunBehaviourUpdateの直前に呼ばれる。
+        ///     <see cref="LifecycleLoop"/>から、Startを呼びうる各段階の直前に呼ばれる。
         /// </remarks>
         private static void RunFrameworkLifecycleTick()
         {
