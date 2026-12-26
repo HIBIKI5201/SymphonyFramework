@@ -64,7 +64,7 @@ namespace SymphonyFramework.PartituraModule
         ///     保留中の登録をすべて反映する。
         /// </summary>
         /// <remarks>
-        ///     未初期化の場合は何もしない。Orchestratorが同期フェーズから毎フレーム呼ぶため、
+        ///     未初期化の場合は何もしない。Orchestratorが同期フェーズから毎フレーム複数回呼ぶため、
         ///     未初期化を例外にすると終了処理後の呼び出しで毎回例外を出すことになる。
         /// </remarks>
         internal static void FlushPendingRegistrations()

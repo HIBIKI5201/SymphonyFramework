@@ -1,4 +1,7 @@
-﻿using NUnit.Framework;
+﻿using System;
+using System.Linq;
+
+using NUnit.Framework;
 
 using SymphonyFramework.Composition;
 
@@ -17,27 +20,33 @@ namespace SymphonyFramework.Tests
             LifecycleLoop.Uninstall();
         }
 
-        /// <summary> 挿入したノードがUpdate.ScriptRunBehaviourUpdateの直前に位置する。 </summary>
-        [Test]
-        public void Install_InsertsSystemImmediatelyBeforeScriptRunBehaviourUpdate()
+        /// <summary> Startを呼びうるすべての段階の直前に、挿入したノードが位置する。 </summary>
+        [TestCase(typeof(EarlyUpdate), typeof(EarlyUpdate.ScriptRunDelayedStartupFrame))]
+        [TestCase(typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunBehaviourFixedUpdate))]
+        [TestCase(typeof(FixedUpdate), typeof(FixedUpdate.ScriptRunDelayedFixedFrameRate))]
+        [TestCase(typeof(Update), typeof(Update.ScriptRunBehaviourUpdate))]
+        [TestCase(typeof(Update), typeof(Update.ScriptRunDelayedDynamicFrameRate))]
+        [TestCase(typeof(PreLateUpdate), typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate))]
+        [TestCase(typeof(PostLateUpdate), typeof(PostLateUpdate.ScriptRunDelayedDynamicFrameRate))]
+        public void Install_InsertsSystemImmediatelyBeforeStartRunner(Type phase, Type runner)
         {
             LifecycleLoop.Install(() => { });
 
-            (int insertedIndex, int scriptRunIndex) = FindIndices();
+            PlayerLoopSystem[] children = GetChildren(phase);
+            int runnerIndex = Array.FindIndex(children, child => child.type == runner);
 
-            Assert.That(insertedIndex, Is.GreaterThanOrEqualTo(0));
-            Assert.That(scriptRunIndex, Is.GreaterThanOrEqualTo(0));
-            Assert.That(insertedIndex, Is.EqualTo(scriptRunIndex - 1));
+            Assert.That(runnerIndex, Is.GreaterThan(0));
+            Assert.That(IsInserted(children[runnerIndex - 1]), Is.True);
         }
 
-        /// <summary> 二重Installでもノードは1個だけになる。 </summary>
+        /// <summary> 二重Installでもノードは段階ごとに1個だけになる。 </summary>
         [Test]
         public void Install_CalledTwice_DoesNotDuplicateSystem()
         {
             LifecycleLoop.Install(() => { });
             LifecycleLoop.Install(() => { });
 
-            Assert.That(CountInsertedSystems(), Is.EqualTo(1));
+            Assert.That(FindInsertedSystems().Length, Is.EqualTo(START_RUNNER_COUNT));
         }
 
         /// <summary> UninstallでPlayerLoopから除去される。 </summary>
@@ -48,7 +57,7 @@ namespace SymphonyFramework.Tests
 
             LifecycleLoop.Uninstall();
 
-            Assert.That(CountInsertedSystems(), Is.Zero);
+            Assert.That(FindInsertedSystems(), Is.Empty);
             Assert.That(LifecycleLoop.IsInstalled, Is.False);
         }
 
@@ -59,74 +68,31 @@ namespace SymphonyFramework.Tests
             Assert.DoesNotThrow(() => LifecycleLoop.Uninstall());
         }
 
-        /// <summary> 挿入したノードのdelegateを直接呼ぶとtickが実行される。 </summary>
+        /// <summary> 挿入したどのノードのdelegateを呼んでもtickが実行される。 </summary>
         [Test]
-        public void Install_InvokesTickEveryManualUpdateCall()
+        public void Install_InvokesTickFromEveryInsertedSystem()
         {
             int callCount = 0;
             LifecycleLoop.Install(() => callCount++);
 
-            InvokeInsertedSystem();
-            InvokeInsertedSystem();
+            foreach (PlayerLoopSystem system in FindInsertedSystems()) { system.updateDelegate.Invoke(); }
 
-            Assert.That(callCount, Is.EqualTo(2));
+            Assert.That(callCount, Is.EqualTo(START_RUNNER_COUNT));
         }
 
-        /// <summary> Update配下で挿入済みマーカー型と、Update.ScriptRunBehaviourUpdateのindexを探す。 </summary>
-        private static (int insertedIndex, int scriptRunIndex) FindIndices()
-        {
-            PlayerLoopSystem[] children = GetUpdateChildren();
+        private const int START_RUNNER_COUNT = 7;
 
-            int insertedIndex = -1;
-            int scriptRunIndex = -1;
-            for (int i = 0; i < children.Length; i++)
-            {
-                if (children[i].type == typeof(Update.ScriptRunBehaviourUpdate)) { scriptRunIndex = i; }
-                else if (children[i].type != null
-                    && children[i].type.Name == "LifecycleSystem") { insertedIndex = i; }
-            }
+        private static PlayerLoopSystem[] FindInsertedSystems() =>
+            PlayerLoop.GetCurrentPlayerLoop().subSystemList
+                .SelectMany(phase => phase.subSystemList ?? Array.Empty<PlayerLoopSystem>())
+                .Where(IsInserted)
+                .ToArray();
 
-            return (insertedIndex, scriptRunIndex);
-        }
+        private static bool IsInserted(PlayerLoopSystem system) => system.type?.Name == "LifecycleSystem";
 
-        private static int CountInsertedSystems()
-        {
-            PlayerLoopSystem[] children = GetUpdateChildren();
-
-            int count = 0;
-            foreach (PlayerLoopSystem child in children)
-            {
-                if (child.type != null && child.type.Name == "LifecycleSystem") { count++; }
-            }
-
-            return count;
-        }
-
-        private static void InvokeInsertedSystem()
-        {
-            PlayerLoopSystem[] children = GetUpdateChildren();
-
-            foreach (PlayerLoopSystem child in children)
-            {
-                if (child.type == null || child.type.Name != "LifecycleSystem") { continue; }
-
-                child.updateDelegate.Invoke();
-                return;
-            }
-
-            Assert.Fail("挿入済みの同期フェーズが見つかりませんでした。");
-        }
-
-        private static PlayerLoopSystem[] GetUpdateChildren()
-        {
-            PlayerLoopSystem rootLoop = PlayerLoop.GetCurrentPlayerLoop();
-            foreach (PlayerLoopSystem topSystem in rootLoop.subSystemList)
-            {
-                if (topSystem.type == typeof(Update)) { return topSystem.subSystemList; }
-            }
-
-            Assert.Fail("Updateノードが見つかりませんでした。");
-            return null;
-        }
+        private static PlayerLoopSystem[] GetChildren(Type phase) =>
+            PlayerLoop.GetCurrentPlayerLoop().subSystemList
+                .Single(system => system.type == phase)
+                .subSystemList;
     }
 }
