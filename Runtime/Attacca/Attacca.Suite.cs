@@ -41,6 +41,7 @@ namespace SymphonyFramework.AttaccaModule
             // 非同期処理を開始する前に、同期的に引数と初期化状態を検証する。
             EnsureInitialized();
             ValidateSuite(suite);
+            if (IsAnyInCrossLoad(CollectSuiteSceneNames(new[] { suite }))) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _suiteService.LoadBlock(
@@ -70,6 +71,8 @@ namespace SymphonyFramework.AttaccaModule
 
             // アンロードは既存の追跡だけを見るため、エントリの中身は要求しない。
             if (suite == null) { throw new ArgumentNullException(nameof(suite)); }
+
+            if (IsAnyInCrossLoad(CollectSuiteSceneNames(new[] { suite }))) { return SymphonyFramework.Utility.Awaitable.FromResult(false); }
 
             return SymphonyFramework.Utility.Awaitable.FromTask(
                 _suiteService.UnloadBlock(
@@ -165,9 +168,12 @@ namespace SymphonyFramework.AttaccaModule
         {
             // Suite自身のアンロードはServiceを直接使うため、単体アンロードの保持判定を通らない。
             _suiteRegistry = new SuiteRegistry();
-            _suiteService = new SuiteService(_suiteRegistry, new LoadServiceLoader(_service));
-            _suiteQuery = new SuiteQuery(_suiteRegistry);
-            _suiteViewModel = new SuiteViewModel(_suiteQuery, _suiteService);
+            _suiteService = new SuiteService(
+                _suiteRegistry,
+                new LoadServiceLoader(_service),
+                new SuiteEntryReader());
+            _suiteQuery = new SuiteQuery(_suiteRegistry, _suiteService);
+            _suiteViewModel = new SuiteViewModel(_suiteQuery);
         }
 
         /// <summary>
@@ -190,7 +196,7 @@ namespace SymphonyFramework.AttaccaModule
         /// <param name="sceneName"> 判定するシーン名。 </param>
         /// <returns> 保持中の場合はtrue。 </returns>
         private static bool IsSceneHeldBySuite(string sceneName) =>
-            _suiteRegistry.IsHeldByAnyBlock(sceneName);
+            _suiteRegistry != null && _suiteRegistry.IsHeldByAnyBlock(sceneName);
 
         /// <summary>
         ///     起動時にロードするSuiteが持つシーン名を集める。
@@ -223,12 +229,15 @@ namespace SymphonyFramework.AttaccaModule
         ///     起動時のSuiteを設定順にロードする。
         /// </summary>
         /// <param name="suites"> 起動時にロードするSuite。nullの要素は無視する。 </param>
+        /// <param name="token"> ロードを中断するトークン。 </param>
         /// <returns> すべてロードできた場合はtrue。 </returns>
         /// <remarks>
-        ///     起動処理は同期入口から投げっぱなしで呼ばれるため、例外は呼び出し元へ返さずログへ出し、falseを返す。
+        ///     ロードの失敗は例外を呼び出し元へ返さずログへ出し、falseを返す。中断だけは例外として伝える。
         ///     1件でも失敗した時点で残りのSuiteはロードしない。
         /// </remarks>
-        internal static async Task<bool> LoadInitialSuitesAsync(IReadOnlyList<SuiteAsset> suites)
+        internal static async Task<bool> LoadInitialSuitesAsync(
+            IReadOnlyList<SuiteAsset> suites,
+            CancellationToken token = default)
         {
             if (suites == null) { return true; }
 
@@ -247,8 +256,12 @@ namespace SymphonyFramework.AttaccaModule
                         SymphonyFramework.Utility.ObjectIdUtil.GetObjectId(suite),
                         suite.Entries,
                         null,
-                        CancellationToken.None);
+                        token);
                     if (!isLoaded) { return false; }
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception exception)
                 {

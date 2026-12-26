@@ -5,7 +5,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
 
 - 対応Unity: **Unity 6（6000.0）以降**
-- 現在のバージョン: **7.10.2**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
+- 現在のバージョン: **7.11.1**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
 - ライセンス: **MIT**
 
 ## Symphony Frameworkでできること
@@ -13,7 +13,7 @@ Symphony Frameworkは、Unityゲームで何度も作ることになる「シー
 | やりたいこと | 使う機能 |
 | --- | --- |
 | シーンを跨いでサービスやComponentを共有したい | [Partitura](./Modules/Partitura.md) |
-| シーンを非同期で読み込み、進捗やActive Sceneを管理したい | [Attacca](./Modules/Attacca.md) |
+| シーンを非同期で読み込み、切り替えの順序、進捗、Active Sceneを管理したい | [Attacca](./Modules/Attacca.md) |
 | 複数のシーンを依存順にまとめて読み込みたい | [Suite](./Modules/Suite.md) |
 | データ型ごとに保存・読み込み・削除したい | [Manuscript](./Modules/Manuscript.md) |
 | AudioMixerGroupごとの再生元と音量をまとめたい | [Sonority](./Modules/Sonority.md) |
@@ -123,7 +123,7 @@ Assets/
 - `SceneLoadConfig.asset`: 再生開始時のシーン初期化
 - `AudioConfig.asset`: AudioMixerとグループ設定
 
-asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。
+asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。旧名（`ServiceLocator`など）を使っている間は`SymphonyFramework.Obsolete`も追加してください。
 
 ## 解説動画とドキュメントの使い分け
 

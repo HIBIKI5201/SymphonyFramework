@@ -22,15 +22,6 @@ namespace SymphonyFramework.FermataModule
         /// </remarks>
         internal static Type DefaultCategory { get; } = typeof(IPausable);
 
-        /// <summary> 6.x の <c>PauseManager.IPausable</c>。既定カテゴリーと同じ意味として扱う。 </summary>
-        /// <remarks>
-        ///     旧型は新しい <see cref="IPausable" /> を継承するため、何もしないとカテゴリーの1つに数えられ、
-        ///     6.x の書き方のままの対象が既定カテゴリーから外れる。7.0.0 の移行期間だけ残す。8.0.0 で転送クラスと一緒に削除する。
-        /// </remarks>
-#pragma warning disable CS0618 // 移行期間の旧型を判定するためだけに参照する。
-        internal static Type LegacyDefaultCategory { get; } = typeof(SymphonyFrameWork.System.PauseManager.IPausable);
-#pragma warning restore CS0618
-
         /// <summary>
         ///     対象の型が属するカテゴリーを列挙する。
         /// </summary>
@@ -40,9 +31,12 @@ namespace SymphonyFramework.FermataModule
         ///     <see cref="DefaultCategory" /> だけを含む一覧。
         /// </returns>
         /// <exception cref="ArgumentNullException"> pausableTypeがnullの場合。 </exception>
+        /// <remarks> 同じ型には同じ一覧を返す。呼び出し側で書き換えてはいけない。 </remarks>
         internal static IReadOnlyList<Type> Resolve(Type pausableType)
         {
             if (pausableType == null) { throw new ArgumentNullException(nameof(pausableType)); }
+
+            if (_categoriesByType.TryGetValue(pausableType, out Type[] cached)) { return cached; }
 
             List<Type> categories = new();
             foreach (Type interfaceType in pausableType.GetInterfaces())
@@ -56,7 +50,9 @@ namespace SymphonyFramework.FermataModule
             // どちらを止めても対象へ届く。ここで基底を落とすと、基底を止めても止まらなくなる。
             if (categories.Count == 0) { categories.Add(DefaultCategory); }
 
-            return categories;
+            Type[] resolved = categories.ToArray();
+            _categoriesByType.Add(pausableType, resolved);
+            return resolved;
         }
 
         /// <summary>
@@ -75,7 +71,10 @@ namespace SymphonyFramework.FermataModule
 
             // IPausable自身は「カテゴリーを明示していない」ことを表すため、カテゴリーには数えない。
             if (type == DefaultCategory) { return false; }
-            if (type == LegacyDefaultCategory) { return false; }
+
+            // 6.x の PauseManager.IPausable は新しい IPausable を継承するため、除かないとカテゴリーの1つに数えられ、
+            // 6.x の書き方のままの対象が既定カテゴリーから外れる。8.0.0 で転送と一緒に削除する。
+            if (type.IsDefined(typeof(LegacyDefaultCategoryAttribute), false)) { return false; }
 
             return DefaultCategory.IsAssignableFrom(type);
         }
@@ -120,6 +119,17 @@ namespace SymphonyFramework.FermataModule
                     parameterName);
             }
         }
+
+        #endregion
+
+        #region 内部処理
+
+        /// <summary> 型ごとの解決結果。 </summary>
+        /// <remarks>
+        ///     型が実装するinterfaceは実行中に変わらないため、Play Modeをまたいで残しても古くならない。
+        ///     敵や弾の生成のたびに<c>GetInterfaces()</c>の配列を確保しないために持つ。
+        /// </remarks>
+        private static readonly Dictionary<Type, Type[]> _categoriesByType = new();
 
         #endregion
     }

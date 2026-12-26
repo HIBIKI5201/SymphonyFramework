@@ -7,7 +7,7 @@
 「町」「ダンジョン」のような、いくつものシーンで成り立つ場面を1回の呼び出しで切り替えられるようにします。
 
 - **すること**: 依存関係の検証、依存順（段階ごと）のロード、ブロック単位のアンロード、複数ブロックで共有するシーンの保持の管理
-- **しないこと**: Additive以外のロード（既存のシーンを一掃するときは、シーン名を指定する[Attacca](./Attacca.md)のロード）、失敗時の巻き戻し、ブロックの外でロードされたシーンのアンロード
+- **しないこと**: Additive以外のロード（既存のシーンを一掃するときは、シーン名を指定する[Attacca](./Attacca.md)のロード）、`LoadAsync`の失敗時の巻き戻し（切り替えは`CrossLoadAsync`が巻き戻す）、ブロックの外でロードされたシーンのアンロード
 
 ## 入口
 
@@ -23,8 +23,9 @@
 1. **ロード順は`Depends On`だけで決まります。** 依存の無いシーンどうしは同じ段階で同時にロードし、エントリの並び順は影響しません。
 2. **シーンごとに「どのブロックが保持しているか」を記録し、保持が空になったときだけアンロードします。** 同じシーンを複数のブロックへ書けます。
 3. **ブロックのロードを始めた時点で既にロードされていたシーンは、利用側の持ち物として扱います。** どのブロックのアンロードでも落ちません。
-4. **シーン名を指定したロードと同じ仕組みで動きます。** 依存注入、`IInitializeAsync`、優先度によるActive Sceneの選択も同じに働きます。
-5. **ブロックが保持しているシーンは、シーン名を指定した`Attacca.UnloadAsync`では落とせません。** 警告が出て`false`が返ります。`SuiteAsset`を渡して片付けます。
+4. **`LoadSceneMode.Single`のロードでも、ブロックが保持しているシーンは残ります。** 片付けるには`SuiteAsset`を渡してアンロードします。
+5. **シーン名を指定したロードと同じ仕組みで動きます。** 依存注入、`IInitializeAsync`、優先度によるActive Sceneの選択も同じに働きます。
+6. **ブロックが保持しているシーンは、シーン名を指定した`Attacca.UnloadAsync`では落とせません。** 警告が出て`false`が返ります。`SuiteAsset`を渡して片付けます。
 
 ## 使い分け
 
@@ -41,7 +42,8 @@
 | BLK-02 | 依存の検証 | `SuiteAsset`のInspector | ロードの段階数と各段階のシーン、または検出した異常をすべて表示する |
 | BLK-03 | ロード | `Attacca.LoadAsync` | 全シーンを依存順にロードする。進捗はブロック全体で0から1 |
 | BLK-04 | アンロード | `Attacca.UnloadAsync` | ブロックの保持を解き、保持が残らないシーンだけをアンロードする |
-| BLK-05 | 状態の照会 | `Attacca.IsLoaded` / `TryGetSuiteInfo` / `GetSuiteInfos` | ブロック名、状態、進捗、保持シーン、段階数を返す |
+| BLK-05 | ブロックの切り替え | `Attacca.CrossLoadAsync` | 共通のシーンを残したまま、差分だけを入れ替える |
+| BLK-06 | 状態の照会 | `Attacca.IsLoaded` / `TryGetSuiteInfo` / `GetSuiteInfos` | ブロック名、状態、進捗、保持シーン、段階数を返す |
 
 アセットの項目は次のとおりです。
 
@@ -77,14 +79,23 @@ public sealed class BlockSwitcher : MonoBehaviour
 
     private async Awaitable EnterDungeonAsync()
     {
-        // 次をロードしてから前をアンロードすると、共通シーンの保持が途切れない。
-        await Attacca.LoadAsync(_dungeonBlock, token: destroyCancellationToken);
-        await Attacca.UnloadAsync(_townBlock, token: destroyCancellationToken);
+        // 両方のブロックにあるシーンは、落とさずそのまま使う。
+        await Attacca.CrossLoadAsync(_townBlock, _dungeonBlock, token: destroyCancellationToken);
     }
 }
 ```
 
 ## 実践レシピ
+
+### Suiteを切り替える
+
+`Attacca.CrossLoadAsync`の前後には、`SuiteAsset`と`Movimento`をどの組み合わせでも渡せます。順序の選び方と段階を分けた切り替えは、[Attacca](./Attacca.md#シーンを切り替える)と同じです。
+
+- **前後の両方にあるシーンは、どの順序でも落とさず、眠らせません。**
+- 消すのは、前のブロックだけが保持しているシーンです。他のブロックが保持するシーン、ブロックの外でロードされたシーン、`Is Persistent`のシーンは残ります。
+- 次のブロックのシーンは、どの順序でもすべて眠らせてロードします。その後、依存の段階順に起こし、前の段階の初期化が終わってから次の段階を起こします。
+- 依存関係に誤りがあれば、前のブロックを消す前に`SuitePlanException`を投げます。
+- 次のブロックのロードに失敗した場合は、`LoadAsync`と違い、ロード済みの分も片付けます。
 
 ### 進捗通知と計画エラーのハンドリング付きでロードする
 
@@ -167,7 +178,7 @@ public sealed class SafeBlockLoader : MonoBehaviour
 | 起きること | この機能の動き | 対処 |
 | --- | --- | --- |
 | シーン名の重複、自分への依存、存在しないシーンへの依存、循環依存、空のシーン名・依存 | `SuitePlanException`を投げる。`Descriptions`と`Message`に検出した異常がすべて入る | Inspectorの検証結果を見て、全件をまとめて直す |
-| ロードに失敗した、キャンセルした | ロード済みのシーンを巻き戻さない。成立した保持だけを記録し、状態は`Loading`のまま | `LoadAsync`をもう一度呼ぶと未完了の段階から再試行する。`UnloadAsync`を呼ぶと成立済みの保持を片付ける |
+| ロードに失敗した、キャンセルした | ロード済みのシーンを巻き戻さない。使えるようになったシーンの保持だけを記録し、状態は`Loading`のまま。使えなかったシーンの保持は解く | `LoadAsync`をもう一度呼ぶと未完了の段階から再試行する。`UnloadAsync`を呼ぶと成立済みの保持を片付ける |
 | 同じ名前のブロックを2つロードした | `InvalidOperationException`を投げる | `Suite Name`を重ならないようにする |
 | ロード中にアンロード、アンロード中にロードした | `InvalidOperationException`を投げる | 前の処理を待ってから呼ぶ |
 | ロード完了済みの同じアセットをロードした | 何もせず成功する | 対処は要らない |
@@ -176,7 +187,7 @@ public sealed class SafeBlockLoader : MonoBehaviour
 ## 守ること
 
 - **`Depends On`には「先に読むシーン」を書く。** `A`の後に`B`を読みたい場合は、`B`のエントリへ`A`を書く。
-- ブロックを切り替えるときは「次をロード → 前をアンロード」の順にする。逆にすると、両方に属するシーンの保持が一度空になり、アンロードと再ロードが走る。
+- ブロックを切り替えるときは`Attacca.CrossLoadAsync`を使う。`LoadAsync`と`UnloadAsync`を並べて書く場合は「次をロード → 前をアンロード」の順にする。逆にすると、両方に属するシーンの保持が一度空になり、アンロードと再ロードが走る。
 - ブロックが読むシーンは、利用側のBuild Settingsへ登録する。
 - Play開始時から使うブロックは、`SceneLoadConfig`の「初期化時にロードするSuite」へ入れる。初期シーンの後でロードされ、起動時のシーン整理でも残る（[Attacca](./Attacca.md#play開始時の初期シーン処理)）。
 

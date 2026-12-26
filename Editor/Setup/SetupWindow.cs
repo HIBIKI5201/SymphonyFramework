@@ -25,7 +25,7 @@ namespace SymphonyFramework.Editor
         /// <summary>
         ///     セットアップウィンドウを表示する。
         /// </summary>
-        [MenuItem(Constant.WINDOW_MENU_PATH + WINDOW_NAME, priority = 1)]
+        [MenuItem(EditorConstant.WINDOW_MENU_PATH + WINDOW_NAME, priority = 1)]
         internal static void ShowWindow()
         {
             SetupWindow window = GetWindow<SetupWindow>(false, WINDOW_TITLE, true);

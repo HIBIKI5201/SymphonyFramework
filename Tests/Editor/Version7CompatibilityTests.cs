@@ -75,6 +75,35 @@ namespace SymphonyFramework.Tests
             Assert.That(exists, Is.True, $"6.x の名前空間 {legacyNamespace} が残っていません。");
         }
 
+        /// <summary> 旧名の Facade は専用アセンブリだけにあり、本体のアセンブリはそれを参照しない。 </summary>
+        /// <remarks> 参照が逆向きになると、転送だけを外せなくなる。 </remarks>
+        [Test]
+        public void LegacyFacades_LiveInOptionalAssembly()
+        {
+            Assembly legacy = typeof(LegacyServices.ServiceLocator).Assembly;
+            Assembly runtime = typeof(Partitura).Assembly;
+
+            Assert.That(legacy.GetName().Name, Is.EqualTo("SymphonyFramework.Obsolete"));
+            Assert.That(typeof(LegacyPause.PauseManager).Assembly, Is.SameAs(legacy));
+            Assert.That(typeof(LegacySave.SaveStore).Assembly, Is.SameAs(legacy));
+            Assert.That(
+                runtime.GetReferencedAssemblies().Select(name => name.Name),
+                Has.No.Member("SymphonyFramework.Obsolete"));
+        }
+
+        /// <summary> 専用アセンブリを参照しない利用側でも、6.x の機能別の <c>using</c> はコンパイルできる。 </summary>
+        [TestCase("SymphonyFrameWork.System")]
+        [TestCase("SymphonyFrameWork.System.SaveSystem")]
+        [TestCase("SymphonyFrameWork.System.SceneBlock")]
+        [TestCase("SymphonyFrameWork.System.SceneLoad")]
+        [TestCase("SymphonyFrameWork.System.ServiceLocate")]
+        public void LegacySystemNamespace_ExistsInRuntimeAssembly(string legacyNamespace)
+        {
+            Assert.That(
+                typeof(Partitura).Assembly.GetTypes().Any(type => type.Namespace == legacyNamespace),
+                Is.True);
+        }
+
         /// <summary> 名前空間だけ移った型は、6.x の名前を指す [MovedFrom] を持つ。 </summary>
         [TestCase(typeof(ReadOnlyAttribute), "SymphonyFrameWork.Attribute", "SymphonyFrameWork", null)]
         [TestCase(typeof(IInitializeAsync), "SymphonyFrameWork.System.SceneLoad", "SymphonyFrameWork", null)]
@@ -433,12 +462,13 @@ namespace SymphonyFramework.Tests
 
         #region 内部処理
 
-        /// <summary> フレームワークの3アセンブリ。 </summary>
+        /// <summary> フレームワークの4アセンブリ。 </summary>
         private static IEnumerable<Assembly> FrameworkAssemblies() => new[]
         {
             typeof(Partitura).Assembly,
             typeof(Constant).Assembly,
             typeof(ConfigManager).Assembly,
+            typeof(LegacyServices.ServiceLocator).Assembly,
         };
 
         /// <summary> [MovedFrom] の値を確かめる。 </summary>

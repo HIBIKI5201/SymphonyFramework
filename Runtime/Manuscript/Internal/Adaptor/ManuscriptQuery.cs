@@ -21,6 +21,9 @@ namespace SymphonyFramework.ManuscriptModule
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
         }
 
+        /// <summary> キャッシュの構成とインスタンスが変わるたびに増える版番号。 </summary>
+        internal int Version => _registry.Version;
+
         /// <summary>
         ///     キャッシュ済みエントリの公開スナップショット一覧を返す。
         /// </summary>

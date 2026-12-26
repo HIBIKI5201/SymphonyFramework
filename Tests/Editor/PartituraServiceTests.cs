@@ -253,6 +253,102 @@ namespace SymphonyFramework.Tests
             Assert.That(host.DisposeCount, Is.EqualTo(1));
         }
 
+        /// <summary> 破棄済みの登録が残っている型は、新しい候補で登録し直せる。 </summary>
+        [Test]
+        public void Register_ExistingInstanceIsDead_ReplacesRegistration()
+        {
+            var registry = new PartituraRegistry();
+            var host = new FakeServiceHost();
+            var service = new PartituraService(registry, host);
+            var dead = new ServiceA();
+            var replacement = new ServiceA();
+            service.Register(typeof(ServiceA), dead, LifetimeEnum.Scene, disposeOnFailure: false);
+            host.DeadInstance = dead;
+
+            bool registered = service.Register(
+                typeof(ServiceA),
+                replacement,
+                LifetimeEnum.Scene,
+                disposeOnFailure: false);
+
+            Assert.That(registered, Is.True);
+            Assert.That(registry.TryGet(typeof(ServiceA), out RegistrationEntity entity), Is.True);
+            Assert.That(entity.Instance, Is.SameAs(replacement));
+        }
+
+        /// <summary> 破棄済みの候補は登録しない。 </summary>
+        [Test]
+        public void Register_DeadCandidate_ReturnsFalse()
+        {
+            var registry = new PartituraRegistry();
+            var dead = new ServiceA();
+            var service = new PartituraService(registry, new FakeServiceHost { DeadInstance = dead });
+
+            Assert.That(
+                service.Register(typeof(ServiceA), dead, LifetimeEnum.Scene, disposeOnFailure: false),
+                Is.False);
+            Assert.That(registry.Contains(typeof(ServiceA)), Is.False);
+        }
+
+        /// <summary> 掃除は破棄済みの登録だけを除去し、通知を1回にまとめる。 </summary>
+        [Test]
+        public void RemoveDeadRegistrations_MixedEntries_RemovesOnlyDead()
+        {
+            var registry = new PartituraRegistry();
+            var host = new FakeServiceHost();
+            var service = new PartituraService(registry, host);
+            var dead = new ServiceA();
+            service.Register(typeof(ServiceA), dead, LifetimeEnum.Scene, disposeOnFailure: false);
+            service.Register(typeof(ServiceB), new ServiceB(), LifetimeEnum.Scene, disposeOnFailure: false);
+            host.DeadInstance = dead;
+            int notificationCount = 0;
+            service.OnStateChanged += () => notificationCount++;
+
+            Assert.That(service.RemoveDeadRegistrations(), Is.EqualTo(1));
+            Assert.That(service.RemoveDeadRegistrations(), Is.Zero);
+
+            Assert.That(registry.Contains(typeof(ServiceA)), Is.False);
+            Assert.That(registry.Contains(typeof(ServiceB)), Is.True);
+            Assert.That(notificationCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 解放処理の中から同じ型を破棄しても、二重に解放しない。 </summary>
+        [Test]
+        public void Destroy_ReentrantFromDispose_DisposesOnce()
+        {
+            var registry = new PartituraRegistry();
+            var host = new FakeServiceHost();
+            var service = new PartituraService(registry, host);
+            service.Register(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene, disposeOnFailure: false);
+            bool? reentrantResult = null;
+            host.OnDispose = () => reentrantResult = service.Destroy(typeof(ServiceA));
+
+            Assert.That(service.Destroy(typeof(ServiceA)), Is.True);
+
+            Assert.That(reentrantResult, Is.False);
+            Assert.That(host.DisposeCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 解放処理が失敗しても、登録を残さず変更を通知する。 </summary>
+        [Test]
+        public void Destroy_DisposeThrows_RemovesAndNotifies()
+        {
+            var registry = new PartituraRegistry();
+            var host = new FakeServiceHost
+            {
+                OnDispose = () => throw new InvalidOperationException("Dispose failed."),
+            };
+            var service = new PartituraService(registry, host);
+            service.Register(typeof(ServiceA), new ServiceA(), LifetimeEnum.Scene, disposeOnFailure: false);
+            int notificationCount = 0;
+            service.OnStateChanged += () => notificationCount++;
+
+            Assert.Throws<InvalidOperationException>(() => service.Destroy(typeof(ServiceA)));
+
+            Assert.That(registry.Contains(typeof(ServiceA)), Is.False);
+            Assert.That(notificationCount, Is.EqualTo(1));
+        }
+
         private sealed class FakeServiceHost : IHost
         {
             internal int AttachCount { get; private set; }
@@ -260,6 +356,8 @@ namespace SymphonyFramework.Tests
             internal int DisposeCount { get; private set; }
             internal object LastDisposedInstance { get; private set; }
             internal bool ThrowOnAttach { get; set; }
+            internal object DeadInstance { get; set; }
+            internal Action OnDispose { get; set; }
             internal string OperationLog { get; private set; } = string.Empty;
 
             /// <inheritdoc />
@@ -286,8 +384,13 @@ namespace SymphonyFramework.Tests
                 DisposeCount++;
                 OperationLog += "Dispose,";
                 LastDisposedInstance = instance;
+                OnDispose?.Invoke();
                 return true;
             }
+
+            /// <inheritdoc />
+            public bool IsAlive(object instance) =>
+                instance != null && !ReferenceEquals(instance, DeadInstance);
         }
 
         private sealed class ServiceA { }

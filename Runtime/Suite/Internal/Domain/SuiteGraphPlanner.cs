@@ -29,8 +29,9 @@ namespace SymphonyFramework.SuiteModule
             List<SuitePlanError> errors = new();
             HashSet<string> validNodeIds = new(StringComparer.Ordinal);
             HashSet<string> duplicateNodeIds = new(StringComparer.Ordinal);
-            foreach (string nodeId in nodeIds)
+            for (int index = 0; index < nodeIds.Count; index++)
             {
+                string nodeId = nodeIds[index];
                 if (!validNodeIds.Add(nodeId)) { duplicateNodeIds.Add(nodeId); }
             }
 
@@ -40,10 +41,15 @@ namespace SymphonyFramework.SuiteModule
                 duplicateNodeIds);
 
             // 自己依存と欠落参照を報告し、それらを除いた辺だけを循環検出へ渡す。
-            List<SuiteEdge> validEdges = new();
+            List<SuiteEdge> validEdges = new(edges.Count);
+            HashSet<SuiteEdge> knownEdges = new();
             HashSet<string> missingNodeIds = new(StringComparer.Ordinal);
-            foreach (SuiteEdge edge in edges)
+            for (int index = 0; index < edges.Count; index++)
             {
+                // 同じ依存の重複は意味を変えないため、最初の1件だけを扱う。
+                SuiteEdge edge = edges[index];
+                if (!knownEdges.Add(edge)) { continue; }
+
                 bool isSelfDependency = string.Equals(
                     edge.From,
                     edge.To,
@@ -94,7 +100,7 @@ namespace SymphonyFramework.SuiteModule
             // 異常を1件でも検出した場合は、部分的な実行層を公開せず全エラーを返す。
             return errors.Count > 0
                 ? SuitePlanResult.Failure(errors)
-                : SuitePlanResult.Success(layers);
+                : SuitePlanResult.SuccessFromOwned(layers);
         }
 
         #endregion
@@ -117,9 +123,9 @@ namespace SymphonyFramework.SuiteModule
             if (edges == null) { throw new ArgumentNullException(nameof(edges)); }
 
             // ノード識別子が無いグラフは後続処理で意味を持たないため拒否する。
-            foreach (string nodeId in nodeIds)
+            for (int index = 0; index < nodeIds.Count; index++)
             {
-                if (string.IsNullOrWhiteSpace(nodeId))
+                if (string.IsNullOrWhiteSpace(nodeIds[index]))
                 {
                     throw new ArgumentException(
                         "ノード識別子にnull、空、空白は使用できません。",
@@ -156,8 +162,8 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="cyclicNodeIds"> 入次数が0にならず残ったノード識別子。 </param>
         /// <returns> 依存順に並んだトポロジカル層。 </returns>
         private static List<IReadOnlyList<string>> BuildLayers(
-            IReadOnlyCollection<string> nodeIds,
-            IReadOnlyList<SuiteEdge> edges,
+            HashSet<string> nodeIds,
+            List<SuiteEdge> edges,
             out IReadOnlyList<string> cyclicNodeIds)
         {
             // 全ノードの入次数と後続ノード一覧を初期化する。
@@ -178,6 +184,7 @@ namespace SymphonyFramework.SuiteModule
 
             // 最初に依存を持たないノードを、決定的なOrdinal順で第1層へ置く。
             List<string> currentLayer = new();
+            List<string> nextLayer = new();
             foreach (KeyValuePair<string, int> entry in inDegrees)
             {
                 if (entry.Value == 0) { currentLayer.Add(entry.Key); }
@@ -194,7 +201,7 @@ namespace SymphonyFramework.SuiteModule
                 layers.Add(Array.AsReadOnly(layerSnapshot));
                 assignedNodeCount += currentLayer.Count;
 
-                List<string> nextLayer = new();
+                nextLayer.Clear();
                 foreach (string nodeId in currentLayer)
                 {
                     foreach (string outgoingNodeId in outgoingNodeIds[nodeId])
@@ -205,7 +212,7 @@ namespace SymphonyFramework.SuiteModule
                 }
 
                 nextLayer.Sort(StringComparer.Ordinal);
-                currentLayer = nextLayer;
+                (currentLayer, nextLayer) = (nextLayer, currentLayer);
             }
 
             // 未割り当てノードは循環により入次数が0にならなかった集合として返す。

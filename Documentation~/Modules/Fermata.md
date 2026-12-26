@@ -42,7 +42,7 @@
 | PAUSE-02 | カテゴリーのポーズ | `SetPause<TCategory>` / `IsPaused<TCategory>` | そのカテゴリー（と派生カテゴリー）の対象だけを止める・調べる |
 | PAUSE-03 | 全体のポーズ | `SetPauseAll` / `IsPausedAny` | すべてのカテゴリーを止める・どれか1つでも止まっているか調べる |
 | PAUSE-04 | 変化の購読 | `AddPauseChangedHandler<TCategory>` / `RemovePauseChangedHandler<TCategory>` | カテゴリーの状態が変わったときに`bool`を受け取る。型引数を省くと「どれか1つでもポーズ中か」の変化を受け取る |
-| PAUSE-05 | ポーズに追従する待機 | `WaitForSecondsAsync` / `WaitForSeconds` / `NextFrameAsync` / `WaitUntilAsync` | ポーズ中の時間を数えずに待つ。`WaitUntilAsync`はポーズ中なら条件が成立しても再開しない |
+| PAUSE-05 | ポーズに追従する待機 | `WaitForSecondsAsync` / `WaitForSeconds` / `NextFrameAsync` / `WaitUntilAsync` | ポーズ中の時間を数えずに待つ。`NextFrameAsync`と`WaitUntilAsync`は、ポーズが解除されるまで再開しない |
 | PAUSE-06 | ポーズに追従する遅延処理 | `DestroyAsync` / `InvokeAsync` | ポーズ中を除いた時間の後に破棄・呼び出しする |
 | PAUSE-07 | 状態の照会 | `GetPauseInfo<TCategory>()` / `GetPauseInfo()` | 状態と件数のスナップショット。全体の場合`Info.Category`は`null` |
 | PAUSE-08 | カテゴリーの生成 | `Project Settings > SymphonyFramework > Fermata` | 登録した名前から空のinterfaceを生成する |
@@ -150,7 +150,7 @@ public sealed class Projectile : MonoBehaviour, IEnemyPausable
 | `NextFrameAsync` / `NextFrameAsync<TCategory>` | `CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ解除後に次フレームまで待機 |
 | `WaitForSeconds` / `WaitForSeconds<TCategory>` | `float seconds` | `IEnumerator` | Coroutine向けのポーズ考慮待機（負数で `ArgumentOutOfRangeException`） |
 | `WaitForSecondsAsync` / `WaitForSecondsAsync<TCategory>` | `float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | 非同期でポーズ時間を除外して秒数待機 |
-| `WaitUntilAsync` / `WaitUntilAsync<TCategory>` | `Func<bool> action, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ解除中かつ条件が `true` になるまで待機 |
+| `WaitUntilAsync` / `WaitUntilAsync<TCategory>` | `Func<bool> action, CancellationToken token = default` | `UnityEngine.Awaitable` | 条件が `true` になるまで待ち、その時点でポーズ中なら解除まで待機 |
 | `DestroyAsync` / `DestroyAsync<TCategory>` | `GameObject obj, float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ時間を除いて待機後に破棄 |
 | `InvokeAsync` / `InvokeAsync<TCategory>` | `Action action, float seconds, CancellationToken token = default` | `UnityEngine.Awaitable` | ポーズ時間を除いて待機後に実行 |
 
@@ -170,7 +170,10 @@ public sealed class Projectile : MonoBehaviour, IEnemyPausable
 | `SetPause<T>`へ具象クラスを渡した | `ArgumentException`を投げる | カテゴリーのinterfaceを渡す |
 | ポーズ中に対象を登録した | さかのぼって`Pause()`を呼ばない。解除時に`Resume()`だけが届く | 登録時に`IsPaused<T>()`を見て、自分で止める |
 | 同じ値を再設定した | 通知しない | 再設定を通知の起点にしない |
-| 購読者が例外を投げた | 握り潰さず、状態を設定した側へ伝える | 購読側で処理する |
+| 購読者（`AddPauseChangedHandler`）が例外を投げた | 残りの購読者へ通知してから、状態を設定した側へ伝える | 購読側で処理する |
+| `Pause()`／`Resume()`が例外を投げた | Consoleへ例外を出し、残りの対象への通知を続ける。状態を設定した側へは伝えない | Consoleの例外から対象を直す |
+| 解除せずに対象のGameObjectを破棄した | 次の通知で登録から外す。開発環境では警告を出す | 無効化時に`Unregister`を呼ぶ |
+| `Pause()`などの通知の中でポーズ状態を変えた | 状態はその場で変わる。通知は、進行中の分を全対象へ届け終えてから順に出す | 対応は不要 |
 | 解除後も呼ばれ続ける | 登録が残っている | `GetPauseInfo<T>()`の購読件数で解除し忘れを探す |
 
 ## 守ること

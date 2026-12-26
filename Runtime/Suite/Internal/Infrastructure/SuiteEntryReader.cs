@@ -10,7 +10,7 @@ namespace SymphonyFramework.SuiteModule
     ///     <see cref="SuiteAsset" /> ではなくエントリ一覧を受け取るため、
     ///     Unityアセットを作らずに単体テストできる。
     /// </remarks>
-    internal static class SuiteEntryReader
+    internal sealed class SuiteEntryReader : ISuiteEntryReader
     {
         #region 外部向けAPI
 
@@ -23,7 +23,7 @@ namespace SymphonyFramework.SuiteModule
         /// <returns> 実行層を作れた場合はtrue。 </returns>
         /// <exception cref="ArgumentNullException"> entriesがnullの場合。 </exception>
         /// <exception cref="ArgumentException"> entriesが空の場合。 </exception>
-        internal static bool TryCreateLayers(
+        public bool TryCreateLayers(
             IReadOnlyList<SuiteEntry> entries,
             out IReadOnlyList<IReadOnlyList<string>> layers,
             out IReadOnlyList<string> errorDescriptions)
@@ -53,12 +53,15 @@ namespace SymphonyFramework.SuiteModule
 
             // 依存名が空の要素も辺にできないため、同じく除いて報告する。
             List<SuiteEdge> edges = new();
-            foreach (SuiteEntry entry in entries)
+            for (int index = 0; index < entries.Count; index++)
             {
+                SuiteEntry entry = entries[index];
                 if (entry == null || string.IsNullOrWhiteSpace(entry.SceneName)) { continue; }
 
-                foreach (string dependency in entry.DependsOn)
+                IReadOnlyList<string> dependencies = entry.DependsOn;
+                for (int dependencyIndex = 0; dependencyIndex < dependencies.Count; dependencyIndex++)
                 {
+                    string dependency = dependencies[dependencyIndex];
                     if (string.IsNullOrWhiteSpace(dependency))
                     {
                         descriptions.Add($"シーン {entry.SceneName} の依存に空の要素があります。");
@@ -103,14 +106,15 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
         /// <returns> シーン名から優先度への対応。 </returns>
         /// <exception cref="ArgumentNullException"> entriesがnullの場合。 </exception>
-        internal static IReadOnlyDictionary<string, int> ReadPriorities(
+        public IReadOnlyDictionary<string, int> ReadPriorities(
             IReadOnlyList<SuiteEntry> entries)
         {
             if (entries == null) { throw new ArgumentNullException(nameof(entries)); }
 
             Dictionary<string, int> priorities = new(StringComparer.Ordinal);
-            foreach (SuiteEntry entry in entries)
+            for (int index = 0; index < entries.Count; index++)
             {
+                SuiteEntry entry = entries[index];
                 if (entry == null || string.IsNullOrWhiteSpace(entry.SceneName)) { continue; }
 
                 // 重複エントリは検証で弾かれるため、ここでは先に現れた値を採用する。
@@ -129,14 +133,15 @@ namespace SymphonyFramework.SuiteModule
         /// <param name="entries"> ブロックが持つエントリ一覧。 </param>
         /// <returns> 残す対象のシーン名。 </returns>
         /// <exception cref="ArgumentNullException"> entriesがnullの場合。 </exception>
-        internal static IReadOnlyCollection<string> ReadPersistentSceneNames(
+        public IReadOnlyCollection<string> ReadPersistentSceneNames(
             IReadOnlyList<SuiteEntry> entries)
         {
             if (entries == null) { throw new ArgumentNullException(nameof(entries)); }
 
             HashSet<string> sceneNames = new(StringComparer.Ordinal);
-            foreach (SuiteEntry entry in entries)
+            for (int index = 0; index < entries.Count; index++)
             {
+                SuiteEntry entry = entries[index];
                 if (entry == null || string.IsNullOrWhiteSpace(entry.SceneName)) { continue; }
                 if (entry.IsPersistent) { sceneNames.Add(entry.SceneName); }
             }

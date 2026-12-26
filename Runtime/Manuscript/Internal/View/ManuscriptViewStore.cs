@@ -16,12 +16,17 @@ namespace SymphonyFramework.ManuscriptModule
         ///     問い合わせ先と操作先を指定して生成する。
         /// </summary>
         /// <param name="query"> 表示に必要な状態の問い合わせ先。 </param>
-        /// <param name="service"> Save Data操作の委譲先。 </param>
-        internal ManuscriptViewStore(ManuscriptQuery query, ManuscriptService service)
+        /// <param name="service"> キャッシュを扱う操作の委譲先。 </param>
+        /// <param name="detachedService"> キャッシュを経由しない操作の委譲先。 </param>
+        internal ManuscriptViewStore(
+            ManuscriptQuery query,
+            ManuscriptService service,
+            DetachedContentService detachedService)
         {
-            // 問い合わせと操作のどちらが欠けてもViewの窓口として成立しないため、生成時に拒否する。
+            // 問い合わせと操作のどれが欠けてもViewの窓口として成立しないため、生成時に拒否する。
             _query = query ?? throw new ArgumentNullException(nameof(query));
             _service = service ?? throw new ArgumentNullException(nameof(service));
+            _detachedService = detachedService ?? throw new ArgumentNullException(nameof(detachedService));
         }
 
         /// <summary> 現在選択されているローダーの型名。 </summary>
@@ -90,7 +95,7 @@ namespace SymphonyFramework.ManuscriptModule
             Type dataType,
             Content target,
             CancellationToken token = default) =>
-            _service.LoadDetachedAsync(dataType, target, token);
+            _detachedService.LoadAsync(dataType, target, token);
 
         /// <summary>
         ///     Registryを経由せず指定インスタンスを保存先へ書き込む。
@@ -103,7 +108,7 @@ namespace SymphonyFramework.ManuscriptModule
             Type dataType,
             Content source,
             CancellationToken token = default) =>
-            _service.SaveDetachedAsync(dataType, source, token);
+            _detachedService.SaveAsync(dataType, source, token);
 
         /// <summary>
         ///     Registryを経由せず指定型の永続化データを削除する。
@@ -112,7 +117,7 @@ namespace SymphonyFramework.ManuscriptModule
         /// <param name="token"> 処理を中断するためのトークン。 </param>
         /// <returns> 削除の完了を表すTask。 </returns>
         internal Task DeleteDetachedAsync(Type dataType, CancellationToken token = default) =>
-            _service.DeleteDetachedAsync(dataType, token);
+            _detachedService.DeleteAsync(dataType, token);
 
         #endregion
 
@@ -120,6 +125,7 @@ namespace SymphonyFramework.ManuscriptModule
 
         private readonly ManuscriptQuery _query;
         private readonly ManuscriptService _service;
+        private readonly DetachedContentService _detachedService;
 
         /// <summary>
         ///     Queryの現在スナップショットから指定型のエントリを取得する。

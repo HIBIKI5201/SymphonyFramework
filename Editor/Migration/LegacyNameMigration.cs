@@ -87,7 +87,7 @@ namespace SymphonyFramework.Editor
         private const string MENU_NAME = "Migrate 6.x Names";
 
         /// <summary> メニュー項目のパス。 </summary>
-        private const string MENU_PATH = Constant.TOOL_MENU_PATH + MENU_NAME;
+        private const string MENU_PATH = EditorConstant.TOOL_MENU_PATH + MENU_NAME;
 
         /// <summary> 起動時に知らせたかを1セッションの間だけ覚えるキー。 </summary>
         private const string NOTIFIED_SESSION_KEY = "SymphonyFramework.LegacyNameMigration.Notified";

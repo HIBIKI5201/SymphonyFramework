@@ -138,7 +138,7 @@ namespace SymphonyFramework.Tests
         [Test]
         public void AllPages_HaveGeneratedHtmlInPackage()
         {
-            string frameworkRoot = Constant.GetFrameworkAbsolutePath();
+            string frameworkRoot = EditorConstant.GetFrameworkAbsolutePath();
 
             foreach (DocumentPageEnum page in
                      Enum.GetValues(typeof(DocumentPageEnum)))

@@ -111,7 +111,7 @@ Frameworkの各サブシステムの状態を1つのウィンドウで確認す�
 | --- | --- | --- | --- |
 | ランタイム | Fermata | ポーズ状態の確認と切り替え | `Project Settings > SymphonyFramework > Fermata` |
 | ランタイム | Partitura | 登録済みインスタンスの一覧と登録状態 | `Project Settings > SymphonyFramework`（ログ設定） |
-| ランタイム | Attacca | ロード済みシーンと進行中のロード | `SceneLoadConfig` アセット |
+| ランタイム | Attacca | ロード済みシーン、進行中のロードと切り替え | `SceneLoadConfig` アセット |
 | ランタイム | Manuscript | 全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し | `Project Settings > SymphonyFramework > Manuscript` |
 | ランタイム | Sonority | 登録済みのオーディオグループと現在の音量（dB） | `AudioConfig` アセット |
 | ランタイム | Debug HUD | 初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide | `Project Settings > SymphonyFramework`（Shortcut） |
@@ -179,7 +179,7 @@ Framework全体の個人設定とプロジェクト共有設定です。
 | Features | 有効なRuntimeモジュールの一覧と、セットアップを開くボタン |
 | Asset Protection Mode | Framework配下のアセット移動に対する保護の強さ。`Enabled` / `Warning` / `Disabled` |
 | Partitura Logs | 登録、取得、破棄のEditorログを開発者ごとに切り替える |
-| Debug HUD Shortcut | EditorとDevelopment BuildでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
+| Debug HUD Shortcut | Editor、Development Build、`SymphonyDebug`を定義したビルドでHUD表示を切り替えるInput Action。既定は`Shift + D + P` |
 
 **保存先**:
 

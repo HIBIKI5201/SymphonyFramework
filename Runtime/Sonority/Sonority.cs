@@ -32,8 +32,8 @@ namespace SymphonyFramework.SonorityModule
             SonorityService service = EnsureInitialized();
             ValidateName(name);
 
-            // AudioMixerへ渡すdB値へ変換できる0から1の割合だけを受け付ける。
-            if (value < 0 || 1 < value)
+            // 音量へ変換できる0から1の割合だけを受け付ける。比較が常にfalseになるNaNも拒否する。
+            if (!(value >= 0 && value <= 1))
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
@@ -51,6 +51,7 @@ namespace SymphonyFramework.SonorityModule
         /// <returns> 対応するAudioSource。 </returns>
         /// <exception cref="ArgumentException"> nameがnullまたは空、またはConfigに無いグループ名の場合。 </exception>
         /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotSupportedException"> <see cref="SetOutput"/>で出力先を差し替えている場合。 </exception>
         /// <remarks> グループが無いかもしれない場合は <see cref="TryGetSource" /> を使う。 </remarks>
         public static AudioSource GetSource(string name)
         {
@@ -58,7 +59,7 @@ namespace SymphonyFramework.SonorityModule
             ValidateName(name);
 
             // 必須取得のため、未登録をnullで返さず呼び出し側へ設定漏れとして知らせる。
-            AudioSource source = service.GetAudioSource(name);
+            AudioSource source = GetSourceProvider(service).GetSource(name);
             if (source == null)
             {
                 throw new ArgumentException(
@@ -74,16 +75,107 @@ namespace SymphonyFramework.SonorityModule
         /// </summary>
         /// <param name="name"> Configに登録されたオーディオグループ名。 </param>
         /// <param name="source"> 取得できたAudioSource。取得できない場合はnull。 </param>
-        /// <returns> 取得できた場合はtrue。nameがnullまたは空、Configに無いグループ名の場合はfalse。 </returns>
+        /// <returns> 取得できた場合はtrue。nameがnullまたは空、Configに無いグループ名、出力先を差し替えている場合はfalse。 </returns>
         /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
         public static bool TryGetSource(string name, out AudioSource source)
         {
             SonorityService service = EnsureInitialized();
 
             // 入力欄の途中の値などを渡しても落ちないよう、取得できない名前はfalseで返す。
-            source = string.IsNullOrEmpty(name) ? null : service.GetAudioSource(name);
+            source = !string.IsNullOrEmpty(name) && service.Output is ISourceProvider provider
+                ? provider.GetSource(name)
+                : null;
             return source != null;
         }
+
+        /// <summary>
+        ///     キーで指定した音を鳴らす。
+        /// </summary>
+        /// <param name="groupName"> 出力先のオーディオグループ名。 </param>
+        /// <param name="key"> 音を表すキー。標準の出力先では<see cref="RegisterClip"/>で登録したもの。 </param>
+        /// <returns> 始めた再生を表すハンドル。 </returns>
+        /// <exception cref="ArgumentException"> 名前がnullまたは空、またはグループかキーを解決できない場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <remarks> 音量などを指定する場合や、鳴らせないことがある場合は<see cref="TryPlay"/>を使う。 </remarks>
+        public static SoundHandle Play(string groupName, string key)
+        {
+            // 必ず鳴る前提の呼び出しなので、鳴らせない場合は設定漏れとして知らせる。
+            if (TryPlay(new SoundRequest(groupName, key), out SoundHandle handle)) { return handle; }
+
+            throw new ArgumentException($"グループ {groupName} でキー {key} の音を鳴らせません。登録を確認してください。");
+        }
+
+        /// <summary>
+        ///     指定した音を鳴らすことを試みる。
+        /// </summary>
+        /// <param name="request"> 再生の指定。 </param>
+        /// <param name="handle"> 始めた再生を表すハンドル。始められなかった場合は無効なハンドル。 </param>
+        /// <returns> 再生を始めた場合はtrue。 </returns>
+        /// <exception cref="ArgumentException"> グループ名とキーを持たない指定の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        public static bool TryPlay(SoundRequest request, out SoundHandle handle) =>
+            EnsureInitialized().TryPlay(request, out handle);
+
+        /// <summary>
+        ///     再生を止める。
+        /// </summary>
+        /// <param name="handle"> 止める再生。無効か、終わった再生の場合は何もしない。 </param>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        public static void Stop(SoundHandle handle) => EnsureInitialized().Stop(handle);
+
+        /// <summary>
+        ///     再生中か確認する。
+        /// </summary>
+        /// <param name="handle"> 確認する再生。 </param>
+        /// <returns> 再生中の場合はtrue。 </returns>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        public static bool IsPlaying(SoundHandle handle) => EnsureInitialized().IsPlaying(handle);
+
+        /// <summary>
+        ///     標準の出力先で、キーに対応するAudioClipを登録する。
+        /// </summary>
+        /// <param name="key"> 音を表すキー。登録済みの場合は置き換える。 </param>
+        /// <param name="clip"> 鳴らすAudioClip。 </param>
+        /// <exception cref="ArgumentException"> キーがnullまたは空の場合。 </exception>
+        /// <exception cref="ArgumentNullException"> clipがnullの場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotSupportedException"> <see cref="SetOutput"/>で出力先を差し替えている場合。 </exception>
+        public static void RegisterClip(string key, AudioClip clip)
+        {
+            SonorityService service = EnsureInitialized();
+            if (string.IsNullOrEmpty(key)) { throw new ArgumentException("音のキーを指定してください。", nameof(key)); }
+
+            if (!clip) { throw new ArgumentNullException(nameof(clip)); }
+
+            GetSourceProvider(service).RegisterClip(key, clip);
+        }
+
+        /// <summary>
+        ///     標準の出力先で、キーに対応するAudioClipの登録を解除する。
+        /// </summary>
+        /// <param name="key"> 音を表すキー。 </param>
+        /// <returns> 登録を解除した場合はtrue。再生中の音は止めない。 </returns>
+        /// <exception cref="ArgumentException"> キーがnullまたは空の場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <exception cref="NotSupportedException"> <see cref="SetOutput"/>で出力先を差し替えている場合。 </exception>
+        public static bool UnregisterClip(string key)
+        {
+            SonorityService service = EnsureInitialized();
+            if (string.IsNullOrEmpty(key)) { throw new ArgumentException("音のキーを指定してください。", nameof(key)); }
+
+            return GetSourceProvider(service).UnregisterClip(key);
+        }
+
+        /// <summary>
+        ///     音を鳴らす仕組みを差し替える。
+        /// </summary>
+        /// <param name="output"> 新しい出力先。Sonorityの終了時に解放される。 </param>
+        /// <exception cref="ArgumentNullException"> outputがnullの場合。 </exception>
+        /// <exception cref="NotInitializedException"> Sonorityが未初期化の場合。 </exception>
+        /// <remarks>
+        ///     前の出力先は解放され、再生中の音は止まる。Play Modeへ入るたびに標準の出力先へ戻る。
+        /// </remarks>
+        public static void SetOutput(IAudioOutputPort output) => EnsureInitialized().ReplaceOutput(output);
 
         #endregion
 
@@ -98,6 +190,20 @@ namespace SymphonyFramework.SonorityModule
         private static SonorityService EnsureInitialized()
         {
             return _service ?? throw new NotInitializedException(typeof(Sonority));
+        }
+
+        /// <summary>
+        ///     UnityのAudioSourceとAudioClipを扱える出力先を取得する。
+        /// </summary>
+        /// <param name="service"> 出力先を持つService。 </param>
+        /// <returns> 標準の出力先。 </returns>
+        /// <exception cref="NotSupportedException"> 出力先を差し替えている場合。 </exception>
+        private static ISourceProvider GetSourceProvider(SonorityService service)
+        {
+            // 差し替えた出力先がAudioSourceを使うとは限らないため、設定漏れと区別して知らせる。
+            return service.Output as ISourceProvider
+                ?? throw new NotSupportedException(
+                    $"[{nameof(Sonority)}] 差し替えた出力先では、AudioSourceとAudioClipを直接扱うAPIを使えません。");
         }
 
         /// <summary>
@@ -127,10 +233,10 @@ namespace SymphonyFramework.SonorityModule
             ResetRuntimeState();
 
             // AudioMixer設定、グループ状態、Unityオブジェクトの寿命を各内部層へ分離して結合する。
-            _service = new SonorityService(
+            _service = new SonorityService(new UnityAudioOutput(
                 config,
                 new GroupRegistry(),
-                new SourceHost(systemObjectFactory));
+                new SourceHost(systemObjectFactory)));
         }
 
         /// <summary>

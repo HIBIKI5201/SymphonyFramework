@@ -135,6 +135,41 @@ namespace SymphonyFramework.Tests
                 Is.EquivalentTo(new[] { "Persistent", "Title" }));
         }
 
+        /// <summary> 追加のロード中に中断されたら、残っているSceneを整理しない。 </summary>
+        [Test]
+        public async Task InitializeAfterSceneLoad_CanceledDuringExtraLoad_KeepsLoadedScene()
+        {
+            var registry = new LoadRegistry();
+            var loader = new FakeSceneLoader();
+            var service = new LoadService(registry, loader);
+            using CancellationTokenSource source = new();
+
+            await service.LoadScene(new Movimento("InGame"));
+
+            bool isCanceled = false;
+            try
+            {
+                await service.InitializeAfterSceneLoad(
+                    true,
+                    new[] { "Title" },
+                    null,
+                    null,
+                    () =>
+                    {
+                        source.Cancel();
+                        return Task.FromResult(true);
+                    },
+                    source.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                isCanceled = true;
+            }
+
+            Assert.That(isCanceled, Is.True);
+            Assert.That(loader.Operations, Has.No.Member("Unload:InGame"));
+        }
+
         /// <summary> 初期Sceneのロードに失敗した場合はSceneを整理しない。 </summary>
         [Test]
         public async Task InitializeAfterSceneLoad_InitializeSceneLoadFails_KeepsLoadedScene()
@@ -306,6 +341,7 @@ namespace SymphonyFramework.Tests
             /// <inheritdoc />
             public Task<bool> LoadSceneAsync(
                 string sceneName,
+                bool isDormant,
                 IProgress<float> progress,
                 CancellationToken token)
             {
@@ -357,10 +393,25 @@ namespace SymphonyFramework.Tests
             }
 
             /// <inheritdoc />
-            public Task InitializeRootObjectsAsync(string sceneName)
+            public Task InitializeRootObjectsAsync(string sceneName, CancellationToken token)
             {
                 return Task.CompletedTask;
             }
+
+            /// <inheritdoc />
+            public void SleepScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public void WakeScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public Task WaitForAutoRegistrationAsync() => Task.CompletedTask;
+
+            /// <inheritdoc />
+            public void CreateBridgeScene() { }
+
+            /// <inheritdoc />
+            public Task RemoveBridgeSceneAsync() => Task.CompletedTask;
         }
 
         /// <summary> observerを同じ呼び出しスタックで実行するテスト用進捗通知。 </summary>

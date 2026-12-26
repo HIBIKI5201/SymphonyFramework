@@ -1,6 +1,6 @@
 {
   "name": "symphonyframework",
-  "version": "7.10.2",
+  "version": "7.11.1",
   "displayName": "Symphony Framework",
   "description": "シーン遷移、サービス共有、セーブ、オーディオ、ポーズを同じ使い方で扱えるようにまとめたUnity向けフレームワークです。最初のシーンより前に自動で初期化されるため、Bootstrapシーンやマネージャープレハブを用意せずに、必要な機能から使い始められます。",
   "unity": "6000.0",
@@ -33,7 +33,7 @@
     },
     {
       "displayName": "Attacca Sample",
-      "description": "Attacca を使用した追加ロード、優先度によるActive Scene切り替え、ロード完了待機のサンプルが含まれています。",
+      "description": "Attacca を使用した追加ロード、優先度によるActive Scene切り替え、ロード完了待機、順序を選べるシーンの切り替えのサンプルが含まれています。",
       "path": "Samples~/Runtime/AttaccaSample"
     },
     {

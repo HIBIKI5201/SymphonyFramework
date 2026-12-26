@@ -21,6 +21,25 @@ namespace SymphonyFramework.SuiteModule
         }
 
         /// <summary>
+        ///     読み取り対象のRegistryと、変更の通知元を指定してQueryを生成する。
+        /// </summary>
+        /// <param name="registry"> 読み取り対象の追跡状態。 </param>
+        /// <param name="service"> 追跡状態の変更を通知するService。 </param>
+        /// <exception cref="ArgumentNullException"> いずれかの引数がnullの場合。 </exception>
+        internal SuiteQuery(SuiteRegistry registry, SuiteService service)
+            : this(registry)
+        {
+            _service = service ?? throw new ArgumentNullException(nameof(service));
+        }
+
+        /// <summary> 読み取り結果が変わり得るときに発行する。通知元を持たないQueryでは発行しない。 </summary>
+        internal event Action OnStateChanged
+        {
+            add { if (_service != null) { _service.OnStateChanged += value; } }
+            remove { if (_service != null) { _service.OnStateChanged -= value; } }
+        }
+
+        /// <summary>
         ///     指定したブロックのスナップショットを取得する。
         /// </summary>
         /// <param name="suiteName"> 取得するブロック名。 </param>
@@ -85,6 +104,7 @@ namespace SymphonyFramework.SuiteModule
         #region 内部処理
 
         private readonly SuiteRegistry _registry;
+        private readonly SuiteService _service;
 
         /// <summary>
         ///     追跡中のブロック名をOrdinal順で取得する。

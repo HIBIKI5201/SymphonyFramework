@@ -1,52 +1,65 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using SymphonyFramework.Core;
+using Logger = SymphonyFramework.Debugger.Logger;
 
 namespace SymphonyFramework.AttaccaModule
 {
     /// <summary>
-    ///     Scene Loadの状態変更を表示用ReactivePropertyへ変換する。
+    ///     シーンの追跡状態を、表示用の一覧として公開する。
     /// </summary>
     internal sealed class LoadViewModel : IDisposable
     {
         #region 外部向けAPI
 
         /// <summary>
-        ///     Queryと状態変更元Serviceを指定してViewModelを生成する。
+        ///     表示用の値を作るQueryを指定して生成する。
         /// </summary>
-        /// <param name="query"> 表示用Dtoを生成するQuery。 </param>
-        /// <param name="service"> 状態変更eventを発行するService。 </param>
-        internal LoadViewModel(
-            LoadQuery query,
-            LoadService service)
+        /// <param name="query"> 表示用Dtoを生成し、変更を通知するQuery。 </param>
+        /// <exception cref="ArgumentNullException"> queryがnullの場合。 </exception>
+        internal LoadViewModel(LoadQuery query)
         {
-            // 読み取り元と変更通知元を同じ生存期間へ固定する。
             _query = query ?? throw new ArgumentNullException(nameof(query));
-            _service = service ?? throw new ArgumentNullException(nameof(service));
-
-            // 初期スナップショットを保持してから、以後の状態変更を購読する。
-            _scenes = new ReactiveProperty<IReadOnlyList<LoadDto>>(
-                _query.GetDtos(),
-                new SceneLoadDtoListComparer());
-            _service.OnStateChanged += StateChangedHandler;
         }
 
-        /// <summary> 追跡中Sceneの表示用更新値一覧。 </summary>
-        internal IReadOnlyReactiveProperty<IReadOnlyList<LoadDto>> Scenes => _scenes;
+        /// <summary> 追跡中のシーンの表示用更新値一覧。 </summary>
+        internal IReadOnlyList<LoadDto> Scenes => _onScenesChanged != null ? _latest : _query.GetDtos();
+
+        /// <summary> 一覧の内容が変わったときに発行する。購読した時点では発行しない。 </summary>
+        /// <remarks> 購読者がいる間だけQueryの通知を受け取り、一覧を組み立てる。 </remarks>
+        internal event Action<IReadOnlyList<LoadDto>> OnScenesChanged
+        {
+            add
+            {
+                if (_isDisposed || value == null) { return; }
+
+                if (_onScenesChanged == null)
+                {
+                    _latest = _query.GetDtos();
+                    _query.OnStateChanged += StateChangedHandler;
+                }
+
+                _onScenesChanged += value;
+            }
+            remove
+            {
+                if (_onScenesChanged == null) { return; }
+
+                _onScenesChanged -= value;
+                if (_onScenesChanged == null) { StopObserving(); }
+            }
+        }
 
         /// <summary>
-        ///     Service eventの購読とReactivePropertyを破棄する。
+        ///     Queryの購読と、このViewModelの購読者を解放する。
         /// </summary>
         public void Dispose()
         {
-            // 破棄済みの場合は、購読解除とReactivePropertyの破棄を重複させない。
             if (_isDisposed) { return; }
 
-            // 再入を拒否してから、登録時と逆順に所有する購読と表示状態を解放する。
             _isDisposed = true;
-            _service.OnStateChanged -= StateChangedHandler;
-            _scenes.Dispose();
+            _onScenesChanged = null;
+            StopObserving();
         }
 
         #endregion
@@ -54,76 +67,62 @@ namespace SymphonyFramework.AttaccaModule
         #region 内部処理
 
         private readonly LoadQuery _query;
-        private readonly LoadService _service;
-        private readonly ReactiveProperty<IReadOnlyList<LoadDto>> _scenes;
 
+        private Action<IReadOnlyList<LoadDto>> _onScenesChanged;
+        private IReadOnlyList<LoadDto> _latest;
         private bool _isDisposed;
 
         /// <summary>
-        ///     Serviceの状態変更を最新Dto一覧へ反映する。
+        ///     Queryの購読をやめ、保持している一覧を手放す。
         /// </summary>
-        private void StateChangedHandler()
+        private void StopObserving()
         {
-            // Entityを直接公開せず、Queryが固定した不変スナップショットだけを表示へ渡す。
-            _scenes.SetValue(_query.GetDtos());
+            _query.OnStateChanged -= StateChangedHandler;
+            _latest = null;
         }
 
         /// <summary>
-        ///     Scene Load Dto一覧を内容で比較する。
+        ///     内容が変わった場合だけ、最新の一覧を購読者へ伝える。
         /// </summary>
-        private sealed class SceneLoadDtoListComparer : IEqualityComparer<IReadOnlyList<LoadDto>>
+        private void StateChangedHandler()
         {
-            #region 外部向けAPI
+            IReadOnlyList<LoadDto> current = _query.GetDtos();
+            if (HasSameContent(_latest, current)) { return; }
 
-            /// <summary>
-            ///     2つのDto一覧が同じ順序と値を持つか判定する。
-            /// </summary>
-            /// <param name="left"> 左辺の一覧。 </param>
-            /// <param name="right"> 右辺の一覧。 </param>
-            /// <returns> 内容が同じ場合はtrue。 </returns>
-            public bool Equals(
-                IReadOnlyList<LoadDto> left,
-                IReadOnlyList<LoadDto> right)
+            _latest = current;
+
+            // 1件の購読者の失敗で、残りの購読者とシーン処理を止めない。
+            foreach (Delegate subscriber in _onScenesChanged.GetInvocationList())
             {
-                // 同じ参照なら、要素を走査せず同値と判断できる。
-                if (ReferenceEquals(left, right)) { return true; }
-
-                // 片方だけがnullか要素数が異なる一覧は同値にならない。
-                if (left == null || right == null || left.Count != right.Count) { return false; }
-
-                // 並び順も表示順の契約に含まれるため、同じ位置のDtoを比較する。
-                for (int i = 0; i < left.Count; i++)
+                try
                 {
-                    if (!left[i].Equals(right[i])) { return false; }
+                    ((Action<IReadOnlyList<LoadDto>>)subscriber).Invoke(current);
                 }
-
-                return true;
-            }
-
-            /// <summary>
-            ///     Dto一覧の内容に基づくハッシュコードを返す。
-            /// </summary>
-            /// <param name="sceneDtos"> ハッシュ化する一覧。 </param>
-            /// <returns> ハッシュコード。 </returns>
-            public int GetHashCode(IReadOnlyList<LoadDto> sceneDtos)
-            {
-                // nullは内容を持たない一覧として固定値を返す。
-                if (sceneDtos == null) { return 0; }
-
-                unchecked
+                catch (Exception exception)
                 {
-                    // Equalsと同じ順序で全Dtoを合成する。
-                    int hashCode = 17;
-                    for (int i = 0; i < sceneDtos.Count; i++)
-                    {
-                        hashCode = (hashCode * 31) ^ sceneDtos[i].GetHashCode();
-                    }
-
-                    return hashCode;
+                    Logger.LogException(exception);
                 }
             }
+        }
 
-            #endregion
+        /// <summary>
+        ///     2つの一覧が同じ順序と値を持つか判定する。
+        /// </summary>
+        /// <param name="left"> 左辺の一覧。 </param>
+        /// <param name="right"> 右辺の一覧。 </param>
+        /// <returns> 内容が同じ場合はtrue。 </returns>
+        private static bool HasSameContent(
+            IReadOnlyList<LoadDto> left,
+            IReadOnlyList<LoadDto> right)
+        {
+            if (left.Count != right.Count) { return false; }
+
+            for (int i = 0; i < left.Count; i++)
+            {
+                if (!left[i].Equals(right[i])) { return false; }
+            }
+
+            return true;
         }
 
         #endregion

@@ -1,5 +1,63 @@
 ﻿# Changelog
 
+## [7.11.1] - 2026-12-25
+シーンロード、ポーズ、サービス登録、Tweenなどで、並行処理や例外の後に状態が崩れる問題をまとめて直しました。
+
+### Fix
+
+- **`NextFrameAsync` と `WaitUntilAsync` が、ポーズ中に1フレームしか余分に待たない問題を直しました。** 解除されるまで待ちます。1フレームの遅れだけを前提にしたループは、ポーズ中に進まなくなります。
+- **ポーズの通知が、例外や破棄済みの対象で途切れる問題を直しました。** 残りの対象へも届きます。`Pause()` / `Resume()` の例外は `SetPause` の呼び出し元へ伝わらず、Consoleへ出ます。通知の中で状態を変えても、変更した順に届きます。
+- **同じシーンを並行してロードしたときの重複と、キャンセルや失敗の後に `Unloading` のまま残る問題を直しました。** `IInitializeAsync.IsDone` は成功だけを表します。
+- `LoadSceneMode.Single` が、新しいシーンの初期化より前に前のシーンを消す問題と、Suiteが保持するシーンを消す問題を直しました。失敗したら前のシーンへ戻ります。
+- **`Component` の自動登録が、ビルドしたプレイヤーで動かない問題を直しました。**
+- Partituraの待機処理の1つが例外を投げると残りの待機が戻らない問題と、破棄済みのUnity Objectが残って同じ型を登録できなくなる問題を直しました。
+- **`curve` を指定した `Tween` に開始値が足されない問題を直しました。** 10→20の補間が0→10になっていました。ずれを利用側で補正していた場合は、補正を外してください。`Quaternion` と `curve` も併用できます。
+- `AudioConfig` のグループ名が重複しているとき、使われないAudioSourceが作られる問題を直しました。警告を出して最初の設定を使います。
+- 起動時のシーンロードの例外が記録されない問題と、モジュールの解放が1つ失敗すると残りを解放しない問題を直しました。
+- `Utility.VisualElement` がAddressablesのUXMLを解放しない問題を直しました。そのUXMLだけが参照していたUSSや画像も、アンロードされる場合があります。
+
+## [7.11.0] - 2026-12-25
+シーンの切り替えを1つの操作にしました。セーブの破損の検出、キーによる音の再生、コンストラクタ注入の診断も加えています。
+
+### Add
+
+- **`Attacca.CrossLoadAsync` を追加しました。** シーンAからBへの切り替えを1回の呼び出しで行います。`LoadAsync` と `UnloadAsync` を並べる書き方では、両方のシーンが同じ型を `Partitura` へ登録していると、切り替えの後にどちらも登録されていない状態になっていました。`CrossLoadAsync` は、前のシーンを止めてから次のシーンを動かすため、登録が正しく入れ替わります。
+- **切り替えの順序を `CrossLoadOrderEnum` で選べます。** `LoadFirst`（既定。用意ができてから替える）、`UnloadFirst`（2つを同時にメモリへ載せない）、`Parallel`（同時に進める）、`Overlap`（しばらく両方を動かす）の4つです。`LoadFirst` と `Overlap` は、次のシーンのロードや初期化に失敗しても、前のシーンがそのまま続きます。
+- 前後の対象と順序をまとめて持つ `Stretto` を追加しました。フーガで、主題が終わる前に次の声部が入る手法の名前です。前後には `Movimento` と `SuiteAsset` をどの組み合わせでも渡せます。シーン名2つでも呼べます。
+- **`SuiteAsset` 同士の切り替えでは、両方にあるシーンを落とさず、差分だけを入れ替えます。** `UnloadFirst` のように先に消す順序でも、共通のシーンは残ります。次のSuiteは依存の段階順に起こして初期化します。
+- **切り替えを段階に分ける `PrepareCrossLoadAsync` / `EnterCrossLoadAsync` / `CompleteCrossLoadAsync` / `CancelCrossLoadAsync` を追加しました。** 次のシーンを裏で用意しておき、ボタンや暗転に合わせて替えられます。途中で取り消すと、前のシーンがそのまま続きます。使える順序は `LoadFirst` と `Overlap` です。
+- 進行中の切り替えの段階、進捗、前後のシーン名を返す `Attacca.TryGetStrettoInfo` を追加しました。Symphony Administrator の Attacca パネルにも同じ内容を表示します。
+- Attacca Sample に、順序を選んで切り替えるボタンと、段階ごとに進めるボタンを追加しました。
+- 切り替えの間は、対象のシーンへの `LoadAsync` / `UnloadAsync` / `RegisterLoadedScene` と、`LoadSceneMode.Single` のロードを、警告を出して `false` で断ります。`CrossLoadAsync` を使わない場合の動きは変わりません。
+- **`Manuscript.LoadWithResultAsync` を追加しました。** 結果を `LoadStatusEnum`（`Loaded` / `CreatedDefault` / `RecoveredFromBackup` / `Corrupted`）で返すため、保存値が壊れていたことと、控えから復元したことを区別できます。
+- ファイルへ保存する `FileLoaderStrategy` と、JsonUtility / Newtonsoft.Json の同梱ローダーを追加しました。一時ファイルへ書き終えてから置き換え、前の保存値を `.bak` に残します。
+- **`Sonority.Play` / `TryPlay` / `Stop` / `IsPlaying` を追加しました。** 音をキーで鳴らし、`SoundHandle` で1音ずつ止められます。同時に鳴る音は1グループで最大16音です。標準の出力では `RegisterClip` でキーとAudioClipを対応付けます。
+- 音の出力先を差し替える `IAudioOutputPort` と `Sonority.SetOutput` を追加しました。差し替えた場合、`GetSource` などAudioSourceを直接扱うAPIは使えません。
+- **`Partitura.CreateInstance` へ渡した型が必ず失敗する場合に、コンパイル時に警告します**（`SYMPHONY0001`〜`0004`）。生成できない型、`public` なコンストラクタが無い型、使うコンストラクタが決まらない型、依存の循環が対象です。
+- 中断トークンを受け取る `IInitializeAsync` の `DoInitialize` と `InitializeAsync` を追加しました。
+- `Utility.VisualElement` に、初期化の開始を遅らせるコンストラクタと、`InitializeAsync` / `CreateAsync<T>` を追加しました。
+- `Awaitable.BackgroundThreadActionAsync`、`StringBuilder` へ直接追加する `AppendRichText〜`、Listを使い回す `GetComponentsInChildrenExcludeSelf` / `GetComponentsInParents` を追加しました。
+- Asset Store Tools Packager の出力後に、出力先を開く `Open Export Folder` を表示します。
+- `McpTools.GetPauseJson` が、カテゴリー別の状態を `categories` で返します。
+
+### Change
+
+- **旧名の転送を `SymphonyFramework.Obsolete` アセンブリへ分けました。** 自前の asmdef から `ServiceLocator` などの旧Facadeか `Suite` を使っている場合は、参照へ `SymphonyFramework.Obsolete` を足してください。足さないとコンパイルエラーになります。asmdef を使わないコードと、新しい名前だけを使うコードは変更不要です。旧Facadeを含むコンパイル済みのDLLは再コンパイルが必要です。
+- **シーンの状態は、初期化が終わるまで `Loading` のままです。** `WhenLoaded` とActive Sceneの切り替えも初期化の後になります。`InitializeAsync` の中で自分のシーンのロードを待つと終わりません。初期化に失敗したシーンと、誰も待たなくなったロードのシーンは、自動でアンロードします。
+- `LoadSceneMode.Single` でロードするシーンは、いったん眠ってから起きるため `OnEnable` が2回走ります。ルートに複数ある `IInjectable` と `IInitializeAsync` は、すべてを処理します。
+- **`Manuscript` の読み直しと削除で、キャッシュのインスタンスを新しいものへ差し替えます。** 前のインスタンスは `Dispose()` されます。参照を持ち続けるコードは、戻り値か `Get<T>()` で取り直してください。初回の読み込みだけを使うコードには影響しません。
+- 同じ型への読み込み、保存、削除を1つずつ順番に実行します。読み込みのキャンセルは呼び出しごとに独立します。
+- HUDの実装をリリースビルドに含めません。`Show` / `Hide` / `AddText(Func<string>)` / `RemoveText` をデリゲートへ直接変換するコードはコンパイルエラー（CS1618）になるため、`() => HUD.Show()` と書いてください。`AddText(Func<string>)` の処理は毎フレームではなく0.1秒ごとに呼ばれます。
+- `EditorConstant` はEditorでだけコンパイルします。`ENUM_PATH` / `RESOURCES_EDITOR_PATH` / `UITK_PATH` と `Administrator.UITK_UXML_PATH` へは代入できません。
+- `Partitura.IsRegistered` は、登録したUnity Objectが破棄済みなら `false` を返します。`Register` の中で待機側が投げた例外は、`TargetInvocationException` に包まれません。
+- 管理パネルを開いていない間は、表示用の一覧を作りません。Tweenはフレームごとのボックス化を、HUDは描画時の文字列生成を無くしました。
+
+### Deprecated
+
+- `Constant` のEditor向けメンバーを非推奨にしました。同名の `EditorConstant` のメンバーを使ってください。
+- `EditorConstant.IsPackage(string)` は引数なしの `IsPackage()` へ、`PROJCET_SETTING_FILE_PATH` は `PROJECT_SETTING_FILE_PATH` へ置き換えてください。
+- `Awaitable.BackGroundThreadAction` と `BackGroundThreadActionAsync` は、`BackgroundThreadActionAsync` へ置き換えてください。いずれも8.0.0で削除予定です。
+
 ## [7.10.2] - 2026-12-25
 Package Managerから導入したプロジェクトで、Symphony AdministratorのUXMLが出していた警告を無くしました。
 
@@ -1708,7 +1766,7 @@ Asset Store Tools Packager の設定を `PackagerConfig.json` へ集約しまし
 
 ## [2.5.1] - 2026-07-31
 ### Fix
-- Runtimeコードから `UnityEditor` への参照を除去した。`ServiceLocator` と `ServiceLocateManager` が `EditorPrefs` を、`SymphonyDebugHUD` が `MenuItem` を、`SymphonyVisualElement` が `AssetDatabase` を参照しており、`#if UNITY_EDITOR` で囲まれていてもRuntimeアセンブリがEditor APIに依存していた。設定値とローダーはEditor側のCompositionから注入する形へ変更した。`LoadType.AssetDataBase` を含む公開APIは変更していない。
+- Runtimeコードから `UnityEditor` への参照を除去した。`ServiceLocator` と `ServiceLocateManager` が `EditorPrefs` を、`SymphonyDebugHUD` が `MenuItem` を、`Utility.VisualElement` が `AssetDatabase` を参照しており、`#if UNITY_EDITOR` で囲まれていてもRuntimeアセンブリがEditor APIに依存していた。設定値とローダーはEditor側のCompositionから注入する形へ変更した。`LoadType.AssetDataBase` を含む公開APIは変更していない。
 
 ## [2.5.0] - 2026-07-31
 ### Add

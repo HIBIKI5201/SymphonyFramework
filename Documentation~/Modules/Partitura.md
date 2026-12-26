@@ -24,7 +24,9 @@
 2. **登録方式は2つです。** `LifetimeEnum.Scene`は参照だけを登録し、`LifetimeEnum.Persistent`は`UnityEngine.Component`を永続管理オブジェクトの配下へ移します。
 3. **注入の経路は、生成を誰が握るかで選びます。** 自分で生成するピュアC#の型は`Partitura.CreateInstance<T>()`、Unityがシーン読込時に生成するものは`IInjectable<T...>`、実行時に`Instantiate`したものは`Partitura.Inject(...)`です。
 4. **登録状態はスナップショットで読みます。** `GetRegistrationInfos`と`TryGetRegistrationInfo`が返す`RegistrationInfo`は、取得した時点の値から変わりません。
-4. **注入の処理はコンパイル時に生成します。** `IInjectable<T...>`を実装した型と、`CreateInstance`へ渡した型の処理を、パッケージ同梱のSource Generatorが利用側のアセンブリへ生成します。設定や属性は要りません。生成できない型（`private`の入れ子の型、`IInjectable<T...>`を2種類以上実装した型など）は実行時のリフレクションで処理し、結果は同じです。
+5. **注入の処理はコンパイル時に生成します。** `IInjectable<T...>`を実装した型と、`CreateInstance`へ渡した型の処理を、パッケージ同梱のSource Generatorが利用側のアセンブリへ生成します。設定や属性は要りません。生成できない型（`private`の入れ子の型、`IInjectable<T...>`を2種類以上実装した型など）は実行時のリフレクションで処理し、結果は同じです。
+6. **破棄されたUnity Objectは未登録として扱います。** 登録したまま破棄しても、`IsRegistered`は`false`になり、同じ型を登録し直せます。残った登録は、シーンのアンロード時に取り除きます。
+7. **`CreateInstance`が必ず失敗する型は、コンパイル時に警告します。** 警告の一覧は「コンストラクタ注入の警告」にあります。
 
 ## 使い分け
 
@@ -107,6 +109,19 @@ BattleService service = Partitura.CreateInstance<BattleService>();
 Partitura.Register(service, LifetimeEnum.Scene);
 ```
 
+### コンストラクタ注入の警告
+
+`CreateInstance<T>()`または`CreateInstance(typeof(T))`へ渡した型を調べ、実行しても必ず失敗するものをUnityのConsoleとIDEへ警告します。
+
+| ID | 内容 | 対処 |
+| --- | --- | --- |
+| `SYMPHONY0001` | 抽象型、interface、値型を渡した | 生成できる具象クラスを渡す |
+| `SYMPHONY0002` | `public`なコンストラクタが無い | `public`なコンストラクタを1つ用意する |
+| `SYMPHONY0003` | 引数が最多の`public`コンストラクタが2つ以上ある | `public`なコンストラクタを1つに絞るか、引数の数を変える |
+| `SYMPHONY0004` | コンストラクタの必須の引数をたどると循環する | 一方の依存を`IInjectable<T...>`で後から受け取る |
+
+依存が登録されているかは実行時まで決まらないため、警告の対象にしません。未登録なら、実行時に`NotRegisteredException`が足りない型を示します。
+
 ### シーンのルートComponentへ自動注入する
 
 `IInjectable<T0...T3>`を実装した`MonoBehaviour`がシーンのルートにあると、`Attacca`でのシーンロード完了前に自動で`Inject`が呼ばれます。実行時に`Instantiate`した場合は自分で`Partitura.Inject(...)`を呼びます。
@@ -177,12 +192,14 @@ using PartituraComponent = SymphonyFramework.PartituraModule.Component;
 | 待機をキャンセルした | `OperationCanceledException`を投げる（`TryGetAsync`も同じ） | 呼び出し側で捕捉する |
 | `CreateInstance`の引数を解決できない | 既定値の無い引数が未登録なら`NotRegisteredException`。インスタンスは作らない | 依存を先に登録するか、引数へ既定値を付ける |
 | `CreateInstance`の候補が決まらない | 引数の数が同じ`public`コンストラクタが並ぶと`InvalidOperationException` | `public`なコンストラクタを1つに絞る |
+| `WhenRegistered`などの登録待ちの処理が例外を投げた | 残りの待機もすべて実行してから、`Register`の呼び出し元へ例外を伝える。複数なら`AggregateException`にまとめる。登録は有効なまま残る | 待機側の処理で例外を捕捉する |
 | Play Mode終了後に解除・照会した | `Unregister`、`Destroy`、`IsRegistered`、`TryGet`、`GetRegistrationInfos`、`TryGetRegistrationInfo`は`false`・空一覧を返す | 何もしなくてよい。`OnDestroy`や`OnDisable`で初期化状態を確認する必要は無い |
 | 初期化前に登録・必須取得・待機をした | `Register`系、`Get`、`GetAsync`、`TryGetAsync`、`WhenRegistered`が`NotInitializedException`を投げる | Edit Modeや、Play Mode開始時の初期化より前から呼んでいないか確かめる |
 
 ## 守ること
 
 - 基本形は`OnEnable`で`Register`、`OnDisable`で`Unregister`。`Register`はその場で反映される。
+- Unity Objectではない通常のクラスは、`LifetimeEnum.Scene`で登録してもシーンのアンロードでは解除されない。登録した側で`Unregister`を呼ぶ。
 - `LifetimeEnum.Persistent`は`UnityEngine.Component`を管理オブジェクトの配下へ移すため、シーンローカルなオブジェクトには使わない。
 - 任意の依存は`TryGet<T>`、必須の依存は`Get<T>`を使う。`null`を返す取得は無い。
 - 実行時に`Instantiate`したオブジェクトには`Partitura.Inject(...)`を自分で呼ぶ。`Attacca`が自動で注入するのは、ロードしたシーンのルートにある`IInjectable<T...>`だけである。

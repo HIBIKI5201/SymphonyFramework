@@ -45,7 +45,7 @@ namespace SymphonyFramework.Editor
             // 破棄済みの場合は、同じ購読を重複して解除しない。
             if (_isDisposed) { return; }
 
-            // Windowより長生きするEditor callbackとReactivePropertyの購読をすべて解除する。
+            // Windowより長生きするEditor callbackとViewModelの購読をすべて解除する。
             _isDisposed = true;
             EditorApplication.playModeStateChanged -= PlayModeStateChangedHandler;
             EditorApplication.delayCall -= DelayedBindViewModel;
@@ -58,7 +58,10 @@ namespace SymphonyFramework.Editor
 
         #region 内部処理
 
-        private IDisposable _sceneSubscription;
+        private LoadViewModel _boundViewModel;
+        private StrettoViewModel _boundStrettoViewModel;
+        private StrettoInfo? _strettoInfo;
+        private Label _strettoLabel;
         private List<LoadDto> _sceneItems = new();
         private ListView _sceneList;
         private SuiteWindow _suiteWindow;
@@ -83,6 +86,7 @@ namespace SymphonyFramework.Editor
                     EditorApplication.delayCall -= DelayedBindViewModel;
                     UnbindViewModel();
                     ApplyScenes(Array.Empty<LoadDto>());
+                    ApplyStretto(null);
                     break;
             }
         }
@@ -107,6 +111,9 @@ namespace SymphonyFramework.Editor
 
             // RuntimeのDtoを表示するListViewを生成済みUXMLへ接続する。
             DocumentationGUI.BindOpenButton(container, DocumentPageEnum.Attacca);
+
+            _strettoLabel = container.Q<Label>("stretto-label");
+            ApplyStretto(_strettoInfo);
 
             _sceneList = container.Q<ListView>("scene-list");
             _sceneList.makeItem = () => new Label();
@@ -142,7 +149,7 @@ namespace SymphonyFramework.Editor
         /// </summary>
         private void BindViewModel()
         {
-            // ViewModelはCompositionが所有するため、Windowは既存の購読ハンドルだけを置き換える。
+            // ViewModelはCompositionが所有するため、Windowは購読だけを付け替える。
             UnbindViewModel();
 
             // Window破棄後またはEdit ModeではViewModelへ接続せず、空の一覧を維持する。
@@ -151,6 +158,7 @@ namespace SymphonyFramework.Editor
                 || !Attacca.IsInitialized)
             {
                 ApplyScenes(Array.Empty<LoadDto>());
+                ApplyStretto(null);
                 return;
             }
 
@@ -159,11 +167,18 @@ namespace SymphonyFramework.Editor
             if (viewModel == null)
             {
                 ApplyScenes(Array.Empty<LoadDto>());
+                ApplyStretto(null);
                 return;
             }
 
-            // RuntimeのReactivePropertyはWindowより長生きするため、解除可能な購読ハンドルを保持する。
-            _sceneSubscription = viewModel.Scenes.Subscribe(ApplyScenes);
+            // 購読した時点では通知されないため、購読後に現在値を反映する。
+            _boundViewModel = viewModel;
+            _boundViewModel.OnScenesChanged += ApplyScenes;
+            ApplyScenes(_boundViewModel.Scenes);
+
+            _boundStrettoViewModel = Attacca.CurrentStrettoViewModel;
+            _boundStrettoViewModel.OnStrettoChanged += ApplyStretto;
+            ApplyStretto(_boundStrettoViewModel.Stretto);
         }
 
         /// <summary>
@@ -172,8 +187,33 @@ namespace SymphonyFramework.Editor
         private void UnbindViewModel()
         {
             // 初期化時の購読とDisposeを対にし、古いCompositionへの参照を残さない。
-            _sceneSubscription?.Dispose();
-            _sceneSubscription = null;
+            if (_boundViewModel != null)
+            {
+                _boundViewModel.OnScenesChanged -= ApplyScenes;
+                _boundViewModel = null;
+            }
+
+            if (_boundStrettoViewModel != null)
+            {
+                _boundStrettoViewModel.OnStrettoChanged -= ApplyStretto;
+                _boundStrettoViewModel = null;
+            }
+        }
+
+        /// <summary>
+        ///     進行中のシーンの切り替えを表示へ反映する。
+        /// </summary>
+        /// <param name="info"> 進行中の切り替え。無い場合はnull。 </param>
+        private void ApplyStretto(StrettoInfo? info)
+        {
+            // UXML構築前に通知された場合は、保持だけ行い表示更新を待つ。
+            _strettoInfo = info;
+            if (_strettoLabel == null) { return; }
+
+            _strettoLabel.text = info.HasValue
+                ? $"Stretto : {string.Join(", ", info.Value.FromSceneNames)} → {string.Join(", ", info.Value.ToSceneNames)}\n"
+                    + $"State : {info.Value.State}, Order : {info.Value.Order}, Progress : {info.Value.Progress:P0}"
+                : "Stretto : (none)";
         }
 
         /// <summary>

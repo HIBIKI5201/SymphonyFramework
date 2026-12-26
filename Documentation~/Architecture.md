@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `SymphonyFramework` | Runtime API、Component、設定型、Utility | 参照する |
 | `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（`IPausable` 継承のため `SymphonyFramework` を片方向参照） | 生成物を使う場合だけ参照する |
+| `SymphonyFramework.Obsolete` | 旧名の Facade からの転送だけを持つ。8.0.0 で削除 | 旧名を使っている間だけ参照する |
 | `SymphonyFramework.Core` | RuntimeとEditorが共有する定数と基盤 | 通常は不要 |
 | `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない | Editor用asmdefから必要なときだけ |
 
@@ -28,7 +29,7 @@ SymphonyFramework/
 │  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
 │  ├─ Manuscript/          Manuscript（セーブ）
-│  ├─ Obsolete/            6.x の名前（SymphonyFrameWork.*）からの転送。8.0.0 で削除
+│  ├─ Obsolete/            旧名からの転送（SymphonyFramework.Obsolete アセンブリ）。8.0.0 で削除
 │  ├─ Partitura/           Partitura（Service Locator）
 │  ├─ Sonority/            Sonority（AudioSourceと音量）
 │  ├─ Suite/               Suiteの型と内部実装（操作の入口は Attacca）
@@ -52,7 +53,7 @@ SymphonyFramework/
 | [Attacca](./Modules/Attacca.md) | `Attacca` | `IInitializeAsync` |
 | [Suite](./Modules/Suite.md)（Attaccaの機能） | `Attacca` | `SuiteAsset`（アセットとして作る） |
 | [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `Content`、`LoaderStrategy` |
-| [Sonority](./Modules/Sonority.md) | `Sonority` | なし |
+| [Sonority](./Modules/Sonority.md) | `Sonority` | `IAudioOutputPort`（音を鳴らす仕組みを差し替える場合だけ） |
 | [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable`とその派生カテゴリー |
 
 照会APIが返す`RegistrationInfo`、`LoadInfo`、`SuiteInfo`、`EntryInfo`、`Info`は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。
@@ -79,4 +80,6 @@ Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越�
 3. `IInitializeAsync`を実装したものの`InitializeAsync`を待つ。
 4. 優先度を評価してActive Sceneを決め、ロードを完了する。
 
-2か3で失敗すると`InitializationException`になります。この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。
+2か3で失敗すると`InitializationException`になります。`Attacca.CrossLoadAsync`で切り替えるときは、4のActive Sceneの決定を先に行い、次のシーンを起こしてから2と3へ進みます（`Overlap`は2と3の後に決めます）。`LoadSceneMode.Single`のロードも、Active Sceneの決定を先に行います。
+
+この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。

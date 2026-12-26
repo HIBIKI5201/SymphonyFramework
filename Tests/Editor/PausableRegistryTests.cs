@@ -112,6 +112,43 @@ namespace SymphonyFramework.Tests
             Assert.That(registry.Count, Is.Zero);
         }
 
+        /// <summary> 登録の有無を判定できる。 </summary>
+        [Test]
+        public void Contains_ReflectsRegistration()
+        {
+            PausableRegistry registry = new();
+            TestPausable pausable = new();
+            bool beforeRegister = registry.Contains(pausable);
+            registry.TryRegister(pausable, Gameplay, 0);
+            bool afterRegister = registry.Contains(pausable);
+            registry.TryUnregister(pausable);
+
+            Assert.That(beforeRegister, Is.False);
+            Assert.That(afterRegister, Is.True);
+            Assert.That(registry.Contains(pausable), Is.False);
+        }
+
+        /// <summary> 解除と全消去は、カテゴリー別の件数と一覧にも反映される。 </summary>
+        [Test]
+        public void UnregisterAndClear_UpdateCategoryIndex()
+        {
+            PausableRegistry registry = new();
+            TestPausable first = new();
+            registry.TryRegister(first, GameplayAndUi, 0);
+            registry.TryRegister(new TestPausable(), Gameplay, 0);
+
+            registry.TryUnregister(first);
+            Assert.That(registry.CountIn(typeof(IGameplayCategory)), Is.EqualTo(1));
+            Assert.That(registry.CountIn(typeof(IUiCategory)), Is.Zero);
+            Assert.That(
+                registry.GetAllCategories(),
+                Is.EquivalentTo(new[] { typeof(IGameplayCategory) }));
+
+            registry.Clear();
+            Assert.That(registry.CountIn(typeof(IGameplayCategory)), Is.Zero);
+            Assert.That(registry.GetAllCategories(), Is.Empty);
+        }
+
         /// <summary> 未登録の解除は失敗する。 </summary>
         [Test]
         public void TryUnregister_NotRegistered_ReturnsFalse()
@@ -240,6 +277,7 @@ namespace SymphonyFramework.Tests
             Assert.Throws<ArgumentNullException>(() => registry.ApplyCategoryState(null, true));
             Assert.Throws<ArgumentNullException>(() => registry.GetCategories(null));
             Assert.Throws<ArgumentNullException>(() => registry.CountIn(null));
+            Assert.Throws<ArgumentNullException>(() => registry.Contains(null));
         }
 
         /// <summary> 空のカテゴリー一覧での登録は拒否される。 </summary>

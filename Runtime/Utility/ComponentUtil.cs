@@ -1,4 +1,7 @@
-﻿using UnityEngine;
+﻿using System;
+using System.Collections.Generic;
+
+using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
 namespace SymphonyFramework.Utility
@@ -83,6 +86,57 @@ namespace SymphonyFramework.Utility
 
             // ルートまで対象が無い場合は、未検出をnullで通知する。
             return null;
+        }
+
+        /// <summary>
+        ///     自身を除く子オブジェクトの全てのComponentを、渡されたListへ集める。
+        /// </summary>
+        /// <remarks> Listを使い回すと、呼び出しごとに配列を割り当てない。 </remarks>
+        /// <typeparam name="T"> 検索するComponentの型。 </typeparam>
+        /// <param name="self"> 検索起点から除外するTransform。 </param>
+        /// <param name="results"> 結果の書き込み先。元の内容は消去する。 </param>
+        /// <param name="includeInactive"> 非アクティブな子も検索する場合はtrue。 </param>
+        /// <exception cref="ArgumentNullException"> resultsがnullの場合。 </exception>
+        public static void GetComponentsInChildrenExcludeSelf<T>(
+            this Transform self,
+            List<T> results,
+            bool includeInactive = false)
+            where T : Component
+        {
+            if (results == null) { throw new ArgumentNullException(nameof(results)); }
+
+            self.GetComponentsInChildren(includeInactive, results);
+
+            // Unityは起点を最初に検索するため、先頭に続く起点自身のComponentだけを取り除く。
+            int selfCount = 0;
+            while (selfCount < results.Count && results[selfCount].transform == self) { selfCount++; }
+
+            results.RemoveRange(0, selfCount);
+        }
+
+        /// <summary>
+        ///     自身を除く全ての親のComponentを、近い親から順に渡されたListへ集める。
+        /// </summary>
+        /// <remarks> 非アクティブな親も対象にする。Listを使い回すと、呼び出しごとに配列を割り当てない。 </remarks>
+        /// <typeparam name="T"> 検索するComponentの型。 </typeparam>
+        /// <param name="transform"> 親方向への検索を開始するTransform。 </param>
+        /// <param name="results"> 結果の書き込み先。元の内容は消去する。 </param>
+        /// <exception cref="ArgumentNullException"> resultsがnullの場合。 </exception>
+        public static void GetComponentsInParents<T>(this Transform transform, List<T> results)
+            where T : Component
+        {
+            if (results == null) { throw new ArgumentNullException(nameof(results)); }
+
+            Transform parent = transform.parent;
+
+            // 親が無い場合も、前回の結果を残さない。
+            if (parent == null)
+            {
+                results.Clear();
+                return;
+            }
+
+            parent.GetComponentsInParent(true, results);
         }
 
         #endregion

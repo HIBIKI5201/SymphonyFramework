@@ -48,6 +48,20 @@ namespace SymphonyFramework.ManuscriptModule
         }
 
         /// <summary>
+        ///     読み込みが終わったインスタンスへ差し替え、読み込み済みにする。
+        /// </summary>
+        /// <param name="content"> 読み込んだインスタンス。 </param>
+        /// <returns> 差し替え前のインスタンス。破棄は呼び出し側が行う。 </returns>
+        public Content ReplaceLoaded(Content content)
+        {
+            // 復元が終わったインスタンスだけを公開し、上書き途中の状態を見せない。
+            Content previous = Content;
+            Content = content ?? throw new ArgumentNullException(nameof(content));
+            IsLoaded = true;
+            return previous;
+        }
+
+        /// <summary>
         ///     読み込み済み状態を解除する。
         /// </summary>
         /// <remarks> 永続化データを削除するときに使用する。 </remarks>

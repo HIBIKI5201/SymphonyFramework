@@ -37,6 +37,32 @@ namespace SymphonyFramework.Tests
             }
         }
 
+        /// <summary> 出力先を開くボタンは、出力した後にだけ現れる。 </summary>
+        [Test]
+        public void PackageWindow_SetLastExportPath_ShowsRevealButtonOnlyForExistingFolder()
+        {
+            AssetStoreToolsPackagePipeline pipeline = ScriptableObject.CreateInstance<AssetStoreToolsPackagePipeline>();
+            AssetStoreToolsPackageWindow window = ScriptableObject.CreateInstance<AssetStoreToolsPackageWindow>();
+            try
+            {
+                window.SetPipelines(new[] { pipeline });
+                window.BuildGUI();
+                VisualElement root = window.rootVisualElement;
+                Assert.That(root.Q<Button>(AssetStoreToolsPackageWindow.REVEAL_BUTTON_NAME), Is.Null);
+
+                window.SetLastExportPath(Application.dataPath);
+                Assert.That(root.Q<Button>(AssetStoreToolsPackageWindow.REVEAL_BUTTON_NAME), Is.Not.Null);
+
+                window.SetLastExportPath(Application.dataPath + "/__missing__");
+                Assert.That(root.Q<Button>(AssetStoreToolsPackageWindow.REVEAL_BUTTON_NAME), Is.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(window);
+                Object.DestroyImmediate(pipeline);
+            }
+        }
+
         /// <summary> 確認ウィンドウは計画の内容をツリーで表示し、出力ボタンを持つ。 </summary>
         [Test]
         public void ConfirmWindow_BuildGUI_ShowsTreeAndExportButton()

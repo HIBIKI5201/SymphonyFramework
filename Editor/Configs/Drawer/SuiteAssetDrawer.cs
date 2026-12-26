@@ -45,7 +45,7 @@ namespace SymphonyFramework.Editor
                 return;
             }
 
-            if (SuiteEntryReader.TryCreateLayers(
+            if (new SuiteEntryReader().TryCreateLayers(
                     asset.Entries,
                     out IReadOnlyList<IReadOnlyList<string>> layers,
                     out IReadOnlyList<string> errorDescriptions))

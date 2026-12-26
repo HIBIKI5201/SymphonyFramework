@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+using System;
 
 using SymphonyFramework.Config;
 
@@ -92,3 +93,4 @@ namespace SymphonyFramework.Debugger
         #endregion
     }
 }
+#endif

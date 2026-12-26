@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD || SymphonyDebug
+using System;
 
 namespace SymphonyFramework.Debugger
 {
@@ -23,7 +24,7 @@ namespace SymphonyFramework.Debugger
         /// <summary> Debug HUDが初期化済みの場合はtrue。 </summary>
         internal bool IsInitialized { get; }
 
-        /// <summary> EditorまたはDevelopment Buildで利用可能な場合はtrue。 </summary>
+        /// <summary> 開発環境で利用可能な場合はtrue。 </summary>
         internal bool IsAvailable { get; }
 
         /// <summary> HUDが表示中の場合はtrue。 </summary>
@@ -64,3 +65,4 @@ namespace SymphonyFramework.Debugger
         #endregion
     }
 }
+#endif

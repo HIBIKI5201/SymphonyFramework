@@ -37,7 +37,7 @@ namespace SymphonyFramework.Editor
         #region 内部処理
 
         private const string MENU_PATH =
-            Constant.TOOL_MENU_PATH + nameof(HUD) + "/";
+            EditorConstant.TOOL_MENU_PATH + nameof(HUD) + "/";
 
         #endregion
     }

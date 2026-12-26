@@ -14,7 +14,7 @@ namespace SymphonyFramework.Tests
     /// <summary> SceneLoadViewModelの初期値、通知抑制、購読解除を検証する。 </summary>
     public sealed class SceneLoadViewModelTests
     {
-        /// <summary> 生成時にQueryの現在値をReactivePropertyへ反映する。 </summary>
+        /// <summary> 生成時にQueryの現在値を一覧として公開する。 </summary>
         [Test]
         public void Constructor_TrackedScene_ExposesInitialDtos()
         {
@@ -22,10 +22,9 @@ namespace SymphonyFramework.Tests
             registry.RegisterLoaded(new Movimento("Game", 4));
             var service = new LoadService(registry, new FakeSceneLoader());
             using var viewModel = new LoadViewModel(
-                new LoadQuery(registry),
-                service);
+                new LoadQuery(registry, service));
 
-            IReadOnlyList<LoadDto> sceneDtos = viewModel.Scenes.Value;
+            IReadOnlyList<LoadDto> sceneDtos = viewModel.Scenes;
 
             Assert.That(sceneDtos, Has.Count.EqualTo(1));
             Assert.That(sceneDtos[0].SceneName, Is.EqualTo("Game"));
@@ -40,12 +39,9 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
             using var viewModel = new LoadViewModel(
-                new LoadQuery(registry),
-                service);
+                new LoadQuery(registry, service));
             IReadOnlyList<LoadDto> notified = null;
-            using IDisposable subscription = viewModel.Scenes.Subscribe(
-                sceneDtos => notified = sceneDtos,
-                notifyCurrent: false);
+            viewModel.OnScenesChanged += sceneDtos => notified = sceneDtos;
             loader.AddLoadedScene("Game");
 
             service.TryRegisterLoadedScene(new Movimento("Game", 6));
@@ -64,12 +60,9 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
             using var viewModel = new LoadViewModel(
-                new LoadQuery(registry),
-                service);
+                new LoadQuery(registry, service));
             int notificationCount = 0;
-            using IDisposable subscription = viewModel.Scenes.Subscribe(
-                _ => notificationCount++,
-                notifyCurrent: false);
+            viewModel.OnScenesChanged += _ => notificationCount++;
             loader.AddLoadedScene("Game");
             var request = new Movimento("Game", 2);
 
@@ -77,6 +70,26 @@ namespace SymphonyFramework.Tests
             service.TryRegisterLoadedScene(request);
 
             Assert.That(notificationCount, Is.EqualTo(1));
+        }
+
+        /// <summary> 購読者がいない間に変わった状態も、読み取った時点の値で返す。 </summary>
+        [Test]
+        public void Scenes_AfterLastUnsubscribe_ReturnsCurrentState()
+        {
+            var registry = new LoadRegistry();
+            var loader = new FakeSceneLoader();
+            var service = new LoadService(registry, loader);
+            using var viewModel = new LoadViewModel(new LoadQuery(registry, service));
+            int notificationCount = 0;
+            Action<IReadOnlyList<LoadDto>> handler = _ => notificationCount++;
+            viewModel.OnScenesChanged += handler;
+            viewModel.OnScenesChanged -= handler;
+            loader.AddLoadedScene("Game");
+
+            service.TryRegisterLoadedScene(new Movimento("Game"));
+
+            Assert.That(notificationCount, Is.Zero);
+            Assert.That(viewModel.Scenes, Has.Count.EqualTo(1));
         }
 
         /// <summary> Dispose後はService eventから切り離される。 </summary>
@@ -87,12 +100,9 @@ namespace SymphonyFramework.Tests
             var loader = new FakeSceneLoader();
             var service = new LoadService(registry, loader);
             var viewModel = new LoadViewModel(
-                new LoadQuery(registry),
-                service);
+                new LoadQuery(registry, service));
             int notificationCount = 0;
-            viewModel.Scenes.Subscribe(
-                _ => notificationCount++,
-                notifyCurrent: false);
+            viewModel.OnScenesChanged += _ => notificationCount++;
             viewModel.Dispose();
             loader.AddLoadedScene("Game");
 
@@ -146,6 +156,7 @@ namespace SymphonyFramework.Tests
             /// <inheritdoc />
             public Task<bool> LoadSceneAsync(
                 string sceneName,
+                bool isDormant,
                 IProgress<float> progress,
                 CancellationToken token)
             {
@@ -168,10 +179,25 @@ namespace SymphonyFramework.Tests
             }
 
             /// <inheritdoc />
-            public Task InitializeRootObjectsAsync(string sceneName)
+            public Task InitializeRootObjectsAsync(string sceneName, CancellationToken token)
             {
                 return Task.CompletedTask;
             }
+
+            /// <inheritdoc />
+            public void SleepScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public void WakeScene(string sceneName) { }
+
+            /// <inheritdoc />
+            public Task WaitForAutoRegistrationAsync() => Task.CompletedTask;
+
+            /// <inheritdoc />
+            public void CreateBridgeScene() { }
+
+            /// <inheritdoc />
+            public Task RemoveBridgeSceneAsync() => Task.CompletedTask;
         }
     }
 }
