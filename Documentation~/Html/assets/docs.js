@@ -38,7 +38,7 @@
     onDone();
   }
 
-  // 1. Code copy buttons
+  // 1. Code copy, heading anchor copy, and comparison tabs
   document.addEventListener("click", function (event) {
     var btn = event.target.closest(".code-copy-btn");
     if (btn) {
@@ -65,10 +65,51 @@
       copyText(base + hash, function () {
         showToast("セクションリンクをコピーしました");
       });
+      return;
+    }
+
+    var tabBtn = event.target.closest(".doc-tab-btn");
+    if (tabBtn) {
+      var tabsRoot = tabBtn.closest(".doc-tabs");
+      if (!tabsRoot) { return; }
+      var targetIdx = tabBtn.getAttribute("data-tab-index");
+      var buttons = tabsRoot.querySelectorAll(".doc-tab-btn");
+      var panels = tabsRoot.querySelectorAll(".doc-tab-panel");
+      for (var i = 0; i < buttons.length; i++) {
+        var active = buttons[i].getAttribute("data-tab-index") === targetIdx;
+        buttons[i].classList.toggle("is-active", active);
+        buttons[i].setAttribute("aria-selected", active ? "true" : "false");
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].hidden = panels[j].getAttribute("data-tab-index") !== targetIdx;
+      }
+      return;
     }
   });
 
-  // 2. Close header dropdowns on outside click
+  // 2. Mobile left sidebar drawer
+  var sidebar = document.getElementById("doc-sidebar");
+  var sidebarToggle = document.getElementById("sidebar-toggle-btn");
+  var sidebarBackdrop = document.getElementById("sidebar-backdrop");
+
+  function setSidebarOpen(open) {
+    if (!sidebar) { return; }
+    sidebar.classList.toggle("is-open", open);
+    if (sidebarBackdrop) { sidebarBackdrop.classList.toggle("is-open", open); }
+    if (sidebarToggle) { sidebarToggle.setAttribute("aria-expanded", open ? "true" : "false"); }
+  }
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener("click", function () {
+      var isOpen = sidebar && sidebar.classList.contains("is-open");
+      setSidebarOpen(!isOpen);
+    });
+  }
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener("click", function () { setSidebarOpen(false); });
+  }
+
+  // 3. Close header dropdowns on outside click
   document.addEventListener("click", function (event) {
     var openMenus = document.querySelectorAll(".nav-dropdown[open]");
     for (var i = 0; i < openMenus.length; i++) {
@@ -78,7 +119,7 @@
     }
   });
 
-  // 3. Offline file:// fallback for embedded YouTube iframes
+  // 4. Offline file:// fallback for embedded YouTube iframes
   if (window.location.protocol === "file:") {
     var frames = document.querySelectorAll(".video-embed-frame[data-youtube-id]");
     for (var f = 0; f < frames.length; f++) {
@@ -98,7 +139,7 @@
     }
   }
 
-  // 4. TOC active heading highlight
+  // 5. TOC active heading highlight
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".doc-toc a[href^='#']"));
   if (tocLinks.length > 0) {
     var targets = tocLinks.map(function (link) {
@@ -126,7 +167,7 @@
     updateActiveToc();
   }
 
-  // 5. Offline full-text search modal (Ctrl+K / Cmd+K / '/')
+  // 6. Offline full-text search modal (Ctrl+K / Cmd+K / '/')
   var modal = document.getElementById("search-modal");
   var input = document.getElementById("search-input");
   var resultsEl = document.getElementById("search-results");
@@ -192,7 +233,7 @@
     if (!query) {
       currentMatches = [];
       resultsEl.innerHTML =
-        '<div class="search-empty">型名・メソッド名・機能ID・エラー名・キーワードを入力してください（例: <code>LoadAsync</code>, <code>NotRegisteredException</code>, <code>Lobby</code>）。</div>';
+        '<div class="search-empty">型名・メソッド名・機能ID・エラー名・キーワードを入力してください（例: <code>LoadAsync</code>, <code>Movimento</code>, <code>NotRegisteredException</code>）。</div>';
       return;
     }
 
@@ -327,8 +368,9 @@
       }
       return;
     }
-    if (event.key === "Escape" && modal && !modal.hidden) {
-      closeSearch();
+    if (event.key === "Escape") {
+      if (modal && !modal.hidden) { closeSearch(); }
+      setSidebarOpen(false);
     }
   });
 })();

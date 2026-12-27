@@ -1,102 +1,82 @@
 # Symphony Framework
 
-Symphony Frameworkは、Unityゲームで何度も作ることになる「シーン遷移」「サービス共有」「セーブ」「オーディオ」「ポーズ」を、同じ使い方で扱えるようにまとめたフレームワークです。
+Symphony Framework は、Unity ゲームで何度も作ることになる「サービス共有・シーン遷移・複数シーン束ね・セーブ・オーディオ・ポーズ・デバッグ」を、一貫した API で扱えるようにまとめたフレームワークです。
 
-最初のシーンより前に自動で初期化されるため、専用のBootstrapシーンやManagerプレハブを用意せず、必要な機能から使い始められます。
+最初のシーンより前に自動で初期化されるため、専用の Bootstrap シーンや Manager プレハブを用意せず、必要な機能から使い始められます。
 
-- 対応Unity: **Unity 6（6000.0）以降**
+- **対応 Unity**: Unity 6（6000.0）以降
 - 現在のバージョン: **7.11.2**（6.x から上げる場合は [移行ガイド](./Migration7.md)）
-- ライセンス: **MIT**
+- **ライセンス**: MIT
 
-## Symphony Frameworkでできること
+:::cards
+- [15 分で動かすクイックスタート](./QuickStart.md) — UPM 導入からサービス共有・シーン遷移・BGM 再生・HUD 確認まで 0→1 で完走
+- [2D アクションサンプル解説](./SamplesGuide.md) — 全 Runtime モジュール統合サンプル（5 シーン構成）の構造を解剖
+- [全体像・音楽用語マップ](./GlossaryAndArchitecture.md) — Partitura / Attacca / Suite / Stretto 等の対応表と全体連携図
+- [逆引き実践レシピ集](./Recipes.md) — フェード遷移・ポーズ連携・セーブ暗号化など複数モジュール横断パターン
+:::
 
-| やりたいこと | 使う機能 |
-| --- | --- |
-| シーンを跨いでサービスやComponentを共有したい | [Partitura](./Modules/Partitura.md) |
-| シーンを非同期で読み込み、切り替えの順序、進捗、Active Sceneを管理したい | [Attacca](./Modules/Attacca.md) |
-| 複数のシーンを依存順にまとめて読み込みたい | [Suite](./Modules/Suite.md) |
-| データ型ごとに保存・読み込み・削除したい | [Manuscript](./Modules/Manuscript.md) |
-| AudioMixerGroupごとの再生元と音量をまとめたい | [Sonority](./Modules/Sonority.md) |
-| ゲーム全体を止め、待機やTweenもポーズへ追従させたい | [Fermata](./Modules/Fermata.md) |
-| 実行中の状態、FPS、ログ、処理時間を確認したい | [Debug](./Modules/Debug.md) |
-| Scene、Tag、Layer等をenum化し、Inspector入力を安全にしたい | [Editor機能](./EditorTools.md) |
+> [!TIP]
+> ヘッダー右上の **検索（`Ctrl+K` / `⌘+K` / `/`）** から、型名・メソッド名・機能 ID・例外名・日本語キーワードで全ページをオフライン検索できます。
 
-すべてを導入時に設定する必要はありません。使いたい機能のモジュール文書とサンプルから始められます。
+## 全体像とモジュール連携
 
-## まず試す
+各モジュールは独立して使えますが、次のように組み合わせることで「ロード完了＝依存注入と初期化完了＝すぐ遊べる状態」を保証できます。用語の意味と詳細なシーケンスは [全体像・音楽用語マップ](./GlossaryAndArchitecture.md) にまとめています。
 
-1. Package Managerからパッケージを導入します。
-2. Unityのコンパイル完了を待ちます。必要な設定アセットとenumが自動生成されます。
-3. Package Managerの`Samples`から、試したい機能のサンプルをインポートします。
-4. サンプルシーンを開いてPlayします。
+```mermaid
+flowchart LR
+  Boot["Orchestrator (自動初期化)"] --> Core["Partitura (共有・DI)"]
+  Boot --> Scene["Attacca + Suite (シーン管理)"]
+  Boot --> Save["Manuscript (セーブ)"]
+  Boot --> Audio["Sonority (オーディオ)"]
+  Boot --> Pause["Fermata (ポーズ)"]
+  Boot --> Dbg["Debug (HUD / Logger / StopWatch)"]
+  Scene -->|"ロード時に自動注入"| Core
+  Scene -->|"完了前に待機"| Init["IInitializeAsync"]
+```
 
-Attacca SampleとSuite Sampleは対象シーンをBuild Settingsへ追加、Sonority SampleはAudioMixerの設定が必要です。各サンプルの説明は[サンプル](#サンプル)にあります。
+## インストールと初期設定
 
-## インストール
+### 1. Unity Package Manager から導入する
 
-### Unity Package Managerから導入する
-
-Unityで`Window > Package Manager`を開き、`+ > Install package from git URL...`へ次のURLを入力します。
+Unity で `Window > Package Manager` を開き、`+ > Install package from git URL...` へ次の URL を入力します。
 
 ```text
 https://github.com/HIBIKI5201/SymphonyFramework.git
 ```
 
-`Packages/manifest.json`へ直接追加する場合:
+`Packages/manifest.json` へ直接追加する場合は、バージョン固定（`#v7.11.2`）も指定できます。
 
 ```json
 {
   "dependencies": {
-    "symphonyframework": "https://github.com/HIBIKI5201/SymphonyFramework.git"
+    "symphonyframework": "https://github.com/HIBIKI5201/SymphonyFramework.git#v7.11.2"
   }
 }
 ```
 
-#### バージョンを固定する
+### 2. Setup ウィンドウで使う機能を有効にする
 
-URLの末尾へ`#v<バージョン>`を付けると、そのバージョンに固定できます。Package Managerへ入力するURLでも、`Packages/manifest.json`でも同じです。
+> [!IMPORTANT]
+> **新しく導入したプロジェクトでは、全ての機能が無効の状態で始まります。** 導入後のコンパイルが終わると `Symphony Framework Setup` ウィンドウが開くので、使う機能を ON にして `適用して閉じる` を押してください。選ばなかった機能は初期化されず、呼び出すと `NotInitializedException` になります。後から `Window > SymphonyFramework > Setup` で変更できます。
 
-```json
-{
-  "dependencies": {
-    "symphonyframework": "https://github.com/HIBIKI5201/SymphonyFramework.git#v7.10.1"
-  }
-}
-```
+7.0.0 以前から使っているプロジェクトを更新した場合は、全ての機能が有効のまま移行し、ウィンドウは開きません。
 
-- 指定できるバージョンは[タグの一覧](https://github.com/HIBIKI5201/SymphonyFramework/tags)で確認できます。
-- `#`以降を省くと、`main`ブランチの内容が入ります。タグは`main`へのリリース前に`develop`へ入った時点で付くため、一覧の最新版が`main`より新しいことがあります。
-- 更新するときは、`#`以降を新しいバージョンへ書き換えます。
-
-### Assetsとして導入する
-
-ソースを直接配置する場合は、フレームワークのルートを次のパスにします。
-
-```text
-Assets/SymphonyFramework
-```
-
-Editor拡張のパス判定とアセット保護がこの配置を前提とするため、フォルダ名は変更しないでください。
-
-### 依存パッケージ
-
-依存関係は`package.json`に定義され、UPM導入時にUnityが解決します。
+:::details 依存パッケージ・Assets 直接配置・自動生成フォルダ構成
+#### 依存パッケージ（UPM が自動解決）
 
 | パッケージ | バージョン | 用途 |
 | --- | --- | --- |
-| Addressables | `2.9.1` | UI Toolkitアセットの非同期ロード |
-| Input System | `1.18.0` | Debug HUDのShortcut |
-| Newtonsoft Json | `3.2.2` | Save Data、診断、Asset Store ToolsのJSON処理 |
+| Addressables | `2.9.1` | UI Toolkit アセットの非同期ロード |
+| Input System | `1.18.0` | Debug HUD の Shortcut |
+| Newtonsoft Json | `3.2.2` | Save Data、診断、Asset Store Tools の JSON 処理 |
 | Test Framework | `1.6.0` | パッケージ同梱テスト |
-| Audio / IMGUI / JSON Serialize / UIElements modules | `1.0.0` | Frameworkが直接使用するUnity組み込みModule |
+| Audio / IMGUI / JSON Serialize / UIElements modules | `1.0.0` | Framework が直接使用する Unity 組み込み Module |
 
-## 初期設定
+#### Assets として直接配置する場合
 
-**新しく導入したプロジェクトでは、全ての機能が無効の状態で始まります。** 導入後のコンパイルが終わると `Symphony Framework Setup` ウィンドウが開くので、使う機能をONにして `適用して閉じる` を押してください。選ばなかった機能は初期化されず、呼び出すと `NotInitializedException` になります。後から `Window > SymphonyFramework > Setup` でいつでも変更できます。
+ソースを直接配置する場合は、フレームワークのルートを `Assets/SymphonyFramework` にしてください。Editor 拡張のパス判定とアセット保護がこの配置を前提とするため、フォルダ名は変更しないでください。
 
-7.0.0以前から使っているプロジェクトを更新した場合は、全ての機能が有効のまま移行し、ウィンドウは開きません。
-
-導入後のコンパイルで、次の設定アセットとコードが利用プロジェクト側へ生成されます。`Scripts/SymphonyFramework/` の自動生成enumは、セットアップで Auto Enum Generator をONにしたときに作られます。
+#### 導入後に自動生成されるファイル
 
 ```text
 Assets/
@@ -114,118 +94,60 @@ Assets/
    └─ SymphonyFramework.Enum.asmdef
 ```
 
-主な設定場所:
+asmdef を使うゲーム側コードは `SymphonyFramework` を参照してください。自動生成 enum を直接使う場合だけ `SymphonyFramework.Enum` も追加します。旧名（`ServiceLocator` など）を使っている間は `SymphonyFramework.Obsolete` も追加してください。
+:::
 
-- `Window > SymphonyFramework > Setup`: 使う機能の選択
-- `Window > SymphonyFramework > Symphony Administrator`: 各機能の状態確認とenum生成
-- `Project Settings > SymphonyFramework`: Debug HUD Shortcut、アセット保護、Partituraのログ設定
-- `Project Settings > SymphonyFramework > Manuscript`: セーブデータローダーの選択と、Manuscriptパネルで管理する型の選択
-- `SceneLoadConfig.asset`: 再生開始時のシーン初期化
-- `AudioConfig.asset`: AudioMixerとグループ設定
+## モジュール一覧
 
-asmdefを使うゲーム側コードは`SymphonyFramework`を参照してください。自動生成enumを直接使う場合だけ`SymphonyFramework.Enum`も追加します。旧名（`ServiceLocator`など）を使っている間は`SymphonyFramework.Obsolete`も追加してください。
+各モジュール文書には、解決する課題（Before/After）、最小構成クイックスタート、利用フロー図解、実践レシピ、API リファレンス、トラブルシューティングがまとまっています。
 
-## 解説動画とドキュメントの使い分け
+### コアモジュール
 
-Symphony Framework では、**解説動画** と **このドキュメント** で役割を分けています。
+:::cards
+- [Partitura](./Modules/Partitura.md) — シーン跨ぎのサービス登録・取得・`IInjectable` 自動注入・コンストラクタ注入
+- [Attacca](./Modules/Attacca.md) — `Movimento` / `Stretto` による非同期ロード、順序付き切替、`IInitializeAsync` 待機
+- [Suite](./Modules/Suite.md) — `SuiteAsset` の `Depends On` 依存順ロードと共有シーン保持カウント
+- [Manuscript](./Modules/Manuscript.md) — 型単位のセーブデータキャッシュ、破損復旧、`LoaderStrategy` 差し替え
+- [Sonority](./Modules/Sonority.md) — AudioMixerGroup ごとの音源管理、キー再生、0〜1 比率の音量制御
+- [Fermata](./Modules/Fermata.md) — カテゴリー別ポーズ、`IPausable` 通知、ポーズ追従待機
+- [Debug](./Modules/Debug.md) — Development HUD、`Logger` ファイル出力、`StopWatch`、`McpTools`
+:::
 
-| 媒体 | 向いている用途 | 主に扱う内容 |
+### 開発支援・ユーティリティ
+
+:::cards
+- [Utility](./Modules/Utility.md) — `SymphonyTask`、`Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement`
+- [Inspector属性](./Modules/InspectorAttributes.md) — `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]`
+- [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) — Scene / Tag / Layer / Audio Group の自動 enum 生成と予約語エスケープ
+:::
+
+### 配布・構成・ビルド検証
+
+:::cards
+- [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) — 出力パイプライン、リビジョン記録、差分 `.unitypackage` インポート
+- [Project Structure Tools](./Modules/ProjectStructureTools.md) — `FolderGenerator`、`AssemblyGenerator`、`PackageLoader`
+- [Build Validation](./Modules/BuildValidation.md) — UXML/USS 依存とフォント設定の手動・CI・ビルド前検証
+:::
+
+## Editor 機能・サンプル・各種ガイド
+
+| カテゴリ | 文書 | 内容 |
 | --- | --- | --- |
-| **解説動画**（2〜3分/本） | 全体の流れや概念を短時間で掴む | 課題の背景、音楽用語のコンセプト、図解による動作イメージ |
-| **ドキュメント**（このサイト） | 実装中に必要な仕様を10秒で引いて解決する | 使い分け判断表、全公開API・例外仕様、実践レシピ、逆引きトラブルシュート |
+| Editor 横断 | [Editor機能](./EditorTools.md) | 索引、設定アセット置き場、アセット保護、CLI 実行 |
+| Editor 画面 | [Symphony Administrator](./EditorTools.md#symphony-administrator) | 全 Runtime / Editor パネルを一元確認する管理ウィンドウ |
+| Toolbar | [Main Toolbar 拡張](./EditorTools.md#メインツールバー拡張) | 音符アイコンから次回再生時の `Scene Init` を切替（Unity 6000.3+） |
+| サンプル | [2D アクションサンプル解説](./SamplesGuide.md) | `ActionGameSample` と単機能 7 サンプルの導入・解説 |
+| 実践集 | [逆引きレシピ](./Recipes.md) | 複数モジュールを跨ぐゲーム開発パターン集 |
+| 全体設計 | [パッケージ構成・アセンブリ](./Architecture.md) | アセンブリ構成、起動と終了順、シーンロード連携 |
+| 移行 | [6.x から 7.0.0 への移行](./Migration7.md) | 名前空間・型の対応、自動移行、破壊的変更 |
+| 廃止予定 | [非推奨 API と削除予定](./Deprecations.md) | `[Obsolete]` を付けた API と移行先 |
+| 履歴 | [変更履歴](../CHANGELOG.md) | バージョンごとの追加・変更・修正 |
+| AI 連携 | [API 索引](./AgentUsage.md) / [検証手順](./AgentVerification.md) | AI エージェント向けの入口索引と Play Mode 検証手順（常時ルールは [AGENTS.md](../AGENTS.md)） |
 
-ヘッダー右上の **検索（`Ctrl+K`）** から、型名・メソッド名・機能ID・例外名・日本語キーワードで全ページをオフライン検索できます。
+## ブラウザ版と正本について
 
-## 機能ごとの使い方
-
-| モジュール | 内容 |
-| --- | --- |
-| [Partitura](./Modules/Partitura.md) | 登録、取得、注入、Partitura パネル、ログ設定 |
-| [Attacca](./Modules/Attacca.md) | 非同期ロード、進捗、初期化、Attacca パネル |
-| [Suite](./Modules/Suite.md) | 複数シーンの依存定義、依存順ロード、単体ロードとの共存 |
-| [Manuscript](./Modules/Manuscript.md) | 保存、ローダー、Manuscript設定、Manuscript パネル |
-| [Sonority](./Modules/Sonority.md) | AudioSource取得、音量制御、AudioConfig |
-| [Fermata](./Modules/Fermata.md) | ポーズ、通知、ポーズ対応待機、Fermata パネル |
-| [Debug](./Modules/Debug.md) | `HUD`、`Logger`、`StopWatch`、ログのファイル出力 |
-| [Utility](./Modules/Utility.md) | `SymphonyTask`、`Awaitable`、`Tween`、`StringUtil`、`ComponentUtil`、`VisualElement` |
-| [Inspector属性](./Modules/InspectorAttributes.md) | `[ReadOnly]`、`[DisplayText]`、`[TagSelector]`、`[SceneNameSelector]`、`[SubclassSelector]` |
-
-各モジュールの文書に、目的と範囲、使い分け、機能一覧、実践レシピ、APIリファレンス、うまくいかないとき、守ること、対応するEditor機能、確かめ方がまとまっています。利用者が使うための情報だけを載せ、フレームワーク内部のクラス構成は載せません。
-
-## Editor・デバッグ支援
-
-索引、設定ファイルの置き場、アセット保護、Editorの初期化は[Editor機能](./EditorTools.md)にあります。
-
-| 機能 | 内容 |
-| --- | --- |
-| [Main Toolbar](./EditorTools.md#メインツールバー拡張) | 音符アイコン付き`Symphony Framework > Scene Init`から次回再生時の初期シーン処理を切り替える（Unity 6000.3以降） |
-| [Symphony Administrator](./EditorTools.md#symphony-administrator) | Partitura、Attacca（Suiteを含む）、Manuscript、Fermata、Debug HUD、Auto Enum Generatorの状態確認 |
-| [AutoEnumGenerator](./Modules/AutoEnumGenerator.md) | Scene、Tag、Layer、Audio Groupのenum生成 |
-| [Asset Store Tools Packager](./Modules/AssetStoreToolsPackager.md) | Asset Store Toolsの出力、差分インポート、出力パイプライン |
-| [Project Structure Tools](./Modules/ProjectStructureTools.md) | FolderGenerator、AssemblyGenerator、PackageLoader |
-| [Build Validation](./Modules/BuildValidation.md) | UXML依存とフォント設定の手動・ビルド前検証。既定ではビルド時の検証は無効 |
-
-Runtimeモジュールに紐づくEditor機能（Manuscript設定、Partituraのログ設定、`HUD`、`McpTools`、Inspector属性）は、上の[機能ごとの使い方](#機能ごとの使い方)から各モジュール文書を参照してください。
-
-## サンプル
-
-Package Managerから[`Samples~/Runtime`](../Samples~/Runtime)の各サンプルを利用プロジェクトへインポートできます。**インポートするまでプロジェクトには入りません。**
-
-- `PartituraSample`: 登録、同期取得、非同期取得、Persistent登録
-- `ManuscriptSample`: 複数データ型の編集、保存、再ロード、削除
-- `AttaccaSample`: 追加ロード、Active Scene切り替え、アンロード
-- `SuiteSample`: 依存順ロード、ブロック切り替え時の共有シーンの保持、単体ロードとの共存
-- `FermataSample`: カテゴリーごとのポーズ切り替え、`IPausable`、ポーズ対応待機
-- `SonoritySample`: AudioSource取得と音量制御
-- `DebuggerSample`: Logger、HUD、StopWatch
-- `ActionGameSample`: 全てのRuntimeモジュールを組み合わせた2Dアクションゲーム
-
-### Action Game Sample
-
-タイトルから2つのステージを遊び、記録を保存するまでを1本にまとめたサンプルです。機能ごとのサンプルを見た後に、組み合わせ方を確かめるために使います。
-
-1. `Window > SymphonyFramework > Setup`で、全てのRuntimeモジュールを有効にします。
-2. `ActionGameSample`シーンを開いてPlayします。
-3. シーンが未登録の場合は、画面のボタンで登録してから、もう一度Playします。
-
-| 見たいこと | 使うモジュール | ファイル |
-| --- | --- | --- |
-| タイトルから結果までの流れを1つのasyncメソッドで書く | `SymphonyTask` | `ActionGameSample_Controller` |
-| HUDのシーンを残したままステージを切り替える | Attacca（Suite） | `ActionGameSample_Controller`の`EnterStageAsync` |
-| ロードした画面へ状態と音を渡す | Partitura、Attacca | `ActionGameSample_Stage`、`ActionGameSample_Hud`、`ActionGameSample_Title` |
-| 地形が揃うまで画面を明るくしない | Attaccaの`IInitializeAsync` | `ActionGameSample_Stage` |
-| ゲームだけを止め、ポーズ画面は動かす | Fermata | `ActionGameSample_Player`、`ActionGameSample_Enemy` |
-| 最高記録と音量を保存する | Manuscript | `ActionGameSample_SaveData` |
-| AudioMixerのグループで音量を変える | Sonority | `ActionGameSample_Audio` |
-| 実行中の状態とロード時間を見る | Debug | `ActionGameSample_Controller` |
-
-AudioMixerに`BGM`と`SE`のグループが無い場合は、通常のAudioSourceで鳴らします。画像と音は外部の素材を使わずに作ったもので、CC0として自由に使えます。
-
-## ドキュメント
-
-### 全体文書
-
-| 文書 | 内容 |
-| --- | --- |
-| [Editor機能](./EditorTools.md) | Symphony Frameworkが追加するEditor拡張の索引 |
-| [パッケージ構成・クラス図](./Architecture.md) | アセンブリ、公開の入口と拡張点、起動と終了の順序 |
-| [6.x から 7.0.0 への移行](./Migration7.md) | 名前の対応、挙動が変わった点、自動で移行されるもの |
-| [非推奨APIと削除予定](./Deprecations.md) | `[Obsolete]` を付けたAPIと、その移行先 |
-| [変更履歴](../CHANGELOG.md) | バージョンごとの追加・変更・修正 |
-
-### AIエージェント向け
-
-| 文書 | 内容 |
-| --- | --- |
-| [API索引](./AgentUsage.md) | namespaceと入口の型から読むべきモジュール文書を引く |
-| [利用コードの検証手順](./AgentVerification.md) | 利用側プロジェクトで書いたコードの確認手順 |
-
-常時守るルールは、パッケージルートの [AGENTS.md](../AGENTS.md) にあります。
-
-### ブラウザ版と正本について
-
-- 同じ内容をブラウザで読めるHTMLが`Documentation~/Html/`にあります。**Unityから`Window > SymphonyFramework > Documentation`を選ぶとこのページのHTMLがブラウザで開きます。** Project Settingsの各画面にある`ドキュメント`からは、その画面に対応するモジュール文書が開きます。
-- **正本はMarkdownで、HTMLは生成物です。** 内容の修正は`Assets/SymphonyFramework/Documentation~/`のMarkdownへ行い、`python scripts/build_module_docs.py`で再生成してください。
+- 同じ内容をブラウザで読める HTML が `Documentation~/Html/` にあります。**Unity から `Window > SymphonyFramework > Documentation` を選ぶとこのページが開きます。**
+- **正本は Markdown で、HTML は生成物です。** 修正は `Assets/SymphonyFramework/Documentation~/` の Markdown へ行い、`python scripts/build_module_docs.py` で再生成してください。
 - 関連資料: [Symphony Framework Document（Notion）](https://lying-foxglove-81a.notion.site/Symphony-Framework-Document-19b7c2c6cc02806b9b97cb8a97c9f11a?pvs=74) / [開発用リポジトリ（SymphonyWorkspace）](https://github.com/HIBIKI5201/SymphonyWorkspace)
 
 ## コントリビューター
@@ -243,4 +165,4 @@ AudioMixerに`BGM`と`SE`のグループが無い場合は、通常のAudioSourc
 
 Copyright (c) 2026 HIBIKI_5201
 
-このプロジェクトはMIT Licenseで公開されています。詳細は[LICENSE.md](../LICENSE.md)を参照してください。
+このプロジェクトは MIT License で公開されています。詳細は [LICENSE.md](../LICENSE.md) を参照してください。

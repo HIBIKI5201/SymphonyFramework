@@ -10,16 +10,23 @@
   color-scheme: dark;
   --bg: #0d1117;
   --surface: #161b22;
-  --surface-hover: #1c2128;
+  --surface-elevated: #1c222d;
+  --surface-hover: #21262d;
   --fg: #e6edf3;
   --muted: #9198a1;
-  --border: #3d444d;
-  --code-bg: #161b22;
-  --link: #4493f8;
+  --border: #30363d;
+  --border-strong: #3d444d;
+  --code-bg: #11161d;
+  --link: #58a6ff;
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
   --ok: #3fb950;
+  --note: #58a6ff;
+  --tip: #3fb950;
+  --important: #ab7df8;
+  --warning: #d29922;
+  --caution: #f85149;
 }
 * { box-sizing: border-box; }
 body {
@@ -34,20 +41,43 @@ body {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
-  background: rgba(22, 27, 34, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid var(--accent);
+  z-index: 120;
+  background: rgba(13, 17, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(171, 125, 248, 0.25);
 }
 .site-header-inner {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 0.7rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   flex-wrap: wrap;
+}
+.site-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.sidebar-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.sidebar-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
 }
 .site-brand {
   display: inline-flex;
@@ -56,7 +86,7 @@ body {
   color: var(--fg);
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -90,7 +120,7 @@ body {
   border-radius: 6px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
@@ -129,7 +159,7 @@ body {
   overflow-y: auto;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 10px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
@@ -162,8 +192,8 @@ body {
   margin-left: 0.35rem;
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.83rem;
   cursor: pointer;
@@ -177,43 +207,103 @@ body {
 .site-search-btn kbd {
   padding: 0.08rem 0.38rem;
   border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--muted);
   font-family: inherit;
   font-size: 0.72rem;
 }
 .doc-layout {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 5rem;
+  padding: 1.75rem 1.25rem 5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5rem;
-  gap: 2.25rem;
+  grid-template-columns: 16rem minmax(0, 1fr) 14.5rem;
+  gap: 2rem;
   align-items: start;
 }
-.doc-main {
-  min-width: 0;
-  max-width: 58rem;
-}
-.doc-toc {
+.doc-sidebar {
   position: sticky;
-  top: 4.5rem;
-  max-height: calc(100vh - 5.5rem);
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
   overflow-y: auto;
-  padding: 0.9rem 1rem;
+  padding: 0.85rem 0.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+}
+.sidebar-group { margin-bottom: 1rem; }
+.sidebar-group:last-child { margin-bottom: 0; }
+.sidebar-group-title {
+  margin: 0 0 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.sidebar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar-list li { margin: 0.12rem 0; }
+.sidebar-link {
+  display: block;
+  padding: 0.32rem 0.55rem;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  color: #c9d1d9;
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.sidebar-link:hover {
+  background: var(--surface-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+.sidebar-link.is-active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+.sidebar-backdrop.is-open { display: block; }
+.doc-main {
+  min-width: 0;
+  max-width: 54rem;
+  width: 100%;
+  justify-self: center;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.81rem;
   line-height: 1.45;
 }
 .doc-toc-title {
   margin: 0 0 0.55rem;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .doc-toc ul {
@@ -221,8 +311,8 @@ body {
   padding: 0;
   list-style: none;
 }
-.doc-toc li { margin: 0.2rem 0; }
-.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc li { margin: 0.18rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.8rem; }
 .doc-toc a {
   display: block;
   padding: 0.2rem 0.4rem;
@@ -266,10 +356,10 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--muted);
 }
 .doc-breadcrumb a {
@@ -277,28 +367,28 @@ body {
   text-decoration: none;
 }
 .doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-breadcrumb .sep { color: var(--border); }
+.doc-breadcrumb .sep { color: var(--border-strong); }
 .doc-breadcrumb .current { color: var(--fg); font-weight: 600; }
 h1, h2, h3, h4, h5, h6 {
   line-height: 1.35;
-  margin: 2.25rem 0 0.75rem;
+  margin: 2.2rem 0 0.75rem;
   color: var(--fg);
   scroll-margin-top: 4.75rem;
 }
 h1 {
   font-size: 2rem;
   margin-top: 0;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.55rem;
   border-bottom: 2px solid var(--accent);
 }
 h2 {
-  font-size: 1.4rem;
-  padding: 0.15rem 0 0.3rem 0.7rem;
+  font-size: 1.38rem;
+  padding: 0.15rem 0 0.32rem 0.72rem;
   border-left: 3px solid var(--accent);
   border-bottom: 1px solid var(--border);
 }
-h3 { font-size: 1.18rem; }
-h4, h5, h6 { font-size: 1.05rem; }
+h3 { font-size: 1.15rem; color: #f0f6fc; }
+h4, h5, h6 { font-size: 1.03rem; }
 .heading-anchor {
   margin-left: 0.45rem;
   font-size: 0.85em;
@@ -310,9 +400,7 @@ h4, h5, h6 { font-size: 1.05rem; }
 }
 h2:hover .heading-anchor,
 h3:hover .heading-anchor,
-.heading-anchor:focus-visible {
-  opacity: 1;
-}
+.heading-anchor:focus-visible { opacity: 1; }
 .heading-anchor:hover {
   color: var(--accent);
   text-decoration: none;
@@ -327,18 +415,21 @@ li { margin: 0.3rem 0; }
 li > p:first-child { margin-top: 0; }
 li > p:last-child { margin-bottom: 0; }
 hr {
-  margin: 2.5rem 0;
+  margin: 2.25rem 0;
   border: 0;
   border-top: 1px solid var(--border);
 }
 strong { color: #ffffff; }
+em { color: #d2dbe5; font-style: italic; }
+del { color: var(--muted); text-decoration: line-through; }
 code {
-  padding: 0.15em 0.4em;
-  background: var(--code-bg);
-  border: 1px solid rgba(61, 68, 77, 0.75);
+  padding: 0.14em 0.4em;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
-  font-size: 0.88em;
+  font-size: 0.87em;
+  color: #e6edf3;
 }
 .code-block {
   margin: 1rem 0;
@@ -352,8 +443,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.3rem 0.75rem;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0.32rem 0.75rem;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   font-size: 0.75rem;
   color: var(--muted);
@@ -366,8 +457,8 @@ code {
 .code-copy-btn {
   padding: 0.15rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
   color: var(--fg);
   font-size: 0.72rem;
   cursor: pointer;
@@ -387,7 +478,7 @@ code {
   border: 0;
   border-radius: 0;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre {
   margin: 1rem 0;
@@ -397,26 +488,209 @@ pre {
   border-left: 3px solid var(--accent);
   border-radius: 10px;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre code {
   padding: 0;
   background: none;
   border: 0;
   font-size: 0.85rem;
+  color: #e6edf3;
+}
+.tok-kw { color: #ff7b72; }
+.tok-type { color: #ffa657; }
+.tok-fn { color: #d2a8ff; }
+.tok-str { color: #a5d6ff; }
+.tok-num { color: #79c0ff; }
+.tok-cmt { color: #8b949e; font-style: italic; }
+.tok-attr { color: #d2a8ff; }
+.tok-key { color: #7ee787; }
+blockquote {
+  margin: 1rem 0;
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 8px 8px 0;
+  color: #c9d1d9;
+}
+blockquote > p:first-child { margin-top: 0; }
+blockquote > p:last-child { margin-bottom: 0; }
+.callout {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--note);
+  background: var(--surface);
+}
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.callout-body > p:first-child { margin-top: 0; }
+.callout-body > p:last-child { margin-bottom: 0; }
+.callout-note { border-left-color: var(--note); background: rgba(88, 166, 255, 0.08); }
+.callout-note .callout-title { color: var(--note); }
+.callout-tip { border-left-color: var(--tip); background: rgba(63, 185, 80, 0.08); }
+.callout-tip .callout-title { color: var(--tip); }
+.callout-important { border-left-color: var(--important); background: rgba(171, 125, 248, 0.09); }
+.callout-important .callout-title { color: var(--important); }
+.callout-warning { border-left-color: var(--warning); background: rgba(210, 153, 34, 0.09); }
+.callout-warning .callout-title { color: var(--warning); }
+.callout-caution { border-left-color: var(--caution); background: rgba(248, 81, 73, 0.09); }
+.callout-caution .callout-title { color: var(--caution); }
+.doc-figure {
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.doc-figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.doc-figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.inline-img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border-radius: 4px;
 }
 figure.mermaid-diagram {
-  margin: 1rem 0;
+  margin: 1.15rem 0;
   padding: 1rem;
-  /* mermaidの既定テーマは濃い文字色を持つ。ダークテーマでも読めるよう、
-     図の下地だけは常に白へ固定する。 */
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow-x: auto;
   text-align: center;
 }
 figure.mermaid-diagram img { max-width: 100%; height: auto; }
+.doc-details {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-details > summary {
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--fg);
+  background: var(--surface-elevated);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.doc-details > summary::-webkit-details-marker { display: none; }
+.doc-details > summary::before {
+  content: "▸";
+  color: var(--accent);
+  transition: transform 0.15s ease;
+}
+.doc-details[open] > summary::before { transform: rotate(90deg); }
+.doc-details > summary:hover { background: var(--surface-hover); }
+.doc-details-body {
+  padding: 0.85rem 1.05rem;
+  border-top: 1px solid var(--border);
+}
+.doc-details-body > *:first-child { margin-top: 0; }
+.doc-details-body > *:last-child { margin-bottom: 0; }
+.doc-tabs {
+  margin: 1.15rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem 0;
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.doc-tab-btn {
+  padding: 0.42rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.doc-tab-btn:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.doc-tab-btn.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+}
+.doc-tab-panel {
+  padding: 0.9rem 1.05rem;
+}
+.doc-tab-panel[hidden] { display: none; }
+.doc-tab-panel > *:first-child { margin-top: 0; }
+.doc-tab-panel > *:last-child { margin-bottom: 0; }
+.doc-cards {
+  margin: 1.15rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+}
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+.doc-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.doc-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--link);
+}
+.doc-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
 .table-scroll {
   margin: 1rem 0;
   overflow-x: auto;
@@ -429,25 +703,31 @@ table {
   min-width: 100%;
 }
 th, td {
-  padding: 0.55rem 0.85rem;
+  padding: 0.58rem 0.85rem;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  font-size: 0.9rem;
 }
 th:last-child, td:last-child { border-right: 0; }
 tbody tr:last-child td { border-bottom: 0; }
 thead th {
-  background: var(--accent);
-  color: #0d1117;
+  background: var(--surface-elevated);
+  color: var(--fg);
   font-weight: 700;
   white-space: nowrap;
-  border-bottom: 1px solid var(--accent);
-  border-right-color: rgba(13, 17, 23, 0.18);
+  border-bottom: 2px solid var(--accent);
 }
+tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
 tbody tr:hover td { background: var(--surface-hover); }
-.video-guide {
+.video-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
   margin: 1.5rem 0 2rem;
+}
+.video-guide {
   padding: 1rem 1.15rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -465,18 +745,28 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-guide-title {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   font-weight: 700;
   font-size: 0.96rem;
   color: var(--fg);
 }
 .video-ep-badge {
-  padding: 0.12rem 0.5rem;
+  padding: 0.12rem 0.52rem;
   border-radius: 999px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   color: var(--accent);
   font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-outdated-badge {
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(210, 153, 34, 0.15);
+  border: 1px solid rgba(210, 153, 34, 0.5);
+  color: var(--warning);
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .video-role-note {
@@ -514,7 +804,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-placeholder-status {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--muted);
   font-size: 0.74rem;
 }
@@ -536,7 +826,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 .video-ext-link {
@@ -545,7 +835,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   gap: 0.3rem;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--bg);
   color: var(--link);
   text-decoration: none;
@@ -554,6 +844,30 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-ext-link:hover {
   border-color: var(--link);
   text-decoration: none;
+}
+.video-chapters {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+}
+.video-chapter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+.video-chapter-time {
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
 }
 .doc-pager {
   margin-top: 3rem;
@@ -586,7 +900,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-start;
@@ -600,7 +914,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -626,7 +940,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .search-close-btn {
   padding: 0.2rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--muted);
   font-size: 0.75rem;
@@ -693,7 +1007,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   z-index: 600;
   padding: 0.5rem 0.9rem;
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--accent);
   color: var(--fg);
   font-size: 0.82rem;
@@ -710,128 +1024,114 @@ tbody tr:hover td { background: var(--surface-hover); }
   color: var(--muted);
   font-size: 0.8rem;
 }
-@media (max-width: 1120px) {
+@media (max-width: 1260px) {
   .doc-layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.75rem 1.25rem 4rem;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 1.75rem;
   }
   .doc-toc { display: none; }
   .doc-toc-mobile { display: block; }
 }
+@media (max-width: 960px) {
+  .sidebar-toggle-btn { display: inline-flex; }
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem 1.15rem 4rem;
+  }
+  .doc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 17.5rem;
+    max-width: 82vw;
+    max-height: none;
+    z-index: 180;
+    border-radius: 0 12px 12px 0;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.65);
+  }
+  .doc-sidebar.is-open { transform: translateX(0); }
+}
 @media (max-width: 720px) {
-  .site-header-inner { padding: 0.65rem 1rem; }
+  .site-header-inner { padding: 0.6rem 0.95rem; }
   .site-nav { width: 100%; }
-  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-layout { padding: 1.25rem 0.95rem 3.5rem; }
   .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
-  h2 { font-size: 1.25rem; }
+  h2 { font-size: 1.24rem; }
 }
 </style>
 </head>
 <body data-root-prefix="./">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link is-active" href="EditorTools.html" aria-current="page">Editor Tools</a><a class="site-nav-link" href="Architecture.html">Architecture</a><a class="site-nav-link" href="Migration7.html">Migration</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<header class="site-header"><div class="site-header-inner"><div class="site-header-left"><button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="メニューを開く" aria-expanded="false">☰</button><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a></div><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><a class="site-nav-link" href="QuickStart.html">Quick Start</a><a class="site-nav-link" href="SamplesGuide.html">Sample</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link is-active" href="EditorTools.html" aria-current="page">Editor Tools</a><a class="site-nav-link" href="CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 <div class="doc-layout">
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="ドキュメント一覧"><div class="sidebar-group"><p class="sidebar-group-title">はじめに</p><ul class="sidebar-list"><li><a class="sidebar-link" href="index.html">トップ</a></li><li><a class="sidebar-link" href="QuickStart.html">クイックスタート</a></li><li><a class="sidebar-link" href="GlossaryAndArchitecture.html">全体像・音楽用語マップ</a></li><li><a class="sidebar-link" href="SamplesGuide.html">2Dアクションサンプル解説</a></li><li><a class="sidebar-link" href="README.html">README</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">コアモジュール</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Modules/Partitura.html">Partitura</a></li><li><a class="sidebar-link" href="Modules/Attacca.html">Attacca</a></li><li><a class="sidebar-link" href="Modules/Suite.html">Suite</a></li><li><a class="sidebar-link" href="Modules/Manuscript.html">Manuscript</a></li><li><a class="sidebar-link" href="Modules/Sonority.html">Sonority</a></li><li><a class="sidebar-link" href="Modules/Fermata.html">Fermata</a></li><li><a class="sidebar-link" href="Modules/Debug.html">Debug</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">開発支援・ユーティリティ</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Modules/Utility.html">Utility</a></li><li><a class="sidebar-link" href="Modules/InspectorAttributes.html">InspectorAttributes</a></li><li><a class="sidebar-link" href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">Editor・ビルド・配布</p><ul class="sidebar-list"><li><a class="sidebar-link is-active" href="EditorTools.html" aria-current="page">Editor Tools</a></li><li><a class="sidebar-link" href="Modules/ProjectStructureTools.html">ProjectStructureTools</a></li><li><a class="sidebar-link" href="Modules/BuildValidation.html">BuildValidation</a></li><li><a class="sidebar-link" href="Modules/AssetStoreToolsPackager.html">AssetStoreToolsPackager</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">実践・移行・運用</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Recipes.html">逆引きレシピ</a></li><li><a class="sidebar-link" href="Architecture.html">Architecture</a></li><li><a class="sidebar-link" href="Migration7.html">v7 移行ガイド</a></li><li><a class="sidebar-link" href="Deprecations.html">非推奨 API</a></li><li><a class="sidebar-link" href="CHANGELOG.html">Changelog</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">AI エージェント連携</p><ul class="sidebar-list"><li><a class="sidebar-link" href="AgentUsage.html">Agent Usage</a></li><li><a class="sidebar-link" href="AgentVerification.html">Agent Verification</a></li></ul></div></aside>
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Top</a><span class="sep">/</span><span class="current">EditorTools</span></nav>
-<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#一覧">一覧</a></li><li class="toc-h3"><a href="#設定ファイルの置き場">設定ファイルの置き場</a></li><li><a href="#メインツールバー拡張">メインツールバー拡張</a></li><li><a href="#セットアップ">セットアップ</a></li><li><a href="#symphony-administrator">Symphony Administrator</a></li><li><a href="#ドキュメント表示">ドキュメント表示</a></li><li><a href="#framework設定">Framework設定</a></li><li><a href="#アセット保護">アセット保護</a></li><li><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></li><li><a href="#コマンドラインからの実行">コマンドラインからの実行</a></li><li><a href="#設定アセットの自動生成">設定アセットの自動生成</a></li><li><a href="#editorの初期化">Editorの初期化</a></li><li><a href="#関連ドキュメント">関連ドキュメント</a></li></ul></details>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#一覧">一覧</a></li><li><a href="#メインツールバー拡張">メインツールバー拡張</a></li><li><a href="#セットアップ">セットアップ</a></li><li><a href="#symphony-administrator">Symphony Administrator</a></li><li><a href="#ドキュメント表示">ドキュメント表示</a></li><li><a href="#framework設定">Framework設定</a></li><li><a href="#アセット保護">アセット保護</a></li><li><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></li><li><a href="#コマンドラインからの実行">コマンドラインからの実行</a></li><li><a href="#設定アセットの自動生成">設定アセットの自動生成</a></li><li><a href="#editorの初期化">Editorの初期化</a></li><li><a href="#関連ドキュメント">関連ドキュメント</a></li></ul></details>
 <p>﻿# Editor機能</p>
-<p>Symphony Frameworkが提供するEditor拡張の索引です。モジュールごとの詳細は<a href="index.html">Modules/</a>を参照してください。</p>
-<p>Runtime APIの使い方は<a href="index.html">Modules/</a>の各モジュール文書にあります。アセンブリ構成と初期化順は<a href="Architecture.html">Architecture.md</a>を参照してください。</p>
-<p>ほとんどのEditor機能はGUI操作を入口とします。CIなどから画面なしで実行する方法は<a href="#コマンドラインからの実行">コマンドラインからの実行</a>にあります。</p>
+<p>Symphony Framework が提供する Editor 拡張の索引です。モジュールごとの詳細は <a href="index.html">Modules/</a> を、アセンブリ構成と初期化順は <a href="Architecture.html">Architecture.md</a> を参照してください。</p>
+<p>ほとんどの Editor 機能は GUI 操作を入口としますが、CI から画面なしで実行する方法は <a href="#コマンドラインからの実行">コマンドラインからの実行</a> にまとめています。</p>
 <h2 id="一覧">一覧<a class="heading-anchor" href="#一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>メニューの基準パスは <code>Tools/SymphonyFramework/</code>、ウィンドウは <code>Window/SymphonyFramework/</code>、Project Settingsは <code>SymphonyFramework</code> です。</p>
-<div class="table-scroll"><table><thead><tr><th>機能</th><th>入口</th></tr></thead><tbody><tr><td><a href="#メインツールバー拡張">メインツールバー拡張</a></td><td>Main Toolbar の音符アイコン付き<code>Symphony Framework</code>プルダウン</td></tr><tr><td><a href="#セットアップ">セットアップ</a></td><td><code>Window &gt; SymphonyFramework &gt; Setup</code>。新規導入時は自動で開く</td></tr><tr><td><a href="#symphony-administrator">Symphony Administrator</a></td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></td></tr><tr><td><a href="#ドキュメント表示">ドキュメント表示</a></td><td><code>Window &gt; SymphonyFramework &gt; Documentation</code>、各Project Settings画面の <code>ドキュメント</code></td></tr><tr><td><a href="#framework設定">Framework設定</a></td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td><a href="Modules/Manuscript.html#editor機能">Manuscript設定</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code></td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code></td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#asset-store-tools-packager">Asset Store Tools Packager</a></td><td><code>Tools &gt; SymphonyFramework &gt; ExportAssetStoreToolsFolder</code>。出力完了ログのリンクから出力先を開ける</td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#出力手順のパイプライン">出力手順のパイプライン</a></td><td><code>Assets &gt; Create &gt; SymphonyFramework &gt; Asset Store Tools Package Pipeline</code></td></tr><tr><td><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></td><td>自動実行。手動生成はSymphony Administratorから</td></tr><tr><td><a href="Modules/ProjectStructureTools.html#foldergenerator">FolderGenerator</a></td><td><code>Tools &gt; SymphonyFramework &gt; FolderGenerator</code></td></tr><tr><td><a href="Modules/ProjectStructureTools.html#assemblygenerator">AssemblyGenerator</a></td><td>メニューなし。他のEditor機能から呼ばれる</td></tr><tr><td><a href="Modules/ProjectStructureTools.html#packageloader">PackageLoader</a></td><td><code>Tools &gt; SymphonyFramework &gt; PackageLoader</code></td></tr><tr><td><a href="Modules/Debug.html#editor機能">HUD</a></td><td><code>Shift + D + P</code>、<code>Tools &gt; SymphonyFramework &gt; HUD &gt; Show</code> / <code>Hide</code></td></tr><tr><td><a href="Modules/Debug.html#editor機能">ログのファイル出力</a></td><td>自動実行</td></tr><tr><td><a href="Modules/Debug.html#機能一覧">McpTools</a></td><td>メニューなし。外部ツールから呼ぶ</td></tr><tr><td><a href="#アセット保護">アセット保護</a></td><td>自動実行。強さは<code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td><a href="Modules/Fermata.html#ポーズカテゴリーの生成">ポーズカテゴリーの生成</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Fermata</code>。設定した名前から <code>IPausable</code> を継承した空のinterfaceを生成する</td></tr><tr><td><a href="Modules/BuildValidation.html">Build Validation</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code>、<code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate UXML Dependencies</code> / <code>Validate Fonts</code></td></tr><tr><td><a href="Modules/Suite.html#editor機能">Suiteの依存検証</a></td><td><code>SuiteAsset</code> のInspector。依存グラフの検証結果と実行層を表示する</td></tr><tr><td><a href="Modules/InspectorAttributes.html#editor機能">Inspector属性</a></td><td>利用側のフィールドへ属性を付ける</td></tr><tr><td><a href="Migration7.html#旧名の書き換えツール">6.x 旧名の書き換え</a></td><td><code>Tools &gt; SymphonyFramework &gt; Migrate 6.x Names</code>。6.x の型名・<code>using</code> を一括更新する</td></tr><tr><td><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Addressable Registration</code>。有効にすると自動実行</td></tr><tr><td><a href="#コマンドラインからの実行">コマンドラインからの実行</a></td><td>Unityの起動引数 <code>-executeMethod SymphonyFramework.Editor.CommandLine.&lt;メソッド名&gt;</code></td></tr><tr><td><a href="#設定アセットの自動生成">設定アセットの自動生成</a></td><td>自動実行</td></tr><tr><td><a href="#editorの初期化">Editorの初期化</a></td><td>自動実行</td></tr></tbody></table></div>
-<h3 id="設定ファイルの置き場">設定ファイルの置き場<a class="heading-anchor" href="#設定ファイルの置き場" aria-label="このセクションへのリンクをコピー">#</a></h3>
-<div class="table-scroll"><table><thead><tr><th>ファイル</th><th>内容</th><th>版管理</th></tr></thead><tbody><tr><td><code>ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset</code></td><td>enum自動生成の有効・無効</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset</code></td><td>ビルド前検証の有効・無効、UXMLの起点、フォントの検証条件</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset</code></td><td>Packagerの入出力パス</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>Assets/Settings/SymphonyFramework/FeatureConfig.asset</code></td><td>初期化するRuntimeモジュールの選択と、セットアップ完了の印</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code></td><td>アセット保護の強さ、Partituraのログ設定、ManuscriptのPlay Mode持ち越し</td><td><strong>含めない（開発者ごと）</strong></td></tr><tr><td><code>Assets/Settings/SymphonyFramework/*.asset</code></td><td><code>SceneLoadConfig</code> / <code>AudioConfig</code> / <code>SaveDataConfig</code> / <code>DebugHUDConfig</code></td><td>含める</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/AddressableRegistrationConfig.asset</code></td><td>Addressablesへ自動登録するフォルダとラベル</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/PackagerConfig.json</code></td><td>Packagerの除外フォルダと強制包含拡張子</td><td>含める</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/PackageVersions.json</code></td><td>ディレクトリごとの現在リビジョン</td><td>含める</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/&lt;ディレクトリ&gt;/ExportedVersion.json</code></td><td>そのパッケージを出力した時点のリビジョン</td><td>含める</td></tr><tr><td><code>Library/SymphonyFramework/Cache/Log.txt</code></td><td><code>Logger</code>の出力</td><td><strong>含めない（生成物）</strong></td></tr></tbody></table></div>
+<p>メニューの基準パスは <code>Tools/SymphonyFramework/</code>、ウィンドウは <code>Window/SymphonyFramework/</code>、Project Settings は <code>SymphonyFramework</code> です。</p>
+<div class="table-scroll"><table><thead><tr><th>機能</th><th>入口</th></tr></thead><tbody><tr><td><a href="#メインツールバー拡張">メインツールバー拡張</a></td><td>Main Toolbar の音符アイコン付き <code>Symphony Framework</code> プルダウン</td></tr><tr><td><a href="#セットアップ">セットアップ</a></td><td><code>Window &gt; SymphonyFramework &gt; Setup</code>。新規導入時は自動で開く</td></tr><tr><td><a href="#symphony-administrator">Symphony Administrator</a></td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></td></tr><tr><td><a href="#ドキュメント表示">ドキュメント表示</a></td><td><code>Window &gt; SymphonyFramework &gt; Documentation</code>、各 Project Settings 画面の <code>ドキュメント</code></td></tr><tr><td><a href="#framework設定">Framework設定</a></td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td><a href="Modules/Manuscript.html#editor機能">Manuscript設定</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code></td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code></td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#asset-store-tools-packager">Asset Store Tools Packager</a></td><td><code>Tools &gt; SymphonyFramework &gt; ExportAssetStoreToolsFolder</code>。出力完了ログのリンクから出力先を開ける</td></tr><tr><td><a href="Modules/AssetStoreToolsPackager.html#出力手順のパイプライン">出力手順のパイプライン</a></td><td><code>Assets &gt; Create &gt; SymphonyFramework &gt; Asset Store Tools Package Pipeline</code></td></tr><tr><td><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></td><td>自動実行。手動生成は Symphony Administrator から</td></tr><tr><td><a href="Modules/ProjectStructureTools.html#foldergenerator">FolderGenerator</a></td><td><code>Tools &gt; SymphonyFramework &gt; FolderGenerator</code></td></tr><tr><td><a href="Modules/ProjectStructureTools.html#assemblygenerator">AssemblyGenerator</a></td><td>メニューなし。他の Editor 機能から呼ばれる</td></tr><tr><td><a href="Modules/ProjectStructureTools.html#packageloader">PackageLoader</a></td><td><code>Tools &gt; SymphonyFramework &gt; PackageLoader</code></td></tr><tr><td><a href="Modules/Debug.html#editor機能">HUD</a></td><td><code>Shift + D + P</code>、<code>Tools &gt; SymphonyFramework &gt; HUD &gt; Show</code> / <code>Hide</code></td></tr><tr><td><a href="Modules/Debug.html#editor機能">ログのファイル出力</a></td><td>自動実行</td></tr><tr><td><a href="Modules/Debug.html#機能一覧">McpTools</a></td><td>メニューなし。外部ツールから呼ぶ</td></tr><tr><td><a href="#アセット保護">アセット保護</a></td><td>自動実行。強さは <code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td><a href="Modules/Fermata.html#ポーズカテゴリーの生成">ポーズカテゴリーの生成</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Fermata</code>。設定した名前から <code>IPausable</code> を継承した空 interface を生成</td></tr><tr><td><a href="Modules/BuildValidation.html">Build Validation</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code>、<code>Tools &gt; SymphonyFramework &gt; Build Validation &gt; Validate UXML Dependencies</code> / <code>Validate Fonts</code></td></tr><tr><td><a href="Modules/Suite.html#editor機能">Suiteの依存検証</a></td><td><code>SuiteAsset</code> の Inspector。依存グラフの検証結果と実行層を表示</td></tr><tr><td><a href="Modules/InspectorAttributes.html#editor機能">Inspector属性</a></td><td>利用側のフィールドへ属性を付ける</td></tr><tr><td><a href="Migration7.html#旧名の書き換えツール">6.x 旧名の書き換え</a></td><td><code>Tools &gt; SymphonyFramework &gt; Migrate 6.x Names</code>。6.x の型名・<code>using</code> を一括更新</td></tr><tr><td><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></td><td><code>Project Settings &gt; SymphonyFramework &gt; Addressable Registration</code>。有効にすると自動実行</td></tr><tr><td><a href="#コマンドラインからの実行">コマンドラインからの実行</a></td><td>Unity の起動引数 <code>-executeMethod SymphonyFramework.Editor.CommandLine.&lt;メソッド名&gt;</code></td></tr><tr><td><a href="#設定アセットの自動生成">設定アセットの自動生成</a></td><td>自動実行</td></tr><tr><td><a href="#editorの初期化">Editorの初期化</a></td><td>自動実行</td></tr></tbody></table></div>
+<details class="doc-details"><summary>設定ファイルの置き場と版管理の可否</summary><div class="doc-details-body"><div class="table-scroll"><table><thead><tr><th>ファイル</th><th>内容</th><th>版管理</th></tr></thead><tbody><tr><td><code>ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset</code></td><td>enum 自動生成の有効・無効</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset</code></td><td>ビルド前検証の設定</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset</code></td><td>Packager の入出力パス</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>Assets/Settings/SymphonyFramework/FeatureConfig.asset</code></td><td>初期化する Runtime モジュールの選択と完了印</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code></td><td>アセット保護・Partitura ログ・Manuscript 持ち越し</td><td><strong>含めない（開発者ごと）</strong></td></tr><tr><td><code>Assets/Settings/SymphonyFramework/*.asset</code></td><td><code>SceneLoadConfig</code> / <code>AudioConfig</code> / <code>SaveDataConfig</code> / <code>DebugHUDConfig</code></td><td>含める</td></tr><tr><td><code>ProjectSettings/Packages/symphonyframework/AddressableRegistrationConfig.asset</code></td><td>Addressables 自動登録対象</td><td>含める（プロジェクト共有）</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/PackagerConfig.json</code></td><td>除外フォルダと強制包含拡張子</td><td>含める</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/PackageVersions.json</code></td><td>ディレクトリごとの現在リビジョン</td><td>含める</td></tr><tr><td><code>&lt;Asset Store Tools Path&gt;/&lt;ディレクトリ&gt;/ExportedVersion.json</code></td><td>出力時点のリビジョン</td><td>含める</td></tr><tr><td><code>Library/SymphonyFramework/Cache/Log.txt</code></td><td><code>Logger</code> の出力</td><td><strong>含めない（生成物）</strong></td></tr></tbody></table></div></div></details>
+<aside class="callout callout-warning"><div class="callout-title">Warning</div><div class="callout-body"><p><strong><code>UserSettings/</code> 配下と <code>Library/SymphonyFramework/Cache/</code> は個人設定・生成物です。</strong> Git 等の版管理へ含めると他メンバーの環境を上書きします。</p></div></aside>
 <hr />
 <h2 id="メインツールバー拡張">メインツールバー拡張<a class="heading-anchor" href="#メインツールバー拡張" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>Unity 6000.3以降の公式Main Toolbar APIを使用し、日常的なEditor操作を音符アイコン付き<code>Symphony Framework</code>プルダウンへまとめます。外部のToolbar拡張パッケージやUnity内部型への反射には依存しません。</p>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td><code>Scene Init</code></td><td>次回のPlay Mode開始時に初期シーン処理を実行するか切り替える</td></tr></tbody></table></div>
-<p><code>Scene Init</code>は選択のたびにチェック状態を反転します。<code>SceneLoadConfig.asset</code>の設定を変更するため、プロジェクト共有の差分になります。プルダウンを非表示にした場合は、メインツールバーのコンテキストメニューにある<code>Symphony Framework</code>グループから再表示できます。</p>
+<p>Unity 6000.3 以降の公式 Main Toolbar API を使用し、日常的な Editor 操作を音符アイコン付き <code>Symphony Framework</code> プルダウンへまとめます。</p>
+<ul><li><strong><code>Scene Init</code></strong>: 次回の Play Mode 開始時に初期シーン処理を実行するか切り替えます（<code>SceneLoadConfig.asset</code> を更新）。</li></ul>
 <hr />
 <h2 id="セットアップ">セットアップ<a class="heading-anchor" href="#セットアップ" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>使う機能を選ぶウィンドウです。新しく導入したプロジェクトは全ての機能が無効の状態で始まり、このウィンドウでONにした機能だけが動きます。</p>
-<p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Setup</code>、<code>Project Settings &gt; SymphonyFramework</code> の <code>セットアップを開く</code>。<strong>新規導入時はEditorの初期化後に自動で開きます。</strong></p>
-<p><strong>項目</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>区分</th><th>機能</th><th>OFFのとき</th></tr></thead><tbody><tr><td>Runtime モジュール</td><td>Manuscript / Fermata / Partitura / Attacca（Suiteを含む） / Sonority / Debug HUD</td><td>Play開始時に初期化しない。公開APIは <code>NotInitializedException</code>（Try形式は失敗を返す）。Attaccaが無効なら初期シーン処理も行わない</td></tr><tr><td>Editor 機能</td><td>Auto Enum Generator</td><td>自動生成enumの初回生成と自動更新を行わない</td></tr><tr><td>Editor 機能</td><td>Build Validation</td><td>ビルド前の検証を行わない</td></tr></tbody></table></div>
-<p><strong>操作</strong>:</p>
-<ul><li><code>すべてON</code> / <code>すべてOFF</code> で一括で切り替えられます。</li><li><code>適用して閉じる</code> を押すまで保存しません。押さずに閉じた場合、次にEditorを起動したときにもう一度開きます。</li><li>各行の <code>ドキュメント</code> で、その機能の文書が開きます。</li></ul>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong>7.0.0以前から使っているプロジェクトを更新した場合は、全ての機能を有効にした <code>FeatureConfig.asset</code> を作り、ウィンドウは開きません。</strong> 既存の設定アセット（<code>SceneLoadConfig</code> など）が1つでもあれば既存プロジェクトとみなします。</li><li><code>FeatureConfig.asset</code> が見つからないビルドでは、全ての機能を有効として扱います。</li><li><strong><code>Tween.PausableTweening</code> は Fermata のポーズ状態を読みます。</strong> Fermata をOFFにした状態で呼ぶと <code>NotInitializedException</code> になります。ポーズに追従しない <code>Tween.Tweening</code> は Fermata が無くても使えます。</li><li>Editor 機能のON／OFFは、それぞれの既存の設定（<code>AutoEnumGeneratorConfig</code>、<code>BuildValidationConfig</code>）へ保存します。細かな設定は Project Settings の各画面で行ってください。Auto Enum Generator をONにするとシーン一覧の自動更新が有効になり、OFFにするとシーン一覧・タグ・レイヤーの自動更新がすべて無効になります。</li><li>バッチモード（CI）ではウィンドウを開きません。</li></ul>
+<p>新しく導入したプロジェクトは <strong>全ての機能が無効</strong> で始まり、<code>Window &gt; SymphonyFramework &gt; Setup</code> で ON にした機能だけが動きます。</p>
+<aside class="callout callout-important"><div class="callout-title">Important</div><div class="callout-body"><p><code>適用して閉じる</code> を押すまで設定は保存されません。押さずに閉じた場合、次回 Editor 起動時に再度自動で開きます。</p></div></aside>
+<div class="table-scroll"><table><thead><tr><th>区分</th><th>機能</th><th>OFF のとき</th></tr></thead><tbody><tr><td>Runtime モジュール</td><td>Manuscript / Fermata / Partitura / Attacca（Suite 含む） / Sonority / Debug HUD</td><td>初期化しない。公開 API は <code>NotInitializedException</code>（Try 系は失敗を返す）</td></tr><tr><td>Editor 機能</td><td>Auto Enum Generator</td><td>初回生成と自動更新を行わない</td></tr><tr><td>Editor 機能</td><td>Build Validation</td><td>ビルド前の検証を行わない</td></tr></tbody></table></div>
+<ul><li>7.0.0 以前からの更新では全機能 ON の <code>FeatureConfig.asset</code> が作られ、ウィンドウは開きません。</li><li><code>Tween.PausableTweening</code> は Fermata を参照するため、Fermata が OFF だと <code>NotInitializedException</code> になります。</li><li>バッチモード（CI）ではウィンドウを開きません。</li></ul>
 <hr />
 <h2 id="symphony-administrator">Symphony Administrator<a class="heading-anchor" href="#symphony-administrator" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>Frameworkの各サブシステムの状態を1つのウィンドウで確認する管理パネルです。UI Toolkitで構成されています。</p>
-<p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></p>
-<p><strong>カテゴリー</strong>: ウィンドウ上部のタブで「ランタイム」と「エディタ」を切り替えます。選んだカテゴリーのパネルだけが並びます。</p>
-<div class="table-scroll"><table><thead><tr><th>カテゴリー</th><th>パネル</th><th>内容</th><th><code>設定を開く</code> の移動先</th></tr></thead><tbody><tr><td>ランタイム</td><td>Fermata</td><td>ポーズ状態の確認と切り替え</td><td><code>Project Settings &gt; SymphonyFramework &gt; Fermata</code></td></tr><tr><td>ランタイム</td><td>Partitura</td><td>登録済みインスタンスの一覧と登録状態</td><td><code>Project Settings &gt; SymphonyFramework</code>（ログ設定）</td></tr><tr><td>ランタイム</td><td>Attacca</td><td>ロード済みシーン、進行中のロードと切り替え</td><td><code>SceneLoadConfig</code> アセット</td></tr><tr><td>ランタイム</td><td>Manuscript</td><td>全対応型の一覧、Registry／Window専用インスタンスの接続状態、非接続編集とPlay Modeへの持ち越し</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code></td></tr><tr><td>ランタイム</td><td>Sonority</td><td>登録済みのオーディオグループと現在の音量（dB）</td><td><code>AudioConfig</code> アセット</td></tr><tr><td>ランタイム</td><td>Debug HUD</td><td>初期化・利用可否・表示状態・追加テキスト登録数の確認とShow / Hide</td><td><code>Project Settings &gt; SymphonyFramework</code>（Shortcut）</td></tr><tr><td>エディタ</td><td>Features</td><td>セットアップで選んだモジュールとEditor機能の有効状態、<code>セットアップを開く</code></td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td>エディタ</td><td>Auto Enum Generator</td><td>enumの手動生成ボタンと自動生成の有効・無効</td><td>なし（パネル内で設定）</td></tr><tr><td>エディタ</td><td>Build Validation</td><td>ビルド時の検証の有効状態と、UXML・フォントの手動検証</td><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code></td></tr><tr><td>エディタ</td><td>Asset Protection</td><td>現在の保護モード</td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td>エディタ</td><td>Asset Store Tools Packager</td><td>設定済みのパスとパイプライン数、ウィンドウを開くボタン</td><td><code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code></td></tr><tr><td>エディタ</td><td>Log</td><td>ログファイルの出力状態と場所、<code>開く</code> / <code>フォルダを表示</code></td><td>なし</td></tr></tbody></table></div>
-<p>各パネルの詳細は、対応する<a href="index.html">モジュール文書</a>にあります。<strong>各パネルの右上にある <code>ドキュメント</code> を押すと、そのモジュールの文書がブラウザで開きます。</strong> 隣の <code>設定を開く</code> は、そのパネルの設定を編集する画面へ移ります。</p>
-<p><strong>表示の切り替え</strong>: <code>Project Settings &gt; SymphonyFramework</code> の <code>Administrator</code> 節で、パネルごとに表示・非表示を選べます。カテゴリーごとの <code>すべて表示</code> / <code>すべて隠す</code> もあります。開発者ごとの設定で、<code>UserSettings/</code> に保存します。Administrator を開いたままでも切り替えは反映されます。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong>セットアップで無効にしたモジュールのパネルは、表示設定にかかわらず「無効（Setup で有効化）」の1行だけになります。</strong></li><li>環境設定に当たる値（Input Action、保護モード、Packager のパスなど）は Administrator では編集しません。<code>設定を開く</code> から各設定画面で編集してください。</li><li>既存の7つのパネルは <code>SymphonyFramework.Editor</code> 名前空間の登録済みUXMLカスタム要素として構築されます。7.2.0 で追加したパネルはコードで構築します。</li><li>Runtimeの状態を表示するパネルは、Play Mode中にRegistryへ接続します。ManuscriptはEdit ModeでもWindow専用インスタンスを編集・保存できます。</li><li>既存のパネルはViewModelの変更通知で更新されます。7.2.0 で追加したパネルとセットアップの有効状態は、ウィンドウを開いている間0.5秒ごとに確認します。</li></ul>
+<p>Framework の各サブシステムの状態を 1 つのウィンドウで確認する管理パネルです（<code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code>）。</p>
+<figure class="mermaid-diagram"><img src="Diagrams/61b04c6396c0b6f9.svg" alt="flowchart の図" /></figure>
+<div class="table-scroll"><table><thead><tr><th>カテゴリー</th><th>パネル</th><th>内容</th><th><code>設定を開く</code> の移動先</th></tr></thead><tbody><tr><td>ランタイム</td><td>Fermata</td><td>ポーズ状態の確認と切り替え</td><td><code>Project Settings &gt; SymphonyFramework &gt; Fermata</code></td></tr><tr><td>ランタイム</td><td>Partitura</td><td>登録済みインスタンスの一覧と状態</td><td><code>Project Settings &gt; SymphonyFramework</code>（ログ設定）</td></tr><tr><td>ランタイム</td><td>Attacca</td><td>ロード済みシーン・進行中ロード・Stretto・Suite</td><td><code>SceneLoadConfig</code> アセット</td></tr><tr><td>ランタイム</td><td>Manuscript</td><td>全対応型・接続状態・非接続編集</td><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code></td></tr><tr><td>ランタイム</td><td>Sonority</td><td>登録グループと現在音量（dB）</td><td><code>AudioConfig</code> アセット</td></tr><tr><td>ランタイム</td><td>Debug HUD</td><td>初期化・利用可否・表示切替</td><td><code>Project Settings &gt; SymphonyFramework</code>（Shortcut）</td></tr><tr><td>エディタ</td><td>Features</td><td>有効モジュール状態・セットアップ起動</td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td>エディタ</td><td>Auto Enum Generator</td><td>手動生成ボタンと自動生成設定</td><td>パネル内で設定</td></tr><tr><td>エディタ</td><td>Build Validation</td><td>ビルド時検証状態と手動実行</td><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code></td></tr><tr><td>エディタ</td><td>Asset Protection</td><td>現在の保護モード</td><td><code>Project Settings &gt; SymphonyFramework</code></td></tr><tr><td>エディタ</td><td>Asset Store Tools Packager</td><td>パス・パイプライン数・ウィンドウ起動</td><td><code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code></td></tr><tr><td>エディタ</td><td>Log</td><td>ログファイルの場所と <code>開く</code></td><td>なし</td></tr></tbody></table></div>
+<p>各パネル右上の <code>ドキュメント</code> を押すと対応するモジュール文書がブラウザで開きます。パネルの表示・非表示は <code>Project Settings &gt; SymphonyFramework</code> の <code>Administrator</code> 節から個人設定として切り替えられます。</p>
 <hr />
 <h2 id="ドキュメント表示">ドキュメント表示<a class="heading-anchor" href="#ドキュメント表示" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>パッケージへ同梱したドキュメントをブラウザで開きます。オフラインで読めます。</p>
-<p><strong>入口</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>操作</th><th>開く文書</th></tr></thead><tbody><tr><td><code>Window &gt; SymphonyFramework &gt; Documentation</code></td><td>索引（<code>Documentation~/Html/index.html</code>）</td></tr><tr><td>Symphony Administrator の各パネル右上の <code>ドキュメント</code></td><td>そのパネルに対応するモジュール文書</td></tr><tr><td><code>Project Settings &gt; SymphonyFramework</code> の <code>ドキュメント</code></td><td>この文書（Editor機能）</td></tr><tr><td><code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code> の <code>ドキュメント</code></td><td><a href="Modules/Manuscript.html">Manuscript</a></td></tr><tr><td><code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code> の <code>ドキュメント</code></td><td><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></td></tr><tr><td><code>Project Settings &gt; SymphonyFramework &gt; Build Validation</code> の <code>ドキュメント</code></td><td><a href="Modules/BuildValidation.html">Build Validation</a></td></tr><tr><td><code>Project Settings &gt; SymphonyFramework &gt; Fermata</code> の <code>ドキュメント</code></td><td><a href="Modules/Fermata.html">Fermata</a></td></tr></tbody></table></div>
-<p><strong>コードから開く</strong>: <code>SymphonyFramework.Editor.Documentation.Open(DocumentPageEnum)</code>。Editor専用の公開APIです。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">Documentation.Open(DocumentPageEnum.Attacca);</code></pre></div>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong>同梱HTMLが見つからない場合は、GitHub上の正本Markdownを開き、Consoleへ警告を出します。</strong> 開けないことで作業を止めないためで、<code>Open</code> は例外を投げません。</li><li><strong>フォールバック先は <code>main</code> ブランチです。</strong> リポジトリにバージョンタグが無いため、導入バージョンで固定できません。</li><li>HTMLは生成物です。内容の修正は <code>Documentation~/</code> のMarkdownへ行い、開発用リポジトリの <code>scripts/build_module_docs.py</code> で再生成してください。</li></ul>
+<p>パッケージ同梱 HTML をオフラインで開きます（<code>Window &gt; SymphonyFramework &gt; Documentation</code>、各パネル右上の <code>ドキュメント</code>、コードからは <code>SymphonyFramework.Editor.Documentation.Open(DocumentPageEnum)</code>）。</p>
+<p>HTML が見つからない場合は GitHub 上の正本 Markdown へフォールバックし、Console に警告を出します。正本は Markdown であり、HTML は <code>python scripts/build_module_docs.py</code> で生成してください。</p>
 <hr />
 <h2 id="framework設定">Framework設定<a class="heading-anchor" href="#framework設定" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>Framework全体の個人設定とプロジェクト共有設定です。</p>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework</code></p>
-<p><strong>項目</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Features</td><td>有効なRuntimeモジュールの一覧と、セットアップを開くボタン</td></tr><tr><td>Asset Protection Mode</td><td>Framework配下のアセット移動に対する保護の強さ。<code>Enabled</code> / <code>Warning</code> / <code>Disabled</code></td></tr><tr><td>Partitura Logs</td><td>登録、取得、破棄のEditorログを開発者ごとに切り替える</td></tr><tr><td>Debug HUD Shortcut</td><td>Editor、Development Build、<code>SymphonyDebug</code>を定義したビルドでHUD表示を切り替えるInput Action。既定は<code>Shift + D + P</code></td></tr></tbody></table></div>
-<p><strong>保存先</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>設定</th><th>ファイル</th></tr></thead><tbody><tr><td>Asset Protection / Partitura Logs</td><td><code>UserSettings/SymphonyFramework/UserSettingConfig.asset</code></td></tr><tr><td>Debug HUD Shortcut</td><td><code>Assets/Settings/SymphonyFramework/DebugHUDConfig.asset</code></td></tr></tbody></table></div>
-<p><strong>注意点</strong>:</p>
-<ul><li><code>UserSettings/</code> は開発者ごとの設定です。<strong>版管理へ含めないでください。</strong> 他の開発者の保護モードやログ設定を上書きします。</li><li><code>DebugHUDConfig.asset</code> はプラットフォームごとのBindingをチームで共有する設定です。版管理へ含めてください。</li></ul>
+<ul><li><strong>Features</strong>: 有効な Runtime モジュール一覧とセットアップ起動ボタン</li><li><strong>Asset Protection Mode</strong>: <code>Enabled</code> / <code>Warning</code> / <code>Disabled</code>（<code>UserSettings/</code> 保存）</li><li><strong>Partitura Logs</strong>: 登録・取得・破棄のログ出力（<code>UserSettings/</code> 保存）</li><li><strong>Debug HUD Shortcut</strong>: Input Action 編集（既定 <code>Shift + D + P</code>、<code>DebugHUDConfig.asset</code> 保存）</li></ul>
 <hr />
 <h2 id="アセット保護">アセット保護<a class="heading-anchor" href="#アセット保護" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p><code>AssetProtector</code>（<code>AssetPostprocessor</code>）が、Framework配下のアセット移動を検知して差し戻します。誤ってFramework本体を動かし、利用側プロジェクトのGUID参照を壊すことを防ぎます。</p>
-<p><strong>入口</strong>: 自動実行。強さは <code>Project Settings &gt; SymphonyFramework</code> の <code>Asset Protection Mode</code></p>
-<div class="table-scroll"><table><thead><tr><th>モード</th><th>挙動</th></tr></thead><tbody><tr><td><code>Enabled</code>（既定）</td><td>移動を常に差し戻す。1回だけダイアログで通知する</td></tr><tr><td><code>Warning</code></td><td>ダイアログで、続行するか差し戻すかを選ばせる</td></tr><tr><td><code>Disabled</code></td><td>移動を通し、Consoleへ通常ログを出す</td></tr></tbody></table></div>
-<p><strong>注意点</strong>:</p>
-<ul><li>意図してFramework配下のファイルを動かす場合は、<code>Asset Protection Mode</code> を <code>Warning</code> または <code>Disabled</code> にしてから操作してください。</li><li>保護の対象はFrameworkルート（<code>Packages/symphonyframework</code> または <code>Assets/SymphonyFramework</code>）とその配下です。</li></ul>
+<p><code>AssetProtector</code>（<code>AssetPostprocessor</code>）が Framework 配下のアセット移動を検知し、GUID 参照破壊を防ぎます。意図して動かす場合は <code>Project Settings &gt; SymphonyFramework</code> の <code>Asset Protection Mode</code> を <code>Warning</code> または <code>Disabled</code> にしてください。</p>
 <hr />
 <h2 id="addressablesへの自動登録">Addressablesへの自動登録<a class="heading-anchor" href="#addressablesへの自動登録" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>指定したフォルダのアセットを、Addressablesの専用グループ <code>SymphonyFramework</code> へ自動で登録します。既定では無効です。</p>
-<p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Addressable Registration</code></p>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>Auto Register</td><td>自動登録を有効にする</td></tr><tr><td>Folders &gt; Folder</td><td>対象フォルダ。配下のすべてが対象になり、入れ子のフォルダでは深い方の設定を使う</td></tr><tr><td>Folders &gt; Label</td><td>登録するアセットへ付けるラベル。空なら <code>SymphonyFramework</code></td></tr></tbody></table></div>
-<p>アドレスはアセットのパス（<code>Assets/Data/Enemy.asset</code> など）です。アセットの追加、移動、削除の直後に登録を合わせ、既に期待どおりなら何も書き換えません。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li>Addressables 2.0以降が導入済みで、<code>Window &gt; Asset Management &gt; Addressables &gt; Groups</code> で初期化されていることが前提です。Frameworkが勝手に初期化することはありません。</li><li><strong>ほかのグループへ登録済みのアセットも、対象フォルダにあれば専用グループへ移り、アドレスが変わります。</strong> 専用グループの内容は設定から決まるため、手での編集は次の登録で戻ります。</li><li><code>Editor</code> と <code>Resources</code> フォルダの中、スクリプト、asmdefは登録しません。</li><li>登録漏れは、Addressables Analyzeの <code>Symphony Framework Registration</code> で確認と修正ができます。</li><li>自動登録を無効に戻しても、登録済みの内容は残ります。</li></ul>
+<p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Addressable Registration</code>（既定無効）</p>
+<p>指定フォルダのアセットを専用グループ <code>SymphonyFramework</code> へ自動登録します。Addressables 2.0 以降の初期化が前提です。<code>Editor</code> / <code>Resources</code> フォルダ内・スクリプト・asmdef は登録しません。</p>
 <hr />
 <h2 id="コマンドラインからの実行">コマンドラインからの実行<a class="heading-anchor" href="#コマンドラインからの実行" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>ツールを、CIやスクリプトから画面の操作なしで実行します。入口は <code>SymphonyFramework.Editor.CommandLine</code> の静的メソッドです。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-bash">Unity -batchmode -projectPath . -quit -logFile - \
-  -executeMethod SymphonyFramework.Editor.CommandLine.GenerateEnums \
-  -symphonyEnums scene,tags</code></pre></div>
-<div class="table-scroll"><table><thead><tr><th>メソッド</th><th>すること</th><th>引数（すべて省略可。例外は表に記載）</th></tr></thead><tbody><tr><td><code>ExportPackages</code></td><td>Asset Store Tools のディレクトリを <code>.unitypackage</code> に出力する</td><td><code>-symphonyPipeline &lt;名前かアセットパス&gt;</code>（省略時は設定の先頭）、<code>-symphonyDirectories A,B</code>（省略時は除外設定以外のすべて）</td></tr><tr><td><code>ImportPackages</code></td><td>出力済みフォルダから新規と更新のパッケージを取り込む。<strong><code>-quit</code> を付けない</strong></td><td><code>-symphonyImportPath &lt;フォルダ&gt;</code>（<strong>必須</strong>）、<code>-symphonyDirectories A,B</code>、<code>-symphonyTimeout &lt;秒&gt;</code>（省略時は600）</td></tr><tr><td><code>GenerateEnums</code></td><td>enumを生成する。自動更新の設定にはよらない</td><td><code>-symphonyEnums scene,tags,layers,audio</code></td></tr><tr><td><code>GeneratePauseCategories</code></td><td>ポーズカテゴリーのinterfaceを生成する</td><td>なし</td></tr><tr><td><code>GenerateFolders</code></td><td><code>FolderStructure.md</code> のうち、無いフォルダを作る</td><td>なし</td></tr><tr><td><code>InstallPackages</code></td><td>推奨パッケージの不足分を<strong>確認なしで</strong>導入する</td><td>なし</td></tr><tr><td><code>ValidateBuild</code></td><td>UXML/USSの依存とフォント設定を検証する</td><td><code>-symphonyValidations uxml,fonts</code></td></tr><tr><td><code>SyncAddressables</code></td><td>設定したフォルダの登録をAddressablesへ合わせる。自動登録が無効でも実行する</td><td>なし</td></tr><tr><td><code>MigrateLegacyNames</code></td><td>6.x の名前を書き換える</td><td><code>-symphonyCheckOnly</code>（書き換えず、残っていれば失敗させる）</td></tr></tbody></table></div>
-<p><strong>終了コード</strong>: 成功なら0、失敗なら1です。失敗の内容はログの例外に出ます。知らない <code>-symphony</code> 引数と、存在しない名前の指定も失敗にします。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><code>ImportPackages</code> 以外は <code>-quit</code> を付けて実行します。<code>ImportPackages</code> は、取り込みとコンパイルが終わってから自分でEditorを閉じます。Unityの取り込みはメソッドから戻った後に進むため、<code>-quit</code> を付けると何も取り込まれません（付いていれば失敗させます）。</li><li>スクリプトにコンパイルエラーがあると、Unityは <code>-executeMethod</code> を実行する前に終了します。<code>MigrateLegacyNames</code> のようにエラーを直すためのツールは、Unityの引数 <code>-ignorecompilererrors</code> を併用してください。</li><li>名前で指定したディレクトリは、Packagerの除外設定より優先します。取り込みでは、ローカルの方が新しいパッケージも名前で指定すれば取り込みます。</li><li>開いているEditorのメニューやスクリプトから呼んだ場合、Editorは閉じません。</li></ul>
+<p>CI やスクリプトから画面なしでツールを実行します（入口: <code>SymphonyFramework.Editor.CommandLine</code>、成功終了コード <code>0</code> / 失敗 <code>1</code>）。</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-bash">Unity <span class="tok-attr">-batchmode</span> <span class="tok-attr">-projectPath</span> . <span class="tok-attr">-quit</span> <span class="tok-attr">-logFile</span> - \
+  <span class="tok-attr">-executeMethod</span> SymphonyFramework.Editor.CommandLine.GenerateEnums \
+  <span class="tok-attr">-symphonyEnums</span> scene,tags</code></pre></div>
+<details class="doc-details"><summary>コマンドライン実行メソッド一覧（全 9 件）</summary><div class="doc-details-body"><div class="table-scroll"><table><thead><tr><th>メソッド</th><th>すること</th><th>主な引数</th></tr></thead><tbody><tr><td><code>ExportPackages</code></td><td><code>.unitypackage</code> 出力</td><td><code>-symphonyPipeline</code>, <code>-symphonyDirectories</code></td></tr><tr><td><code>ImportPackages</code></td><td>差分取り込み（<strong><code>-quit</code> を付けない</strong>）</td><td><code>-symphonyImportPath</code>（必須）, <code>-symphonyDirectories</code>, <code>-symphonyTimeout</code></td></tr><tr><td><code>GenerateEnums</code></td><td>enum 生成</td><td><code>-symphonyEnums scene,tags,layers,audio</code></td></tr><tr><td><code>GeneratePauseCategories</code></td><td>ポーズカテゴリー interface 生成</td><td>なし</td></tr><tr><td><code>GenerateFolders</code></td><td><code>FolderStructure.md</code> の不足フォルダ作成</td><td>なし</td></tr><tr><td><code>InstallPackages</code></td><td>推奨パッケージを無確認で導入</td><td>なし</td></tr><tr><td><code>ValidateBuild</code></td><td>UXML/USS・フォント検証</td><td><code>-symphonyValidations uxml,fonts</code></td></tr><tr><td><code>SyncAddressables</code></td><td>Addressables 登録同期</td><td>なし</td></tr><tr><td><code>MigrateLegacyNames</code></td><td>6.x 旧名書き換え</td><td><code>-symphonyCheckOnly</code></td></tr></tbody></table></div></div></details>
+<aside class="callout callout-note"><div class="callout-title">Note</div><div class="callout-body"><p><code>ImportPackages</code> は取り込み完了後に自分で Editor を閉じるため <strong><code>-quit</code> を付けないでください。</strong></p></div></aside>
 <hr />
 <h2 id="設定アセットの自動生成">設定アセットの自動生成<a class="heading-anchor" href="#設定アセットの自動生成" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p><code>ConfigManager</code> が、Framework動作に必要な設定アセットの存在を保証します。</p>
-<p><strong>入口</strong>: 自動実行（<code>EditorOrchestrator</code> の初期化から呼ばれます）</p>
-<p><strong>対象</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>種別</th><th>アセット</th><th>置き場</th></tr></thead><tbody><tr><td>Runtime（<code>ScriptableObject</code>）</td><td><code>FeatureConfig</code> / <code>SceneLoadConfig</code> / <code>AudioConfig</code> / <code>SaveDataConfig</code> / <code>DebugHUDConfig</code></td><td><code>Assets/Settings/SymphonyFramework/</code>（7.5以前から使うプロジェクトでは <code>Assets/Resources/SymphonyFramework/</code>）</td></tr><tr><td>Editor（<code>ScriptableSingleton</code>）</td><td><code>AutoEnumGeneratorConfig</code></td><td><code>ProjectSettings/Packages/symphonyframework/</code></td></tr><tr><td>Editor（<code>ScriptableSingleton</code>）</td><td><code>UserSettingConfig</code></td><td><code>UserSettings/SymphonyFramework/</code></td></tr></tbody></table></div>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong>Runtime用のConfigは <code>internal</code> です。</strong> コードから型として参照できません。InspectorとProject Settingsから設定してください。</li><li><strong>Runtime用のConfigはビルドへ自動で同梱されます。</strong> Project Settings（Player）のPreloaded Assetsへ登録するため、<code>Resources</code> フォルダもAddressablesも要りません。登録はEditorの起動時とビルドの直前に確かめ、漏れていれば直します。</li><li><strong>Runtime用のConfigは <code>Assets/</code> の中で自由に移動できます。</strong> 場所はGUIDで覚えます。</li><li><strong>7.5以前に作られた <code>Assets/Resources/SymphonyFramework/</code> の設定は、そのまま使えます。</strong> 自動では動かしません。<code>Resources</code> の外へ移したい場合は、Projectウィンドウで移動してEditorを開き直すと、Preloaded Assetsからの同梱へ切り替わります。</li><li>生成された設定アセットを複製しないでください。登録されている1つだけを読みます。</li><li><strong>6.15以前の表記（<code>SymphonyFrameWork</code>）で作られたフォルダは、存在確認より前に現在の表記（<code>SymphonyFramework</code>）へ移します。</strong> 対象は <code>Assets/Resources/</code>、<code>Assets/Scripts/</code>、<code>Assets/Editor/</code>、<code>UserSettings/</code> の直下のフォルダと、自動生成した asmdef・ポーズカテゴリーのコードです。<code>AssetDatabase.MoveAsset</code> で移すため GUID は保たれます。旧表記と現在の表記が別のフォルダとして両方ある場合（大文字小文字を区別する環境）は、自動ではまとめずエラーを出して初期化を止めます。片方へ手でまとめてから開き直してください。</li><li><strong>Project Settingsの画面を開いただけでは生成されません。</strong> 設定画面は未生成である旨と生成ボタンを表示するだけで、生成そのものは <code>EditorOrchestrator</code> の入口を通ります。<code>AssetDatabase.Refresh</code> を1回へまとめる集約の外側でアセットが変わらないようにするためです。</li></ul>
+<p><code>ConfigManager</code>（<code>EditorOrchestrator</code> 経由）が <code>FeatureConfig</code> / <code>SceneLoadConfig</code> / <code>AudioConfig</code> / <code>SaveDataConfig</code> / <code>DebugHUDConfig</code> の存在を保証します。</p>
+<ul><li>Runtime 用 Config は <code>internal</code> 型で、Preloaded Assets へ自動登録されるため <code>Resources</code> も Addressables も不要です。</li><li>7.5 以前の <code>Assets/Resources/SymphonyFramework/</code> 配置もそのまま動作します。</li><li>6.15 以前の <code>SymphonyFrameWork</code> フォルダ名は GUID を保ったまま自動移行されます。</li></ul>
 <hr />
 <h2 id="editorの初期化">Editorの初期化<a class="heading-anchor" href="#editorの初期化" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p><code>EditorOrchestrator</code> が、Unity EditorのホストライフサイクルをFrameworkの初期化・終了フェーズへ変換します。各Editorモジュールはこれ経由で開始・終了します。</p>
-<p>詳細は<a href="Architecture.html">Architecture.md の「起動と終了」</a>を参照してください。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><code>AssetPostprocessor</code> は任意のタイミングで呼ばれるため、各PostProcessorは変更の種類を記録してOrchestratorへ通知するだけにしています。ファイル生成と <code>AssetDatabase.Refresh</code> はOrchestratorがまとめて1回だけ実行します。</li><li>Editor起動時に複数のモジュールがアセットを変更しても、<code>AssetDatabase.Refresh</code> は最終段階で必要な場合に1回だけ走ります。</li></ul>
+<p><code>EditorOrchestrator</code> が Unity Editor のライフサイクルを統合管理し、アセット変更時の <code>AssetDatabase.Refresh</code> を最終段階に 1 回だけ集約実行します。詳細は <a href="Architecture.html">Architecture.md</a> を参照してください。</p>
 <hr />
 <h2 id="関連ドキュメント">関連ドキュメント<a class="heading-anchor" href="#関連ドキュメント" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<ul><li><a href="index.html">トップページ</a> — 機能一覧、インストール、初期設定、各モジュールへの入口</li><li><a href="index.html">Modules/</a> — モジュールごとのEditor機能と利用方法</li><li><a href="Architecture.html">Architecture.md</a> — アセンブリ構成、初期化順、公開型の関係</li><li><a href="Deprecations.html">Deprecations.md</a> — 非推奨APIと削除予定</li><li><a href="CHANGELOG.html">CHANGELOG.md</a> — 変更履歴</li></ul>
+<ul><li><a href="index.html">トップページ</a></li><li><a href="Modules/Partitura.html">Modules/</a></li><li><a href="Architecture.html">Architecture.md</a></li><li><a href="Deprecations.html">Deprecations.md</a></li><li><a href="CHANGELOG.html">CHANGELOG.md</a></li></ul>
 <p class="source-note">この文書は <code>Assets/SymphonyFramework/Documentation~/EditorTools.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
-<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#一覧">一覧</a></li><li class="toc-h3"><a href="#設定ファイルの置き場">設定ファイルの置き場</a></li><li><a href="#メインツールバー拡張">メインツールバー拡張</a></li><li><a href="#セットアップ">セットアップ</a></li><li><a href="#symphony-administrator">Symphony Administrator</a></li><li><a href="#ドキュメント表示">ドキュメント表示</a></li><li><a href="#framework設定">Framework設定</a></li><li><a href="#アセット保護">アセット保護</a></li><li><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></li><li><a href="#コマンドラインからの実行">コマンドラインからの実行</a></li><li><a href="#設定アセットの自動生成">設定アセットの自動生成</a></li><li><a href="#editorの初期化">Editorの初期化</a></li><li><a href="#関連ドキュメント">関連ドキュメント</a></li></ul></aside>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#一覧">一覧</a></li><li><a href="#メインツールバー拡張">メインツールバー拡張</a></li><li><a href="#セットアップ">セットアップ</a></li><li><a href="#symphony-administrator">Symphony Administrator</a></li><li><a href="#ドキュメント表示">ドキュメント表示</a></li><li><a href="#framework設定">Framework設定</a></li><li><a href="#アセット保護">アセット保護</a></li><li><a href="#addressablesへの自動登録">Addressablesへの自動登録</a></li><li><a href="#コマンドラインからの実行">コマンドラインからの実行</a></li><li><a href="#設定アセットの自動生成">設定アセットの自動生成</a></li><li><a href="#editorの初期化">Editorの初期化</a></li><li><a href="#関連ドキュメント">関連ドキュメント</a></li></ul></aside>
 </div>
 <div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
 <div class="search-dialog">

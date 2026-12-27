@@ -1,13 +1,29 @@
 # Project Structure Tools
 
-プロジェクトのフォルダ構成、Assembly Definition、推奨Unityパッケージの導入を補助します。
+プロジェクトのフォルダ構成、Assembly Definition（`.asmdef`）、推奨 Unity パッケージの導入を自動補助する Editor ツール群です。
 
-## 目的と範囲
+## 解決する課題と Before / After
 
-新しいプロジェクトを始めるときの雛形づくりを、手作業なしで済ませられるようにします。
+新規プロジェクトの立ち上げたびに、`Arts/`・`Scripts/`・`Level/` などのフォルダを手作業で作り、`.asmdef` の GUID 参照をポチポチ足し、必要な公式パッケージを入れ直す作業は、チームごとに構成がブレる原因になります。`Project Structure Tools` はこれらを **再現可能な手順** に統一します。
 
-- **すること**: 定義ファイルに従ったフォルダの生成、asmdefの生成とGUID参照の追加、推奨パッケージの不足の確認と導入
-- **しないこと**: 既存のフォルダやasmdefの上書き、利用者が求めていないパッケージの導入
+:::tabs
+:::tab After（Project Structure Tools）
+```bash
+# CI・セットアップスクリプトから一括実行も可能
+Unity -batchmode -projectPath . -quit -logFile - \
+  -executeMethod SymphonyFramework.Editor.CommandLine.GenerateFolders
+```
+- `Tools > SymphonyFramework > FolderGenerator` で標準フォルダ階層をワンクリック生成
+- `AssemblyGenerator` が GUID 重複を避けて `.asmdef` を自動生成・参照追加
+- `Tools > SymphonyFramework > PackageLoader` で推奨パッケージの不足をまとめて確認・導入
+:::tab Before（手作業セットアップ）
+- 開発者ごとに `Scripts` / `Script` / `Art` / `Arts` の名前が揺れる
+- `.asmdef` の参照漏れ・重複編集でコンパイルエラーが頻発
+- 推奨パッケージの入れ忘れをメンバー参加のたびに踏む
+:::
+
+- **すること**: 定義ファイルに従ったフォルダ生成、`.asmdef` 生成と GUID 参照追加、推奨パッケージの不足確認・導入
+- **しないこと**: 既存フォルダ・既存 `.asmdef` の上書き、未承認パッケージの勝手な導入
 
 ## 入口
 
@@ -16,57 +32,70 @@
 | namespace | `SymphonyFramework.Editor` |
 | 主な公開型 | `FolderGenerator` / `AssemblyGenerator` / `AssemblyDefinitionData` / `PackageLoader` |
 | メニューパス | `Tools > SymphonyFramework > FolderGenerator` / `PackageLoader` |
-| 設定の保存先 | `FolderStructure.md` / `PackageList.txt`。Assembly Definitionは指定パスへ生成 |
+| 設定の保存先 | `FolderStructure.md` / `PackageList.txt` |
+
+## 仕組みと導入ワークフロー
+
+```mermaid
+flowchart LR
+  New["新規 Unity プロジェクト"] --> FG["FolderGenerator (FolderStructure.md)"]
+  FG --> AG["AssemblyGenerator (GUID 参照・重複回避)"]
+  AG --> PL["PackageLoader (PackageList.txt 不足導入)"]
+  PL --> Ready["チーム共通の初期プロジェクト完成"]
+```
 
 ## 機能一覧
 
 | ID | 機能 | 入口 | 結果 |
 | --- | --- | --- | --- |
-| PST-01 | フォルダの生成 | `Tools > SymphonyFramework > FolderGenerator` | `FolderStructure.md` の構成を `Assets/` に作る。既存のフォルダは作り直さない |
-| PST-02 | asmdefの生成 | 他のEditor機能から呼ばれる（メニューなし） | 無いasmdefだけを作り、参照を重複なく足す |
-| PST-03 | 推奨パッケージの導入 | `Tools > SymphonyFramework > PackageLoader` | 不足分をダイアログで確かめてから導入する |
+| PST-01 | フォルダの生成 | `Tools > SymphonyFramework > FolderGenerator` | `FolderStructure.md` の構成を `Assets/` に作成（既存は維持） |
+| PST-02 | asmdef の生成 | 他の Editor 機能から呼ばれる（メニューなし） | 無い `.asmdef` だけ作成し、参照を重複なく追加 |
+| PST-03 | 推奨パッケージの導入 | `Tools > SymphonyFramework > PackageLoader` | 不足分をダイアログで確認してから導入 |
 
 ## Editor機能
 
 ### FolderGenerator
 
-Markdownで定義したフォルダ構成を `Assets/` 配下へ生成します。プロジェクト開始時の雛形づくりに使います。
+**入口**: `Tools > SymphonyFramework > FolderGenerator`（定義元: `<Frameworkルート>/Editor/Generator/FolderGenerate/FolderStructure.md`）
 
-**入口**: `Tools > SymphonyFramework > FolderGenerator`
+次の標準フォルダ階層のうち、まだ存在しないものだけを `Assets/` 配下へ作成します。
 
-**定義ファイル**: `<Frameworkルート>/Editor/Generator/FolderGenerate/FolderStructure.md`
+```text
+Assets/
+├─ Arts/
+│  ├─ Animation/ (Clips, Controllers, Timelines)
+│  ├─ Audio/
+│  ├─ Models/
+│  ├─ Sprites/
+│  └─ Textures/
+├─ AssetStoreTools/
+├─ Editor/ (Scripts, Arts, Settings)
+├─ Resources/
+├─ ResourcesForAddressable/
+├─ Level/ (Prefabs, Scenes)
+├─ Scripts/ (Runtime, Develop, Shaders)
+├─ Settings/
+└─ StreamingAssets/
+```
 
-既に存在するフォルダは作り直しません。生成したフォルダはダイアログとConsoleに一覧で出ます。
+既存フォルダは作り直さず、作成されたフォルダ一覧がダイアログと Console に表示されます。
 
 ### AssemblyGenerator
 
-Assembly Definition（`.asmdef`）の生成と、既存asmdefへのGUID参照追加を行います。
-
-**入口**: メニューはありません。Frameworkの初期設定など、他のEditor機能から呼ばれます。
-
-**注意点**:
+**入口**: メニューはありません（Framework の初期設定や独自 Editor ツールから呼び出します）。
 
 - 既に存在する `.asmdef` は上書きしません。
-- 参照の追加はGUID重複を避けます。同じ参照を二重に追加しません。
+- 参照追加時は GUID 重複を避け、安全に追記します。
 
 ### PackageLoader
 
-Frameworkが推奨するUnity公式パッケージの導入状況を確認し、不足分の導入をダイアログで確認します。
+**入口**: `Tools > SymphonyFramework > PackageLoader`（定義元: `<Frameworkルート>/Editor/PackageLoader/PackageList.txt`）
 
-**入口**: `Tools > SymphonyFramework > PackageLoader`
-
-**対象パッケージの定義**: `<Frameworkルート>/Editor/PackageLoader/PackageList.txt`（1行1パッケージ）
-
-**注意点**:
-
-- Package Managerの初期化が終わっていない場合は何もしません。
-- メニューからの導入は、利用者の確認を経てから実行されます。確認なしで導入するのは、`CommandLine.InstallPackages` を明示的に実行したときだけです。
+推奨パッケージの導入状況を確認し、不足分だけダイアログで確認して導入します（`CommandLine.InstallPackages` 実行時のみ確認なしで導入）。
 
 ## 実践レシピ
 
-### Editor拡張から asmdef と参照を自動構成する
-
-独自ツールで生成したスクリプトフォルダに対して `AssemblyGenerator` を呼ぶと、既存の `.asmdef` を壊さずにアセンブリ定義とGUID参照を追加できます。
+### Editor 拡張から `.asmdef` と参照を自動構成する
 
 ```csharp
 #if UNITY_EDITOR
@@ -84,7 +113,7 @@ public static class FeatureModuleSetup
         };
 
         const string gameAsmdef = "Assets/Scripts/Game/Game.Runtime.asmdef";
-        const string frameworkAsmdef = "Packages/com.hibiki5201.symphonyframework/Runtime/SymphonyFramework.asmdef";
+        const string frameworkAsmdef = "Packages/symphonyframework/Runtime/SymphonyFramework.asmdef";
 
         AssemblyGenerator.GenerateAssembly(gameAsmdef, data);
         AssemblyGenerator.AddAsssemblyReference(gameAsmdef, frameworkAsmdef);
@@ -93,26 +122,30 @@ public static class FeatureModuleSetup
 #endif
 ```
 
-## APIリファレンス
+### チーム開発での初期セットアップ手順
 
-名前空間: `SymphonyFramework.Editor`
+1. リポジトリ作成直後に `FolderGenerator` を実行し、空フォルダ構成（または `.gitkeep`）を初回コミットする。
+2. `PackageLoader` を実行して必須・推奨パッケージを揃え、`Packages/manifest.json` と `packages-lock.json` をコミットする。
+3. 自動生成 Enum を使うアセンブリ構成は `AssemblyGenerator` / `AutoEnumGenerator` に任せて手編集を避ける。
+
+## APIリファレンス
 
 | 型 | メンバー | 説明 |
 | --- | --- | --- |
-| `FolderGenerator` | `GenerateFolder()` | `FolderStructure.md` に沿って `Assets/` 配下にフォルダを生成する |
-| `FolderGenerator` | `LoadFolderPaths(string markdownPath)` | Markdownの定義ファイルからフォルダパス一覧を読み込む |
-| `AssemblyGenerator` | `GenerateAssembly(string path, AssemblyDefinitionData data)` | 指定パスに `.asmdef` を生成する（既存時は上書きしない） |
-| `AssemblyGenerator` | `AddAsssemblyReference(string mainAsmdefPath, string targetAsmdefPath)` | GUID重複を避けてアセンブリ参照を追加する |
-| `AssemblyGenerator` | `RemoveAssemblyReference(string mainAsmdefPath, string targetAsmdefPath)` | 指定したアセンブリ参照を削除する |
-| `AssemblyDefinitionData` | `name`, `rootNamespace`, `references`, `includePlatforms`, `excludePlatforms`, `allowUnsafeCode`, `overrideReferences`, `precompiledReferences`, `autoReferenced`, `defineConstraints`, `versionDefines`, `noEngineReferences`, `platforms` | `.asmdef` 生成用の設定データ |
-| `PackageLoader` | `Tools > SymphonyFramework > PackageLoader` | `PackageList.txt` に記載された推奨パッケージを確認・導入する |
+| `FolderGenerator` | `GenerateFolder()` | `FolderStructure.md` に沿って `Assets/` 配下へ生成 |
+| `FolderGenerator` | `LoadFolderPaths(string markdownPath)` | 定義 Markdown からパス一覧を読み込む |
+| `AssemblyGenerator` | `GenerateAssembly(string path, AssemblyDefinitionData data)` | `.asmdef` 生成（既存時は上書きしない） |
+| `AssemblyGenerator` | `AddAsssemblyReference(string mainAsmdefPath, string targetAsmdefPath)` | GUID 重複を避けて参照追加 |
+| `AssemblyGenerator` | `RemoveAssemblyReference(string mainAsmdefPath, string targetAsmdefPath)` | 指定参照を削除 |
+| `AssemblyDefinitionData` | `name`, `rootNamespace`, `references`, `includePlatforms`, `excludePlatforms`, `allowUnsafeCode`, `overrideReferences`, `precompiledReferences`, `autoReferenced`, `defineConstraints`, `versionDefines`, `noEngineReferences`, `platforms` | `.asmdef` 生成設定 |
+| `PackageLoader` | `Tools > SymphonyFramework > PackageLoader` | `PackageList.txt` の推奨パッケージ確認・導入 |
 
-CIなどから画面なしで実行する場合は、`CommandLine.GenerateFolders` と `CommandLine.InstallPackages` を使います（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)）。
+CI からは `CommandLine.GenerateFolders` / `CommandLine.InstallPackages` を利用できます（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)）。
 
 ## 確かめ方
 
-- FolderGeneratorの実行後、ダイアログとConsoleに出た一覧のフォルダが `Assets/` にあることを見る。
-- `PackageLoader` の実行後、Package Managerで対象パッケージが導入済みになっていることを見る。
+- `FolderGenerator` 実行後、ダイアログと Console に表示されたフォルダが `Assets/` 配下に存在することを確認する。
+- `PackageLoader` 実行後、Package Manager で対象パッケージが導入済みであることを確認する。
 
 ## 関連
 

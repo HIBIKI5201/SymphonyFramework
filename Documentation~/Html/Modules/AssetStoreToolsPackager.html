@@ -10,16 +10,23 @@
   color-scheme: dark;
   --bg: #0d1117;
   --surface: #161b22;
-  --surface-hover: #1c2128;
+  --surface-elevated: #1c222d;
+  --surface-hover: #21262d;
   --fg: #e6edf3;
   --muted: #9198a1;
-  --border: #3d444d;
-  --code-bg: #161b22;
-  --link: #4493f8;
+  --border: #30363d;
+  --border-strong: #3d444d;
+  --code-bg: #11161d;
+  --link: #58a6ff;
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
   --ok: #3fb950;
+  --note: #58a6ff;
+  --tip: #3fb950;
+  --important: #ab7df8;
+  --warning: #d29922;
+  --caution: #f85149;
 }
 * { box-sizing: border-box; }
 body {
@@ -34,20 +41,43 @@ body {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
-  background: rgba(22, 27, 34, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid var(--accent);
+  z-index: 120;
+  background: rgba(13, 17, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(171, 125, 248, 0.25);
 }
 .site-header-inner {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 0.7rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   flex-wrap: wrap;
+}
+.site-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.sidebar-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.sidebar-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
 }
 .site-brand {
   display: inline-flex;
@@ -56,7 +86,7 @@ body {
   color: var(--fg);
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -90,7 +120,7 @@ body {
   border-radius: 6px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
@@ -129,7 +159,7 @@ body {
   overflow-y: auto;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 10px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
@@ -162,8 +192,8 @@ body {
   margin-left: 0.35rem;
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.83rem;
   cursor: pointer;
@@ -177,43 +207,103 @@ body {
 .site-search-btn kbd {
   padding: 0.08rem 0.38rem;
   border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--muted);
   font-family: inherit;
   font-size: 0.72rem;
 }
 .doc-layout {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 5rem;
+  padding: 1.75rem 1.25rem 5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5rem;
-  gap: 2.25rem;
+  grid-template-columns: 16rem minmax(0, 1fr) 14.5rem;
+  gap: 2rem;
   align-items: start;
 }
-.doc-main {
-  min-width: 0;
-  max-width: 58rem;
-}
-.doc-toc {
+.doc-sidebar {
   position: sticky;
-  top: 4.5rem;
-  max-height: calc(100vh - 5.5rem);
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
   overflow-y: auto;
-  padding: 0.9rem 1rem;
+  padding: 0.85rem 0.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+}
+.sidebar-group { margin-bottom: 1rem; }
+.sidebar-group:last-child { margin-bottom: 0; }
+.sidebar-group-title {
+  margin: 0 0 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.sidebar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar-list li { margin: 0.12rem 0; }
+.sidebar-link {
+  display: block;
+  padding: 0.32rem 0.55rem;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  color: #c9d1d9;
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.sidebar-link:hover {
+  background: var(--surface-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+.sidebar-link.is-active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+.sidebar-backdrop.is-open { display: block; }
+.doc-main {
+  min-width: 0;
+  max-width: 54rem;
+  width: 100%;
+  justify-self: center;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.81rem;
   line-height: 1.45;
 }
 .doc-toc-title {
   margin: 0 0 0.55rem;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .doc-toc ul {
@@ -221,8 +311,8 @@ body {
   padding: 0;
   list-style: none;
 }
-.doc-toc li { margin: 0.2rem 0; }
-.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc li { margin: 0.18rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.8rem; }
 .doc-toc a {
   display: block;
   padding: 0.2rem 0.4rem;
@@ -266,10 +356,10 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--muted);
 }
 .doc-breadcrumb a {
@@ -277,28 +367,28 @@ body {
   text-decoration: none;
 }
 .doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-breadcrumb .sep { color: var(--border); }
+.doc-breadcrumb .sep { color: var(--border-strong); }
 .doc-breadcrumb .current { color: var(--fg); font-weight: 600; }
 h1, h2, h3, h4, h5, h6 {
   line-height: 1.35;
-  margin: 2.25rem 0 0.75rem;
+  margin: 2.2rem 0 0.75rem;
   color: var(--fg);
   scroll-margin-top: 4.75rem;
 }
 h1 {
   font-size: 2rem;
   margin-top: 0;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.55rem;
   border-bottom: 2px solid var(--accent);
 }
 h2 {
-  font-size: 1.4rem;
-  padding: 0.15rem 0 0.3rem 0.7rem;
+  font-size: 1.38rem;
+  padding: 0.15rem 0 0.32rem 0.72rem;
   border-left: 3px solid var(--accent);
   border-bottom: 1px solid var(--border);
 }
-h3 { font-size: 1.18rem; }
-h4, h5, h6 { font-size: 1.05rem; }
+h3 { font-size: 1.15rem; color: #f0f6fc; }
+h4, h5, h6 { font-size: 1.03rem; }
 .heading-anchor {
   margin-left: 0.45rem;
   font-size: 0.85em;
@@ -310,9 +400,7 @@ h4, h5, h6 { font-size: 1.05rem; }
 }
 h2:hover .heading-anchor,
 h3:hover .heading-anchor,
-.heading-anchor:focus-visible {
-  opacity: 1;
-}
+.heading-anchor:focus-visible { opacity: 1; }
 .heading-anchor:hover {
   color: var(--accent);
   text-decoration: none;
@@ -327,18 +415,21 @@ li { margin: 0.3rem 0; }
 li > p:first-child { margin-top: 0; }
 li > p:last-child { margin-bottom: 0; }
 hr {
-  margin: 2.5rem 0;
+  margin: 2.25rem 0;
   border: 0;
   border-top: 1px solid var(--border);
 }
 strong { color: #ffffff; }
+em { color: #d2dbe5; font-style: italic; }
+del { color: var(--muted); text-decoration: line-through; }
 code {
-  padding: 0.15em 0.4em;
-  background: var(--code-bg);
-  border: 1px solid rgba(61, 68, 77, 0.75);
+  padding: 0.14em 0.4em;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
-  font-size: 0.88em;
+  font-size: 0.87em;
+  color: #e6edf3;
 }
 .code-block {
   margin: 1rem 0;
@@ -352,8 +443,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.3rem 0.75rem;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0.32rem 0.75rem;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   font-size: 0.75rem;
   color: var(--muted);
@@ -366,8 +457,8 @@ code {
 .code-copy-btn {
   padding: 0.15rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
   color: var(--fg);
   font-size: 0.72rem;
   cursor: pointer;
@@ -387,7 +478,7 @@ code {
   border: 0;
   border-radius: 0;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre {
   margin: 1rem 0;
@@ -397,26 +488,209 @@ pre {
   border-left: 3px solid var(--accent);
   border-radius: 10px;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre code {
   padding: 0;
   background: none;
   border: 0;
   font-size: 0.85rem;
+  color: #e6edf3;
+}
+.tok-kw { color: #ff7b72; }
+.tok-type { color: #ffa657; }
+.tok-fn { color: #d2a8ff; }
+.tok-str { color: #a5d6ff; }
+.tok-num { color: #79c0ff; }
+.tok-cmt { color: #8b949e; font-style: italic; }
+.tok-attr { color: #d2a8ff; }
+.tok-key { color: #7ee787; }
+blockquote {
+  margin: 1rem 0;
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 8px 8px 0;
+  color: #c9d1d9;
+}
+blockquote > p:first-child { margin-top: 0; }
+blockquote > p:last-child { margin-bottom: 0; }
+.callout {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--note);
+  background: var(--surface);
+}
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.callout-body > p:first-child { margin-top: 0; }
+.callout-body > p:last-child { margin-bottom: 0; }
+.callout-note { border-left-color: var(--note); background: rgba(88, 166, 255, 0.08); }
+.callout-note .callout-title { color: var(--note); }
+.callout-tip { border-left-color: var(--tip); background: rgba(63, 185, 80, 0.08); }
+.callout-tip .callout-title { color: var(--tip); }
+.callout-important { border-left-color: var(--important); background: rgba(171, 125, 248, 0.09); }
+.callout-important .callout-title { color: var(--important); }
+.callout-warning { border-left-color: var(--warning); background: rgba(210, 153, 34, 0.09); }
+.callout-warning .callout-title { color: var(--warning); }
+.callout-caution { border-left-color: var(--caution); background: rgba(248, 81, 73, 0.09); }
+.callout-caution .callout-title { color: var(--caution); }
+.doc-figure {
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.doc-figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.doc-figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.inline-img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border-radius: 4px;
 }
 figure.mermaid-diagram {
-  margin: 1rem 0;
+  margin: 1.15rem 0;
   padding: 1rem;
-  /* mermaidの既定テーマは濃い文字色を持つ。ダークテーマでも読めるよう、
-     図の下地だけは常に白へ固定する。 */
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow-x: auto;
   text-align: center;
 }
 figure.mermaid-diagram img { max-width: 100%; height: auto; }
+.doc-details {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-details > summary {
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--fg);
+  background: var(--surface-elevated);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.doc-details > summary::-webkit-details-marker { display: none; }
+.doc-details > summary::before {
+  content: "▸";
+  color: var(--accent);
+  transition: transform 0.15s ease;
+}
+.doc-details[open] > summary::before { transform: rotate(90deg); }
+.doc-details > summary:hover { background: var(--surface-hover); }
+.doc-details-body {
+  padding: 0.85rem 1.05rem;
+  border-top: 1px solid var(--border);
+}
+.doc-details-body > *:first-child { margin-top: 0; }
+.doc-details-body > *:last-child { margin-bottom: 0; }
+.doc-tabs {
+  margin: 1.15rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem 0;
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.doc-tab-btn {
+  padding: 0.42rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.doc-tab-btn:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.doc-tab-btn.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+}
+.doc-tab-panel {
+  padding: 0.9rem 1.05rem;
+}
+.doc-tab-panel[hidden] { display: none; }
+.doc-tab-panel > *:first-child { margin-top: 0; }
+.doc-tab-panel > *:last-child { margin-bottom: 0; }
+.doc-cards {
+  margin: 1.15rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+}
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+.doc-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.doc-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--link);
+}
+.doc-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
 .table-scroll {
   margin: 1rem 0;
   overflow-x: auto;
@@ -429,25 +703,31 @@ table {
   min-width: 100%;
 }
 th, td {
-  padding: 0.55rem 0.85rem;
+  padding: 0.58rem 0.85rem;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  font-size: 0.9rem;
 }
 th:last-child, td:last-child { border-right: 0; }
 tbody tr:last-child td { border-bottom: 0; }
 thead th {
-  background: var(--accent);
-  color: #0d1117;
+  background: var(--surface-elevated);
+  color: var(--fg);
   font-weight: 700;
   white-space: nowrap;
-  border-bottom: 1px solid var(--accent);
-  border-right-color: rgba(13, 17, 23, 0.18);
+  border-bottom: 2px solid var(--accent);
 }
+tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
 tbody tr:hover td { background: var(--surface-hover); }
-.video-guide {
+.video-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
   margin: 1.5rem 0 2rem;
+}
+.video-guide {
   padding: 1rem 1.15rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -465,18 +745,28 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-guide-title {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   font-weight: 700;
   font-size: 0.96rem;
   color: var(--fg);
 }
 .video-ep-badge {
-  padding: 0.12rem 0.5rem;
+  padding: 0.12rem 0.52rem;
   border-radius: 999px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   color: var(--accent);
   font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-outdated-badge {
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(210, 153, 34, 0.15);
+  border: 1px solid rgba(210, 153, 34, 0.5);
+  color: var(--warning);
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .video-role-note {
@@ -514,7 +804,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-placeholder-status {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--muted);
   font-size: 0.74rem;
 }
@@ -536,7 +826,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 .video-ext-link {
@@ -545,7 +835,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   gap: 0.3rem;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--bg);
   color: var(--link);
   text-decoration: none;
@@ -554,6 +844,30 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-ext-link:hover {
   border-color: var(--link);
   text-decoration: none;
+}
+.video-chapters {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+}
+.video-chapter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+.video-chapter-time {
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
 }
 .doc-pager {
   margin-top: 3rem;
@@ -586,7 +900,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-start;
@@ -600,7 +914,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -626,7 +940,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .search-close-btn {
   padding: 0.2rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--muted);
   font-size: 0.75rem;
@@ -693,7 +1007,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   z-index: 600;
   padding: 0.5rem 0.9rem;
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--accent);
   color: var(--fg);
   font-size: 0.82rem;
@@ -710,112 +1024,106 @@ tbody tr:hover td { background: var(--surface-hover); }
   color: var(--muted);
   font-size: 0.8rem;
 }
-@media (max-width: 1120px) {
+@media (max-width: 1260px) {
   .doc-layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.75rem 1.25rem 4rem;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 1.75rem;
   }
   .doc-toc { display: none; }
   .doc-toc-mobile { display: block; }
 }
+@media (max-width: 960px) {
+  .sidebar-toggle-btn { display: inline-flex; }
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem 1.15rem 4rem;
+  }
+  .doc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 17.5rem;
+    max-width: 82vw;
+    max-height: none;
+    z-index: 180;
+    border-radius: 0 12px 12px 0;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.65);
+  }
+  .doc-sidebar.is-open { transform: translateX(0); }
+}
 @media (max-width: 720px) {
-  .site-header-inner { padding: 0.65rem 1rem; }
+  .site-header-inner { padding: 0.6rem 0.95rem; }
   .site-nav { width: 100%; }
-  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-layout { padding: 1.25rem 0.95rem 3.5rem; }
   .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
-  h2 { font-size: 1.25rem; }
+  h2 { font-size: 1.24rem; }
 }
 </style>
 </head>
 <body data-root-prefix="../">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html" class="is-active" aria-current="page">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../Architecture.html">Architecture</a><a class="site-nav-link" href="../Migration7.html">Migration</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<header class="site-header"><div class="site-header-inner"><div class="site-header-left"><button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="メニューを開く" aria-expanded="false">☰</button><a class="site-brand" href="../index.html">Symphony Framework <span class="brand-badge">Docs</span></a></div><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="../index.html">Top</a><a class="site-nav-link" href="../QuickStart.html">Quick Start</a><a class="site-nav-link" href="../SamplesGuide.html">Sample</a><details class="nav-dropdown is-active"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Partitura.html">Partitura</a></li><li><a href="Attacca.html">Attacca</a></li><li><a href="Suite.html">Suite</a></li><li><a href="Manuscript.html">Manuscript</a></li><li><a href="Sonority.html">Sonority</a></li><li><a href="Fermata.html">Fermata</a></li><li><a href="Debug.html">Debug</a></li><li><a href="Utility.html">Utility</a></li><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="AssetStoreToolsPackager.html" class="is-active" aria-current="page">Asset Store Tools Packager</a></li><li><a href="ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="../EditorTools.html">Editor Tools</a><a class="site-nav-link" href="../CHANGELOG.html">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 <div class="doc-layout">
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="ドキュメント一覧"><div class="sidebar-group"><p class="sidebar-group-title">はじめに</p><ul class="sidebar-list"><li><a class="sidebar-link" href="../index.html">トップ</a></li><li><a class="sidebar-link" href="../QuickStart.html">クイックスタート</a></li><li><a class="sidebar-link" href="../GlossaryAndArchitecture.html">全体像・音楽用語マップ</a></li><li><a class="sidebar-link" href="../SamplesGuide.html">2Dアクションサンプル解説</a></li><li><a class="sidebar-link" href="../README.html">README</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">コアモジュール</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Partitura.html">Partitura</a></li><li><a class="sidebar-link" href="Attacca.html">Attacca</a></li><li><a class="sidebar-link" href="Suite.html">Suite</a></li><li><a class="sidebar-link" href="Manuscript.html">Manuscript</a></li><li><a class="sidebar-link" href="Sonority.html">Sonority</a></li><li><a class="sidebar-link" href="Fermata.html">Fermata</a></li><li><a class="sidebar-link" href="Debug.html">Debug</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">開発支援・ユーティリティ</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Utility.html">Utility</a></li><li><a class="sidebar-link" href="InspectorAttributes.html">InspectorAttributes</a></li><li><a class="sidebar-link" href="AutoEnumGenerator.html">AutoEnumGenerator</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">Editor・ビルド・配布</p><ul class="sidebar-list"><li><a class="sidebar-link" href="../EditorTools.html">Editor Tools</a></li><li><a class="sidebar-link" href="ProjectStructureTools.html">ProjectStructureTools</a></li><li><a class="sidebar-link" href="BuildValidation.html">BuildValidation</a></li><li><a class="sidebar-link is-active" href="AssetStoreToolsPackager.html" aria-current="page">AssetStoreToolsPackager</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">実践・移行・運用</p><ul class="sidebar-list"><li><a class="sidebar-link" href="../Recipes.html">逆引きレシピ</a></li><li><a class="sidebar-link" href="../Architecture.html">Architecture</a></li><li><a class="sidebar-link" href="../Migration7.html">v7 移行ガイド</a></li><li><a class="sidebar-link" href="../Deprecations.html">非推奨 API</a></li><li><a class="sidebar-link" href="../CHANGELOG.html">Changelog</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">AI エージェント連携</p><ul class="sidebar-list"><li><a class="sidebar-link" href="../AgentUsage.html">Agent Usage</a></li><li><a class="sidebar-link" href="../AgentVerification.html">Agent Verification</a></li></ul></div></aside>
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Top</a><span class="sep">/</span><span>Modules</span><span class="sep">/</span><span class="current">Asset Store Tools Packager</span></nav>
-<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></li><li class="toc-h3"><a href="#asset-store-tools-packager-1">Asset Store Tools Packager</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
+<details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#解決する課題と-before-after">解決する課題と Before / After</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みとパイプライン差分-import-フロー">仕組みとパイプライン・差分 Import フロー</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></li><li class="toc-h3"><a href="#asset-store-tools-packager-1">Asset Store Tools Packager</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></details>
 <h1 id="asset-store-tools-packager">Asset Store Tools Packager</h1>
-<p>Asset Store Tools配下のフォルダをパッケージ化し、別プロジェクトへの差分インポートを補助します。</p>
-<h2 id="目的と範囲">目的と範囲<a class="heading-anchor" href="#目的と範囲" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>Asset Storeで購入したアセットを、複数のプロジェクトで同じ版にそろえて使えるようにします。</p>
-<ul><li><strong>すること</strong>: フォルダごとの<code>.unitypackage</code>出力、出力手順（パイプライン）の組み替え、リビジョンの記録と、更新されたパッケージだけの取り込み</li><li><strong>しないこと</strong>: パイプラインの自動生成、Asset Storeへのアップロード、統合パッケージ（Combine）の差分取り込み</li></ul>
+<p>Asset Store Tools 配下のフォルダを <code>.unitypackage</code> 化し、別プロジェクトへの<strong>リビジョン比較による差分インポート</strong>を補助する Editor ツールです。</p>
+<h2 id="解決する課題と-before-after">解決する課題と Before / After<a class="heading-anchor" href="#解決する課題と-before-after" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<p>複数プロジェクトで共通アセット（購入アセット等）を管理していると、「どれが更新されたか分からない」「全部再インポートしてローカルより古い版へ巻き戻してしまった」「<code>.asmdef</code> が依存漏れで欠けた」といった問題が起きます。本ツールは <strong>パイプライン出力＋リビジョンmanifest比較</strong> で差分運用を安全にします。</p>
+<div class="doc-tabs"><div class="doc-tab-list" role="tablist"><button type="button" class="doc-tab-btn is-active" role="tab" aria-selected="true" data-tab-index="0">After（Asset Store Tools Packager）</button><button type="button" class="doc-tab-btn" role="tab" aria-selected="false" data-tab-index="1">Before（手作業の .unitypackage 出力・取込）</button></div><div class="doc-tab-panel" role="tabpanel" data-tab-index="0"><ul><li><code>Create Default Pipeline</code> で <code>Singles → Used Dependencies → Create ZIP</code> を即構成</li><li>出力時に <code>PackageManifest.json</code> と <code>ExportedVersion.json</code> を自動生成</li><li>Import タブで <code>New</code> / <code>Updated</code> のみ自動選択（<code>Newer</code> は巻き戻し防止で未選択）</li></ul></div><div class="doc-tab-panel" role="tabpanel" data-tab-index="1" hidden><ul><li>フォルダごとの更新有無を人間が記憶して管理する</li><li>依存グラフに載らない <code>.asmdef</code> やネイティブプラグインの漏れを手作業確認</li><li>古い版で上書きしてしまう事故が起きる</li></ul></div></div>
+<ul><li><strong>すること</strong>: フォルダごとの <code>.unitypackage</code> 出力、順序付き出力パイプライン、リビジョン記録、更新分だけの差分インポート</li><li><strong>しないこと</strong>: パイプライン自動生成、Asset Store へのアップロード、統合パッケージ（<code>Combine</code>）の差分取り込み</li></ul>
 <h2 id="入口">入口<a class="heading-anchor" href="#入口" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>namespace</td><td><code>SymphonyFramework.Editor</code></td></tr><tr><td>主な公開型</td><td><code>AssetStoreToolsPackager</code> / <code>AssetStoreToolsPackagerData</code> / <code>AssetStoreToolsPackagePipeline</code> / <code>AssetStoreToolsPackageStepStrategy</code></td></tr><tr><td>メニューパス</td><td><code>Tools &gt; SymphonyFramework &gt; ExportAssetStoreToolsFolder</code></td></tr><tr><td>設定の保存先</td><td><code>ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset</code> / <code>&lt;Asset Store Tools Path&gt;/PackagerConfig.json</code></td></tr></tbody></table></div>
-<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<ol><li><strong>「どこにあるか」と「どう出すか」はProject Settings、「何を詰めるか」は<code>PackagerConfig.json</code>に書きます。</strong> <code>PackagerConfig.json</code>は<code>Assets/</code>配下にあり、利用側のリポジトリで版管理します。</li><li><strong>出力は、確認ウィンドウで中身を見てから実行します。</strong> パイプラインの手順は「全手順の<code>Plan</code>」→「全手順の<code>Execute</code>」の順に走り、絞り込みは出力より先に効きます。</li><li><strong>取り込みはリビジョンの比較で選びます。</strong> 出力側の<code>PackageManifest.json</code>と、ローカルの<code>ExportedVersion.json</code>を突き合わせ、更新されたものだけを既定で選びます。</li></ol>
+<h2 id="仕組みとパイプライン差分-import-フロー">仕組みとパイプライン・差分 Import フロー<a class="heading-anchor" href="#仕組みとパイプライン差分-import-フロー" aria-label="このセクションへのリンクをコピー">#</a></h2>
+<figure class="mermaid-diagram"><img src="../Diagrams/5c32d4973bbbf4be.svg" alt="flowchart の図" /></figure>
+<ol><li><strong>「場所と手順」は Project Settings、「何を詰めるか」は <code>PackagerConfig.json</code> に分離します。</strong></li><li><strong>パイプラインは全手順の <code>Plan</code>（絞り込み）→ 全手順の <code>Execute</code>（出力）の順で走ります。</strong></li><li><strong>Import タブは <code>PackageManifest.json</code> とローカルの <code>ExportedVersion.json</code> を突き合わせて更新有無を判定します。</strong></li></ol>
 <h2 id="機能一覧">機能一覧<a class="heading-anchor" href="#機能一覧" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>入口</th><th>結果</th></tr></thead><tbody><tr><td>ASTP-01</td><td>出力</td><td>Packagerウィンドウの Export タブ</td><td>選んだフォルダを<code>.unitypackage</code>にする</td></tr><tr><td>ASTP-02</td><td>パイプラインの作成</td><td><code>Create Default Pipeline</code>、<code>Assets &gt; Create &gt; SymphonyFramework &gt; Asset Store Tools Package Pipeline</code></td><td>出力手順のアセットを作る</td></tr><tr><td>ASTP-03</td><td>自作の手順</td><td><code>AssetStoreToolsPackageStepStrategy</code>を継承</td><td>パイプラインへ手順を足す</td></tr><tr><td>ASTP-04</td><td>コードからの出力</td><td><code>AssetStoreToolsPackager.Export(string[], AssetStoreToolsPackagePipeline)</code></td><td>Project Settingsへのアサインなしで出力する</td></tr><tr><td>ASTP-05</td><td>差分の取り込み</td><td>Packagerウィンドウの Import タブ</td><td><code>New</code>と<code>Updated</code>だけを既定で選んで取り込む</td></tr><tr><td>ASTP-06</td><td>リビジョンの記録</td><td>自動</td><td>対象フォルダの変更を検知してリビジョンを加算する</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>機能</th><th>入口</th><th>結果</th></tr></thead><tbody><tr><td>ASTP-01</td><td>出力</td><td>Packager ウィンドウの <code>Export</code> タブ</td><td>選んだフォルダを <code>.unitypackage</code> 化</td></tr><tr><td>ASTP-02</td><td>パイプライン作成</td><td><code>Create Default Pipeline</code> / <code>Assets &gt; Create</code></td><td>出力手順アセットを作成</td></tr><tr><td>ASTP-03</td><td>自作の手順</td><td><code>AssetStoreToolsPackageStepStrategy</code> 継承</td><td>パイプラインへ手順を追加</td></tr><tr><td>ASTP-04</td><td>コードからの出力</td><td><code>AssetStoreToolsPackager.Export(dirs, pipeline)</code></td><td>設定アサインなしで実行</td></tr><tr><td>ASTP-05</td><td>差分取り込み</td><td>Packager ウィンドウの <code>Import</code> タブ</td><td><code>New</code> / <code>Updated</code> だけ既定選択して取込</td></tr><tr><td>ASTP-06</td><td>リビジョン記録</td><td>自動</td><td>変更検知してリビジョン加算</td></tr></tbody></table></div>
 <h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <h3 id="asset-store-tools-packager設定">Asset Store Tools Packager設定<a class="heading-anchor" href="#asset-store-tools-packager設定" aria-label="このセクションへのリンクをコピー">#</a></h3>
-<p>Packagerが使う入出力パスと、パッケージへ何を詰めるかの設定です。</p>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code></p>
-<p><strong>項目</strong>:</p>
-<div class="table-scroll"><table><thead><tr><th>項目</th><th>内容</th><th>保存先</th></tr></thead><tbody><tr><td>Asset Store Tools Path</td><td>パッケージ化の対象となるフォルダ。既定は <code>Assets/AssetStoreTools</code></td><td><code>ProjectSettings/Packages/symphonyframework/AssetStoreToolsPackagerData.asset</code></td></tr><tr><td>Exported Packages Path</td><td>出力先フォルダ。既定は <code>ExportedPackages</code></td><td>同上</td></tr><tr><td>Export Pipelines</td><td>Packagerウィンドウで選べる出力パイプライン</td><td>同上</td></tr><tr><td>Ignored Directories</td><td>パッケージ対象から除外するフォルダ名</td><td><code>&lt;Asset Store Tools Path&gt;/PackagerConfig.json</code></td></tr><tr><td>Force Include Extensions</td><td>依存関係に載らなくても必ず含める拡張子</td><td>同上</td></tr></tbody></table></div>
-<p><strong>Export Pipelines</strong>:</p>
-<ul><li><code>Create Default Pipeline</code> を押すと、<code>Singles → Used Dependencies → Create ZIP</code> のテンプレートを <code>Assets/Editor/SymphonyFramework/Configs/</code> へ生成してアサインします。<strong>同名のアセットがある場合は上書きせず別名で作ります。</strong></li><li><code>Add</code> で空の要素を足し、既存のパイプラインアセットをアサインできます。</li><li><strong>パイプラインは自動生成しません。</strong> 利用側のリポジトリへ意図しないアセットを増やさないためで、Runtimeの設定アセットが自動生成されるのは Framework の動作に必須だからです。パイプラインは「使う人が構成するもの」です。</li><li>パス項目と同じく、<strong>変更した時点で保存します。</strong> <code>PackagerConfig.json</code> のような <code>Save</code> / <code>Reload</code> はありません。</li></ul>
-<p><strong>注意点</strong>:</p>
-<ul><li><code>Asset Store Tools Path</code> を変更しても <code>PackagerConfig.json</code> は自動で読み直されません。<code>Reload</code> ボタンで明示的に読み込んでください。入力途中のパスごとに設定ファイルを生成しないための仕様です。</li><li><code>Force Include Extensions</code> の既定値には <code>.cs</code> / <code>.asmdef</code> / <code>.asmref</code> と、ネイティブプラグインのバイナリ（<code>.dll</code> / <code>.so</code> / <code>.a</code> / <code>.dylib</code> / <code>.aar</code> / <code>.bundle</code> / <code>.framework</code> / <code>.jslib</code>）が入っています。<code>.asmdef</code> と <code>.asmref</code> はUnityの依存関係グラフに載らないため、ここに無いとパッケージから落ちます。</li></ul>
+<ul><li><code>Asset Store Tools Path</code>（既定 <code>Assets/AssetStoreTools</code>） / <code>Exported Packages Path</code>（既定 <code>ExportedPackages</code>） / <code>Export Pipelines</code></li><li><code>Create Default Pipeline</code> で <code>Singles → Used Dependencies → Create ZIP</code> のテンプレートを作成してアサインできます。</li><li><code>PackagerConfig.json</code> に <code>Ignored Directories</code> と <code>Force Include Extensions</code>（既定で <code>.cs</code> / <code>.asmdef</code> / <code>.asmref</code> / ネイティブバイナリを含む）を保存します。</li></ul>
+<aside class="callout callout-note"><div class="callout-title">Note</div><div class="callout-body"><p><code>Asset Store Tools Path</code> を変えたときは <strong><code>Reload</code></strong> ボタンを押して <code>PackagerConfig.json</code> を明示的に読み直してください。</p></div></aside>
 <h3 id="asset-store-tools-packager-1">Asset Store Tools Packager<a class="heading-anchor" href="#asset-store-tools-packager-1" aria-label="このセクションへのリンクをコピー">#</a></h3>
-<p><code>Asset Store Tools Path</code> 配下の各フォルダを <code>.unitypackage</code> として出力します。Asset Store由来のアセットを別プロジェクトへ持ち込むためのツールです。</p>
 <p><strong>入口</strong>: <code>Tools &gt; SymphonyFramework &gt; ExportAssetStoreToolsFolder</code></p>
-<p>ウィンドウは <strong>Export</strong> と <strong>Import</strong> の2タブです。Export で <code>.unitypackage</code> を出力し、Import で別プロジェクトの出力物のうち更新されたものだけを取り込みます。</p>
-<h4 id="export-タブ">Export タブ</h4>
-<p><strong>操作</strong>:</p>
-<ol><li>出力するフォルダをチェックボックスで選ぶ。<code>PackagerConfig.json</code> の <code>Ignored Directories</code> に入っているフォルダは <code>(Ignored)</code> と表示され、選択できません</li><li><code>Export Pipeline</code> で出力手順を選ぶ。選択肢は Project Settings の <code>Export Pipelines</code> にアサインしたアセットで、表示名はアセット名です</li><li><code>Export Selected Directories</code> を押すと、<strong>出力せずに確認ウィンドウが開きます。</strong> パイプライン名、手順の並び、パッケージへ含まれるアセットの階層が表示されます</li><li><code>Export</code> で実行、<code>Cancel</code> で中止</li></ol>
-<p><strong>出力先</strong>: <code>&lt;Exported Packages Path&gt;/Export_AssetStoreToolsPackage_&lt;日時&gt;/</code></p>
-<p>出力が完了すると、Console の完了ログに従来の相対パスがリンクとして表示されます。リンクをクリックすると、OS のファイルブラウザーで出力先フォルダを開けます。ウィンドウの Export タブに現れる <code>Open Export Folder</code> を押しても、直前の出力先を開けます。このボタンは、出力先のフォルダがある間だけ表示します。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong>パイプラインが1つもアサインされていない場合、Export ボタンは表示されません。</strong> <code>Open Project Settings</code> から設定画面へ移動し、<code>Create Default Pipeline</code> を押してください。</li><li>Export タブへ切り替えたとき、パイプラインの一覧を読み直します。ウィンドウを開いたまま Project Settings を変更することがあるためです。反映されない場合は <code>Refresh</code> を押してください。</li><li><strong>3.6.0 までの <code>Export Mode</code> / <code>Create ZIP File</code> / <code>Used Dependencies</code> は 3.7.0 で無くなりました。</strong> 同じ内容は <code>Create Default Pipeline</code> が生成するテンプレートで表現されます（→<a href="../Deprecations.html">非推奨APIと削除予定</a>）。</li></ul>
+<h4 id="export-タブ出力手順">Export タブ（出力手順）</h4>
+<ol><li>出力したいフォルダをチェックボックスで選ぶ（<code>Ignored Directories</code> は <code>(Ignored)</code> で選択不可）。</li><li><code>Export Pipeline</code> を選ぶ（未設定の場合は <code>Open Project Settings</code> → <code>Create Default Pipeline</code>）。</li><li><code>Export Selected Directories</code> を押して確認ウィンドウでパイプライン順と対象アセット階層を確認する。</li><li><code>Export</code> を押して <code>&lt;Exported Packages Path&gt;/Export_AssetStoreToolsPackage_&lt;日時&gt;/</code> へ出力する。</li></ol>
 <h4 id="出力手順のパイプライン">出力手順のパイプライン</h4>
-<p>3.6.0 から、出力手順を順序付きの Strategy 列として組み替えられます。</p>
-<p><strong>入口</strong>: <code>Assets &gt; Create &gt; SymphonyFramework &gt; Asset Store Tools Package Pipeline</code>、または <code>Project Settings &gt; SymphonyFramework &gt; Asset Store Tools Packager</code> の <code>Create Default Pipeline</code></p>
-<p>作成したアセットの <code>Steps</code> へ、サブクラスセレクターで手順を並べます。ウィンドウから選べるようにするには、Project Settings の <code>Export Pipelines</code> へアサインします。</p>
-<div class="table-scroll"><table><thead><tr><th>手順</th><th>段階</th><th>役割</th></tr></thead><tbody><tr><td><code>AssetStoreToolsUsedDependenciesStrategy</code></td><td><code>Plan</code></td><td>使用中アセットと強制包含拡張子だけへ絞る</td></tr><tr><td><code>AssetStoreToolsSinglePackageStrategy</code></td><td><code>Execute</code></td><td>ディレクトリごとに出力し、<code>PackageManifest.json</code> を書く</td></tr><tr><td><code>AssetStoreToolsCombinePackageStrategy</code></td><td><code>Execute</code></td><td>全ディレクトリを1つへまとめる</td></tr><tr><td><code>AssetStoreToolsCreateZipStrategy</code></td><td><code>Execute</code></td><td>出力フォルダをZIP化する</td></tr></tbody></table></div>
-<p><strong>実行順</strong>: パイプライン全体で「全手順の <code>Plan</code>」→「全手順の <code>Execute</code>」の順に走り、各段階の中では並び順どおりに実行されます。<strong>絞り込みは並びのどこにあっても出力より先に走ります。</strong></p>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong><code>Execute</code> 段階の順序は利用者の責任です。</strong> <code>AssetStoreToolsCreateZipStrategy</code> を出力より前へ置くと、空のフォルダを圧縮します。フレームワークは並べ替えません。確認ウィンドウが並び順をそのまま表示します。</li><li><strong><code>AssetStoreToolsCombinePackageStrategy</code> は差分インポートの対象になりません。</strong> ディレクトリ単位で取り出せないためです。この手順だけのパイプラインでは <code>PackageManifest.json</code> が作られず、実行時に警告が出ます。</li><li><strong>1つの手順が例外を投げても、記録して次の手順へ進みます。</strong> 自作手順の失敗でフレームワーク側の出力まで止めないためです。</li><li>コードから実行する場合は <code>AssetStoreToolsPackager.Export(string[], AssetStoreToolsPackagePipeline)</code> を呼びます。Project Settings へのアサインは不要です。</li></ul>
-<p><strong>自作の手順を追加する</strong>: <code>AssetStoreToolsPackageStepStrategy</code> を継承し、<code>[Serializable]</code> を付けます。置き場は <code>SymphonyFramework.Editor</code> を参照する Editor 用 asmdef です。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">[Serializable]
-public sealed class NotifyStrategy : AssetStoreToolsPackageStepStrategy
+<p><strong>入口</strong>: <code>Assets &gt; Create &gt; SymphonyFramework &gt; Asset Store Tools Package Pipeline</code></p>
+<div class="table-scroll"><table><thead><tr><th>手順</th><th>段階</th><th>役割</th></tr></thead><tbody><tr><td><code>AssetStoreToolsUsedDependenciesStrategy</code></td><td><code>Plan</code></td><td>使用中アセットと強制包含拡張子へ絞り込む</td></tr><tr><td><code>AssetStoreToolsSinglePackageStrategy</code></td><td><code>Execute</code></td><td>ディレクトリごと出力＋<code>PackageManifest.json</code> 作成</td></tr><tr><td><code>AssetStoreToolsCombinePackageStrategy</code></td><td><code>Execute</code></td><td>全ディレクトリを 1 つへ統合（<strong>差分 Import 非対応</strong>）</td></tr><tr><td><code>AssetStoreToolsCreateZipStrategy</code></td><td><code>Execute</code></td><td>出力フォルダを ZIP 化</td></tr></tbody></table></div>
+<aside class="callout callout-warning"><div class="callout-title">Warning</div><div class="callout-body"><p><strong><code>Execute</code> 段階の順序は利用者の責任です。</strong> <code>CreateZipStrategy</code> を出力手順より前へ置くと空フォルダを圧縮します。</p></div></aside>
+<h4 id="import-タブ差分取り込み">Import タブ（差分取り込み）</h4>
+<ol><li><code>Select Folder</code> で <code>PackageManifest.json</code> を含む出力フォルダを選択。</li><li>状態判定（<code>New</code> / <code>Updated</code> は既定 ON、<code>UpToDate</code> / <code>Newer</code> は既定 OFF）を確認。</li><li><code>Import Selected Packages</code> で順に取り込む。</li></ol>
+<details class="doc-details"><summary>バージョンログ 3 種・自作パイプライン手順コード例・出力前チェックリスト</summary><div class="doc-details-body"><div class="table-scroll"><table><thead><tr><th>ファイル</th><th>置き場</th><th>意味</th></tr></thead><tbody><tr><td><code>PackageVersions.json</code></td><td><code>Asset Store Tools Path</code> 直下</td><td>編集側プロジェクトの現在リビジョン（<strong>版管理に含める</strong>）</td></tr><tr><td><code>ExportedVersion.json</code></td><td>各ディレクトリ直下</td><td>出荷時点・導入済みのリビジョン（<strong>版管理に含める</strong>）</td></tr><tr><td><code>PackageManifest.json</code></td><td>出力先フォルダ</td><td>その回の出力一覧とリビジョン</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">[<span class="tok-attr">Serializable</span>]
+<span class="tok-kw">public</span> <span class="tok-kw">sealed</span> <span class="tok-kw">class</span> <span class="tok-type">NotifyStrategy</span> : <span class="tok-type">AssetStoreToolsPackageStepStrategy</span>
 {
-    public override string DisplayName =&gt; &quot;Notify&quot;;
+    <span class="tok-kw">public</span> <span class="tok-kw">override</span> <span class="tok-kw">string</span> <span class="tok-type">DisplayName</span> =&gt; <span class="tok-str">&quot;Notify&quot;</span>;
 
-    // 別アセンブリからのオーバーライドは protected で宣言する。
-    // protected internal のままではコンパイルエラー（CS0507）になる。
-    protected override void Execute(AssetStoreToolsPackageExportContext context)
+    <span class="tok-cmt">// 別アセンブリからは protected でオーバーライドする（protected internal は CS0507）</span>
+    <span class="tok-kw">protected</span> <span class="tok-kw">override</span> <span class="tok-kw">void</span> <span class="tok-type">Execute</span>(<span class="tok-type">AssetStoreToolsPackageExportContext</span> context)
     {
-        // context.ExportFullPath へ出力済み。
+        <span class="tok-cmt">// context.ExportFullPath へ出力済み</span>
     }
 }</code></pre></div>
-<p>出力対象を絞り込む手順は <code>Plan</code> をオーバーライドし、<code>plan.Entries</code> の各要素へ <code>FilterAssetPaths</code> を呼びます。<strong>絞り込みしかできません。</strong> 手順がアセットを追加できると、確認ウィンドウで提示した内容より多くのものが出力され得るためです。</p>
-<h4 id="import-タブ">Import タブ</h4>
-<p>出力済みパッケージのうち、<strong>このプロジェクトで更新されたものだけ</strong>を取り込みます。</p>
-<p><strong>操作</strong>:</p>
-<ol><li><code>Select Folder</code> で、<code>PackageManifest.json</code> を含む取り込み元の出力済みフォルダを選ぶ。<code>Exported Packages Path</code> の外にコピーしたフォルダも指定できます</li><li><p>一覧に各パッケージの状態とリビジョンの変化が出ます</p>
-<div class="table-scroll"><table><thead><tr><th>状態</th><th>意味</th><th>既定の選択</th></tr></thead><tbody><tr><td><code>New</code></td><td>このプロジェクトへまだ導入されていない</td><td>選択する</td></tr><tr><td><code>Updated</code></td><td>導入済みだが、出力側の方が新しい</td><td>選択する</td></tr><tr><td><code>UpToDate</code></td><td>リビジョンが一致している</td><td>選択しない</td></tr><tr><td><code>Newer</code></td><td>ローカルの方が新しい</td><td><strong>選択しない</strong></td></tr></tbody></table></div></li><li><code>Select Updated</code> で <code>New</code> と <code>Updated</code> だけを選び直せます。<code>Deselect All</code> で全解除します</li><li><code>Import Selected Packages</code> で選択したものを順に取り込みます</li></ol>
-<p><strong>判定のしかた</strong>: 出力先フォルダの <code>PackageManifest.json</code> にあるリビジョンと、ローカルの <code>&lt;Asset Store Tools Path&gt;/&lt;ディレクトリ&gt;/ExportedVersion.json</code> のリビジョンを突き合わせます。ローカルにファイルが無ければ未導入（<code>New</code>）です。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong><code>Newer</code> は既定で選択しません。</strong> ローカルの方が新しいものを取り込むと、意図しない巻き戻しになるためです。必要な場合は手で選んでください。</li><li><code>Exported Packages Path</code> はフォルダ選択画面の初期位置に使います。取り込み元はその配下に限定されません。</li><li><code>PackageManifest.json</code> が無い出力済みフォルダは取り込めません。統合パッケージ（<code>Combine</code>）だけで出力した場合がこれにあたります。</li><li>取り込むと、パッケージ同梱の <code>ExportedVersion.json</code> が更新され、次回の比較へ反映されます。</li></ul>
-<h4 id="バージョンログ">バージョンログ</h4>
-<p>どのパッケージが前回から変わったのかを判定するために、リビジョン番号を記録します。</p>
-<div class="table-scroll"><table><thead><tr><th>ファイル</th><th>置き場</th><th>意味</th><th>誰が書くか</th></tr></thead><tbody><tr><td><code>PackageVersions.json</code></td><td><code>Asset Store Tools Path</code> 直下</td><td><strong>このプロジェクトでの</strong>各ディレクトリの現在リビジョン</td><td>ディレクトリ配下の変更を検知して自動で加算</td></tr><tr><td><code>ExportedVersion.json</code></td><td>各ディレクトリ直下</td><td><strong>そのパッケージを出力した時点の</strong>リビジョン</td><td>パッケージ出力時に生成し、パッケージへ同梱する</td></tr><tr><td><code>PackageManifest.json</code></td><td>出力先フォルダ</td><td>その回に出力したパッケージ名とリビジョンの一覧</td><td>パッケージ出力時に生成する</td></tr></tbody></table></div>
-<p>2種類のログは意味が違います。<code>PackageVersions.json</code> は「編集の履歴」、<code>ExportedVersion.json</code> は「出荷時点のスナップショット」です。<code>ExportedVersion.json</code> はパッケージへ同梱されるため、<strong>インポート先のプロジェクトでは「今そこに入っているパッケージのリビジョン」</strong>を表します。これと <code>PackageManifest.json</code> を突き合わせれば、インポートが必要なパッケージだけを判別できます。</p>
-<p><strong>リビジョンの加算</strong>: 対象ディレクトリ配下のアセットの変更を検知して加算します。続けて起きた変更は、まとめて1回だけ書き出します。</p>
-<p><strong>注意点</strong>:</p>
-<ul><li><strong><code>PackageVersions.json</code> と <code>ExportedVersion.json</code> は版管理へ含めてください。</strong> インポート先での比較に使います。</li><li>リビジョンは「実際には変わっていないのに増える」ことがあります。Unityが再インポートしただけでも加算されるためです。これは<strong>不要なインポートが1回余分に起きる方向</strong>の誤りで、「変わったのに増えない」逆方向の誤りは起きません。</li><li><strong><code>AssetStoreToolsCombinePackageStrategy</code> のみで出力したパッケージは差分インポートの対象になりません。</strong> ディレクトリ単位で取り出せず、<code>PackageManifest.json</code> も出力されないためです。差分運用する場合は <code>AssetStoreToolsSinglePackageStrategy</code> を使用してください。</li><li>リビジョンを手で編集する場合、負の値は0として扱われます。</li></ul>
+<p><strong>出力前チェックリスト</strong>:</p>
+<ul><li>[ ] <code>Export Pipelines</code> が 1 つ以上アサインされており、<code>CreateZip</code> が最後になっている。</li><li>[ ] 差分運用する場合は <code>AssetStoreToolsSinglePackageStrategy</code> を含めている。</li><li>[ ] <code>Force Include Extensions</code> に必要な <code>.asmdef</code> / バイナリ拡張子が入っている。</li><li>[ ] 確認ウィンドウで「（対象アセットなし）」警告が出ていない。</li></ul></div></details>
 <h2 id="apiリファレンス">APIリファレンス<a class="heading-anchor" href="#apiリファレンス" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<p>名前空間: <code>SymphonyFramework.Editor</code></p>
-<div class="table-scroll"><table><thead><tr><th>型</th><th>メンバー</th><th>説明</th></tr></thead><tbody><tr><td><code>AssetStoreToolsPackager</code></td><td><code>ExportAssetStoreToolsFolder()</code></td><td>Packagerウィンドウを開く</td></tr><tr><td><code>AssetStoreToolsPackager</code></td><td><code>GetPackageDirectories() -&gt; IReadOnlyList&lt;PackageDirectoryInfo&gt;</code></td><td>設定配下の対象フォルダ情報一覧を取得する</td></tr><tr><td><code>AssetStoreToolsPackager</code></td><td><code>Export(string[] directories, AssetStoreToolsPackagePipeline pipeline)</code></td><td>指定フォルダとパイプラインでコードから出力を実行する</td></tr><tr><td><code>AssetStoreToolsPackageExportContext</code></td><td><code>ReportFailure(string message)</code> / <code>Failures</code></td><td>自作手順の失敗を記録する。後続の手順は止めず、コマンドラインからの出力は失敗として終わる</td></tr><tr><td><code>CommandLine</code></td><td><code>ExportPackages()</code> / <code>ImportPackages()</code></td><td>画面なしで出力・取り込みを行う（<a href="../EditorTools.html#コマンドラインからの実行">コマンドラインからの実行</a>）</td></tr><tr><td><code>AssetStoreToolsPackageStepStrategy</code></td><td><code>Plan(plan)</code> / <code>Execute(context)</code> / <code>DisplayName</code></td><td>自作パイプライン手順を実装するための基底クラス</td></tr></tbody></table></div>
-<h4 id="出力全般の注意点">出力全般の注意点</h4>
-<ul><li>確認ウィンドウで「（対象アセットなし）」と表示されたフォルダは、出力時に警告になります。<code>Used Dependencies</code> を有効にしていて、そのフォルダのアセットがプロジェクト内で1つも使われていない場合に起きます。</li><li><code>Used Dependencies</code> は <code>AssetDatabase.GetDependencies</code> で依存関係を追います。この依存関係グラフに載らないファイル（<code>.asmdef</code> など）は <code>Force Include Extensions</code> で補います。</li><li><code>.bundle</code> と <code>.framework</code> はUnityが単一アセットとして扱うため、フォルダに見えても中身のファイルではなくフォルダごと出力されます。</li></ul>
+<div class="table-scroll"><table><thead><tr><th>型</th><th>メンバー</th><th>説明</th></tr></thead><tbody><tr><td><code>AssetStoreToolsPackager</code></td><td><code>ExportAssetStoreToolsFolder()</code></td><td>Packager ウィンドウを開く</td></tr><tr><td><code>AssetStoreToolsPackager</code></td><td><code>GetPackageDirectories()</code></td><td>対象フォルダ情報一覧</td></tr><tr><td><code>AssetStoreToolsPackager</code></td><td><code>Export(string[] directories, AssetStoreToolsPackagePipeline pipeline)</code></td><td>コードから出力実行</td></tr><tr><td><code>AssetStoreToolsPackageExportContext</code></td><td><code>ReportFailure(string)</code> / <code>Failures</code></td><td>自作手順の失敗記録</td></tr><tr><td><code>CommandLine</code></td><td><code>ExportPackages()</code> / <code>ImportPackages()</code></td><td>CI 実行（<a href="../EditorTools.html#コマンドラインからの実行">コマンドラインからの実行</a>）</td></tr><tr><td><code>AssetStoreToolsPackageStepStrategy</code></td><td><code>Plan(plan)</code> / <code>Execute(context)</code> / <code>DisplayName</code></td><td>自作手順基底</td></tr></tbody></table></div>
 <h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
-<ul><li>出力後、Consoleの完了ログのリンクから出力先を開き、フォルダごとの<code>.unitypackage</code>と<code>PackageManifest.json</code>があることを見る。</li><li>取り込み側のプロジェクトでImportタブを開き、変えたパッケージだけが<code>Updated</code>になっていることを見る。</li></ul>
+<ul><li>出力後、Console 完了ログのリンクまたは <code>Open Export Folder</code> で <code>.unitypackage</code> と <code>PackageManifest.json</code> を確認する。</li><li>取込側プロジェクトの Import タブで、更新したものだけが <code>Updated</code> になることを確認する。</li></ul>
 <h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li><a href="InspectorAttributes.html">Inspector属性</a></li><li><a href="../EditorTools.html">EditorTools.md</a></li><li><a href="../Deprecations.html">Deprecations.md</a></li><li><a href="../CHANGELOG.html">CHANGELOG.md</a></li></ul>
 <nav class="doc-pager" aria-label="モジュール移動"><a class="doc-pager-link" href="AutoEnumGenerator.html"><span class="doc-pager-dir">← 前のモジュール</span><span class="doc-pager-title">AutoEnumGenerator</span></a><a class="doc-pager-link is-next" href="ProjectStructureTools.html"><span class="doc-pager-dir">次のモジュール →</span><span class="doc-pager-title">Project Structure Tools</span></a></nav>
 <p class="source-note">この文書は <code>Assets/SymphonyFramework/Documentation~/Modules/AssetStoreToolsPackager.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>
 </main>
-<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#目的と範囲">目的と範囲</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みの要点">仕組みの要点</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></li><li class="toc-h3"><a href="#asset-store-tools-packager-1">Asset Store Tools Packager</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
+<aside class="doc-toc" aria-label="ページ内目次"><p class="doc-toc-title">On This Page</p><ul><li><a href="#解決する課題と-before-after">解決する課題と Before / After</a></li><li><a href="#入口">入口</a></li><li><a href="#仕組みとパイプライン差分-import-フロー">仕組みとパイプライン・差分 Import フロー</a></li><li><a href="#機能一覧">機能一覧</a></li><li><a href="#editor機能">Editor機能</a></li><li class="toc-h3"><a href="#asset-store-tools-packager設定">Asset Store Tools Packager設定</a></li><li class="toc-h3"><a href="#asset-store-tools-packager-1">Asset Store Tools Packager</a></li><li><a href="#apiリファレンス">APIリファレンス</a></li><li><a href="#確かめ方">確かめ方</a></li><li><a href="#関連">関連</a></li></ul></aside>
 </div>
 <div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="ドキュメント検索">
 <div class="search-dialog">

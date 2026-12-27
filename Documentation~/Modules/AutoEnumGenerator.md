@@ -1,46 +1,89 @@
 # AutoEnumGenerator
 
-Build Settingsのシーン一覧、タグ、レイヤー、Audio Groupからenumを自動生成します。
+Build Settings のシーン一覧、タグ、レイヤー、Audio Group から **C# の enum を自動生成**し、手書き文字列のタイポをゼロにします。
 
-## 目的と範囲
+## 解決する課題と Before / After
 
-シーン名・タグ名・レイヤー・Audio Groupを文字列で書かずに済むようにし、綴りの誤りをコンパイル時に見つけられるようにします。
+シーン名・タグ名・Audio グループ名を文字列リテラルで書くと、名前を変更した際にコンパイルは通るのに**実行時になって初めて壊れる**事故が起きます。`AutoEnumGenerator` は設定変更を自動検知して enum を再生成します。
 
-- **すること**: 変更を検知したenumの再生成、C#の識別子にできない名前の解決、生成先アセンブリの用意と参照の注入
-- **しないこと**: 生成したenumの手での編集の保持（再生成で上書きする）、ポーズカテゴリーの生成（[Fermata](./Fermata.md)）
+:::tabs
+:::tab After（AutoEnumGenerator）
+```csharp
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.Enum;
+using SymphonyFramework.SonorityModule;
+
+// 綴り間違いやシーン削除をコンパイルエラーで検知できる
+AudioSource se = Sonority.GetSource(nameof(AudioGroupTypeEnum.SE));
+await Attacca.LoadAsync(SceneListEnum.Game.ToString());
+```
+:::tab Before（手書きマジックストリング）
+```csharp
+// "Gam" と打ち間違えても、実行してその遷移を踏むまで気づけない
+AudioSource se = Sonority.GetSource("SE_Old");
+await Attacca.LoadAsync("Gam");
+```
+:::
+
+- **すること**: 変更を検知した enum 再生成、C# 識別子にできない名前の解決（予約語は `@` エスケープ）、`SymphonyFramework.Enum` アセンブリ管理
+- **しないこと**: 生成 enum の手編集保持（再生成で上書き）、ポーズカテゴリー生成（[Fermata](./Fermata.md#ポーズカテゴリーの生成)）
 
 ## 入口
 
 | 項目 | 内容 |
 | --- | --- |
-| namespace | `SymphonyFramework.Editor` |
+| namespace | `SymphonyFramework.Editor`（生成物は `SymphonyFramework.Enum`） |
 | 主な公開型 | `AutoEnumGenerator` / `EnumGenerator` / `AutoEnumGeneratorConfig` |
 | メニューパス | 自動実行。手動生成は `Window > SymphonyFramework > Symphony Administrator` の `Auto Enum Generator` パネル |
 | 設定の保存先 | `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset` |
 
-## 仕組みの要点
+## クイックスタート
 
-1. **元の設定が変わると、自動で再生成します。** シーン・タグ・レイヤーはそれぞれ設定で自動更新を止められます。
-2. **シーンのenumの値はBuild Settingsの登録順です。** シーンの並びを変えると値も変わります。
-3. **予約語は除外せず`@`を付けて残します。** シーンを足しただけでenumからシーンが消えないようにするためです。
+1. `Window > SymphonyFramework > Setup` で `Auto Enum Generator` を ON にします。
+2. Build Settings へシーンを追加・保存するだけで、`Assets/Scripts/SymphonyFramework/SceneListEnum.cs` が自動生成されます。
+3. 利用側のコード（自前 asmdef を使う場合は `SymphonyFramework.Enum` を参照追加）で `SceneListEnum` や `AudioGroupTypeEnum` を使います。
+
+```csharp
+// 生成結果のイメージ（手で編集しないでください）
+namespace SymphonyFramework.Enum
+{
+    public enum SceneListEnum
+    {
+        Title = 0,
+        Game = 1,
+    }
+}
+```
+
+## 仕組みとフロー
+
+```mermaid
+flowchart LR
+  BS["Build Settings"] --> Gen["AutoEnumGenerator (変更検知・デバウンス)"]
+  TM["TagManager.asset"] --> Gen
+  AC["AudioConfig.asset"] --> Gen
+  Gen --> Res["識別子解決 (予約語は @ 付きで保持)"]
+  Res --> Out["Assets/Scripts/SymphonyFramework/*.cs"]
+  Out --> Asm["SymphonyFramework.Enum (片方向参照)"]
+```
+
+1. **元の設定が変わると自動で再生成します**（シーン・タグ・レイヤーは個別に自動更新を止められます）。
+2. **`SceneListEnum` の値は Build Settings の登録順です。**
+3. **予約語（`class` / `int` 等）は除外せず `@` を付けて残します**（シーン追加だけで消える事故を防ぐため）。
 
 ## 機能一覧
 
 | ID | 生成物 | 生成元 |
 | --- | --- | --- |
-| ENUM-01 | `SceneListEnum.cs` | Build Settingsのシーン一覧（**登録順が値になる**） |
+| ENUM-01 | `SceneListEnum.cs` | Build Settings のシーン一覧（**登録順が値になる**） |
 | ENUM-02 | `TagsEnum.cs` | `ProjectSettings/TagManager.asset` のタグ |
-| ENUM-03 | `LayersEnum.cs` | 同上のレイヤー（フラグenum） |
+| ENUM-03 | `LayersEnum.cs` | 同上のレイヤー（フラグ enum） |
 | ENUM-04 | `AudioGroupTypeEnum.cs` | `AudioConfig` のグループ名 |
 | ENUM-05 | `SymphonyFramework.Enum.asmdef` | 上記を含むアセンブリ |
 
-生成先は `Assets/Scripts/SymphonyFramework/` です。
-
 ## 実践レシピ
 
-### `SceneListEnum` と `AudioGroupTypeEnum` をそのままAPIへ渡す
-
-生成された列挙型は `SymphonyFramework.Enum` 名前空間に配置されます。`SceneListEnum` は [Attacca](./Attacca.md) に、`AudioGroupTypeEnum` は [Sonority](./Sonority.md) に渡すことで、シーン名・グループ名のマジックストリングを排除できます。
+### `SceneListEnum` と `AudioGroupTypeEnum` をそのまま API へ渡す
 
 ```csharp
 using SymphonyFramework.AttaccaModule;
@@ -62,49 +105,38 @@ public sealed class TitleEntry : MonoBehaviour
 
 ## APIリファレンス
 
-名前空間: `SymphonyFramework.Editor`
-
 | 型 | メンバー | 説明 |
 | --- | --- | --- |
-| `AutoEnumGenerator` | `SceneListEnumGenerate()` / `TagsEnumGenerate()` / `LayersEnumGenerate()` / `AudioEnumGenerate()` | Build Settings / TagManager / AudioConfig から各enumを手動再生成する |
-| `EnumGenerator` | `EnumGenerate(string[] strings, string fileName, bool flag = false)` | 任意の文字列配列から `Assets/Scripts/SymphonyFramework/` にenumを生成する |
-| `EnumGenerator` | `GetEnumFilePath(string fileName)` | 指定したenumファイルの出力先パスを返す |
-| `CommandLine` | `GenerateEnums()` | 画面なしでenumを生成する（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)） |
-| `AutoEnumGeneratorConfig` | `AutoSceneListUpdate`, `AutoTagsUpdate`, `AutoLayerUpdate` | シーン・タグ・レイヤーの自動更新有効フラグ（`ScriptableObject`） |
+| `AutoEnumGenerator` | `SceneListEnumGenerate()` / `TagsEnumGenerate()` / `LayersEnumGenerate()` / `AudioEnumGenerate()` | 各 enum を手動再生成 |
+| `EnumGenerator` | `EnumGenerate(string[] strings, string fileName, bool flag = false)` | 任意配列から enum 生成 |
+| `EnumGenerator` | `GetEnumFilePath(string fileName)` | 出力先パスを取得 |
+| `CommandLine` | `GenerateEnums()` | CI など画面なし実行（[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)） |
+| `AutoEnumGeneratorConfig` | `AutoSceneListUpdate`, `AutoTagsUpdate`, `AutoLayerUpdate` | 自動更新有効フラグ |
+
+:::details 列挙子名の解決ルール
+| 候補 | 生成される列挙子 | 備考 |
+| --- | --- | --- |
+| `Title` | `Title` | そのまま |
+| `class`、`int` など予約語 | `@class`、`@int` | `@` を前置してエスケープ（消えない） |
+| `var`、`value`、`record` など文脈キーワード | `var`、`value`、`record` | そのまま |
+| `1st Scene` など識別子不可 | 生成されない | 警告を出して除外 |
+| `value__` | 生成されない | コンパイラ予約名 |
+:::
 
 ## Editor機能
 
-**入口**: 自動実行。手動生成はSymphony Administratorの `Auto Enum Generator` パネルから
+- 手動生成: `Symphony Administrator > Auto Enum Generator` パネル
+- 補助メニュー: `Tools > SymphonyFramework > Debug > CreateResourcesFolder`（通常は自動生成に任せる）
 
-**設定**: `ProjectSettings/Packages/symphonyframework/AutoEnumGeneratorConfig.asset`。シーン・タグ・レイヤーそれぞれについて自動更新の有効・無効を切り替えられます。
+> [!WARNING]
+> **生成された `.cs` ファイルを手で編集しないでください。** 次回の再生成で上書きされます。
 
-**変更の検知**: タグ・レイヤーの設定ファイルとBuild Settingsのシーン一覧の変更を検知し、続けて起きた変更はまとめて1回だけ生成します。
-
-**補助メニュー**: `Tools > SymphonyFramework > Debug > CreateResourcesFolder` は、生成先の `Resources` フォルダを手動で作り直すためのものです。通常は自動生成に任せてください。
-
-**列挙子名の解決**: シーン名・タグ名・グループ名は、そのままではC#の識別子にできないことがあります。生成前に次のように解決します。
-
-| 候補 | 生成される列挙子 | 備考 |
-| --- | --- | --- |
-| `Title` | `Title` | そのまま使えます |
-| `class`、`int` など**C#の予約語** | `@class`、`@int` | `@` を前置してエスケープします。**名前は消えません。**利用側は `SceneListEnum.@class` と書きます |
-| `var`、`value`、`record` など文脈キーワード | `var`、`value`、`record` | 識別子として使えるため、そのままです |
-| `1st Scene` のように識別子にできない文字列 | 生成されません | 警告を出して除外します |
-| `value__` | 生成されません | コンパイラがenumの値の格納に使う名前で、`@` を付けても列挙子にできません |
-
-解決後に同じ名前になる候補（`class` と `@class` など）は1つの列挙子にまとめ、最初に現れた並び順を保ちます。
-
-**注意点**:
-
-- **生成されたenumを手で編集しないでください。** 再生成で失われます。
-- **予約語を含む候補は、除外ではなくエスケープされます。** シーンを追加しただけで `SceneListEnum` からそのシーンが消える事態を避けるためです。
-- 利用側のasmdefから生成enumを直接使う場合は、`SymphonyFramework.Enum` を参照に追加してください。
-- `SymphonyFramework.Enum` が `SymphonyFramework` を参照する一方向構成です（6.20.0以降、フレームワーク本体側から `SymphonyFramework.Enum` は参照しません）。
+- `SymphonyFramework.Enum` が `SymphonyFramework` を参照する片方向構成です（フレームワーク本体は `Enum` を参照しません）。
 
 ## 確かめ方
 
-- Build Settingsへシーンを足した後、`SceneListEnum.cs` に列挙子が増えていることを見る。
-- 増えない場合は、設定で自動更新が有効か、Consoleに除外の警告が出ていないかを見る。手動で生成し直すときはSymphony Administratorの `Auto Enum Generator` パネルを使う。
+- Build Settings へシーンを追加後、`SceneListEnum.cs` に列挙子が増えていることを確認する。
+- 増えない場合は自動更新フラグと Console 警告を確認し、パネルから手動再生成する。
 
 ## 関連
 

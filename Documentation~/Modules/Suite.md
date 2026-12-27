@@ -1,72 +1,13 @@
 # Suite
 
-まとめてロードする複数シーンと、その依存関係を1つのアセットとして定義し、[Attacca](./Attacca.md)へ渡して依存順にロードします。**SuiteはAttaccaの機能の1つで、専用の入口はありません。**名前は音楽の「組曲」。いくつもの楽曲を1つの作品として続けて演奏するように、複数のシーンを1つの場面として扱います。
+まとめてロードする複数シーンと依存関係を 1 つのアセット（`SuiteAsset`）として定義し、[Attacca](./Attacca.md) へ渡して依存順にロードします。**Suite は Attacca の機能の 1 つで、専用の入口クラスはありません。** 名前は音楽の「組曲」に由来します。
 
-## 目的と範囲
+## 解決する課題と Before / After
 
-「町」「ダンジョン」のような、いくつものシーンで成り立つ場面を1回の呼び出しで切り替えられるようにします。
+「町（地形＋NPC＋UI）」「ダンジョン（ベース＋敵＋UI）」のように複数シーンで成り立つ場面を手作業でロード・アンロードすると、読み込み順のバグや、**共通 UI シーンをうっかりアンロードしてしまう事故**が頻発します。`Suite` は DAG（依存グラフ）の事前検証と参照カウント保護でこの事故を防ぎます。
 
-- **すること**: 依存関係の検証、依存順（段階ごと）のロード、ブロック単位のアンロード、複数ブロックで共有するシーンの保持の管理
-- **しないこと**: Additive以外のロード（既存のシーンを一掃するときは、シーン名を指定する[Attacca](./Attacca.md)のロード）、`LoadAsync`の失敗時の巻き戻し（切り替えは`CrossLoadAsync`が巻き戻す）、ブロックの外でロードされたシーンのアンロード
-
-## 入口
-
-| 項目 | 内容 |
-| --- | --- |
-| namespace | 操作は`SymphonyFramework.AttaccaModule`、型は`SymphonyFramework.SuiteModule` |
-| 主な公開型 | `Attacca` / `SuiteAsset` / `SuiteEntry` / `SuiteInfo` / `SuiteLoadStateEnum` / `SuitePlanException` |
-| メニューパス | `Assets > Create > Symphony Framework > Suite` |
-| 設定の保存先 | 利用側プロジェクトの `SuiteAsset` アセット |
-
-## 仕組みの要点
-
-1. **ロード順は`Depends On`だけで決まります。** 依存の無いシーンどうしは同じ段階で同時にロードし、エントリの並び順は影響しません。
-2. **シーンごとに「どのブロックが保持しているか」を記録し、保持が空になったときだけアンロードします。** 同じシーンを複数のブロックへ書けます。
-3. **ブロックのロードを始めた時点で既にロードされていたシーンは、利用側の持ち物として扱います。** どのブロックのアンロードでも落ちません。
-4. **`LoadSceneMode.Single`のロードでも、ブロックが保持しているシーンは残ります。** 片付けるには`SuiteAsset`を渡してアンロードします。
-5. **シーン名を指定したロードと同じ仕組みで動きます。** 依存注入、`IInitializeAsync`、優先度によるActive Sceneの選択も同じに働きます。
-6. **ブロックが保持しているシーンは、シーン名を指定した`Attacca.UnloadAsync`では落とせません。** 警告が出て`false`が返ります。`SuiteAsset`を渡して片付けます。
-
-## 使い分け
-
-| 場面 | 渡すもの | 特徴 |
-| --- | --- | --- |
-| 依存関係を持つ場面（ベース＋背景＋UI群）を切り替えたい | `SuiteAsset` | DAGを事前検証し、共通シーンを落とさず切替できる |
-| 1〜数シーンの単純な遷移・`LoadSceneMode.Single` | シーン名か`Movimento`（[Attacca](./Attacca.md)） | アセット作成不要で、コードから直接シーン名を指定できる |
-
-## 機能一覧
-
-| ID | 機能 | 使うAPI・操作 | 結果 |
-| --- | --- | --- | --- |
-| BLK-01 | ブロックの定義 | `Assets > Create > Symphony Framework > Suite` | シーン、依存、優先度、残すかどうかを持つアセットを作る |
-| BLK-02 | 依存の検証 | `SuiteAsset`のInspector | ロードの段階数と各段階のシーン、または検出した異常をすべて表示する |
-| BLK-03 | ロード | `Attacca.LoadAsync` | 全シーンを依存順にロードする。進捗はブロック全体で0から1 |
-| BLK-04 | アンロード | `Attacca.UnloadAsync` | ブロックの保持を解き、保持が残らないシーンだけをアンロードする |
-| BLK-05 | ブロックの切り替え | `Attacca.CrossLoadAsync` | 共通のシーンを残したまま、差分だけを入れ替える |
-| BLK-06 | 状態の照会 | `Attacca.IsLoaded` / `TryGetSuiteInfo` / `GetSuiteInfos` | ブロック名、状態、進捗、保持シーン、段階数を返す |
-
-アセットの項目は次のとおりです。
-
-| フィールド | 内容 |
-| --- | --- |
-| Suite Name | ブロックの識別名。空ならアセット名を使う。6.xの`Block Name`の値はそのまま読み込む |
-| Entries > Scene Name | ロードするシーン名。Build Settingsのシーンから選ぶ |
-| Entries > Depends On | **このシーンより先にロードを完了させるシーン名。** 候補は同じブロックのシーンだけ |
-| Entries > Priority | Active Sceneの選択に使う優先度。`Movimento`と同じ意味 |
-| Entries > Is Persistent | ブロックをアンロードしてもこのシーンを残す |
-
-## クイックスタート
-
-次の定義では、`Town_Base`を先に読み、`Town_Props`と`Town_Npc`を同時に読み、最後に`Town_Ui`を読む3段階になります。
-
-```text
-Suite: TownBlock
-├─ Town_Base   Depends On: []             Priority: 10  Is Persistent: ✔
-├─ Town_Props  Depends On: [Town_Base]    Priority: 0
-├─ Town_Npc    Depends On: [Town_Base]    Priority: 0
-└─ Town_Ui     Depends On: [Town_Props]   Priority: 0
-```
-
+:::tabs
+:::tab After（Suite + Attacca）
 ```csharp
 using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.SuiteModule;
@@ -77,29 +18,89 @@ public sealed class BlockSwitcher : MonoBehaviour
     [SerializeField] private SuiteAsset _townBlock;
     [SerializeField] private SuiteAsset _dungeonBlock;
 
-    private async Awaitable EnterDungeonAsync()
+    public async Awaitable EnterDungeonAsync()
     {
-        // 両方のブロックにあるシーンは、落とさずそのまま使う。
+        // 両方の Suite に含まれる共通シーンは落とさず、差分だけ依存順に入れ替える
         await Attacca.CrossLoadAsync(_townBlock, _dungeonBlock, token: destroyCancellationToken);
     }
 }
 ```
+:::tab Before（手動の複数シーンロード）
+```csharp
+// 1. ベースを読み終わるまで props / NPC を待たせる制御を自前で書く
+// 2. 町からダンジョンへ移るとき、共通の UI シーンを消さないよう差分判定を自前で書く
+// 3. 循環依存やシーン名漏れは実行時まで気づけない
+```
+:::
+
+- **すること**: `Depends On` 依存関係の検証、段階ごとの並列ロード、ブロック単位アンロード、複数ブロックで共有するシーンの保持カウント管理
+- **しないこと**: Additive 以外のロード、`LoadAsync` 失敗時の自動巻き戻し（`CrossLoadAsync` は巻き戻します）、ブロック外ロード済みシーンのアンロード
+
+## 入口
+
+| 項目 | 内容 |
+| --- | --- |
+| namespace | 操作は `SymphonyFramework.AttaccaModule`、型は `SymphonyFramework.SuiteModule` |
+| 主な公開型 | `Attacca` / `SuiteAsset` / `SuiteEntry` / `SuiteInfo` / `SuiteLoadStateEnum` / `SuitePlanException` |
+| メニューパス | `Assets > Create > Symphony Framework > Suite` |
+| 設定の保存先 | 利用側プロジェクトの `SuiteAsset` アセット |
+
+## クイックスタート
+
+`Assets > Create > Symphony Framework > Suite` でアセットを作成し、次のように `Depends On` を設定します。
+
+```text
+Suite: TownBlock
+├─ Town_Base   Depends On: []             Priority: 10  Is Persistent: ✔
+├─ Town_Props  Depends On: [Town_Base]    Priority: 0
+├─ Town_Npc    Depends On: [Town_Base]    Priority: 0
+└─ Town_Ui     Depends On: [Town_Props]   Priority: 0
+```
+
+この定義は「`Town_Base` → `Town_Props` & `Town_Npc`（並列） → `Town_Ui`」の 3 段階に自動解決されます。コードからは `Attacca.LoadAsync(_townBlock)` または `Attacca.CrossLoadAsync(_townBlock, _dungeonBlock)` を呼ぶだけです。
+
+## 仕組みとフロー
+
+```mermaid
+flowchart LR
+  subgraph L1["段階 1"]
+    Base["Town_Base (Priority: 10 / Persistent)"]
+  end
+  subgraph L2["段階 2 (並列ロード)"]
+    Props["Town_Props"]
+    Npc["Town_Npc"]
+  end
+  subgraph L3["段階 3"]
+    Ui["Town_Ui"]
+  end
+  Base --> Props
+  Base --> Npc
+  Props --> Ui
+```
+
+1. **ロード順は `Depends On` だけで決まります。** エントリの並び順は影響せず、依存のないシーン同士は同じ段階で並列ロードします。
+2. **シーンごとに保持カウントを記録します。** 複数 Suite が共有するシーンは、保持が空になるまでアンロードされません。
+3. **Suite ロード開始前から既に存在したシーンは外部所有扱いです。** どの Suite のアンロードでも落ちません。
+4. **`LoadSceneMode.Single` や名前指定の `Attacca.UnloadAsync` では Suite 保持シーンを落とせません。** 警告を出して `false` を返します。
+
+## 使い分け
+
+| 場面 | 渡すもの | 特徴 |
+| --- | --- | --- |
+| 依存関係を持つ場面（ベース＋背景＋UI 群）を切り替えたい | `SuiteAsset` | DAG を事前検証し、共通シーンを落とさず切替可能 |
+| 1〜数シーンの単純な遷移・`LoadSceneMode.Single` | シーン名か `Movimento`（[Attacca](./Attacca.md)） | アセット不要でコードから直接指定 |
 
 ## 実践レシピ
 
 ### Suiteを切り替える
 
-`Attacca.CrossLoadAsync`の前後には、`SuiteAsset`と`Movimento`をどの組み合わせでも渡せます。順序の選び方と段階を分けた切り替えは、[Attacca](./Attacca.md#シーンを切り替える)と同じです。
+`Attacca.CrossLoadAsync` の前後には、`SuiteAsset` と `Movimento` をどの組み合わせでも渡せます。順序の選び方と段階切替は [Attacca](./Attacca.md#シーンを切り替える) と同じです。
 
 - **前後の両方にあるシーンは、どの順序でも落とさず、眠らせません。**
-- 消すのは、前のブロックだけが保持しているシーンです。他のブロックが保持するシーン、ブロックの外でロードされたシーン、`Is Persistent`のシーンは残ります。
-- 次のブロックのシーンは、どの順序でもすべて眠らせてロードします。その後、依存の段階順に起こし、前の段階の初期化が終わってから次の段階を起こします。
-- 依存関係に誤りがあれば、前のブロックを消す前に`SuitePlanException`を投げます。
-- 次のブロックのロードに失敗した場合は、`LoadAsync`と違い、ロード済みの分も片付けます。
+- 次の Suite のシーンはすべて眠らせてロードし、依存の段階順に起こして前の段階の初期化完了を待ってから次を起こします。
+- 依存誤りがあれば、前の Suite を消す前に `SuitePlanException` を投げます。
 
 ### 進捗通知と計画エラーのハンドリング付きでロードする
-
-編集直後のアセットやテスト構成での依存不備を安全に補足したい場合、`SuitePlanException`をキャッチして`Descriptions`の一覧を出力します。
 
 ```csharp
 using System;
@@ -129,83 +130,91 @@ public sealed class SafeBlockLoader : MonoBehaviour
 }
 ```
 
+## 機能一覧
+
+| ID | 機能 | 使う API・操作 | 結果 |
+| --- | --- | --- | --- |
+| BLK-01 | ブロックの定義 | `Assets > Create > Symphony Framework > Suite` | シーン、依存、優先度、残すかどうかを持つアセットを作る |
+| BLK-02 | 依存の検証 | `SuiteAsset` の Inspector | 段階数と各段階のシーン、または異常一覧を表示 |
+| BLK-03 | ロード | `Attacca.LoadAsync` | 全シーンを依存順にロード（進捗は 0〜1） |
+| BLK-04 | アンロード | `Attacca.UnloadAsync` | 保持を解き、保持が残らないシーンだけアンロード |
+| BLK-05 | ブロックの切り替え | `Attacca.CrossLoadAsync` | 共通シーンを残したまま差分だけ入替 |
+| BLK-06 | 状態の照会 | `Attacca.IsLoaded` / `TryGetSuiteInfo` / `GetSuiteInfos` | 名前、状態、進捗、保持シーン、段階数を返す |
+
 ## APIリファレンス
 
-### `Attacca`（static）のうちSuiteを扱うもの
+:::details `SuiteAsset` 設定項目・`Attacca` の Suite 操作 API・状態型
+| フィールド | 内容 |
+| --- | --- |
+| `Suite Name` | ブロックの識別名。空ならアセット名を使用 |
+| `Entries > Scene Name` | Build Settings のシーン名 |
+| `Entries > Depends On` | このシーンより先にロードを完了させるシーン名 |
+| `Entries > Priority` | Active Scene 選択の優先度 |
+| `Entries > Is Persistent` | アンロードしても残す |
 
-| メソッド | 戻り値 | 説明 |
+| メソッド（`Attacca` static） | 戻り値 | 説明 |
 | --- | --- | --- |
-| `LoadAsync(SuiteAsset suite, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 依存順に各段階を並列ロードする |
-| `UnloadAsync(SuiteAsset suite, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 保持を解放し、他ブロックや外部保持がないシーンをアンロードする |
-| `IsLoaded(SuiteAsset suite)` | `bool` | ブロックが追跡中かどうかを返す（ロード中も`true`） |
-| `TryGetSuiteInfo(SuiteAsset suite, out SuiteInfo suiteInfo)` | `bool` | ブロックの状態スナップショットを取得。同名の別アセットは対象にしない |
-| `TryGetSuiteInfo(string suiteName, out SuiteInfo suiteInfo)` | `bool` | 指定名のブロック状態スナップショットを取得 |
-| `GetSuiteInfos()` | `IReadOnlyList<SuiteInfo>` | 追跡中の全ブロック状態を取得 |
-
-7.9までの`Suite`クラス（`Suite.LoadAsync`など）は、警告付きで残っています。8.0.0で削除します（[Deprecations.md](../Deprecations.md)）。
-
-### アセット・状態型・例外
+| `LoadAsync(SuiteAsset suite, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 依存順に各段階を並列ロード |
+| `UnloadAsync(SuiteAsset suite, IProgress<float> progress = null, CancellationToken token = default)` | `Awaitable<bool>` | 保持を解放し、他保持が無いシーンをアンロード |
+| `IsLoaded(SuiteAsset suite)` | `bool` | 追跡中か（ロード中も `true`） |
+| `TryGetSuiteInfo(SuiteAsset suite, out SuiteInfo suiteInfo)` | `bool` | アセット単位の状態スナップショット |
+| `TryGetSuiteInfo(string suiteName, out SuiteInfo suiteInfo)` | `bool` | 名前単位の状態スナップショット |
+| `GetSuiteInfos()` | `IReadOnlyList<SuiteInfo>` | 追跡中の全 Suite 状態 |
 
 | 型 | 種別 | メンバー / 説明 |
 | --- | --- | --- |
 | `SuiteAsset` | `ScriptableObject` | `string SuiteName`, `IReadOnlyList<SuiteEntry> Entries` |
 | `SuiteEntry` | `class` | `string SceneName`, `IReadOnlyList<string> DependsOn`, `int Priority`, `bool IsPersistent` |
 | `SuiteInfo` | `readonly struct` | `string SuiteName`, `SuiteLoadStateEnum State`, `float Progress`, `IReadOnlyList<string> HeldSceneNames`, `int LayerCount` |
-| `SuitePlanException` | `Exception` | `string SuiteName`, `IReadOnlyList<string> Descriptions`（検出した依存異常の全一覧） |
+| `SuitePlanException` | `Exception` | `string SuiteName`, `IReadOnlyList<string> Descriptions` |
+:::
+
+> [!NOTE]
+> 7.9 までの `Suite` クラス（`Suite.LoadAsync` など）は警告付きで残っており、8.0.0 で削除予定です（[Deprecations.md](../Deprecations.md)）。
 
 ## 状態
 
-`SuiteInfo.State`は`SuiteLoadStateEnum`の値をとります。
-
-| 状態 | 意味 |
+| 状態（`SuiteLoadStateEnum`） | 意味 |
 | --- | --- |
 | `None` | 追跡していない |
-| `Loading` | ブロックのシーンをロード中。失敗・キャンセルした後もこの状態のまま残る |
-| `Complete` | ブロックの全シーンのロードが完了した |
-| `Unloading` | ブロックのシーンをアンロード中 |
+| `Loading` | ロード中（失敗・キャンセル後もこの状態のまま残る） |
+| `Complete` | 全シーンのロードが完了した |
+| `Unloading` | アンロード中 |
 
-シーンごとの保持は次の規則で決まります。
-
-| 状況 | ロード時 | アンロード時 |
+| シーンの状況 | ロード時 | アンロード時 |
 | --- | --- | --- |
-| どのブロックも保持しておらず、ロードもされていない | ロードして保持へ加える | 保持が空になればアンロードする |
-| 他のブロックが保持している | ロードせず保持だけ加える | 保持が残るのでアンロードしない |
-| ブロックの外でロード済み | ロードせず保持だけ加える | **アンロードしない** |
-| `Is Persistent`が有効 | 通常どおりロードする | **アンロードしない** |
+| どこからも保持・ロードされていない | ロードして保持へ加える | 保持が空ならアンロード |
+| 他の Suite が保持している | ロードせず保持だけ加える | 保持が残るため維持 |
+| Suite 外でロード済み | ロードせず保持だけ加える | **アンロードしない** |
+| `Is Persistent` が有効 | 通常どおりロード | **アンロードしない** |
 
 ## うまくいかないとき
 
 | 起きること | この機能の動き | 対処 |
 | --- | --- | --- |
-| シーン名の重複、自分への依存、存在しないシーンへの依存、循環依存、空のシーン名・依存 | `SuitePlanException`を投げる。`Descriptions`と`Message`に検出した異常がすべて入る | Inspectorの検証結果を見て、全件をまとめて直す |
-| ロードに失敗した、キャンセルした | ロード済みのシーンを巻き戻さない。使えるようになったシーンの保持だけを記録し、状態は`Loading`のまま。使えなかったシーンの保持は解く | `LoadAsync`をもう一度呼ぶと未完了の段階から再試行する。`UnloadAsync`を呼ぶと成立済みの保持を片付ける |
-| 同じ名前のブロックを2つロードした | `InvalidOperationException`を投げる | `Suite Name`を重ならないようにする |
-| ロード中にアンロード、アンロード中にロードした | `InvalidOperationException`を投げる | 前の処理を待ってから呼ぶ |
-| ロード完了済みの同じアセットをロードした | 何もせず成功する | 対処は要らない |
-| ブロックの外でロードしたシーンが残る | どのブロックのアンロードでも落とさない | シーン名を指定した`Attacca.UnloadAsync`で落とす |
+| 重複・自己依存・未存在依存・循環依存・空名 | `SuitePlanException` を投げる | Inspector の検証結果を見て全件まとめて直す |
+| `LoadAsync` が失敗・キャンセルした | 巻き戻さず `Loading` のまま保持を記録 | 再実行で未完了段階から再開、または `UnloadAsync` で掃除 |
+| 同名の別 Suite を 2 つロード | `InvalidOperationException` | `Suite Name` を重複させない |
+| ロード中にアンロード等 | `InvalidOperationException` | 前の処理完了を待つ |
 
 ## 守ること
 
-- **`Depends On`には「先に読むシーン」を書く。** `A`の後に`B`を読みたい場合は、`B`のエントリへ`A`を書く。
-- ブロックを切り替えるときは`Attacca.CrossLoadAsync`を使う。`LoadAsync`と`UnloadAsync`を並べて書く場合は「次をロード → 前をアンロード」の順にする。逆にすると、両方に属するシーンの保持が一度空になり、アンロードと再ロードが走る。
-- ブロックが読むシーンは、利用側のBuild Settingsへ登録する。
-- Play開始時から使うブロックは、`SceneLoadConfig`の「初期化時にロードするSuite」へ入れる。初期シーンの後でロードされ、起動時のシーン整理でも残る（[Attacca](./Attacca.md#play開始時の初期シーン処理)）。
+- **`Depends On` には「先に読むシーン」を書く。**
+- 手動で切り替える場合も「次をロード → 前をアンロード」の順を守る（原則 `Attacca.CrossLoadAsync` を使用）。
+- Play 開始時から使う Suite は `SceneLoadConfig` の「初期化時にロードする Suite」へ登録する（[Attacca](./Attacca.md#play開始時の初期シーン処理)）。
 
 ## Editor機能
 
 | 機能 | 内容 |
 | --- | --- |
-| Symphony Administrator の Attacca パネルにある Suite 欄 | Play Mode中、追跡しているブロックの名前、状態、進捗、段階数、保持しているシーン名を一覧表示する |
-| `SuiteAsset`のInspector | 依存の検証結果を表示する。解決できる場合は段階数と各段階のシーン名、できない場合は検出した異常をすべて並べる |
-| `Depends On`の候補の絞り込み | 同じブロックに登録済みのシーンだけを選択肢に出す。保存済みの依存は、エントリから消えた後も選択肢に残る |
-
-`Depends On`の候補は、エントリが1件も無いブロックでは空になります。先に`Scene Name`を埋めてください。
+| Symphony Administrator `Attacca` パネル内 Suite 欄 | Play Mode 中に状態・進捗・段階数・保持シーン一覧を表示 |
+| `SuiteAsset` Inspector | 依存検証結果（段階数と各段階のシーン名、またはエラー全件）を表示 |
+| `Depends On` 候補絞り込み | 同じ Suite 内のシーンだけを選択肢に表示 |
 
 ## 確かめ方
 
-- Play Modeに入る前に`SuiteAsset`のInspectorを開き、段階数と各段階のシーンが意図どおりかを見る。循環や存在しない依存はここで分かる。
-- Play Mode中に`Attacca`パネルの`Suite`欄を開き、ブロックの状態が`Complete`になり、保持しているシーンが想定どおりかを見る。
-- 利用例はPackage Managerからインポートできる Suite Sample にある。
+- Play Mode 前に `SuiteAsset` の Inspector で段階構成と異常ゼロを確認し、Play Mode 中に `Attacca` パネルの `Suite` 欄で `Complete` と保持シーンを確認する。
+- 実例は Package Manager から導入できる `Suite Sample` と [ActionGameSample](../SamplesGuide.md) にある。
 
 ## 関連
 
