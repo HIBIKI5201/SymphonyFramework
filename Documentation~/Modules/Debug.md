@@ -60,6 +60,8 @@ StopWatch.Stop("SceneLoad");
 if (_renderer.LogAndCheckComponentNull()) { return; }
 ```
 
+![Game View 上に表示した Development HUD](../Images/debug/hud-overlay.png)
+
 ## 仕組みとフロー
 
 ```mermaid
@@ -197,6 +199,8 @@ public static class RuntimeSnapshotReader
 | Debug HUD Shortcut | `Project Settings > SymphonyFramework > Debug HUD Shortcut` | Input Action 形式で Shortcut を変更 |
 | Debug HUD パネル | `Window > SymphonyFramework > Symphony Administrator > Debug HUD` | 状態確認と Show / Hide |
 | ログのファイル出力 | 自動（Editor 起動時） | `Library/SymphonyFramework/Cache/Log.txt` へ定期書込 |
+
+![Play Mode 中の Symphony Administrator Debug HUD パネル](../Images/debug/admin-panel.png)
 
 ## 確かめ方
 

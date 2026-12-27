@@ -70,6 +70,8 @@ Unity 6000.3 以降の公式 Main Toolbar API を使用し、日常的な Editor
 
 新しく導入したプロジェクトは **全ての機能が無効** で始まり、`Window > SymphonyFramework > Setup` で ON にした機能だけが動きます。
 
+![Window > SymphonyFramework > Setup ウィンドウ](./Images/quickstart/setup-window.png)
+
 > [!IMPORTANT]
 > `適用して閉じる` を押すまで設定は保存されません。押さずに閉じた場合、次回 Editor 起動時に再度自動で開きます。
 
@@ -114,6 +116,10 @@ flowchart TB
 | エディタ | Log | ログファイルの場所と `開く` | なし |
 
 各パネル右上の `ドキュメント` を押すと対応するモジュール文書がブラウザで開きます。パネルの表示・非表示は `Project Settings > SymphonyFramework` の `Administrator` 節から個人設定として切り替えられます。
+
+![Symphony Administrator ランタイムタブ（Play Mode 中）](./Images/editor/admin-runtime-tab.png)
+
+![Symphony Administrator エディタタブ](./Images/editor/admin-editor-tab.png)
 
 ---
 

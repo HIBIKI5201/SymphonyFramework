@@ -227,6 +227,8 @@ using PartituraComponent = SymphonyFramework.PartituraModule.Component;
 - **Partitura パネル**（`Window > SymphonyFramework > Symphony Administrator`）: Play Mode 中に登録済みインスタンス一覧を確認できます。
 - **ログ設定**（`Project Settings > SymphonyFramework`）: `Register` / `Get` / `Unregister・Destroy` のログ出力を個人設定（`UserSettings/`、**版管理対象外**）で切り替えられます。
 
+![Play Mode 中の Symphony Administrator Partitura パネル](../Images/partitura/admin-panel.png)
+
 ## 確かめ方
 
 - Play Mode 中に `Partitura` パネルを開き、登録した型が一覧に出ることを確認する。

@@ -12,6 +12,8 @@
 4. インポートされた `ActionGameSample.unity` を開いて **Play** します。
 5. 初回は画面に「シーンが Build Settings に登録されていません」と表示されるので、**`登録して、Play Modeを終える`** ボタンを押し、もう一度 Play します。
 
+![ActionGameSample のタイトル画面からステージ 1 プレイ・コイン取得までの動作 GIF](./Images/samples/action-gameplay.gif)
+
 > [!NOTE]
 > `AudioMixer` に `BGM` / `SE` グループが無い環境でも、`ActionGameSample_Audio` が自動で通常の `AudioSource` へフォールバックして音を鳴らします。設定なしのまま最後まで遊べます。
 
@@ -49,6 +51,8 @@ flowchart TB
 ```
 
 `ActionGameSample_Stage1Asset`（`SuiteName: ActionGame_Stage1`）と `ActionGameSample_Stage2Asset`（`SuiteName: ActionGame_Stage2`）は、どちらも共通の `ActionGameSample_Hud` に依存しています。
+
+![ステージ 1 プレイ中の Hierarchy（ActionGameSample / ActionGameSample_Hud / Active Scene の ActionGameSample_Stage1）](./Images/samples/action-hierarchy.png)
 
 ```text
 ActionGameSample_Stage1Asset:

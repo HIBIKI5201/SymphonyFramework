@@ -227,6 +227,8 @@ catch (OperationException error)
 - `Loader`: `[SerializeReference]` で `LoaderStrategy` を選択（変更すると即座に再読込）。
 - `Managed Save Data Types`: `Manuscript` パネルの表示対象を名前空間ツリーで選択（**Editor 表示のみ**で実行時 API には影響しません）。
 
+![Project Settings の Manuscript 設定画面](../Images/manuscript/project-settings.png)
+
 ### Manuscript パネル
 
 **入口**: `Window > SymphonyFramework > Symphony Administrator` の `Manuscript` パネル
@@ -238,6 +240,8 @@ catch (OperationException error)
 | 赤 | パネル専用の新しいインスタンス | 同上 |
 
 `Play Mode へ持ち越す`（`UserSettings/` 保存、既定 OFF）を ON にすると、Play Mode 開始時に編集内容を保存先へ書き出します。
+
+![Play Mode 中の Symphony Administrator Manuscript パネル（緑ランプ接続中）](../Images/manuscript/admin-panel.png)
 
 ## 確かめ方
 

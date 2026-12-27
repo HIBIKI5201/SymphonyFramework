@@ -42,6 +42,8 @@ https://github.com/HIBIKI5201/SymphonyFramework.git
 
 後から変更したいときは `Window > SymphonyFramework > Setup` を開きます。
 
+![Symphony Framework Setup ウィンドウ（全 Runtime モジュールと Editor 機能を有効化した状態）](./Images/quickstart/setup-window.png)
+
 コンパイルが終わると、プロジェクト側へ設定アセットと自動生成コードが作成されます。
 
 ```text
@@ -235,6 +237,8 @@ Play Mode を開始し、フレームワークの状態がリアルタイムに�
    - **`Attacca` パネル**: ロードした `Game` シーンが `Complete` になり、優先度に応じて Active になっている。
    - **`Sonority` パネル**: `BGM` グループと現在の音量（dB）が表示される。
 3. Game View にフォーカスして **`Shift + D + P`** を押すと、Development Build 対応の **Debug HUD** が表示され、FPS・メモリ・登録テキストを確認できます。
+
+![Play Mode 中の Symphony Administrator ランタイムタブ](./Images/editor/admin-runtime-tab.png)
 
 ## 次のステップ
 

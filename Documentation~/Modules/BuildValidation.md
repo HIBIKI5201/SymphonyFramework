@@ -65,6 +65,8 @@ flowchart LR
 
 ## Editor機能
 
+![Project Settings の Build Validation 設定画面](../Images/buildvalidation/settings.png)
+
 :::details 全設定項目と検査ルール一覧
 **設定保存先**: `ProjectSettings/Packages/symphonyframework/BuildValidationConfig.asset`（版管理に含める）
 

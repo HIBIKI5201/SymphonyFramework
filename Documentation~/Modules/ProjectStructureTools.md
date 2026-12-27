@@ -80,6 +80,8 @@ Assets/
 
 既存フォルダは作り直さず、作成されたフォルダ一覧がダイアログと Console に表示されます。
 
+![FolderGenerator 実行後の Project ウィンドウ（生成フォルダ階層と enum ファイル）](../Images/pst/folder-generator-result.png)
+
 ### AssemblyGenerator
 
 **入口**: メニューはありません（Framework の初期設定や独自 Editor ツールから呼び出します）。

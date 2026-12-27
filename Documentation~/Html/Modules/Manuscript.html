@@ -1187,10 +1187,12 @@ data.<span class="tok-type">Gold</span> += <span class="tok-num">100</span>;
 <h3 id="manuscript設定">Manuscript設定<a class="heading-anchor" href="#manuscript設定" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Manuscript</code>（保存先: <code>SaveDataConfig.asset</code>、<code>SaveDataVisibilityConfig.asset</code>）</p>
 <ul><li><code>Loader</code>: <code>[SerializeReference]</code> で <code>LoaderStrategy</code> を選択（変更すると即座に再読込）。</li><li><code>Managed Save Data Types</code>: <code>Manuscript</code> パネルの表示対象を名前空間ツリーで選択（<strong>Editor 表示のみ</strong>で実行時 API には影響しません）。</li></ul>
+<figure class="doc-figure"><img src="../Images/manuscript/project-settings.png" alt="Project Settings の Manuscript 設定画面" loading="lazy" /><figcaption>Project Settings の Manuscript 設定画面</figcaption></figure>
 <h3 id="manuscript-パネル">Manuscript パネル<a class="heading-anchor" href="#manuscript-パネル" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Manuscript</code> パネル</p>
 <div class="table-scroll"><table><thead><tr><th>ランプ</th><th>編集先</th><th>Load / Save / Delete</th></tr></thead><tbody><tr><td>緑</td><td>実行中の <code>Manuscript</code> インスタンス</td><td>保存先から再読込 / 保存 / 消去して既定値化</td></tr><tr><td>黄</td><td>パネル専用インスタンス（読込済み）</td><td>パネル専用へ読込 / 保存（<code>Manuscript</code> 未登録） / 消去して再作成</td></tr><tr><td>赤</td><td>パネル専用の新しいインスタンス</td><td>同上</td></tr></tbody></table></div>
 <p><code>Play Mode へ持ち越す</code>（<code>UserSettings/</code> 保存、既定 OFF）を ON にすると、Play Mode 開始時に編集内容を保存先へ書き出します。</p>
+<figure class="doc-figure"><img src="../Images/manuscript/admin-panel.png" alt="Play Mode 中の Symphony Administrator Manuscript パネル（緑ランプ接続中）" loading="lazy" /><figcaption>Play Mode 中の Symphony Administrator Manuscript パネル（緑ランプ接続中）</figcaption></figure>
 <h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Mode 中に <code>Manuscript</code> パネルで対象型を選び、緑ランプで <code>LoadAsync</code> 後の値が表示されることを確認する。</li><li>コードからは <code>Manuscript.GetEntries()</code> の <code>IsLoaded</code> と <code>SaveDate</code> を出力して確認する。</li></ul>
 <h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>

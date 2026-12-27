@@ -1160,6 +1160,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <h3 id="fermata-パネル">Fermata パネル<a class="heading-anchor" href="#fermata-パネル" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> の <code>Fermata</code> パネル（Play Mode 中のみ表示）。全体状態と <code>Categories</code> ごとの停止状態・購読件数を確認／切替できます。</p>
+<figure class="doc-figure"><img src="../Images/fermata/admin-panel.png" alt="Play Mode 中の Symphony Administrator Fermata パネル（ポーズ中）" loading="lazy" /><figcaption>Play Mode 中の Symphony Administrator Fermata パネル（ポーズ中）</figcaption></figure>
 <h3 id="ポーズカテゴリーの生成">ポーズカテゴリーの生成<a class="heading-anchor" href="#ポーズカテゴリーの生成" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <p><strong>入口</strong>: <code>Project Settings &gt; SymphonyFramework &gt; Fermata</code>（CLI: <code>CommandLine.GeneratePauseCategories</code>、<a href="../EditorTools.html#コマンドラインからの実行">コマンドラインからの実行</a>）</p>
 <p>登録名（例：<code>Gameplay</code>）は <code>I</code> と <code>Pausable</code> で挟まれた <code>IGameplayPausable</code> として <code>Assets/Scripts/SymphonyFramework/PauseCategory/</code>（<code>SymphonyFramework.Enum</code> アセンブリ内）へ生成されます。<strong>設定から消しても既存コード保護のためファイルは削除されません。</strong></p>

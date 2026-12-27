@@ -1107,6 +1107,7 @@ HUD.<span class="tok-fn">AddText</span>(() =&gt; <span class="tok-str">$&quot;FP
 <span class="tok-type">StopWatch</span>.<span class="tok-fn">Stop</span>(<span class="tok-str">&quot;SceneLoad&quot;</span>);
 
 <span class="tok-kw">if</span> (_renderer.<span class="tok-fn">LogAndCheckComponentNull</span>()) { <span class="tok-kw">return</span>; }</code></pre></div>
+<figure class="doc-figure"><img src="../Images/debug/hud-overlay.png" alt="Game View 上に表示した Development HUD" loading="lazy" /><figcaption>Game View 上に表示した Development HUD</figcaption></figure>
 <h2 id="仕組みとフロー">仕組みとフロー<a class="heading-anchor" href="#仕組みとフロー" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <figure class="mermaid-diagram"><img src="../Diagrams/95b15453337841e0.svg" alt="flowchart の図" /></figure>
 <ol><li><strong><code>HUD</code>、<code>~ForDebug</code> ログ、<code>StopWatch</code> は Editor / Development Build / <code>SymphonyDebug</code> 定義時だけ動作します。</strong> 通常リリースビルドでは呼び出しごと除去されます。</li><li><strong>エラーログには <code>[SymphonyFramework v&lt;版&gt;]</code> が付与されます。</strong></li><li><strong>Editor 起動中の Framework ログは <code>Library/SymphonyFramework/Cache/Log.txt</code> に記録されます。</strong></li><li><strong><code>McpTools</code> は読み取り専用で、常に有効な JSON 文字列を返します。</strong></li></ol>
@@ -1167,6 +1168,7 @@ HUD.<span class="tok-fn">AddText</span>(() =&gt; <span class="tok-str">$&quot;FP
 <aside class="callout callout-caution"><div class="callout-title">Caution</div><div class="callout-body"><p><strong>ログにパスワード・トークン・個人情報・セーブの機密値を出さないでください。</strong> <code>McpTools</code> 経由で外部ツールにも同じ内容が渡ります。<code>Library/SymphonyFramework/Cache/</code> は版管理対象外です。</p></div></aside>
 <h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>機能</th><th>入口</th><th>内容</th></tr></thead><tbody><tr><td>Debug HUD Shortcut</td><td><code>Project Settings &gt; SymphonyFramework &gt; Debug HUD Shortcut</code></td><td>Input Action 形式で Shortcut を変更</td></tr><tr><td>Debug HUD パネル</td><td><code>Window &gt; SymphonyFramework &gt; Symphony Administrator &gt; Debug HUD</code></td><td>状態確認と Show / Hide</td></tr><tr><td>ログのファイル出力</td><td>自動（Editor 起動時）</td><td><code>Library/SymphonyFramework/Cache/Log.txt</code> へ定期書込</td></tr></tbody></table></div>
+<figure class="doc-figure"><img src="../Images/debug/admin-panel.png" alt="Play Mode 中の Symphony Administrator Debug HUD パネル" loading="lazy" /><figcaption>Play Mode 中の Symphony Administrator Debug HUD パネル</figcaption></figure>
 <h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Mode で <code>Shift + D + P</code> を押し、HUD が表示されることを確認する。</li><li><code>Log.txt</code> を開くか、<code>McpTools.GetLogFileJson(50)</code> で直近行を確認する。</li></ul>
 <h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>

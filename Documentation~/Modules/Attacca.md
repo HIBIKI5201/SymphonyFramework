@@ -90,6 +90,8 @@ public sealed class SceneStarter : MonoBehaviour
 > [!TIP]
 > シーン名を文字列で書かずに [AutoEnumGenerator](./AutoEnumGenerator.md) の `nameof(SceneListEnum.Game)` を使うと、タイポをコンパイル時に防げます。
 
+![Additive ロード中の Hierarchy（Active Scene が太字の ActionGameSample_Stage1 に切り替わった状態）](../Images/samples/action-hierarchy.png)
+
 ## 仕組みとフロー
 
 ### 単体ロードから完了までのライフサイクル
@@ -405,6 +407,8 @@ public sealed class StageBootstrap : MonoBehaviour, IInitializeAsync
 | `Attacca` パネル | 進行中の切り替え（段階・順序・進捗）、ロード済みシーン、Suite 欄（Play Mode のみ） |
 | `SceneLoadConfig` Inspector | 初期シーン、初期 Suite、アンロードしないシーンの設定 |
 | Main Toolbar `Symphony Framework > Scene Init` | Unity 6000.3+ で次回 Play Mode の初期シーン処理を有効/無効切替 |
+
+![Play Mode 中の Symphony Administrator Attacca と Suite パネル](../Images/attacca/admin-panel.png)
 
 ## 確かめ方
 
