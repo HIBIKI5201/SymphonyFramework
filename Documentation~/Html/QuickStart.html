@@ -1092,6 +1092,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>このチュートリアルでは、次の項目を ON にして <strong><code>適用して閉じる</code></strong> を押してください。</p>
 <ul><li><strong>Runtime モジュール</strong>: <code>Partitura</code>、<code>Attacca</code>、<code>Sonority</code>、<code>Debug HUD</code>（まとめて試す場合は <code>すべてON</code>）</li><li><strong>Editor 機能</strong>: <code>Auto Enum Generator</code></li></ul>
 <p>後から変更したいときは <code>Window &gt; SymphonyFramework &gt; Setup</code> を開きます。</p>
+<figure class="doc-figure"><img src="Images/quickstart/setup-window.png" alt="Symphony Framework Setup ウィンドウ（全 Runtime モジュールと Editor 機能を有効化した状態）" loading="lazy" /><figcaption>Symphony Framework Setup ウィンドウ（全 Runtime モジュールと Editor 機能を有効化した状態）</figcaption></figure>
 <p>コンパイルが終わると、プロジェクト側へ設定アセットと自動生成コードが作成されます。</p>
 <div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-text">Assets/
 ├─ Settings/SymphonyFramework/
@@ -1232,6 +1233,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>Play Mode を開始し、フレームワークの状態がリアルタイムに見えていることを確認しましょう。</p>
 <ol><li><code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code> を開きます。</li><li><p><code>ランタイム</code> タブで各パネルを確認します。</p>
 <ul><li><strong><code>Partitura</code> パネル</strong>: <code>ScoreService</code> が登録済み一覧に表示される。</li><li><strong><code>Attacca</code> パネル</strong>: ロードした <code>Game</code> シーンが <code>Complete</code> になり、優先度に応じて Active になっている。</li><li><strong><code>Sonority</code> パネル</strong>: <code>BGM</code> グループと現在の音量（dB）が表示される。</li></ul></li><li>Game View にフォーカスして <strong><code>Shift + D + P</code></strong> を押すと、Development Build 対応の <strong>Debug HUD</strong> が表示され、FPS・メモリ・登録テキストを確認できます。</li></ol>
+<figure class="doc-figure"><img src="Images/editor/admin-runtime-tab.png" alt="Play Mode 中の Symphony Administrator ランタイムタブ" loading="lazy" /><figcaption>Play Mode 中の Symphony Administrator ランタイムタブ</figcaption></figure>
 <h2 id="次のステップ">次のステップ<a class="heading-anchor" href="#次のステップ" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <div class="doc-cards"><a class="doc-card" href="SamplesGuide.html"><span class="doc-card-title">2D アクションサンプル解説</span><span class="doc-card-desc">全 Runtime モジュールを使った実ゲームの構成を 5 シーン単位で解剖</span></a><a class="doc-card" href="GlossaryAndArchitecture.html"><span class="doc-card-title">全体像・音楽用語マップ</span><span class="doc-card-desc">Partitura や Attacca などの音楽用語とゲームループ全体連携図</span></a><a class="doc-card" href="Recipes.html"><span class="doc-card-title">逆引きレシピ</span><span class="doc-card-desc">フェード遷移・ポーズ連携・セーブ暗号化など実践パターン集</span></a><a class="doc-card" href="Modules/Partitura.html"><span class="doc-card-title">Partitura</span><span class="doc-card-desc">サービス登録・コンストラクタ注入・Source Generator の詳細</span></a><a class="doc-card" href="Modules/Attacca.html"><span class="doc-card-title">Attacca</span><span class="doc-card-desc">Movimento / Stretto 切替と段階的ロードの詳細</span></a></div>
 <p class="source-note">この文書は <code>Assets/SymphonyFramework/Documentation~/QuickStart.md</code> から生成しています。編集は正本のMarkdownへ行ってください。</p>

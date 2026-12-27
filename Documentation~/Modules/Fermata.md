@@ -182,6 +182,8 @@ public sealed class Projectile : MonoBehaviour, IEnemyPausable
 
 **入口**: `Window > SymphonyFramework > Symphony Administrator` の `Fermata` パネル（Play Mode 中のみ表示）。全体状態と `Categories` ごとの停止状態・購読件数を確認／切替できます。
 
+![Play Mode 中の Symphony Administrator Fermata パネル（ポーズ中）](../Images/fermata/admin-panel.png)
+
 ### ポーズカテゴリーの生成
 
 **入口**: `Project Settings > SymphonyFramework > Fermata`（CLI: `CommandLine.GeneratePauseCategories`、[コマンドラインからの実行](../EditorTools.md#コマンドラインからの実行)）

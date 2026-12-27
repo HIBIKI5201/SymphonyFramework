@@ -128,6 +128,8 @@ public sealed class TitleEntry : MonoBehaviour
 - 手動生成: `Symphony Administrator > Auto Enum Generator` パネル
 - 補助メニュー: `Tools > SymphonyFramework > Debug > CreateResourcesFolder`（通常は自動生成に任せる）
 
+![Symphony Administrator の Auto Enum Generator パネル](../Images/autoenum/admin-panel.png)
+
 > [!WARNING]
 > **生成された `.cs` ファイルを手で編集しないでください。** 次回の再生成で上書きされます。
 

@@ -1135,6 +1135,7 @@ tbody tr:hover td { background: var(--surface-hover); }
     }
 }</code></pre></div>
 <aside class="callout callout-tip"><div class="callout-title">Tip</div><div class="callout-body"><p>シーン名を文字列で書かずに <a href="AutoEnumGenerator.html">AutoEnumGenerator</a> の <code>nameof(SceneListEnum.Game)</code> を使うと、タイポをコンパイル時に防げます。</p></div></aside>
+<figure class="doc-figure"><img src="../Images/samples/action-hierarchy.png" alt="Additive ロード中の Hierarchy（Active Scene が太字の ActionGameSample_Stage1 に切り替わった状態）" loading="lazy" /><figcaption>Additive ロード中の Hierarchy（Active Scene が太字の ActionGameSample_Stage1 に切り替わった状態）</figcaption></figure>
 <h2 id="仕組みとフロー">仕組みとフロー<a class="heading-anchor" href="#仕組みとフロー" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <h3 id="単体ロードから完了までのライフサイクル">単体ロードから完了までのライフサイクル<a class="heading-anchor" href="#単体ロードから完了までのライフサイクル" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <figure class="mermaid-diagram"><img src="../Diagrams/60c043f816cbbd52.svg" alt="flowchart の図" /></figure>
@@ -1261,6 +1262,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h2 id="editor機能">Editor機能<a class="heading-anchor" href="#editor機能" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p><strong>入口</strong>: <code>Window &gt; SymphonyFramework &gt; Symphony Administrator</code></p>
 <div class="table-scroll"><table><thead><tr><th>パネル・メニュー</th><th>内容</th></tr></thead><tbody><tr><td><code>Attacca</code> パネル</td><td>進行中の切り替え（段階・順序・進捗）、ロード済みシーン、Suite 欄（Play Mode のみ）</td></tr><tr><td><code>SceneLoadConfig</code> Inspector</td><td>初期シーン、初期 Suite、アンロードしないシーンの設定</td></tr><tr><td>Main Toolbar <code>Symphony Framework &gt; Scene Init</code></td><td>Unity 6000.3+ で次回 Play Mode の初期シーン処理を有効/無効切替</td></tr></tbody></table></div>
+<figure class="doc-figure"><img src="../Images/attacca/admin-panel.png" alt="Play Mode 中の Symphony Administrator Attacca と Suite パネル" loading="lazy" /><figcaption>Play Mode 中の Symphony Administrator Attacca と Suite パネル</figcaption></figure>
 <h2 id="確かめ方">確かめ方<a class="heading-anchor" href="#確かめ方" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <ul><li>Play Mode 中に <code>Attacca</code> パネルを開き、ロードしたシーンが <code>Complete</code> になり、Active Scene が想定どおりか確認する。</li><li>コードからは <code>Attacca.GetSceneInfos()</code> の結果をログへ出す。</li></ul>
 <h2 id="関連">関連<a class="heading-anchor" href="#関連" aria-label="このセクションへのリンクをコピー">#</a></h2>

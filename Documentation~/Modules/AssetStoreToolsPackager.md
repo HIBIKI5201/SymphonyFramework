@@ -84,6 +84,8 @@ flowchart LR
 3. `Export Selected Directories` を押して確認ウィンドウでパイプライン順と対象アセット階層を確認する。
 4. `Export` を押して `<Exported Packages Path>/Export_AssetStoreToolsPackage_<日時>/` へ出力する。
 
+![Asset Store Tools Packager の Export タブ](../Images/packager/export-tab.png)
+
 #### 出力手順のパイプライン
 
 **入口**: `Assets > Create > SymphonyFramework > Asset Store Tools Package Pipeline`
@@ -103,6 +105,8 @@ flowchart LR
 1. `Select Folder` で `PackageManifest.json` を含む出力フォルダを選択。
 2. 状態判定（`New` / `Updated` は既定 ON、`UpToDate` / `Newer` は既定 OFF）を確認。
 3. `Import Selected Packages` で順に取り込む。
+
+![Asset Store Tools Packager の Import タブ](../Images/packager/import-tab.png)
 
 :::details バージョンログ 3 種・自作パイプライン手順コード例・出力前チェックリスト
 | ファイル | 置き場 | 意味 |
