@@ -10,16 +10,23 @@
   color-scheme: dark;
   --bg: #0d1117;
   --surface: #161b22;
-  --surface-hover: #1c2128;
+  --surface-elevated: #1c222d;
+  --surface-hover: #21262d;
   --fg: #e6edf3;
   --muted: #9198a1;
-  --border: #3d444d;
-  --code-bg: #161b22;
-  --link: #4493f8;
+  --border: #30363d;
+  --border-strong: #3d444d;
+  --code-bg: #11161d;
+  --link: #58a6ff;
   --accent: #ab7df8;
   --accent-soft: rgba(171, 125, 248, 0.14);
   --accent-border: rgba(171, 125, 248, 0.45);
   --ok: #3fb950;
+  --note: #58a6ff;
+  --tip: #3fb950;
+  --important: #ab7df8;
+  --warning: #d29922;
+  --caution: #f85149;
 }
 * { box-sizing: border-box; }
 body {
@@ -34,20 +41,43 @@ body {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
-  background: rgba(22, 27, 34, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid var(--accent);
+  z-index: 120;
+  background: rgba(13, 17, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(171, 125, 248, 0.25);
 }
 .site-header-inner {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 0.7rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   flex-wrap: wrap;
+}
+.site-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.sidebar-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.sidebar-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
 }
 .site-brand {
   display: inline-flex;
@@ -56,7 +86,7 @@ body {
   color: var(--fg);
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -90,7 +120,7 @@ body {
   border-radius: 6px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
@@ -129,7 +159,7 @@ body {
   overflow-y: auto;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 10px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
@@ -162,8 +192,8 @@ body {
   margin-left: 0.35rem;
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.83rem;
   cursor: pointer;
@@ -177,43 +207,103 @@ body {
 .site-search-btn kbd {
   padding: 0.08rem 0.38rem;
   border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--muted);
   font-family: inherit;
   font-size: 0.72rem;
 }
 .doc-layout {
-  max-width: 78rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 5rem;
+  padding: 1.75rem 1.25rem 5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5rem;
-  gap: 2.25rem;
+  grid-template-columns: 16rem minmax(0, 1fr) 14.5rem;
+  gap: 2rem;
   align-items: start;
 }
-.doc-main {
-  min-width: 0;
-  max-width: 58rem;
-}
-.doc-toc {
+.doc-sidebar {
   position: sticky;
-  top: 4.5rem;
-  max-height: calc(100vh - 5.5rem);
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
   overflow-y: auto;
-  padding: 0.9rem 1rem;
+  padding: 0.85rem 0.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+}
+.sidebar-group { margin-bottom: 1rem; }
+.sidebar-group:last-child { margin-bottom: 0; }
+.sidebar-group-title {
+  margin: 0 0 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.sidebar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar-list li { margin: 0.12rem 0; }
+.sidebar-link {
+  display: block;
+  padding: 0.32rem 0.55rem;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  color: #c9d1d9;
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.sidebar-link:hover {
+  background: var(--surface-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+.sidebar-link.is-active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+.sidebar-backdrop.is-open { display: block; }
+.doc-main {
+  min-width: 0;
+  max-width: 54rem;
+  width: 100%;
+  justify-self: center;
+}
+.doc-toc {
+  position: sticky;
+  top: 4.4rem;
+  max-height: calc(100vh - 5.2rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.81rem;
   line-height: 1.45;
 }
 .doc-toc-title {
   margin: 0 0 0.55rem;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .doc-toc ul {
@@ -221,8 +311,8 @@ body {
   padding: 0;
   list-style: none;
 }
-.doc-toc li { margin: 0.2rem 0; }
-.doc-toc li.toc-h3 { padding-left: 0.85rem; }
+.doc-toc li { margin: 0.18rem 0; }
+.doc-toc li.toc-h3 { padding-left: 0.8rem; }
 .doc-toc a {
   display: block;
   padding: 0.2rem 0.4rem;
@@ -266,10 +356,10 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--muted);
 }
 .doc-breadcrumb a {
@@ -277,28 +367,28 @@ body {
   text-decoration: none;
 }
 .doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-breadcrumb .sep { color: var(--border); }
+.doc-breadcrumb .sep { color: var(--border-strong); }
 .doc-breadcrumb .current { color: var(--fg); font-weight: 600; }
 h1, h2, h3, h4, h5, h6 {
   line-height: 1.35;
-  margin: 2.25rem 0 0.75rem;
+  margin: 2.2rem 0 0.75rem;
   color: var(--fg);
   scroll-margin-top: 4.75rem;
 }
 h1 {
   font-size: 2rem;
   margin-top: 0;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.55rem;
   border-bottom: 2px solid var(--accent);
 }
 h2 {
-  font-size: 1.4rem;
-  padding: 0.15rem 0 0.3rem 0.7rem;
+  font-size: 1.38rem;
+  padding: 0.15rem 0 0.32rem 0.72rem;
   border-left: 3px solid var(--accent);
   border-bottom: 1px solid var(--border);
 }
-h3 { font-size: 1.18rem; }
-h4, h5, h6 { font-size: 1.05rem; }
+h3 { font-size: 1.15rem; color: #f0f6fc; }
+h4, h5, h6 { font-size: 1.03rem; }
 .heading-anchor {
   margin-left: 0.45rem;
   font-size: 0.85em;
@@ -310,9 +400,7 @@ h4, h5, h6 { font-size: 1.05rem; }
 }
 h2:hover .heading-anchor,
 h3:hover .heading-anchor,
-.heading-anchor:focus-visible {
-  opacity: 1;
-}
+.heading-anchor:focus-visible { opacity: 1; }
 .heading-anchor:hover {
   color: var(--accent);
   text-decoration: none;
@@ -327,18 +415,21 @@ li { margin: 0.3rem 0; }
 li > p:first-child { margin-top: 0; }
 li > p:last-child { margin-bottom: 0; }
 hr {
-  margin: 2.5rem 0;
+  margin: 2.25rem 0;
   border: 0;
   border-top: 1px solid var(--border);
 }
 strong { color: #ffffff; }
+em { color: #d2dbe5; font-style: italic; }
+del { color: var(--muted); text-decoration: line-through; }
 code {
-  padding: 0.15em 0.4em;
-  background: var(--code-bg);
-  border: 1px solid rgba(61, 68, 77, 0.75);
+  padding: 0.14em 0.4em;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
-  font-size: 0.88em;
+  font-size: 0.87em;
+  color: #e6edf3;
 }
 .code-block {
   margin: 1rem 0;
@@ -352,8 +443,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.3rem 0.75rem;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0.32rem 0.75rem;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   font-size: 0.75rem;
   color: var(--muted);
@@ -366,8 +457,8 @@ code {
 .code-copy-btn {
   padding: 0.15rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
   color: var(--fg);
   font-size: 0.72rem;
   cursor: pointer;
@@ -387,7 +478,7 @@ code {
   border: 0;
   border-radius: 0;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre {
   margin: 1rem 0;
@@ -397,26 +488,209 @@ pre {
   border-left: 3px solid var(--accent);
   border-radius: 10px;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 pre code {
   padding: 0;
   background: none;
   border: 0;
   font-size: 0.85rem;
+  color: #e6edf3;
+}
+.tok-kw { color: #ff7b72; }
+.tok-type { color: #ffa657; }
+.tok-fn { color: #d2a8ff; }
+.tok-str { color: #a5d6ff; }
+.tok-num { color: #79c0ff; }
+.tok-cmt { color: #8b949e; font-style: italic; }
+.tok-attr { color: #d2a8ff; }
+.tok-key { color: #7ee787; }
+blockquote {
+  margin: 1rem 0;
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 8px 8px 0;
+  color: #c9d1d9;
+}
+blockquote > p:first-child { margin-top: 0; }
+blockquote > p:last-child { margin-bottom: 0; }
+.callout {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--note);
+  background: var(--surface);
+}
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.callout-body > p:first-child { margin-top: 0; }
+.callout-body > p:last-child { margin-bottom: 0; }
+.callout-note { border-left-color: var(--note); background: rgba(88, 166, 255, 0.08); }
+.callout-note .callout-title { color: var(--note); }
+.callout-tip { border-left-color: var(--tip); background: rgba(63, 185, 80, 0.08); }
+.callout-tip .callout-title { color: var(--tip); }
+.callout-important { border-left-color: var(--important); background: rgba(171, 125, 248, 0.09); }
+.callout-important .callout-title { color: var(--important); }
+.callout-warning { border-left-color: var(--warning); background: rgba(210, 153, 34, 0.09); }
+.callout-warning .callout-title { color: var(--warning); }
+.callout-caution { border-left-color: var(--caution); background: rgba(248, 81, 73, 0.09); }
+.callout-caution .callout-title { color: var(--caution); }
+.doc-figure {
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.doc-figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.doc-figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.inline-img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border-radius: 4px;
 }
 figure.mermaid-diagram {
-  margin: 1rem 0;
+  margin: 1.15rem 0;
   padding: 1rem;
-  /* mermaidの既定テーマは濃い文字色を持つ。ダークテーマでも読めるよう、
-     図の下地だけは常に白へ固定する。 */
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow-x: auto;
   text-align: center;
 }
 figure.mermaid-diagram img { max-width: 100%; height: auto; }
+.doc-details {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-details > summary {
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--fg);
+  background: var(--surface-elevated);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.doc-details > summary::-webkit-details-marker { display: none; }
+.doc-details > summary::before {
+  content: "▸";
+  color: var(--accent);
+  transition: transform 0.15s ease;
+}
+.doc-details[open] > summary::before { transform: rotate(90deg); }
+.doc-details > summary:hover { background: var(--surface-hover); }
+.doc-details-body {
+  padding: 0.85rem 1.05rem;
+  border-top: 1px solid var(--border);
+}
+.doc-details-body > *:first-child { margin-top: 0; }
+.doc-details-body > *:last-child { margin-bottom: 0; }
+.doc-tabs {
+  margin: 1.15rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem 0;
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.doc-tab-btn {
+  padding: 0.42rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.doc-tab-btn:hover {
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.doc-tab-btn.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+}
+.doc-tab-panel {
+  padding: 0.9rem 1.05rem;
+}
+.doc-tab-panel[hidden] { display: none; }
+.doc-tab-panel > *:first-child { margin-top: 0; }
+.doc-tab-panel > *:last-child { margin-bottom: 0; }
+.doc-cards {
+  margin: 1.15rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+}
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+.doc-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.doc-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--link);
+}
+.doc-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
 .table-scroll {
   margin: 1rem 0;
   overflow-x: auto;
@@ -429,25 +703,31 @@ table {
   min-width: 100%;
 }
 th, td {
-  padding: 0.55rem 0.85rem;
+  padding: 0.58rem 0.85rem;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  font-size: 0.9rem;
 }
 th:last-child, td:last-child { border-right: 0; }
 tbody tr:last-child td { border-bottom: 0; }
 thead th {
-  background: var(--accent);
-  color: #0d1117;
+  background: var(--surface-elevated);
+  color: var(--fg);
   font-weight: 700;
   white-space: nowrap;
-  border-bottom: 1px solid var(--accent);
-  border-right-color: rgba(13, 17, 23, 0.18);
+  border-bottom: 2px solid var(--accent);
 }
+tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
 tbody tr:hover td { background: var(--surface-hover); }
-.video-guide {
+.video-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
   margin: 1.5rem 0 2rem;
+}
+.video-guide {
   padding: 1rem 1.15rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -465,18 +745,28 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-guide-title {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   font-weight: 700;
   font-size: 0.96rem;
   color: var(--fg);
 }
 .video-ep-badge {
-  padding: 0.12rem 0.5rem;
+  padding: 0.12rem 0.52rem;
   border-radius: 999px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   color: var(--accent);
   font-size: 0.74rem;
+  font-weight: 700;
+}
+.video-outdated-badge {
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(210, 153, 34, 0.15);
+  border: 1px solid rgba(210, 153, 34, 0.5);
+  color: var(--warning);
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .video-role-note {
@@ -514,7 +804,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-placeholder-status {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--muted);
   font-size: 0.74rem;
 }
@@ -536,7 +826,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 .video-ext-link {
@@ -545,7 +835,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   gap: 0.3rem;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--bg);
   color: var(--link);
   text-decoration: none;
@@ -554,6 +844,30 @@ tbody tr:hover td { background: var(--surface-hover); }
 .video-ext-link:hover {
   border-color: var(--link);
   text-decoration: none;
+}
+.video-chapters {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+}
+.video-chapter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+.video-chapter-time {
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
 }
 .doc-pager {
   margin-top: 3rem;
@@ -586,7 +900,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-start;
@@ -600,7 +914,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-top: 2px solid var(--accent);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -626,7 +940,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .search-close-btn {
   padding: 0.2rem 0.55rem;
   border-radius: 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--muted);
   font-size: 0.75rem;
@@ -693,7 +1007,7 @@ tbody tr:hover td { background: var(--surface-hover); }
   z-index: 600;
   padding: 0.5rem 0.9rem;
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--accent);
   color: var(--fg);
   font-size: 0.82rem;
@@ -710,27 +1024,51 @@ tbody tr:hover td { background: var(--surface-hover); }
   color: var(--muted);
   font-size: 0.8rem;
 }
-@media (max-width: 1120px) {
+@media (max-width: 1260px) {
   .doc-layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.75rem 1.25rem 4rem;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 1.75rem;
   }
   .doc-toc { display: none; }
   .doc-toc-mobile { display: block; }
 }
+@media (max-width: 960px) {
+  .sidebar-toggle-btn { display: inline-flex; }
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem 1.15rem 4rem;
+  }
+  .doc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 17.5rem;
+    max-width: 82vw;
+    max-height: none;
+    z-index: 180;
+    border-radius: 0 12px 12px 0;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.65);
+  }
+  .doc-sidebar.is-open { transform: translateX(0); }
+}
 @media (max-width: 720px) {
-  .site-header-inner { padding: 0.65rem 1rem; }
+  .site-header-inner { padding: 0.6rem 0.95rem; }
   .site-nav { width: 100%; }
-  .doc-layout { padding: 1.35rem 1rem 3.5rem; }
+  .doc-layout { padding: 1.25rem 0.95rem 3.5rem; }
   .doc-pager { grid-template-columns: 1fr; }
   h1 { font-size: 1.65rem; }
-  h2 { font-size: 1.25rem; }
+  h2 { font-size: 1.24rem; }
 }
 </style>
 </head>
 <body data-root-prefix="./">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link" href="Architecture.html">Architecture</a><a class="site-nav-link" href="Migration7.html">Migration</a><a class="site-nav-link is-active" href="CHANGELOG.html" aria-current="page">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<header class="site-header"><div class="site-header-inner"><div class="site-header-left"><button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="メニューを開く" aria-expanded="false">☰</button><a class="site-brand" href="index.html">Symphony Framework <span class="brand-badge">Docs</span></a></div><nav class="site-nav" aria-label="Main navigation"><a class="site-nav-link" href="index.html">Top</a><a class="site-nav-link" href="QuickStart.html">Quick Start</a><a class="site-nav-link" href="SamplesGuide.html">Sample</a><details class="nav-dropdown"><summary>Modules</summary><ul class="nav-dropdown-menu"><li><a href="Modules/Partitura.html">Partitura</a></li><li><a href="Modules/Attacca.html">Attacca</a></li><li><a href="Modules/Suite.html">Suite</a></li><li><a href="Modules/Manuscript.html">Manuscript</a></li><li><a href="Modules/Sonority.html">Sonority</a></li><li><a href="Modules/Fermata.html">Fermata</a></li><li><a href="Modules/Debug.html">Debug</a></li><li><a href="Modules/Utility.html">Utility</a></li><li><a href="Modules/InspectorAttributes.html">Inspector属性</a></li><li><a href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li><li><a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a></li><li><a href="Modules/ProjectStructureTools.html">Project Structure Tools</a></li><li><a href="Modules/BuildValidation.html">Build Validation</a></li></ul></details><a class="site-nav-link" href="EditorTools.html">Editor Tools</a><a class="site-nav-link is-active" href="CHANGELOG.html" aria-current="page">Changelog</a><a class="site-nav-link" href="https://github.com/HIBIKI5201/SymphonyFramework" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" class="site-search-btn" id="open-search-btn" aria-label="ドキュメントを検索 (Ctrl+K)"><span>検索</span><kbd>Ctrl K</kbd></button></nav></div></header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 <div class="doc-layout">
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="ドキュメント一覧"><div class="sidebar-group"><p class="sidebar-group-title">はじめに</p><ul class="sidebar-list"><li><a class="sidebar-link" href="index.html">トップ</a></li><li><a class="sidebar-link" href="QuickStart.html">クイックスタート</a></li><li><a class="sidebar-link" href="GlossaryAndArchitecture.html">全体像・音楽用語マップ</a></li><li><a class="sidebar-link" href="SamplesGuide.html">2Dアクションサンプル解説</a></li><li><a class="sidebar-link" href="README.html">README</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">コアモジュール</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Modules/Partitura.html">Partitura</a></li><li><a class="sidebar-link" href="Modules/Attacca.html">Attacca</a></li><li><a class="sidebar-link" href="Modules/Suite.html">Suite</a></li><li><a class="sidebar-link" href="Modules/Manuscript.html">Manuscript</a></li><li><a class="sidebar-link" href="Modules/Sonority.html">Sonority</a></li><li><a class="sidebar-link" href="Modules/Fermata.html">Fermata</a></li><li><a class="sidebar-link" href="Modules/Debug.html">Debug</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">開発支援・ユーティリティ</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Modules/Utility.html">Utility</a></li><li><a class="sidebar-link" href="Modules/InspectorAttributes.html">InspectorAttributes</a></li><li><a class="sidebar-link" href="Modules/AutoEnumGenerator.html">AutoEnumGenerator</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">Editor・ビルド・配布</p><ul class="sidebar-list"><li><a class="sidebar-link" href="EditorTools.html">Editor Tools</a></li><li><a class="sidebar-link" href="Modules/ProjectStructureTools.html">ProjectStructureTools</a></li><li><a class="sidebar-link" href="Modules/BuildValidation.html">BuildValidation</a></li><li><a class="sidebar-link" href="Modules/AssetStoreToolsPackager.html">AssetStoreToolsPackager</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">実践・移行・運用</p><ul class="sidebar-list"><li><a class="sidebar-link" href="Recipes.html">逆引きレシピ</a></li><li><a class="sidebar-link" href="Architecture.html">Architecture</a></li><li><a class="sidebar-link" href="Migration7.html">v7 移行ガイド</a></li><li><a class="sidebar-link" href="Deprecations.html">非推奨 API</a></li><li><a class="sidebar-link is-active" href="CHANGELOG.html" aria-current="page">Changelog</a></li></ul></div><div class="sidebar-group"><p class="sidebar-group-title">AI エージェント連携</p><ul class="sidebar-list"><li><a class="sidebar-link" href="AgentUsage.html">Agent Usage</a></li><li><a class="sidebar-link" href="AgentVerification.html">Agent Verification</a></li></ul></div></aside>
 <main class="doc-main">
 <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Top</a><span class="sep">/</span><span class="current">CHANGELOG</span></nav>
 <details class="doc-toc-mobile"><summary>目次（このページの内容）</summary><ul><li><a href="#7112---2026-12-26">[7.11.2] - 2026-12-26</a></li><li class="toc-h3"><a href="#fix">Fix</a></li><li><a href="#7111---2026-12-25">[7.11.1] - 2026-12-25</a></li><li class="toc-h3"><a href="#fix-1">Fix</a></li><li><a href="#7110---2026-12-25">[7.11.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add">Add</a></li><li class="toc-h3"><a href="#change">Change</a></li><li class="toc-h3"><a href="#deprecated">Deprecated</a></li><li><a href="#7102---2026-12-25">[7.10.2] - 2026-12-25</a></li><li class="toc-h3"><a href="#fix-2">Fix</a></li><li><a href="#7101---2026-12-25">[7.10.1] - 2026-12-25</a></li><li class="toc-h3"><a href="#fix-3">Fix</a></li><li><a href="#7100---2026-12-25">[7.10.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-1">Add</a></li><li class="toc-h3"><a href="#change-1">Change</a></li><li class="toc-h3"><a href="#deprecated-1">Deprecated</a></li><li><a href="#791---2026-12-25">[7.9.1] - 2026-12-25</a></li><li class="toc-h3"><a href="#fix-4">Fix</a></li><li><a href="#790---2026-12-25">[7.9.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-2">Add</a></li><li><a href="#780---2026-12-25">[7.8.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-3">Add</a></li><li><a href="#770---2026-12-25">[7.7.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-4">Add</a></li><li class="toc-h3"><a href="#change-2">Change</a></li><li><a href="#760---2026-12-25">[7.6.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-5">Add</a></li><li class="toc-h3"><a href="#change-3">Change</a></li><li><a href="#750---2026-12-25">[7.5.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-6">Add</a></li><li class="toc-h3"><a href="#change-4">Change</a></li><li><a href="#740---2026-12-25">[7.4.0] - 2026-12-25</a></li><li class="toc-h3"><a href="#add-7">Add</a></li><li class="toc-h3"><a href="#change-5">Change</a></li><li><a href="#731---2026-12-25">[7.3.1] - 2026-12-25</a></li><li class="toc-h3"><a href="#fix-5">Fix</a></li><li><a href="#730---2026-12-14">[7.3.0] - 2026-12-14</a></li><li class="toc-h3"><a href="#add-8">Add</a></li><li class="toc-h3"><a href="#fix-6">Fix</a></li><li><a href="#720---2026-12-08">[7.2.0] - 2026-12-08</a></li><li class="toc-h3"><a href="#add-9">Add</a></li><li class="toc-h3"><a href="#change-6">Change</a></li><li><a href="#712---2026-12-08">[7.1.2] - 2026-12-08</a></li><li class="toc-h3"><a href="#change-7">Change</a></li><li><a href="#711---2026-12-07">[7.1.1] - 2026-12-07</a></li><li class="toc-h3"><a href="#change-8">Change</a></li><li><a href="#710---2026-12-07">[7.1.0] - 2026-12-07</a></li><li class="toc-h3"><a href="#add-10">Add</a></li><li class="toc-h3"><a href="#change-9">Change</a></li><li><a href="#700---2026-11-21">[7.0.0] - 2026-11-21</a></li><li class="toc-h3"><a href="#breaking">Breaking</a></li><li class="toc-h3"><a href="#add-11">Add</a></li><li class="toc-h3"><a href="#change-10">Change</a></li><li><a href="#6200---2026-11-21">[6.20.0] - 2026-11-21</a></li><li class="toc-h3"><a href="#breaking-1">Breaking</a></li><li class="toc-h3"><a href="#change-11">Change</a></li><li><a href="#6190---2026-11-21">[6.19.0] - 2026-11-21</a></li><li class="toc-h3"><a href="#breaking-2">Breaking</a></li><li class="toc-h3"><a href="#change-12">Change</a></li><li><a href="#6180---2026-11-18">[6.18.0] - 2026-11-18</a></li><li class="toc-h3"><a href="#breaking-3">Breaking</a></li><li class="toc-h3"><a href="#add-12">Add</a></li><li class="toc-h3"><a href="#change-13">Change</a></li><li><a href="#6170---2026-11-18">[6.17.0] - 2026-11-18</a></li><li class="toc-h3"><a href="#breaking-4">Breaking</a></li><li class="toc-h3"><a href="#change-14">Change</a></li><li><a href="#6160---2026-11-18">[6.16.0] - 2026-11-18</a></li><li class="toc-h3"><a href="#breaking-5">Breaking</a></li><li class="toc-h3"><a href="#change-15">Change</a></li><li><a href="#6152---2026-11-18">[6.15.2] - 2026-11-18</a></li><li class="toc-h3"><a href="#fix-7">Fix</a></li><li><a href="#6151---2026-11-18">[6.15.1] - 2026-11-18</a></li><li class="toc-h3"><a href="#change-16">Change</a></li><li><a href="#6150---2026-09-30">[6.15.0] - 2026-09-30</a></li><li class="toc-h3"><a href="#add-13">Add</a></li><li><a href="#6146---2026-09-06">[6.14.6] - 2026-09-06</a></li><li class="toc-h3"><a href="#fix-8">Fix</a></li><li><a href="#6145---2026-09-06">[6.14.5] - 2026-09-06</a></li><li class="toc-h3"><a href="#fix-9">Fix</a></li><li><a href="#6144---2026-09-06">[6.14.4] - 2026-09-06</a></li><li class="toc-h3"><a href="#fix-10">Fix</a></li><li><a href="#6143---2026-09-06">[6.14.3] - 2026-09-06</a></li><li class="toc-h3"><a href="#fix-11">Fix</a></li><li><a href="#6142---2026-09-05">[6.14.2] - 2026-09-05</a></li><li class="toc-h3"><a href="#add-14">Add</a></li><li class="toc-h3"><a href="#change-17">Change</a></li><li><a href="#6141---2026-09-05">[6.14.1] - 2026-09-05</a></li><li class="toc-h3"><a href="#fix-12">Fix</a></li><li><a href="#6140---2026-09-03">[6.14.0] - 2026-09-03</a></li><li class="toc-h3"><a href="#add-15">Add</a></li><li class="toc-h3"><a href="#change-18">Change</a></li><li><a href="#6130---2026-09-03">[6.13.0] - 2026-09-03</a></li><li class="toc-h3"><a href="#add-16">Add</a></li><li class="toc-h3"><a href="#change-19">Change</a></li><li><a href="#6120---2026-09-03">[6.12.0] - 2026-09-03</a></li><li class="toc-h3"><a href="#add-17">Add</a></li><li class="toc-h3"><a href="#change-20">Change</a></li><li><a href="#6110---2026-09-03">[6.11.0] - 2026-09-03</a></li><li class="toc-h3"><a href="#add-18">Add</a></li><li class="toc-h3"><a href="#change-21">Change</a></li><li><a href="#6100---2026-09-03">[6.10.0] - 2026-09-03</a></li><li class="toc-h3"><a href="#add-19">Add</a></li><li class="toc-h3"><a href="#change-22">Change</a></li><li><a href="#690---2026-09-02">[6.9.0] - 2026-09-02</a></li><li class="toc-h3"><a href="#change-23">Change</a></li><li><a href="#681---2026-09-02">[6.8.1] - 2026-09-02</a></li><li class="toc-h3"><a href="#fix-13">Fix</a></li><li><a href="#680---2026-08-30">[6.8.0] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-20">Add</a></li><li class="toc-h3"><a href="#change-24">Change</a></li><li><a href="#671---2026-08-30">[6.7.1] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-21">Add</a></li><li><a href="#670---2026-08-30">[6.7.0] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-22">Add</a></li><li class="toc-h3"><a href="#change-25">Change</a></li><li><a href="#660---2026-08-30">[6.6.0] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-23">Add</a></li><li><a href="#651---2026-08-30">[6.5.1] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-24">Add</a></li><li><a href="#650---2026-08-30">[6.5.0] - 2026-08-30</a></li><li class="toc-h3"><a href="#add-25">Add</a></li><li class="toc-h3"><a href="#change-26">Change</a></li><li><a href="#640---2026-08-26">[6.4.0] - 2026-08-26</a></li><li class="toc-h3"><a href="#add-26">Add</a></li><li><a href="#632---2026-08-24">[6.3.2] - 2026-08-24</a></li><li class="toc-h3"><a href="#fix-14">Fix</a></li><li><a href="#631---2026-08-18">[6.3.1] - 2026-08-18</a></li><li class="toc-h3"><a href="#fix-15">Fix</a></li><li><a href="#630---2026-08-18">[6.3.0] - 2026-08-18</a></li><li class="toc-h3"><a href="#add-27">Add</a></li><li><a href="#621---2026-08-18">[6.2.1] - 2026-08-18</a></li><li class="toc-h3"><a href="#change-27">Change</a></li><li><a href="#620---2026-08-18">[6.2.0] - 2026-08-18</a></li><li class="toc-h3"><a href="#add-28">Add</a></li><li><a href="#611---2026-08-18">[6.1.1] - 2026-08-18</a></li><li class="toc-h3"><a href="#fix-16">Fix</a></li><li><a href="#610---2026-08-17">[6.1.0] - 2026-08-17</a></li><li class="toc-h3"><a href="#add-29">Add</a></li><li class="toc-h3"><a href="#change-28">Change</a></li><li><a href="#601---2026-08-17">[6.0.1] - 2026-08-17</a></li><li class="toc-h3"><a href="#fix-17">Fix</a></li><li><a href="#600---2026-08-17">[6.0.0] - 2026-08-17</a></li><li class="toc-h3"><a href="#breaking-6">Breaking</a></li><li class="toc-h3"><a href="#add-30">Add</a></li><li class="toc-h3"><a href="#change-29">Change</a></li><li><a href="#510---2026-08-16">[5.1.0] - 2026-08-16</a></li><li class="toc-h3"><a href="#add-31">Add</a></li><li><a href="#501---2026-08-16">[5.0.1] - 2026-08-16</a></li><li class="toc-h3"><a href="#add-32">Add</a></li><li><a href="#500---2026-08-16">[5.0.0] - 2026-08-16</a></li><li class="toc-h3"><a href="#breaking-7">Breaking</a></li><li class="toc-h3"><a href="#change-30">Change</a></li><li><a href="#421---2026-08-16">[4.2.1] - 2026-08-16</a></li><li class="toc-h3"><a href="#change-31">Change</a></li><li><a href="#420---2026-08-16">[4.2.0] - 2026-08-16</a></li><li class="toc-h3"><a href="#add-33">Add</a></li><li class="toc-h3"><a href="#change-32">Change</a></li><li><a href="#410---2026-08-16">[4.1.0] - 2026-08-16</a></li><li class="toc-h3"><a href="#add-34">Add</a></li><li class="toc-h3"><a href="#change-33">Change</a></li><li><a href="#400---2026-08-15">[4.0.0] - 2026-08-15</a></li><li class="toc-h3"><a href="#breaking-8">Breaking</a></li><li><a href="#3103---2026-08-15">[3.10.3] - 2026-08-15</a></li><li class="toc-h3"><a href="#fix-18">Fix</a></li><li><a href="#3102---2026-08-15">[3.10.2] - 2026-08-15</a></li><li class="toc-h3"><a href="#fix-19">Fix</a></li><li><a href="#3101---2026-08-15">[3.10.1] - 2026-08-15</a></li><li class="toc-h3"><a href="#fix-20">Fix</a></li><li><a href="#3100---2026-08-14">[3.10.0] - 2026-08-14</a></li><li class="toc-h3"><a href="#add-35">Add</a></li><li class="toc-h3"><a href="#change-34">Change</a></li><li><a href="#397---2026-08-14">[3.9.7] - 2026-08-14</a></li><li class="toc-h3"><a href="#fix-21">Fix</a></li><li><a href="#396---2026-08-12">[3.9.6] - 2026-08-12</a></li><li class="toc-h3"><a href="#fix-22">Fix</a></li><li><a href="#395---2026-08-11">[3.9.5] - 2026-08-11</a></li><li class="toc-h3"><a href="#change-35">Change</a></li><li><a href="#394---2026-08-11">[3.9.4] - 2026-08-11</a></li><li class="toc-h3"><a href="#add-36">Add</a></li><li><a href="#393---2026-08-11">[3.9.3] - 2026-08-11</a></li><li class="toc-h3"><a href="#change-36">Change</a></li><li><a href="#392---2026-08-11">[3.9.2] - 2026-08-11</a></li><li class="toc-h3"><a href="#fix-23">Fix</a></li><li><a href="#391---2026-08-11">[3.9.1] - 2026-08-11</a></li><li class="toc-h3"><a href="#add-37">Add</a></li><li><a href="#390---2026-08-11">[3.9.0] - 2026-08-11</a></li><li class="toc-h3"><a href="#add-38">Add</a></li><li><a href="#387---2026-08-11">[3.8.7] - 2026-08-11</a></li><li class="toc-h3"><a href="#add-39">Add</a></li><li><a href="#386---2026-08-11">[3.8.6] - 2026-08-11</a></li><li class="toc-h3"><a href="#change-37">Change</a></li><li><a href="#385---2026-08-11">[3.8.5] - 2026-08-11</a></li><li class="toc-h3"><a href="#change-38">Change</a></li><li><a href="#384---2026-08-08">[3.8.4] - 2026-08-08</a></li><li class="toc-h3"><a href="#fix-24">Fix</a></li><li><a href="#383---2026-08-07">[3.8.3] - 2026-08-07</a></li><li class="toc-h3"><a href="#fix-25">Fix</a></li><li><a href="#382---2026-08-07">[3.8.2] - 2026-08-07</a></li><li class="toc-h3"><a href="#fix-26">Fix</a></li><li><a href="#381---2026-08-05">[3.8.1] - 2026-08-05</a></li><li class="toc-h3"><a href="#fix-27">Fix</a></li><li><a href="#380---2026-08-05">[3.8.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-40">Add</a></li><li class="toc-h3"><a href="#change-39">Change</a></li><li><a href="#370---2026-08-05">[3.7.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-41">Add</a></li><li class="toc-h3"><a href="#change-40">Change</a></li><li class="toc-h3"><a href="#deprecated-2">Deprecated</a></li><li><a href="#360---2026-08-05">[3.6.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-42">Add</a></li><li class="toc-h3"><a href="#change-41">Change</a></li><li class="toc-h3"><a href="#deprecated-3">Deprecated</a></li><li><a href="#350---2026-08-05">[3.5.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-43">Add</a></li><li class="toc-h3"><a href="#change-42">Change</a></li><li><a href="#340---2026-08-05">[3.4.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#deprecated-4">Deprecated</a></li><li class="toc-h3"><a href="#change-43">Change</a></li><li><a href="#330---2026-08-05">[3.3.0] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-44">Add</a></li><li class="toc-h3"><a href="#change-44">Change</a></li><li><a href="#321---2026-08-05">[3.2.1] - 2026-08-05</a></li><li class="toc-h3"><a href="#add-45">Add</a></li><li class="toc-h3"><a href="#change-45">Change</a></li><li><a href="#320---2026-08-04">[3.2.0] - 2026-08-04</a></li><li class="toc-h3"><a href="#add-46">Add</a></li><li class="toc-h3"><a href="#change-46">Change</a></li><li><a href="#311---2026-08-04">[3.1.1] - 2026-08-04</a></li><li class="toc-h3"><a href="#fix-28">Fix</a></li><li><a href="#310---2026-08-04">[3.1.0] - 2026-08-04</a></li><li class="toc-h3"><a href="#change-47">Change</a></li><li class="toc-h3"><a href="#deprecated-5">Deprecated</a></li><li><a href="#301---2026-08-04">[3.0.1] - 2026-08-04</a></li><li class="toc-h3"><a href="#fix-29">Fix</a></li><li><a href="#300---2026-08-04">[3.0.0] - 2026-08-04</a></li><li class="toc-h3"><a href="#breaking-9">Breaking</a></li><li class="toc-h3"><a href="#change-48">Change</a></li><li class="toc-h3"><a href="#add-47">Add</a></li><li><a href="#300-preview4---2026-08-04">[3.0.0-preview.4] - 2026-08-04</a></li><li class="toc-h3"><a href="#breaking-10">Breaking</a></li><li class="toc-h3"><a href="#change-49">Change</a></li><li class="toc-h3"><a href="#add-48">Add</a></li><li><a href="#300-preview3---2026-08-04">[3.0.0-preview.3] - 2026-08-04</a></li><li class="toc-h3"><a href="#fix-30">Fix</a></li><li><a href="#300-preview2---2026-08-04">[3.0.0-preview.2] - 2026-08-04</a></li><li class="toc-h3"><a href="#breaking-11">Breaking</a></li><li class="toc-h3"><a href="#add-49">Add</a></li><li class="toc-h3"><a href="#既知の代償">既知の代償</a></li><li><a href="#300-preview1---2026-08-04">[3.0.0-preview.1] - 2026-08-04</a></li><li class="toc-h3"><a href="#breaking-12">Breaking</a></li><li class="toc-h3"><a href="#add-50">Add</a></li><li><a href="#2200---2026-08-04">[2.20.0] - 2026-08-04</a></li><li class="toc-h3"><a href="#add-51">Add</a></li><li class="toc-h3"><a href="#deprecated-6">Deprecated</a></li><li class="toc-h3"><a href="#change-50">Change</a></li><li><a href="#2190---2026-08-04">[2.19.0] - 2026-08-04</a></li><li class="toc-h3"><a href="#add-52">Add</a></li><li class="toc-h3"><a href="#deprecated-7">Deprecated</a></li><li><a href="#2183---2026-08-04">[2.18.3] - 2026-08-04</a></li><li class="toc-h3"><a href="#fix-31">Fix</a></li><li><a href="#2182---2026-08-04">[2.18.2] - 2026-08-04</a></li><li class="toc-h3"><a href="#change-51">Change</a></li><li class="toc-h3"><a href="#add-53">Add</a></li><li><a href="#2181---2026-08-03">[2.18.1] - 2026-08-03</a></li><li class="toc-h3"><a href="#fix-32">Fix</a></li><li><a href="#2180---2026-08-03">[2.18.0] - 2026-08-03</a></li><li class="toc-h3"><a href="#add-54">Add</a></li><li class="toc-h3"><a href="#change-52">Change</a></li><li><a href="#2172---2026-08-03">[2.17.2] - 2026-08-03</a></li><li class="toc-h3"><a href="#change-53">Change</a></li><li><a href="#2171---2026-08-03">[2.17.1] - 2026-08-03</a></li><li class="toc-h3"><a href="#fix-33">Fix</a></li><li><a href="#2170---2026-08-03">[2.17.0] - 2026-08-03</a></li><li class="toc-h3"><a href="#add-55">Add</a></li><li class="toc-h3"><a href="#change-54">Change</a></li><li><a href="#2160---2026-08-03">[2.16.0] - 2026-08-03</a></li><li class="toc-h3"><a href="#change-55">Change</a></li><li class="toc-h3"><a href="#add-56">Add</a></li><li><a href="#2151---2026-08-03">[2.15.1] - 2026-08-03</a></li><li class="toc-h3"><a href="#fix-34">Fix</a></li><li><a href="#2150---2026-08-03">[2.15.0] - 2026-08-03</a></li><li class="toc-h3"><a href="#add-57">Add</a></li><li class="toc-h3"><a href="#change-56">Change</a></li><li><a href="#2140---2026-08-02">[2.14.0] - 2026-08-02</a></li><li class="toc-h3"><a href="#add-58">Add</a></li><li class="toc-h3"><a href="#change-57">Change</a></li><li><a href="#2130---2026-08-02">[2.13.0] - 2026-08-02</a></li><li class="toc-h3"><a href="#add-59">Add</a></li><li class="toc-h3"><a href="#change-58">Change</a></li><li><a href="#2120---2026-08-02">[2.12.0] - 2026-08-02</a></li><li class="toc-h3"><a href="#add-60">Add</a></li><li class="toc-h3"><a href="#change-59">Change</a></li><li><a href="#2111---2026-07-31">[2.11.1] - 2026-07-31</a></li><li class="toc-h3"><a href="#fix-35">Fix</a></li><li><a href="#2110---2026-07-31">[2.11.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#add-61">Add</a></li><li class="toc-h3"><a href="#change-60">Change</a></li><li><a href="#2100---2026-07-31">[2.10.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#add-62">Add</a></li><li><a href="#291---2026-07-31">[2.9.1] - 2026-07-31</a></li><li class="toc-h3"><a href="#fix-36">Fix</a></li><li><a href="#290---2026-07-31">[2.9.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#change-61">Change</a></li><li><a href="#280---2026-07-31">[2.8.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#change-62">Change</a></li><li><a href="#270---2026-07-31">[2.7.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#add-63">Add</a></li><li class="toc-h3"><a href="#change-63">Change</a></li><li><a href="#260---2026-07-31">[2.6.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#add-64">Add</a></li><li class="toc-h3"><a href="#change-64">Change</a></li><li class="toc-h3"><a href="#deprecated-8">Deprecated</a></li><li><a href="#251---2026-07-31">[2.5.1] - 2026-07-31</a></li><li class="toc-h3"><a href="#fix-37">Fix</a></li><li><a href="#250---2026-07-31">[2.5.0] - 2026-07-31</a></li><li class="toc-h3"><a href="#add-65">Add</a></li><li class="toc-h3"><a href="#change-65">Change</a></li><li><a href="#244---2026-07-31">[2.4.4] - 2026-07-31</a></li><li class="toc-h3"><a href="#change-66">Change</a></li><li><a href="#243---2026-07-31">[2.4.3] - 2026-07-31</a></li><li class="toc-h3"><a href="#change-67">Change</a></li><li><a href="#242---2026-07-30">[2.4.2] - 2026-07-30</a></li><li class="toc-h3"><a href="#change-68">Change</a></li><li><a href="#241---2026-07-30">[2.4.1] - 2026-07-30</a></li><li class="toc-h3"><a href="#fix-38">Fix</a></li><li><a href="#240---2026-07-30">[2.4.0] - 2026-07-30</a></li><li class="toc-h3"><a href="#add-66">Add</a></li><li class="toc-h3"><a href="#change-69">Change</a></li><li><a href="#230---2026-07-30">[2.3.0] - 2026-07-30</a></li><li class="toc-h3"><a href="#change-70">Change</a></li><li><a href="#222---2026-07-29">[2.2.2] - 2026-07-29</a></li><li class="toc-h3"><a href="#fix-39">Fix</a></li><li><a href="#221---2026-07-29">[2.2.1] - 2026-07-29</a></li><li class="toc-h3"><a href="#add-67">Add</a></li><li class="toc-h3"><a href="#change-71">Change</a></li><li><a href="#220---2026-07-29">[2.2.0] - 2026-07-29</a></li><li class="toc-h3"><a href="#add-68">Add</a></li><li class="toc-h3"><a href="#deprecated-9">Deprecated</a></li><li><a href="#210---2026-07-29">[2.1.0] - 2026-07-29</a></li><li class="toc-h3"><a href="#add-69">Add</a></li><li><a href="#200---2026-07-22">[2.0.0] - 2026-07-22</a></li><li class="toc-h3"><a href="#add-70">Add</a></li><li class="toc-h3"><a href="#breaking-13">Breaking</a></li><li class="toc-h3"><a href="#change-72">Change</a></li><li class="toc-h3"><a href="#compatibility">Compatibility</a></li><li><a href="#12720---2026-07-12">[1.27.20] - 2026-07-12</a></li><li class="toc-h3"><a href="#update">Update</a></li><li><a href="#12719---2026-07-03">[1.27.19] - 2026-07-03</a></li><li class="toc-h3"><a href="#add-71">Add</a></li><li><a href="#12718---2026-06-18">[1.27.18] - 2026-06-18</a></li><li class="toc-h3"><a href="#update-1">Update</a></li><li><a href="#12717---2026-05-01">[1.27.17] - 2026-05-01</a></li><li class="toc-h3"><a href="#update-2">Update</a></li><li><a href="#12716---2026-03-29">[1.27.16] - 2026-03-29</a></li><li class="toc-h3"><a href="#update-3">Update</a></li><li><a href="#12715---2026-03-25">[1.27.15] - 2026-03-25</a></li><li class="toc-h3"><a href="#add-72">Add</a></li><li><a href="#12714---2026-03-19">[1.27.14] - 2026-03-19</a></li><li class="toc-h3"><a href="#fix-40">Fix</a></li><li><a href="#12713---2026-03-19">[1.27.13] - 2026-03-19</a></li><li class="toc-h3"><a href="#fix-41">Fix</a></li><li><a href="#12712---2026-03-19">[1.27.12] - 2026-03-19</a></li><li class="toc-h3"><a href="#fix-42">Fix</a></li><li><a href="#12711---2026-03-19">[1.27.11] - 2026-03-19</a></li><li class="toc-h3"><a href="#fix-43">Fix</a></li><li><a href="#12710---2026-03-19">[1.27.10] - 2026-03-19</a></li><li class="toc-h3"><a href="#update-4">Update</a></li><li><a href="#1279---2026-03-19">[1.27.9] - 2026-03-19</a></li><li class="toc-h3"><a href="#update-5">Update</a></li><li><a href="#1278---2026-03-18">[1.27.8] - 2026-03-18</a></li><li class="toc-h3"><a href="#update-6">Update</a></li><li><a href="#1277---2026-03-14">[1.27.7] - 2026-03-14</a></li><li class="toc-h3"><a href="#update-7">Update</a></li><li><a href="#1276---2026-03-14">[1.27.6] - 2026-03-14</a></li><li class="toc-h3"><a href="#update-8">Update</a></li><li><a href="#1275---2026-03-01">[1.27.5] - 2026-03-01</a></li><li class="toc-h3"><a href="#update-9">Update</a></li><li><a href="#1274---2026-03-01">[1.27.4] - 2026-03-01</a></li><li class="toc-h3"><a href="#update-10">Update</a></li><li><a href="#1273---2026-03-01">[1.27.3] - 2026-03-01</a></li><li class="toc-h3"><a href="#update-11">Update</a></li><li><a href="#1272---2026-02-26">[1.27.2] - 2026-02-26</a></li><li class="toc-h3"><a href="#update-12">Update</a></li><li><a href="#1270---2025-12-05">[1.27.0] - 2025-12-05</a></li><li class="toc-h3"><a href="#add-73">Add</a></li><li><a href="#1261---2025-12-03">[1.26.1] - 2025-12-03</a></li><li class="toc-h3"><a href="#update-13">Update</a></li><li><a href="#1260---2025-10-30">[1.26.0] - 2025-10-30</a></li><li class="toc-h3"><a href="#add-74">Add</a></li><li><a href="#1254---2025-10-23">[1.25.4] - 2025-10-23</a></li><li class="toc-h3"><a href="#fix-44">Fix</a></li><li><a href="#1253---2025-10-23">[1.25.3] - 2025-10-23</a></li><li class="toc-h3"><a href="#update-14">Update</a></li><li><a href="#1252---2025-10-21">[1.25.2] - 2025-10-21</a></li><li class="toc-h3"><a href="#fix-45">Fix</a></li><li><a href="#1251---2025-10-19">[1.25.1] - 2025-10-19</a></li><li class="toc-h3"><a href="#add-75">Add</a></li><li><a href="#1242---2025-10-19">[1.24.2] - 2025-10-19</a></li><li class="toc-h3"><a href="#update-15">Update</a></li><li><a href="#1241---2025-10-19">[1.24.1] - 2025-10-19</a></li><li class="toc-h3"><a href="#add-76">Add</a></li><li><a href="#12321---2025-10-08">[1.23.21] - 2025-10-08</a></li><li class="toc-h3"><a href="#update-16">Update</a></li><li><a href="#12320---2025-10-08">[1.23.20] - 2025-10-08</a></li><li class="toc-h3"><a href="#update-17">Update</a></li><li><a href="#12319---2025-10-08">[1.23.19] - 2025-10-08</a></li><li class="toc-h3"><a href="#fix-46">Fix</a></li><li><a href="#12318---2025-08-06">[1.23.18] - 2025-08-06</a></li><li class="toc-h3"><a href="#add-77">Add</a></li><li><a href="#12317---2025-07-19">[1.23.17] - 2025-07-19</a></li><li class="toc-h3"><a href="#fix-47">Fix</a></li><li><a href="#12316---2025-07-17">[1.23.16] - 2025-07-17</a></li><li class="toc-h3"><a href="#fix-48">Fix</a></li><li><a href="#12315---2025-07-17">[1.23.15] - 2025-07-17</a></li><li class="toc-h3"><a href="#update-18">Update</a></li><li><a href="#12314---2025-07-17">[1.23.14] - 2025-07-17</a></li><li class="toc-h3"><a href="#update-19">Update</a></li><li><a href="#12313---2025-07-16">[1.23.13] - 2025-07-16</a></li><li class="toc-h3"><a href="#fix-49">Fix</a></li><li><a href="#12312---2025-07-16">[1.23.12] - 2025-07-16</a></li><li class="toc-h3"><a href="#fix-50">Fix</a></li><li><a href="#12311---2025-07-16">[1.23.11] - 2025-07-16</a></li><li class="toc-h3"><a href="#fix-51">Fix</a></li><li><a href="#12310---2025-07-16">[1.23.10] - 2025-07-16</a></li><li class="toc-h3"><a href="#fix-52">Fix</a></li><li><a href="#1239---2025-07-16">[1.23.9] - 2025-07-16</a></li><li class="toc-h3"><a href="#fix-53">Fix</a></li><li><a href="#1238---2025-07-11">[1.23.8] - 2025-07-11</a></li><li class="toc-h3"><a href="#fix-54">Fix</a></li><li><a href="#1237---2025-07-11">[1.23.7] - 2025-07-11</a></li><li class="toc-h3"><a href="#update-20">Update</a></li><li><a href="#1236---2025-07-09">[1.23.6] - 2025-07-09</a></li><li class="toc-h3"><a href="#update-21">Update</a></li><li><a href="#1235---2025-07-06">[1.23.5] - 2025-07-06</a></li><li class="toc-h3"><a href="#fix-55">Fix</a></li><li><a href="#1234---2025-07-04">[1.23.4] - 2025-07-04</a></li><li class="toc-h3"><a href="#fix-56">Fix</a></li><li><a href="#1233---2025-07-03">[1.23.3] - 2025-07-03</a></li><li class="toc-h3"><a href="#add-78">Add</a></li><li><a href="#1232---2025-07-03">[1.23.2] - 2025-07-03</a></li><li class="toc-h3"><a href="#fix-57">Fix</a></li><li><a href="#1231---2025-06-23">[1.23.1] - 2025-06-23</a></li><li class="toc-h3"><a href="#update-22">Update</a></li><li><a href="#1230---2025-06-23">[1.23.0] - 2025-06-23</a></li><li class="toc-h3"><a href="#add-79">Add</a></li><li><a href="#1222---2025-06-23">[1.22.2] - 2025-06-23</a></li><li class="toc-h3"><a href="#update-23">Update</a></li><li><a href="#1221---2025-06-17">[1.22.1] - 2025-06-17</a></li><li class="toc-h3"><a href="#update-24">Update</a></li><li><a href="#1220---2025-06-03">[1.22.0] - 2025-06-03</a></li><li class="toc-h3"><a href="#add-80">Add</a></li><li><a href="#12113---2025-06-03">[1.21.13] - 2025-06-03</a></li><li class="toc-h3"><a href="#update-25">Update</a></li><li><a href="#12112---2025-05-31">[1.21.12] - 2025-05-31</a></li><li class="toc-h3"><a href="#fix-58">Fix</a></li><li><a href="#12111---2025-05-31">[1.21.11] - 2025-05-31</a></li><li class="toc-h3"><a href="#update-26">Update</a></li><li><a href="#12110---2025-05-31">[1.21.10] - 2025-05-31</a></li><li class="toc-h3"><a href="#fix-59">Fix</a></li><li><a href="#1219---2025-05-28">[1.21.9] - 2025-05-28</a></li><li class="toc-h3"><a href="#update-27">Update</a></li><li><a href="#1218---2025-05-28">[1.21.8] - 2025-05-28</a></li><li class="toc-h3"><a href="#fix-60">Fix</a></li><li><a href="#1217---2025-05-19">[1.21.7] - 2025-05-19</a></li><li class="toc-h3"><a href="#fix-61">Fix</a></li><li><a href="#1216---2025-05-19">[1.21.6] - 2025-05-19</a></li><li class="toc-h3"><a href="#fix-62">Fix</a></li><li><a href="#1215---2025-05-18">[1.21.5] - 2025-05-18</a></li><li class="toc-h3"><a href="#fix-63">Fix</a></li><li><a href="#1214---2025-05-18">[1.21.4] - 2025-05-18</a></li><li class="toc-h3"><a href="#update-28">Update</a></li><li><a href="#1213---2025-05-15">[1.21.3] - 2025-05-15</a></li><li class="toc-h3"><a href="#update-29">Update</a></li><li><a href="#1212---2025-05-14">[1.21.2] - 2025-05-14</a></li><li class="toc-h3"><a href="#update-30">Update</a></li><li><a href="#1211---2025-05-14">[1.21.1] - 2025-05-14</a></li><li class="toc-h3"><a href="#update-31">Update</a></li><li><a href="#1210---2025-05-14">[1.21.0] - 2025-05-14</a></li><li class="toc-h3"><a href="#fix-64">Fix</a></li><li><a href="#12020---2025-05-14">[1.20.20] - 2025-05-14</a></li><li class="toc-h3"><a href="#update-32">Update</a></li><li><a href="#12019---2025-05-06">[1.20.19] - 2025-05-06</a></li><li class="toc-h3"><a href="#fix-65">Fix</a></li><li><a href="#12018---2025-05-05">[1.20.18] - 2025-05-05</a></li><li class="toc-h3"><a href="#update-33">Update</a></li><li><a href="#12017---2025-05-02">[1.20.17] - 2025-05-02</a></li><li class="toc-h3"><a href="#fix-66">Fix</a></li><li><a href="#12016---2025-04-29">[1.20.16] - 2025-04-29</a></li><li class="toc-h3"><a href="#update-34">Update</a></li><li><a href="#12015---2025-04-05">[1.20.15] - 2025-04-05</a></li><li class="toc-h3"><a href="#fix-67">Fix</a></li><li><a href="#12014---2025-04-05">[1.20.14] - 2025-04-05</a></li><li class="toc-h3"><a href="#update-35">Update</a></li><li><a href="#12013---2025-04-05">[1.20.13] - 2025-04-05</a></li><li class="toc-h3"><a href="#fix-68">Fix</a></li><li><a href="#12012---2025-04-05">[1.20.12] - 2025-04-05</a></li><li class="toc-h3"><a href="#update-36">Update</a></li><li><a href="#12011---2025-04-05">[1.20.11] - 2025-04-05</a></li><li class="toc-h3"><a href="#fix-69">Fix</a></li><li><a href="#12010---2025-04-05">[1.20.10] - 2025-04-05</a></li><li class="toc-h3"><a href="#fix-70">Fix</a></li><li><a href="#1209---2025-03-12">[1.20.9] - 2025-03-12</a></li><li class="toc-h3"><a href="#update-37">Update</a></li><li><a href="#1208---2025-03-12">[1.20.8] - 2025-03-12</a></li><li class="toc-h3"><a href="#fix-71">Fix</a></li><li><a href="#1207---2025-03-12">[1.20.7] - 2025-03-12</a></li><li class="toc-h3"><a href="#add-81">Add</a></li><li><a href="#1206---2025-03-10">[1.20.6] - 2025-03-10</a></li><li class="toc-h3"><a href="#fix-72">Fix</a></li><li><a href="#1205---2025-03-10">[1.20.5] - 2025-03-10</a></li><li class="toc-h3"><a href="#fix-73">Fix</a></li><li><a href="#1204---2025-03-10">[1.20.4] - 2025-03-10</a></li><li class="toc-h3"><a href="#add-82">Add</a></li><li><a href="#1203---2025-03-10">[1.20.3] - 2025-03-10</a></li><li class="toc-h3"><a href="#update-38">Update</a></li><li><a href="#1202---2025-03-08">[1.20.2] - 2025-03-08</a></li><li class="toc-h3"><a href="#update-39">Update</a></li><li><a href="#1201---2025-03-05">[1.20.1] - 2025-03-05</a></li><li class="toc-h3"><a href="#fix-74">Fix</a></li><li><a href="#1200---2025-03-05">[1.20.0] - 2025-03-05</a></li><li class="toc-h3"><a href="#update-40">Update</a></li><li><a href="#11921---2025-03-05">[1.19.21] - 2025-03-05</a></li><li class="toc-h3"><a href="#add-83">Add</a></li><li><a href="#11920---2025-03-05">[1.19.20] - 2025-03-05</a></li><li class="toc-h3"><a href="#update-41">Update</a></li><li><a href="#11919---2025-03-05">[1.19.19] - 2025-03-05</a></li><li class="toc-h3"><a href="#add-84">Add</a></li><li><a href="#11918---2025-03-04">[1.19.18] - 2025-03-04</a></li><li class="toc-h3"><a href="#update-42">Update</a></li><li><a href="#11917---2025-03-04">[1.19.17] - 2025-03-04</a></li><li class="toc-h3"><a href="#update-43">Update</a></li><li><a href="#11916---2025-03-02">[1.19.16] - 2025-03-02</a></li><li class="toc-h3"><a href="#update-44">Update</a></li><li><a href="#11915---2025-03-02">[1.19.15] - 2025-03-02</a></li><li class="toc-h3"><a href="#update-45">Update</a></li><li><a href="#11914---2025-03-02">[1.19.14] - 2025-03-02</a></li><li class="toc-h3"><a href="#add-85">Add</a></li><li><a href="#11913---2025-03-01">[1.19.13] - 2025-03-01</a></li><li class="toc-h3"><a href="#add-86">Add</a></li><li><a href="#11912---2025-03-01">[1.19.12] - 2025-03-01</a></li><li class="toc-h3"><a href="#fix-75">Fix</a></li><li><a href="#11911---2025-03-01">[1.19.11] - 2025-03-01</a></li><li class="toc-h3"><a href="#update-46">Update</a></li><li><a href="#11910---2025-02-28">[1.19.10] - 2025-02-28</a></li><li class="toc-h3"><a href="#add-87">Add</a></li><li><a href="#1199---2025-02-28">[1.19.9] - 2025-02-28</a></li><li class="toc-h3"><a href="#add-88">Add</a></li><li><a href="#1198---2025-02-28">[1.19.8] - 2025-02-28</a></li><li class="toc-h3"><a href="#update-47">Update</a></li><li><a href="#1197---2025-02-27">[1.19.7] - 2025-02-27</a></li><li class="toc-h3"><a href="#update-48">Update</a></li><li><a href="#1196---2025-02-27">[1.19.6] - 2025-02-27</a></li><li class="toc-h3"><a href="#fix-76">Fix</a></li><li><a href="#1195---2025-02-26">[1.19.5] - 2025-02-26</a></li><li class="toc-h3"><a href="#update-49">Update</a></li><li><a href="#1194---2025-02-26">[1.19.4] - 2025-02-26</a></li><li class="toc-h3"><a href="#update-50">Update</a></li><li><a href="#1193---2025-02-26">[1.19.3] - 2025-02-26</a></li><li class="toc-h3"><a href="#update-51">Update</a></li><li><a href="#1192---2025-02-25">[1.19.2] - 2025-02-25</a></li><li class="toc-h3"><a href="#update-52">Update</a></li><li><a href="#1191---2025-02-25">[1.19.1] - 2025-02-25</a></li><li class="toc-h3"><a href="#update-53">Update</a></li><li><a href="#1190---2025-02-25">[1.19.0] - 2025-02-25</a></li><li class="toc-h3"><a href="#add-89">Add</a></li><li><a href="#11811---2025-02-24">[1.18.11] - 2025-02-24</a></li><li class="toc-h3"><a href="#update-54">Update</a></li><li><a href="#11810---2025-02-24">[1.18.10] - 2025-02-24</a></li><li class="toc-h3"><a href="#add-90">Add</a></li><li><a href="#1189---2025-02-24">[1.18.9] - 2025-02-24</a></li><li class="toc-h3"><a href="#update-55">Update</a></li><li><a href="#1188---2025-02-24">[1.18.8] - 2025-02-24</a></li><li class="toc-h3"><a href="#add-91">Add</a></li><li><a href="#1187---2025-02-23">[1.18.7] - 2025-02-23</a></li><li class="toc-h3"><a href="#add-92">Add</a></li><li><a href="#1186---2025-02-23">[1.18.6] - 2025-02-23</a></li><li class="toc-h3"><a href="#add-93">Add</a></li><li><a href="#1185---2025-02-22">[1.18.5] - 2025-02-22</a></li><li class="toc-h3"><a href="#add-94">Add</a></li><li><a href="#1184---2025-02-22">[1.18.4] - 2025-02-22</a></li><li class="toc-h3"><a href="#update-56">Update</a></li><li><a href="#1183---2025-02-22">[1.18.3] - 2025-02-22</a></li><li class="toc-h3"><a href="#add-95">Add</a></li><li><a href="#1182---2025-02-21">[1.18.2] - 2025-02-21</a></li><li class="toc-h3"><a href="#update-57">Update</a></li><li><a href="#1181---2025-02-21">[1.18.1] - 2025-02-21</a></li><li class="toc-h3"><a href="#update-58">Update</a></li><li><a href="#1180---2025-02-21">[1.18.0] - 2025-02-21</a></li><li class="toc-h3"><a href="#add-96">Add</a></li><li><a href="#1177---2025-02-20">[1.17.7] - 2025-02-20</a></li><li class="toc-h3"><a href="#add-97">Add</a></li><li><a href="#1176---2025-02-20">[1.17.6] - 2025-02-20</a></li><li class="toc-h3"><a href="#update-59">Update</a></li><li><a href="#1175---2025-02-20">[1.17.5] - 2025-02-20</a></li><li class="toc-h3"><a href="#update-60">Update</a></li><li><a href="#1174---2025-02-20">[1.17.4] - 2025-02-20</a></li><li class="toc-h3"><a href="#update-61">Update</a></li><li><a href="#1173---2025-02-20">[1.17.3] - 2025-02-20</a></li><li class="toc-h3"><a href="#update-62">Update</a></li><li><a href="#1172---2025-02-20">[1.17.2] - 2025-02-20</a></li><li class="toc-h3"><a href="#fix-77">Fix</a></li><li><a href="#1171---2025-02-20">[1.17.1] - 2025-02-20</a></li><li class="toc-h3"><a href="#update-63">Update</a></li><li><a href="#1170---2025-02-19">[1.17.0] - 2025-02-19</a></li><li class="toc-h3"><a href="#add-98">Add</a></li><li><a href="#11611---2025-02-19">[1.16.11] - 2025-02-19</a></li><li class="toc-h3"><a href="#fix-78">Fix</a></li><li><a href="#11610---2025-02-19">[1.16.10] - 2025-02-19</a></li><li class="toc-h3"><a href="#add-99">Add</a></li><li class="toc-h3"><a href="#update-64">Update</a></li><li><a href="#1169---2025-02-18">[1.16.9] - 2025-02-18</a></li><li class="toc-h3"><a href="#update-65">Update</a></li><li><a href="#1168---2025-02-18">[1.16.8] - 2025-02-18</a></li><li class="toc-h3"><a href="#update-66">Update</a></li><li><a href="#1167---2025-02-18">[1.16.7] - 2025-02-18</a></li><li class="toc-h3"><a href="#update-67">Update</a></li><li><a href="#1166---2025-02-18">[1.16.6] - 2025-02-18</a></li><li class="toc-h3"><a href="#update-68">Update</a></li><li><a href="#1165---2025-02-17">[1.16.5] - 2025-02-17</a></li><li class="toc-h3"><a href="#fix-79">Fix</a></li><li><a href="#1164---2025-02-17">[1.16.4] - 2025-02-17</a></li><li class="toc-h3"><a href="#update-69">Update</a></li><li><a href="#1163---2025-02-17">[1.16.3] - 2025-02-17</a></li><li class="toc-h3"><a href="#update-70">Update</a></li><li><a href="#1162---2025-02-17">[1.16.2] - 2025-02-17</a></li><li class="toc-h3"><a href="#fix-80">Fix</a></li><li><a href="#1161---2025-02-17">[1.16.1] - 2025-02-17</a></li><li class="toc-h3"><a href="#update-71">Update</a></li><li><a href="#1160---2025-02-16">[1.16.0] - 2025-02-16</a></li><li class="toc-h3"><a href="#add-100">Add</a></li><li><a href="#1150---2025-02-16">[1.15.0] - 2025-02-16</a></li><li class="toc-h3"><a href="#update-72">Update</a></li><li><a href="#1140---2025-02-15">[1.14.0] - 2025-02-15</a></li><li class="toc-h3"><a href="#fix-81">Fix</a></li><li><a href="#1130---2025-02-15">[1.13.0] - 2025-02-15</a></li><li class="toc-h3"><a href="#add-101">Add</a></li><li><a href="#1120---2025-02-15">[1.12.0] - 2025-02-15</a></li><li class="toc-h3"><a href="#add-102">Add</a></li><li class="toc-h3"><a href="#update-73">Update</a></li><li><a href="#1110---2025-02-14">[1.11.0] - 2025-02-14</a></li><li class="toc-h3"><a href="#add-103">Add</a></li><li><a href="#1030---2025-02-14">[1.03.0] - 2025-02-14</a></li><li class="toc-h3"><a href="#update-74">Update</a></li><li><a href="#1020---2025-02-14">[1.02.0] - 2025-02-14</a></li><li class="toc-h3"><a href="#add-104">Add</a></li><li><a href="#1011---2025-02-13">[1.01.1] - 2025-02-13</a></li><li class="toc-h3"><a href="#fix-82">Fix</a></li><li><a href="#1010---2025-02-13">[1.01.0] - 2025-02-13</a></li><li class="toc-h3"><a href="#update-75">Update</a></li><li><a href="#1000---2025-02-13">[1.00.0] - 2025-02-13</a></li><li class="toc-h3"><a href="#add-105">Add</a></li></ul></details>
@@ -1128,7 +1466,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 <p>Editorからドキュメントをブラウザで開けるようにしました。<strong>既存の公開APIとシリアライズ形式は3.8.7から変更していません。</strong></p>
 <h3 id="add-38">Add<a class="heading-anchor" href="#add-38" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><strong><code>Window &gt; SymphonyFrameWork &gt; Documentation</code> を追加しました。</strong> 同梱ドキュメントの索引がブラウザで開きます。ドキュメントの在り処を知らないと読めない状態を解消するためです。</li><li><strong><code>Project Settings &gt; SymphonyFrameWork</code> の各画面へ <code>ドキュメントを開く</code> ボタンを追加しました。</strong> 設定画面から、その設定を説明している文書へ直接移動できます。<code>SymphonyFrameWork</code> は<a href="EditorTools.html">Editor機能</a>、<code>Save System</code> は<a href="Modules/Manuscript.html">Save Data System</a>、<code>Asset Store Tools Packager</code> は<a href="Modules/AssetStoreToolsPackager.html">Asset Store Tools Packager</a>を開きます。</li><li><p><strong>Editor専用の公開API <code>SymphonyFrameWork.Editor.SymphonyDocumentation.Open(SymphonyDocumentPageEnum)</code> を追加しました。</strong> 利用側のEditor拡張からも同じ経路でドキュメントを開けます。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">SymphonyDocumentation.Open(SymphonyDocumentPageEnum.SceneLoader);</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-type">SymphonyDocumentation</span>.<span class="tok-fn">Open</span>(<span class="tok-type">SymphonyDocumentPageEnum</span>.<span class="tok-type">SceneLoader</span>);</code></pre></div>
 <p><strong><code>Open</code> は例外を投げません。</strong> Editorの補助機能であり、ドキュメントを開けないことで利用側の作業を止めないためです。同梱HTMLが見つからない場合は、Consoleへ警告を出したうえでGitHub上の正本Markdownを開きます。<strong>フォールバック先は <code>main</code> ブランチです。</strong> リポジトリにバージョンタグが無いため、導入バージョンでは固定できません。</p></li></ul>
 <h2 id="387---2026-08-11">[3.8.7] - 2026-08-11<a class="heading-anchor" href="#387---2026-08-11" aria-label="このセクションへのリンクをコピー">#</a></h2>
 <p>ドキュメントをブラウザで読めるHTMLをパッケージへ同梱しました。<strong>公開APIとシリアライズ形式は3.8.6から変更していません。</strong></p>
@@ -1290,37 +1628,37 @@ tbody tr:hover td { background: var(--surface-hover); }
 <h3 id="breaking-9">Breaking<a class="heading-anchor" href="#breaking-9" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><p><strong><code>SceneLoader</code> の非同期API4件を改名し、戻り値を <code>Awaitable</code> にしました。</strong> <code>LoadScene</code> → <code>LoadSceneAsync</code>、<code>LoadScenes</code> → <code>LoadScenesAsync</code>、<code>UnloadScene</code> → <code>UnloadSceneAsync</code>、<code>UnloadScenes</code> → <code>UnloadScenesAsync</code>。<code>WaitForLoadSceneAsync</code> は名前を維持し、戻り値だけ <code>Awaitable</code> になります。</p>
 <p><strong>移行方法</strong>: 呼び出し名に <code>Async</code> を付ける。<code>await</code> して使っている場合、それ以外の変更は不要です。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x
-bool ok = await SceneLoader.LoadScene(&quot;Game&quot;, priority: 10);
-// 3.0.0
-bool ok = await SceneLoader.LoadSceneAsync(&quot;Game&quot;, priority: 10);</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x</span>
+<span class="tok-kw">bool</span> ok = <span class="tok-kw">await</span> <span class="tok-type">SceneLoader</span>.<span class="tok-fn">LoadScene</span>(<span class="tok-str">&quot;Game&quot;</span>, priority: <span class="tok-num">10</span>);
+<span class="tok-cmt">// 3.0.0</span>
+<span class="tok-kw">bool</span> ok = <span class="tok-kw">await</span> <span class="tok-type">SceneLoader</span>.<span class="tok-fn">LoadSceneAsync</span>(<span class="tok-str">&quot;Game&quot;</span>, priority: <span class="tok-num">10</span>);</code></pre></div>
 <p>戻り値を <code>Task</code> / <code>ValueTask</code> として受けている場合は <code>SymphonyAwaitable.AsTask</code> で変換します。<strong><code>Awaitable</code> は1回しか <code>await</code> できず、フィールドへ保存も共有もできません。</strong></p></li><li><strong><code>ServiceLocator.GetInstanceAsync&lt;T&gt;()</code> と <code>TryGetInstanceAsync&lt;T&gt;()</code> が <code>Awaitable</code> を返すようになりました。</strong> 名前と引数は変わりません。あわせて未初期化時の <code>SymphonyNotInitializedException</code> が、await 時ではなく<strong>呼び出し時に同期的に送出</strong>されます。</li><li><strong><code>SymphonyLocateObject&lt;T&gt;.GetInstanceAsync()</code>、<code>SymphonyDebugHUD.AddText()</code>、<code>SymphonyTween.Tweening()</code> / <code>PausableTweening()</code> が <code>Awaitable</code> を返すようになりました。</strong></li><li><p><strong><code>SaveStore.Get&lt;T&gt;()</code> の暗黙の同期読み込みを廃止しました。</strong> 読み込み済みの値だけを返し、未読み込みの型を渡すと <code>InvalidOperationException</code> を送出します。</p>
 <p>2.xは未読み込み時に <code>LoadAsync(...).GetAwaiter().GetResult()</code> で同期ブロックしていました。<strong>非同期I/Oを行うローダーではこの同期ブロックが完了不能になります。</strong> PlayerLoopで進む待機を含む処理を、そのPlayerLoopを止めたまま待つためです。</p>
 <p><strong>移行方法</strong>: 初回取得を <code>await SaveStore.LoadAsync&lt;T&gt;()</code> に変え、戻り値でインスタンスを受け取ります。読み込み済みか判定する <code>SaveStore.IsLoaded&lt;T&gt;()</code> を追加しました。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x（初回アクセスで暗黙にロードしていた）
-PlayerData data = SaveStore.Get&lt;PlayerData&gt;();
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x（初回アクセスで暗黙にロードしていた）</span>
+<span class="tok-type">PlayerData</span> data = <span class="tok-type">SaveStore</span>.<span class="tok-type">Get</span>&lt;<span class="tok-type">PlayerData</span>&gt;();
 
-// 3.0.0
-PlayerData data = await SaveStore.LoadAsync&lt;PlayerData&gt;();
+<span class="tok-cmt">// 3.0.0</span>
+<span class="tok-type">PlayerData</span> data = <span class="tok-kw">await</span> <span class="tok-type">SaveStore</span>.<span class="tok-type">LoadAsync</span>&lt;<span class="tok-type">PlayerData</span>&gt;();
 
-// 読み込み済みなら同期取得できる
-if (SaveStore.IsLoaded&lt;PlayerData&gt;())
+<span class="tok-cmt">// 読み込み済みなら同期取得できる</span>
+<span class="tok-kw">if</span> (<span class="tok-type">SaveStore</span>.<span class="tok-type">IsLoaded</span>&lt;<span class="tok-type">PlayerData</span>&gt;())
 {
-    PlayerData cached = SaveStore.Get&lt;PlayerData&gt;();
+    <span class="tok-type">PlayerData</span> cached = <span class="tok-type">SaveStore</span>.<span class="tok-type">Get</span>&lt;<span class="tok-type">PlayerData</span>&gt;();
 }</code></pre></div>
 <p>同期I/Oが必要なローダー向けの明示的な同期契約は、3.0.0の既定APIには追加していません。</p></li><li><p><strong><code>SaveDataLoaderStrategy</code> の派生実装が <code>Awaitable</code> を返すようになりました。</strong> 対象は <code>LoadJsonAsync</code> / <code>SaveJsonAsync</code> / <code>DeleteCoreAsync</code> の3つです。</p>
 <p><strong>移行方法</strong>: 戻り値型を置換し、同期的に完了する実装は <code>default</code> ではなく <code>SymphonyAwaitable.Completed()</code>（値を返す場合は <code>SymphonyAwaitable.FromResult(json)</code>）を返します。<strong><code>Awaitable</code> は参照型のため、<code>default</code> は <code>null</code> になり await で例外になります。</strong> <code>ExistsCore</code> / <code>SerializeToJson</code> / <code>OverwriteFromJson</code> は変更ありません。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x
-protected override ValueTask SaveJsonAsync(Type dataType, string json, CancellationToken token)
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x</span>
+<span class="tok-kw">protected</span> <span class="tok-kw">override</span> <span class="tok-type">ValueTask</span> <span class="tok-type">SaveJsonAsync</span>(<span class="tok-type">Type</span> dataType, <span class="tok-kw">string</span> json, <span class="tok-type">CancellationToken</span> token)
 {
-    File.WriteAllText(GetPath(dataType), json);
-    return default;
+    <span class="tok-type">File</span>.<span class="tok-fn">WriteAllText</span>(<span class="tok-type">GetPath</span>(dataType), json);
+    <span class="tok-kw">return</span> <span class="tok-kw">default</span>;
 }
-// 3.0.0
-protected override Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token)
+<span class="tok-cmt">// 3.0.0</span>
+<span class="tok-kw">protected</span> <span class="tok-kw">override</span> <span class="tok-type">Awaitable</span> <span class="tok-type">SaveJsonAsync</span>(<span class="tok-type">Type</span> dataType, <span class="tok-kw">string</span> json, <span class="tok-type">CancellationToken</span> token)
 {
-    File.WriteAllText(GetPath(dataType), json);
-    return SymphonyAwaitable.Completed();
+    <span class="tok-type">File</span>.<span class="tok-fn">WriteAllText</span>(<span class="tok-type">GetPath</span>(dataType), json);
+    <span class="tok-kw">return</span> <span class="tok-type">SymphonyAwaitable</span>.<span class="tok-fn">Completed</span>();
 }</code></pre></div></li><li><strong><code>SymphonyVisualElement.Initialize_S()</code> が <code>Awaitable</code> を返すようになりました。</strong> 継承しているEditor拡張は戻り値型と <code>return default;</code> を上記と同じ要領で書き換えます。</li><li><p><strong>公開enum7型を <code>Enum</code> サフィックスへ改名しました。</strong> enumは他のenum型へ暗黙変換できず演算子も定義できないため、互換シムを作れません。</p>
 <div class="table-scroll"><table><thead><tr><th>2.x</th><th>3.0.0</th></tr></thead><tbody><tr><td><code>LocateType</code></td><td><code>LocateTypeEnum</code></td></tr><tr><td><code>SceneLoadState</code></td><td><code>SceneLoadStateEnum</code></td></tr><tr><td><code>SaveDataOperation</code></td><td><code>SaveDataOperationEnum</code></td></tr><tr><td><code>SymphonyDebugLogger.LogKind</code></td><td><code>SymphonyDebugLogger.LogKindEnum</code></td></tr><tr><td><code>SymphonyVisualElement.InitializeType</code></td><td><code>SymphonyVisualElement.InitializeTypeEnum</code></td></tr><tr><td><code>SymphonyVisualElement.LoadType</code></td><td><code>SymphonyVisualElement.LoadTypeEnum</code></td></tr><tr><td><code>AssetStoreToolsPackager.PackageMode</code></td><td><code>AssetStoreToolsPackager.PackageModeEnum</code></td></tr></tbody></table></div>
 <p><strong>改名したのは型名だけです。</strong> <code>ServiceRegistrationInfo.LocateType</code> のようなプロパティ名は変更していません。自動生成型の <code>SceneListEnum</code>、<code>TagsEnum</code>、<code>LayersEnum</code>、<code>AudioGroupTypeEnum</code> は既に規則へ適合しているため変更ありません。</p></li><li><strong><code>SaveDataRegistryEntryInfo</code> を <code>SaveDataEntryInfo</code> へ改名しました。</strong> <code>SaveStore.GetEntries()</code> の戻り値要素型です。メンバー（<code>DataType</code>、<code>Data</code>、<code>SaveDate</code>、<code>IsLoaded</code>）は変更ありません。</li><li><p><strong>Config3件を改名しました。設定アセットのファイル名を手動でリネームする必要があります。</strong></p>
@@ -1337,9 +1675,9 @@ protected override Awaitable SaveJsonAsync(Type dataType, string json, Cancellat
 <h3 id="breaking-10">Breaking<a class="heading-anchor" href="#breaking-10" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><p><strong><code>SaveStore</code> の非同期API6件が <code>ValueTask</code> ではなく <code>Awaitable</code> を返すようになりました。</strong> 対象は <code>LoadAsync&lt;T&gt;</code> / <code>LoadAsync(Type)</code> / <code>SaveAsync&lt;T&gt;</code> / <code>SaveAsync(Type)</code> / <code>DeleteAsync&lt;T&gt;</code> / <code>DeleteAsync(Type)</code> です。</p>
 <p><strong>移行方法</strong>: <code>await</code> して使っている場合、<strong>ソースの変更は不要です。</strong></p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x でも 3.0.0 でもそのまま動く
-await SaveStore.SaveAsync&lt;PlayerData&gt;();
-PlayerData data = await SaveStore.LoadAsync&lt;PlayerData&gt;();</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x でも 3.0.0 でもそのまま動く</span>
+<span class="tok-kw">await</span> <span class="tok-type">SaveStore</span>.<span class="tok-type">SaveAsync</span>&lt;<span class="tok-type">PlayerData</span>&gt;();
+<span class="tok-type">PlayerData</span> data = <span class="tok-kw">await</span> <span class="tok-type">SaveStore</span>.<span class="tok-type">LoadAsync</span>&lt;<span class="tok-type">PlayerData</span>&gt;();</code></pre></div>
 <p><code>Task</code> や <code>ValueTask</code> として受けている場合は <code>SymphonyAwaitable.AsTask</code> で変換します。<strong><code>Awaitable</code> は1回しか <code>await</code> できず、保存も共有もできません。</strong></p>
 <p>非推奨の <code>SaveDataRegistry</code> も同じ戻り値型になります。</p></li><li><strong><code>SaveStore</code> の同期取得 <code>Get&lt;T&gt;()</code> の挙動は変わりません。</strong> 内部の読み込み経路は <code>Task</code> のままです。</li></ul>
 <h3 id="change-49">Change<a class="heading-anchor" href="#change-49" aria-label="このセクションへのリンクをコピー">#</a></h3>
@@ -1354,11 +1692,11 @@ PlayerData data = await SaveStore.LoadAsync&lt;PlayerData&gt;();</code></pre></d
 <h3 id="breaking-11">Breaking<a class="heading-anchor" href="#breaking-11" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><p><strong><code>PauseManager.PausableDestroy</code> と <code>PausableInvoke</code> が <code>void</code> ではなく <code>Awaitable</code> を返すようになりました。</strong></p>
 <p><strong>移行方法</strong>: 文として呼んでいる場合、<strong>ソースの変更は不要です。</strong></p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x でも 3.0.0 でもそのまま動く
-PauseManager.PausableDestroy(gameObject, 1.0f);
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x でも 3.0.0 でもそのまま動く</span>
+<span class="tok-type">PauseManager</span>.<span class="tok-fn">PausableDestroy</span>(gameObject, <span class="tok-num">1.0f</span>);
 
-// 3.0.0 では完了を待機できる
-await PauseManager.PausableDestroy(gameObject, 1.0f);</code></pre></div>
+<span class="tok-cmt">// 3.0.0 では完了を待機できる</span>
+<span class="tok-kw">await</span> <span class="tok-type">PauseManager</span>.<span class="tok-fn">PausableDestroy</span>(gameObject, <span class="tok-num">1.0f</span>);</code></pre></div>
 <p>待機せずに呼んでも、破棄と処理の実行は従来どおり行われます。</p></li></ul>
 <h3 id="add-49">Add<a class="heading-anchor" href="#add-49" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><code>PausableInvoke</code> と <code>PausableDestroy</code> のPlayModeテストを5件追加した。待機した場合の実行、<strong>待機せずに呼んでも実行されること</strong>、引数エラーが同期的に投げられること、GameObjectの破棄を検証する。</li></ul>
@@ -1369,16 +1707,16 @@ await PauseManager.PausableDestroy(gameObject, 1.0f);</code></pre></div>
 <h3 id="breaking-12">Breaking<a class="heading-anchor" href="#breaking-12" aria-label="このセクションへのリンクをコピー">#</a></h3>
 <ul><li><p><strong><code>PauseManager</code> の非同期APIが <code>Task</code> ではなく <code>Awaitable</code> を返すようになりました。</strong> 対象は <code>PausableNextFrameAsync</code>、<code>PausableWaitForSecondAsync</code>、<code>PausableWaitUntil</code> の3つです。</p>
 <p><strong>移行方法</strong>: <code>await</code> して使っている場合、<strong>ソースの変更は不要です。</strong></p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x でも 3.0.0 でもそのまま動く
-await PauseManager.PausableWaitForSecondAsync(1.0f, destroyCancellationToken);</code></pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x でも 3.0.0 でもそのまま動く</span>
+<span class="tok-kw">await</span> <span class="tok-type">PauseManager</span>.<span class="tok-fn">PausableWaitForSecondAsync</span>(<span class="tok-num">1.0f</span>, destroyCancellationToken);</code></pre></div>
 <p>変更が必要なのは、戻り値を <code>Task</code> として受けている場合だけです。</p>
-<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp">// 2.x
-Task task = PauseManager.PausableWaitForSecondAsync(1.0f);
-await Task.WhenAll(task, other);
+<div class="code-block"><div class="code-block-header"><span class="code-lang">csharp</span><button type="button" class="code-copy-btn" aria-label="コードをコピー">Copy</button></div><pre><code class="language-csharp"><span class="tok-cmt">// 2.x</span>
+<span class="tok-type">Task</span> task = <span class="tok-type">PauseManager</span>.<span class="tok-fn">PausableWaitForSecondAsync</span>(<span class="tok-num">1.0f</span>);
+<span class="tok-kw">await</span> <span class="tok-type">Task</span>.<span class="tok-fn">WhenAll</span>(task, other);
 
-// 3.0.0
-await SymphonyAwaitable.WhenAll(
-    PauseManager.PausableWaitForSecondAsync(1.0f),
+<span class="tok-cmt">// 3.0.0</span>
+<span class="tok-kw">await</span> <span class="tok-type">SymphonyAwaitable</span>.<span class="tok-fn">WhenAll</span>(
+    <span class="tok-type">PauseManager</span>.<span class="tok-fn">PausableWaitForSecondAsync</span>(<span class="tok-num">1.0f</span>),
     other);</code></pre></div>
 <p><strong><code>Awaitable</code> は1回しか <code>await</code> できず、保存や共有ができません。</strong> フィールドへ持たず、その場で待機してください。<code>Task</code> と混ぜる必要がある場合は <code>SymphonyAwaitable.AsTask</code> で変換します。</p>
 <p>引数、例外の種類と条件、キャンセルの扱いは変更していません。キャンセル時は従来どおり <code>OperationCanceledException</code> です。</p>

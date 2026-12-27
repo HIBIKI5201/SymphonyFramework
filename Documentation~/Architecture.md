@@ -1,27 +1,36 @@
 # Symphony Frameworkの構成
 
-この文書は、利用側のコードから見たパッケージの構成です。どのアセンブリを参照し、どの型を入口にし、何が自動で動くかをまとめています。モジュールごとの使い方は[Modules/](./Modules/)を参照してください。
+利用側のコードから見たパッケージ構成・アセンブリ依存・起動／終了順序をまとめています。音楽用語のチートシートとゲームループの俯瞰図は [全体像・音楽用語マップ](./GlossaryAndArchitecture.md)、モジュールごとの使い方は [Modules/](./Modules/Partitura.md) を参照してください。
 
 ## アセンブリ
+
+```mermaid
+flowchart LR
+  Editor["SymphonyFramework.Editor (Editor専用)"] --> Runtime["SymphonyFramework"]
+  Runtime --> Core["SymphonyFramework.Core"]
+  Enum["SymphonyFramework.Enum (自動生成)"] --> Runtime
+  Obs["SymphonyFramework.Obsolete (8.0.0で削除)"] -.-> Runtime
+```
 
 | アセンブリ | 内容 | 利用側からの参照 |
 | --- | --- | --- |
 | `SymphonyFramework` | Runtime API、Component、設定型、Utility | 参照する |
-| `SymphonyFramework.Enum` | プロジェクトのScene、Tag、Layer、Audio Groupとポーズカテゴリーのinterface（`IPausable` 継承のため `SymphonyFramework` を片方向参照） | 生成物を使う場合だけ参照する |
-| `SymphonyFramework.Obsolete` | 旧名の Facade からの転送だけを持つ。8.0.0 で削除 | 旧名を使っている間だけ参照する |
-| `SymphonyFramework.Core` | RuntimeとEditorが共有する定数と基盤 | 通常は不要 |
-| `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator。Playerビルドには含まれない | Editor用asmdefから必要なときだけ |
+| `SymphonyFramework.Enum` | Scene / Tag / Layer / Audio Group とポーズカテゴリー interface | 生成物を使う場合だけ参照する |
+| `SymphonyFramework.Obsolete` | 旧名 Facade の転送専用（8.0.0 で削除） | 旧名を使っている間だけ参照する |
+| `SymphonyFramework.Core` | Runtime と Editor が共有する定数と基盤 | 通常は不要 |
+| `SymphonyFramework.Editor` | 設定画面、管理ウィンドウ、Drawer、Generator | Editor 用 asmdef から必要なときだけ |
 
-Runtimeのコードから`SymphonyFramework.Editor`や`SymphonyFramework.Enum`を参照しないでください。
+> [!WARNING]
+> Runtime のコードから `SymphonyFramework.Editor` や `SymphonyFramework.Enum` を参照しないでください。
 
 ## パッケージのディレクトリ
 
 ```text
 SymphonyFramework/
-├─ Core/                    Runtime／Editor共通の定数と基盤
-├─ Runtime/                 Playerビルドへ含まれる機能
+├─ Core/                    Runtime／Editor 共通の定数と基盤
+├─ Runtime/                 Player ビルドへ含まれる機能
 │  ├─ Attacca/             Attacca（シーンロード）
-│  ├─ Attribute/           Inspector属性
+│  ├─ Attribute/           Inspector 属性
 │  ├─ Composition/         起動と終了の順序
 │  ├─ Configs/             設定アセット
 │  ├─ Debug/               HUD、Logger、StopWatch
@@ -29,57 +38,62 @@ SymphonyFramework/
 │  ├─ Fermata/             Fermata（ポーズ）
 │  ├─ Interface/           共通の公開契約
 │  ├─ Manuscript/          Manuscript（セーブ）
-│  ├─ Obsolete/            旧名からの転送（SymphonyFramework.Obsolete アセンブリ）。8.0.0 で削除
+│  ├─ Obsolete/            旧名からの転送（8.0.0 で削除）
 │  ├─ Partitura/           Partitura（Service Locator）
-│  ├─ Sonority/            Sonority（AudioSourceと音量）
-│  ├─ Suite/               Suiteの型と内部実装（操作の入口は Attacca）
-│  └─ Utility/             SymphonyTask、Awaitable、Tween、文字列等の補助
-├─ Editor/                  Editor専用UI、Drawer、Generator
-├─ Generators/              注入コードを生成するSource Generator（コンパイル時だけ使う）
-├─ Samples~/Runtime/        Package Managerから導入する利用例
-├─ Tests/                   EditMode／PlayModeテスト
-└─ Documentation~/         利用者向けの文書（Modules/にモジュール別文書）
+│  ├─ Sonority/            Sonority（AudioSource と音量）
+│  ├─ Suite/               Suite の型と内部実装（操作は Attacca）
+│  └─ Utility/             SymphonyTask、Awaitable、Tween 等
+├─ Editor/                  Editor 専用 UI、Drawer、Generator
+├─ Generators/              注入コード生成 Source Generator
+├─ Samples~/Runtime/        Package Manager から導入する利用例
+├─ Tests/                   EditMode／PlayMode テスト
+└─ Documentation~/         利用者向け文書
 ```
 
-**各フォルダの`Internal/`は公開APIではありません。** 利用側のコードは`Internal/`の型に依存しないでください。
+**各フォルダの `Internal/` は公開 API ではありません。** 利用側コードは依存しないでください。
 
 ## 公開の入口と拡張点
 
-主要な機能はstaticなFacadeから使います。`new`や`.Instance`は使いません。
+主要な機能は static な Facade から使います（`new` や `.Instance` は使いません）。
 
 | モジュール | 入口（Facade） | 利用側が実装・継承する型 |
 | --- | --- | --- |
 | [Partitura](./Modules/Partitura.md) | `Partitura` | `IInjectable<T...>` |
 | [Attacca](./Modules/Attacca.md) | `Attacca` | `IInitializeAsync` |
-| [Suite](./Modules/Suite.md)（Attaccaの機能） | `Attacca` | `SuiteAsset`（アセットとして作る） |
+| [Suite](./Modules/Suite.md)（Attacca の機能） | `Attacca` | `SuiteAsset` |
 | [Manuscript](./Modules/Manuscript.md) | `Manuscript` | `Content`、`LoaderStrategy` |
-| [Sonority](./Modules/Sonority.md) | `Sonority` | `IAudioOutputPort`（音を鳴らす仕組みを差し替える場合だけ） |
-| [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable`とその派生カテゴリー |
+| [Sonority](./Modules/Sonority.md) | `Sonority` | `IAudioOutputPort`（差し替え時のみ） |
+| [Fermata](./Modules/Fermata.md) | `Fermata` | `IPausable` と派生カテゴリー |
 
-照会APIが返す`RegistrationInfo`、`LoadInfo`、`SuiteInfo`、`EntryInfo`、`Info`は、取得した時点のスナップショットです。後から状態が変わっても値は変わりません。
-
-`SceneLoadConfig`、`AudioConfig`、`SaveDataConfig`は`internal`です。InspectorかProject Settingsから設定し、型として参照しないでください。
+照会 API が返す `RegistrationInfo`、`LoadInfo`、`SuiteInfo`、`EntryInfo`、`Info` は取得時点のスナップショットです。`SceneLoadConfig` / `AudioConfig` / `SaveDataConfig` は `internal` のため、Inspector または Project Settings から設定します。
 
 ## 起動と終了
 
-`Orchestrator`が自動で初期化します。利用側でBootstrap用のGameObjectやシーンを作る必要はありません。
+`Orchestrator` が自動で初期化するため、Bootstrap 用 GameObject やシーンは不要です。
 
-1. 最初のシーンのロード前に、前回の状態を破棄し、常駐用のオブジェクトを作る。
-2. Save → Pause → Partitura → Scene → Audio → Debug HUD の順に初期化する。**セットアップでOFFにしたモジュールは飛ばす**（`FeatureConfig`。詳しくは [EditorTools.md の「セットアップ」](./EditorTools.md#セットアップ)）。
-3. 最初のシーンのロード後に、`SceneLoadConfig`の設定でシーンの管理を始める。Attaccaが無効ならこの手順は行わない。
-4. Play Modeを終えると、初期化と逆の順に解放する。
+```mermaid
+flowchart LR
+  Pre["前回状態破棄 + 常駐オブジェクト生成"] --> Save["1. Manuscript"]
+  Save --> Pause["2. Fermata"]
+  Pause --> DI["3. Partitura"]
+  DI --> Scene["4. Attacca"]
+  Scene --> Audio["5. Sonority"]
+  Audio --> HUD["6. Debug HUD"]
+  HUD --> Init["SceneLoadConfig 初期シーン/Suite ロード"]
+```
 
-Domain Reloadを無効にしていても、状態は次のPlay Modeへ持ち越されません。初期化前や解放後に呼んだときの動きは、各モジュール文書の「うまくいかないとき」にあります。
+1. 最初のシーンのロード前に、前回の状態を破棄して常駐オブジェクトを作成。
+2. **Save → Pause → Partitura → Scene → Audio → Debug HUD** の順で初期化（`FeatureConfig` で OFF にしたモジュールはスキップ、[セットアップ](./EditorTools.md#セットアップ)）。
+3. 最初のシーンロード後に、`SceneLoadConfig` の初期シーン／初期 Suite 処理を実行。
+4. Play Mode 終了時は**初期化と逆の順**で解放（Domain Reload 無効環境でも安全）。
 
 ## シーンロード時の連携
 
-`Attacca`でロードしたシーンは、次の順で準備されます。
+```mermaid
+flowchart LR
+  S1["1. 非同期ロード (Additive)"] --> S2["2. ルートへ IInjectable 注入 (Partitura)"]
+  S2 --> S3["3. IInitializeAsync 完了待機"]
+  S3 --> S4["4. 優先度評価で Active Scene 決定・完了"]
+```
 
-1. シーンを非同期でロードする。
-2. ルートGameObjectのうち`IInjectable<T...>`を実装したものへ、`Partitura`から依存を注入する。
-3. `IInitializeAsync`を実装したものの`InitializeAsync`を待つ。
-4. 優先度を評価してActive Sceneを決め、ロードを完了する。
-
-2か3で失敗すると`InitializationException`になります。`Attacca.CrossLoadAsync`で切り替えるときは、4のActive Sceneの決定を先に行い、次のシーンを起こしてから2と3へ進みます（`Overlap`は2と3の後に決めます）。`LoadSceneMode.Single`のロードも、Active Sceneの決定を先に行います。
-
-この連携が必要なシーンでは`SceneManager.LoadScene`を直接使わず、`Attacca`を入口にしてください。
+2 か 3 で失敗すると `InitializationException` が投げられます。`CrossLoadAsync`（`Overlap` 以外）と `LoadSceneMode.Single` では、4 の Active Scene 決定を先に行い、対象シーンを起こしてから 2 と 3 へ進みます。

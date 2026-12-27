@@ -3,61 +3,181 @@
   "playlistUrl": "",
   "docsBaseUrl": "https://hibiki5201.github.io/SymphonyFramework/",
   "videos": {
-    "index": {
-      "episode": "#0",
-      "title": "Symphony Framework 全体像と導入",
-      "duration": "約2分",
-      "summary": "6つの主要モジュールの役割と、Bootstrap不要で使い始める導入フローを2分で掴みます。",
-      "youtubeId": "hl0UhqqjGB4"
+    "index": [
+      {
+        "episode": "#00-A",
+        "title": "SymphonyFramework 全体概要＆実機デモ — 10分でわかる全体像と導入メリット",
+        "duration": "約9分",
+        "verifiedVersion": "7.0.0",
+        "outdatedNote": "8〜10分実機デモ版へ改訂準備中",
+        "summary": "ActionGameSampleの実機映像を交え、素のUnityで起きる5つの壁・音楽用語マップ・導入手順を一気通貫で解説します。",
+        "youtubeId": "hl0UhqqjGB4",
+        "chapters": [
+          { "time": "0:00", "label": "素のUnityでぶつかる5つの壁" },
+          { "time": "1:30", "label": "ActionGameSample 実機デモ" },
+          { "time": "3:00", "label": "全体マップと音楽用語の解読" },
+          { "time": "6:00", "label": "代表コードと Editor の雰囲気" },
+          { "time": "8:00", "label": "UPM 導入とおすすめ学習ルート" }
+        ]
+      },
+      {
+        "episode": "#00-B",
+        "title": "【スタートアップ】2Dアクションサンプル（ActionGameSample）完全解説",
+        "duration": "約11分",
+        "verifiedVersion": "7.11.1",
+        "summary": "Package Manager から導入できる 5 シーン構成の ActionGameSample を動かし、各モジュールの噛み合い方をコードで追います。",
+        "youtubeId": "",
+        "chapters": [
+          { "time": "0:00", "label": "導入と最速起動" },
+          { "time": "1:30", "label": "5シーン構成と Suite 共有" },
+          { "time": "4:00", "label": "Partitura と IInitializeAsync" },
+          { "time": "6:30", "label": "Fermata ポーズと Sonority 音声" },
+          { "time": "8:30", "label": "Manuscript セーブと Debug HUD" },
+          { "time": "10:00", "label": "自分のゲームへ流用するコツ" }
+        ]
+      },
+      {
+        "episode": "#00-C",
+        "title": "【初心者ハンズオン】ゼロから組む SymphonyFramework 実践入門",
+        "duration": "約13分",
+        "verifiedVersion": "7.11.1",
+        "summary": "空プロジェクトから Setup・AutoEnumGenerator・InspectorAttributes・Partitura・Attacca・Sonority・Manuscript までを自分の手で組み上げます。",
+        "youtubeId": "",
+        "chapters": [
+          { "time": "0:00", "label": "ゴール提示と UPM 導入" },
+          { "time": "1:30", "label": "Setup と AutoEnumGenerator" },
+          { "time": "3:30", "label": "InspectorAttributes ライブ体験" },
+          { "time": "5:30", "label": "Partitura と Attacca でシーン遷移" },
+          { "time": "8:30", "label": "Sonority と Manuscript を追加" },
+          { "time": "11:00", "label": "Debug HUD 確認とまとめ" }
+        ]
+      }
+    ],
+    "QuickStart": {
+      "episode": "#00-C",
+      "title": "【初心者ハンズオン】ゼロから組む SymphonyFramework 実践入門",
+      "duration": "約13分",
+      "verifiedVersion": "7.11.1",
+      "summary": "このチュートリアルと同じ流れを Unity Editor の実機操作で 13 分かけて追う入門動画です。",
+      "youtubeId": "",
+      "chapters": [
+        { "time": "0:00", "label": "ゴール提示と UPM 導入" },
+        { "time": "1:30", "label": "Setup と AutoEnumGenerator" },
+        { "time": "3:30", "label": "InspectorAttributes ライブ体験" },
+        { "time": "5:30", "label": "Partitura と Attacca でシーン遷移" },
+        { "time": "8:30", "label": "Sonority と Manuscript を追加" },
+        { "time": "11:00", "label": "Debug HUD 確認とまとめ" }
+      ]
+    },
+    "SamplesGuide": {
+      "episode": "#00-B",
+      "title": "【スタートアップ】2Dアクションサンプル（ActionGameSample）完全解説",
+      "duration": "約11分",
+      "verifiedVersion": "7.11.1",
+      "summary": "5 シーン構成と主要スクリプトが実ゲームでどう連携するかを、Hierarchy / Inspector / PlayMode 映像で解説します。",
+      "youtubeId": "",
+      "chapters": [
+        { "time": "0:00", "label": "導入と最速起動" },
+        { "time": "1:30", "label": "5シーン構成と Suite 共有" },
+        { "time": "4:00", "label": "Partitura と IInitializeAsync" },
+        { "time": "6:30", "label": "Fermata ポーズと Sonority 音声" },
+        { "time": "8:30", "label": "Manuscript セーブと Debug HUD" },
+        { "time": "10:00", "label": "自分のゲームへ流用するコツ" }
+      ]
     },
     "Modules/Attacca": {
       "episode": "#1",
-      "title": "Attacca — 切れ目なく次のシーンへ",
-      "duration": "約2分30秒",
-      "summary": "SceneManager単体との違い、Additiveロード、Active Scene優先度、IInitializeAsync完了待機の流れを解説します。",
-      "youtubeId": "j8qJpjppmsU"
+      "title": "Attacca — Movimento / Stretto で切れ目なく次のシーンへ",
+      "duration": "約7分（現行版は旧2分30秒）",
+      "verifiedVersion": "7.9.0",
+      "outdatedNote": "旧 LoadRequest 解説のため Movimento / Stretto 準拠の新版へ改訂中",
+      "summary": "SceneManager単体との違い、MovimentoによるAdditiveロード、Stretto / CrossLoadAsyncによる順序切替、IInitializeAsync完了待機の流れを解説します。",
+      "youtubeId": "j8qJpjppmsU",
+      "chapters": [
+        { "time": "0:00", "label": "SceneManager の課題と Attacca" },
+        { "time": "1:00", "label": "Movimento で非同期ロード" },
+        { "time": "2:30", "label": "Stretto / CrossLoadAsync 4つの順序" },
+        { "time": "4:15", "label": "段階切替と IInitializeAsync" },
+        { "time": "5:45", "label": "よくあるトラブルとまとめ" }
+      ]
     },
     "Modules/Suite": {
       "episode": "#2",
       "title": "Suite — 複数シーンの依存順一括ロード",
       "duration": "約2分30秒",
+      "verifiedVersion": "7.11.1",
       "summary": "Depends Onグラフによる段階ロード、シーン保持カウント、Attacca単体アンロード保護の考え方を解説します。",
-      "youtubeId": "OsToGts3egI"
+      "youtubeId": "OsToGts3egI",
+      "chapters": [
+        { "time": "0:00", "label": "Suite の概要と目的" },
+        { "time": "0:45", "label": "Depends On グラフと段階ロード" },
+        { "time": "1:35", "label": "保持カウントと単体ロード共存" }
+      ]
     },
     "Modules/Partitura": {
       "episode": "#3",
       "title": "Partitura — シーンを跨ぐサービス共有と依存注入",
       "duration": "約2分30秒",
+      "verifiedVersion": "7.11.1",
       "summary": "ServiceLocatorを音楽用語Partituraへ統合した意図と、Register / Get / TryGet / IInjectableの使い分けを紹介します。",
-      "youtubeId": "NgSIiYhlpBs"
+      "youtubeId": "NgSIiYhlpBs",
+      "chapters": [
+        { "time": "0:00", "label": "Singleton 地獄からの脱却" },
+        { "time": "0:50", "label": "Register / Get / TryGet 使い分け" },
+        { "time": "1:40", "label": "IInjectable と CreateInstance" }
+      ]
     },
     "Modules/Manuscript": {
       "episode": "#4",
       "title": "Manuscript — 型単位のセーブキャッシュとローダー差し替え",
       "duration": "約2分30秒",
+      "verifiedVersion": "7.11.1",
       "summary": "Content単位のキャッシュ設計、LoadAsync / Get / SaveAsyncの基本フローとLoaderStrategy拡張の全体像を解説します。",
-      "youtubeId": "Da93OWOD9C8"
+      "youtubeId": "Da93OWOD9C8",
+      "chapters": [
+        { "time": "0:00", "label": "Content 単位キャッシュ設計" },
+        { "time": "0:50", "label": "LoadAsync / SaveAsync の流れ" },
+        { "time": "1:40", "label": "LoaderStrategy 差し替え" }
+      ]
     },
     "Modules/Sonority": {
       "episode": "#5",
       "title": "Sonority — AudioMixerGroupごとの音源・音量管理",
       "duration": "約2分",
+      "verifiedVersion": "7.11.1",
       "summary": "AudioConfig設定とAudioGroupTypeEnumを組み合わせ、AudioSource取得と0〜1の音量比率制御をシンプルに扱う方法を紹介します。",
-      "youtubeId": "8arP8sDdiaA"
+      "youtubeId": "8arP8sDdiaA",
+      "chapters": [
+        { "time": "0:00", "label": "AudioConfig とグループ管理" },
+        { "time": "0:50", "label": "GetSource と SetVolume" },
+        { "time": "1:30", "label": "AudioGroupTypeEnum 連携" }
+      ]
     },
     "Modules/Fermata": {
       "episode": "#6",
       "title": "Fermata — カテゴリー別ポーズと時間追従待機",
       "duration": "約2分30秒",
+      "verifiedVersion": "7.11.1",
       "summary": "複数ポーズ要因の合算判定、IPausableカテゴリー、ポーズ時間を除いて進む待機APIの仕組みを解説します。",
-      "youtubeId": "LWvVos7LvcM"
+      "youtubeId": "LWvVos7LvcM",
+      "chapters": [
+        { "time": "0:00", "label": "timeScale=0 の問題" },
+        { "time": "0:45", "label": "IPausable カテゴリー設計" },
+        { "time": "1:40", "label": "ポーズ対応待機 API" }
+      ]
     },
     "Modules/Debug": {
       "episode": "#7",
       "title": "Debug — HUD・Logger・StopWatch・McpTools",
       "duration": "約2分",
+      "verifiedVersion": "7.11.1",
       "summary": "Development Build対応HUD、ログのファイル記録、処理時間計測、AI/外部ツール向けJSON読み取りの全体像を紹介します。",
-      "youtubeId": "s_MpGZJMBAs"
+      "youtubeId": "s_MpGZJMBAs",
+      "chapters": [
+        { "time": "0:00", "label": "Development Build 対応 HUD" },
+        { "time": "0:45", "label": "Logger と StopWatch" },
+        { "time": "1:30", "label": "McpTools の JSON 取得" }
+      ]
     }
   }
 }
